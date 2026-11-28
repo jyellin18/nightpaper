@@ -7863,11 +7863,429 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2611-34921" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Sat, Nov 28</span></div>
+  <div class="paperhead">
+    <h1>Bound Entanglement with Negative Partial Transpose Exists</h1>
+    <p class="meta">Islam Faisal · dated Nov 24, announced Nov 26, 2026 · quant-ph · <a href="https://arxiv.org/abs/2611.34921" target="_blank" rel="noopener">arXiv 2611.34921</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">There is a quantum state of two eight-level systems that is entangled, is certified as entangled by the standard partial transpose test, and still cannot be turned into a single good Bell pair, however many copies Alice and Bob share and whatever local operations and classical messages they use. That is the claim of this short paper, and if it holds up it answers a question that Horodecki, Horodecki and Horodecki asked in 1998 and that was listed in 2022 as one of five major open problems in quantum information. The state is written down in one line, ρ = (23I − 3SWAP)/1448. The proof is entirely linear algebra: it rewrites every tensor power of ρ as the image of one fixed vector under a product of local maps, finds one explicit 4096 × 4096 matrix that certifies four positivity conditions for a single copy, and shows that those four conditions force a matrix inequality for every number of copies at once. From that inequality comes a bound on how much coherence any two-qubit output can carry, and that bound caps the fidelity with a Bell state at (1 + √2)/4 ≈ 0.604.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a density matrix, a Bell state, fidelity, LOCC and entanglement distillation are, and what "bound entangled" means;</li>
+        <li>the partial transpose, why every separable state passes the partial transpose test (Peres), and why the question "are there bound entangled states that fail it?" was open;</li>
+        <li>why ρ = (23I − 3SWAP)/1448 fails the test (Lemma 1), and why the same coefficients pass it in every dimension below 8;</li>
+        <li>why a fidelity cap of 0.604 for every number of copies implies zero distillable entanglement, and why distillable entanglement is then neither additive nor convex (Corollary 2);</li>
+        <li>completely positive maps, Choi matrices, and how ρ<sup>⊗n</sup> comes from local maps (Lemma 2);</li>
+        <li>what the certificate matrix Q of Lemma 3 does, and how Lemma 4 turns four one-copy conditions into an inequality for every n;</li>
+        <li>the coherence bound of Lemma 5, the tensor-power trick that sharpens it, and the final fidelity computation of Lemma 6.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>|i⟩, |i, j⟩</dt><dd>standard basis vectors of ℂ<sup>d</sup>, and |i⟩ ⊗ |j⟩ in ℂ<sup>d</sup> ⊗ ℂ<sup>d</sup>; the paper uses d = 8 and labels 1, …, 8</dd>
+        <dt>⟨v|, X<sup>†</sup></dt><dd>the conjugate transpose of the vector |v⟩ and of the matrix X; so |v⟩⟨w| is a matrix and ⟨v|w⟩ a number</dd>
+        <dt>X ⪰ 0</dt><dd>X is positive semidefinite: Hermitian with no negative eigenvalues</dd>
+        <dt>state</dt><dd>a density matrix: positive semidefinite with trace 1</dd>
+        <dt>ρ<sup>Γ</sup></dt><dd>the partial transpose: transpose on Bob's (second) system only</dd>
+        <dt>SWAP</dt><dd>the operator with SWAP|i, j⟩ = |j, i⟩</dd>
+        <dt>|u⟩</dt><dd>the unnormalized vector Σ<sub>i</sub>|i, i⟩, with ⟨u|u⟩ = d; and |u<sub>n</sub>⟩ = |u⟩<sup>⊗n</sup></dd>
+        <dt>|Φ⟩</dt><dd>the Bell state (|00⟩ + |11⟩)/√2</dd>
+        <dt>ρ<sup>⊗n</sup></dt><dd>n copies of ρ shared by Alice and Bob</dd>
+        <dt>E<sub>D</sub></dt><dd>distillable entanglement, in Bell pairs per copy</dd>
+        <dt>J<sub>Λ</sub></dt><dd>the Choi matrix of a linear map Λ on matrices</dd>
+        <dt>L, M, 𝒞, 𝒞<sub>n</sub></dt><dd>the two local maps of Eq. (1), 𝒞 = L ⊗ M, and 𝒞<sub>n</sub> = 𝒞<sup>⊗n</sup>; J denotes J<sub>𝒞</sub></dd>
+        <dt>Q, 𝒮</dt><dd>the certificate matrix of Lemma 3 and the map whose Choi matrix it is</dd>
+        <dt>Γ<sub>in</sub></dt><dd>partial transpose on the two input systems of a Choi matrix</dd>
+        <dt>p<sub>ij</sub>, K</dt><dd>populations and coherence (Lemma 5)</dd>
+        <dt>‖X‖<sub>1</sub></dt><dd>the trace norm, the sum of the singular values of X</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>The paper's state ρ.</b> On ℂ<sup>8</sup> ⊗ ℂ<sup>8</sup>, ρ = (23I − 3SWAP)/1448. Everything about one copy of it can be checked by hand from two facts: SWAP has eigenvalues ±1, and its partial transpose is |u⟩⟨u|.</li>
+        <li><b>Example S: a two-qubit slice of ρ.</b> Keep only the basis vectors |1⟩, |2⟩ on each side, relabel them as the qubit states |0⟩, |1⟩, and renormalize. In the basis |00⟩, |01⟩, |10⟩, |11⟩ the result is
+          <div class="math" data-tex="\tau_S=\frac{1}{86}\begin{pmatrix}20&amp;0&amp;0&amp;0\\0&amp;23&amp;-3&amp;0\\0&amp;-3&amp;23&amp;0\\0&amp;0&amp;0&amp;20\end{pmatrix}=\frac{23\,I-3\,\mathrm{SWAP}}{86}."></div>
+          It is what Alice and Bob get when each projects one copy of ρ onto a two-dimensional subspace and the projection succeeds, which happens with probability 86/1448 ≈ 0.059. Every quantity of the theory can be computed for it with a pencil.</li>
+      </ul>
+      <p class="note">Example S, its success probability, and every number computed for it are ours. All numbers for ρ itself are the paper's unless marked.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Distillation">
+      <span class="num">1 · ENTANGLEMENT AS A RESOURCE</span>
+      <h2>What does it mean to distill entanglement?</h2>
+      <p>Teleportation, entanglement-based key distribution and the links between quantum processors all consume the same fuel: Bell pairs, two qubits in a perfectly correlated joint state, one held by Alice and one by Bob. Pairs sent through real channels arrive noisy. The natural fix is to sacrifice some pairs to purify others, using only operations each party can do in their own lab plus ordinary phone calls. The paper asks whether this always works when the noisy state is entangled in a detectable way, and to say what "works" means we need the vocabulary.</p>
+      <p>A quantum state of a system with d levels is described by a <span class="term">density matrix</span>, a d × d matrix ρ that is Hermitian, positive semidefinite (no negative eigenvalues) and has trace 1. A state known exactly, a vector |ψ⟩ of length 1, has density matrix |ψ⟩⟨ψ|; a random mixture of such vectors has the corresponding average of these matrices. Two systems held by Alice and Bob have the joint space ℂ<sup>d</sup> ⊗ ℂ<sup>d</sup>, of dimension d<sup>2</sup>, with basis |i, j⟩. For two qubits the basis is |00⟩, |01⟩, |10⟩, |11⟩, and the Bell state is</p>
+      <div class="math" data-tex="\begin{gathered}|\Phi\rangle=\tfrac{1}{\sqrt2}\big(|00\rangle+|11\rangle\big),\\ |\Phi\rangle\langle\Phi|=\frac12\begin{pmatrix}1&amp;0&amp;0&amp;1\\0&amp;0&amp;0&amp;0\\0&amp;0&amp;0&amp;0\\1&amp;0&amp;0&amp;1\end{pmatrix}.\end{gathered}"></div>
+      <p>The diagonal entries of a density matrix are the probabilities of the basis outcomes; physicists call them <span class="term">populations</span>, and the off-diagonal entries, which record phase relations between basis states, <span class="term">coherences</span>. The Bell state has populations ½ on |00⟩ and |11⟩ and a coherence ½ linking them. That coherence is what distinguishes it from a coin flip between |00⟩ and |11⟩, which has the same diagonal and zeros elsewhere.</p>
+      <div class="def"><span class="label">Definition · fidelity with a Bell state (paper, after Theorem 1)</span>
+        <div class="math" data-tex="\begin{aligned}F(\tau)&amp;=\langle\Phi|\,\tau\,|\Phi\rangle\\&amp;=\tfrac12\Big(\tau_{00,00}+\tau_{11,11}+2\,\mathrm{Re}\,\tau_{00,11}\Big).\end{aligned}"></div>
+        <p>In words: the fidelity of a two-qubit state τ is the probability that τ passes a test for being the Bell state |Φ⟩. Only two populations and one coherence enter. A perfect Bell pair has F = 1, the coin flip between |00⟩ and |11⟩ has F = ½, and a state with large F must have both large populations on |00⟩, |11⟩ and a large coherence between them.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">why</span><span class="q">Where does the right-hand formula come from?</span></summary><div class="pfbody">
+        <p>Our expansion; the paper uses the result in the proof of Lemma 6. Write ⟨Φ| = (⟨00| + ⟨11|)/√2 and multiply out:</p>
+        <div class="math" data-tex="\begin{aligned}&amp;\langle\Phi|\tau|\Phi\rangle\\&amp;\ =\tfrac12\big(\langle00|\tau|00\rangle+\langle11|\tau|11\rangle\\&amp;\qquad+\langle00|\tau|11\rangle+\langle11|\tau|00\rangle\big).\end{aligned}"></div>
+        <p>A density matrix is Hermitian, so ⟨11|τ|00⟩ is the complex conjugate of ⟨00|τ|11⟩, and the last two terms add to twice the real part.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>A state is <span class="term">separable</span> if it is a mixture of product states ω<sub>A</sub> ⊗ ω<sub>B</sub>, and <span class="term">entangled</span> otherwise. Alice and Bob are restricted to <span class="term">LOCC</span>: local operations (anything quantum mechanics allows inside one lab) and classical communication between the labs. LOCC cannot create entanglement, but it can concentrate it. A protocol that takes n copies of a state ρ and outputs m pairs of qubits close to m Bell pairs <span class="term">distills</span> ρ at rate m/n. The paper makes this precise. With Φ = |Φ⟩⟨Φ|, let</p>
+      <div class="math" data-tex="\begin{gathered}\varepsilon_n(r)=\inf_{\Lambda}\big\|\Lambda(\rho^{\otimes n})-\Phi^{\otimes\lfloor rn\rfloor}\big\|_1,\\ E_D(\rho)=\sup\big\{\,r\ge0:\ \lim_{n\to\infty}\varepsilon_n(r)=0\,\big\}.\end{gathered}"></div>
+      <p>In words: ε<sub>n</sub>(r) is the smallest error, measured in trace norm (the sum of singular values), with which some LOCC protocol Λ turns n copies into ⌊rn⌋ Bell pairs, and the <span class="term">distillable entanglement</span> E<sub>D</sub>(ρ) is the best rate whose error can be driven to zero. A state is <span class="term">bound entangled</span> if it is entangled but E<sub>D</sub>(ρ) = 0: entanglement went into making it, and none can be gotten back out in Bell-pair form.</p>
+      <p>On Example S, the fidelity with |Φ⟩ needs the entries τ<sub>00,00</sub> = τ<sub>11,11</sub> = 20/86 and τ<sub>00,11</sub> = 0, so F = ½(40/86) = 20/86 ≈ 0.233. The other three Bell states (|00⟩ − |11⟩)/√2 and (|01⟩ ± |10⟩)/√2 give, by the same expansion, 20/86, (46 + 6)/172 = 26/86 for the minus sign, and (46 − 6)/172 = 20/86 for the plus sign. The best is 26/86 ≈ 0.302, far from 1.</p>
+      <p class="short"><b>In short:</b> states are density matrices, a Bell pair is the unit of entanglement, fidelity measures closeness to one, and E<sub>D</sub> is the rate at which LOCC can extract near-perfect Bell pairs; bound entangled states are entangled states with E<sub>D</sub> = 0.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Partial transpose">
+      <span class="num">2 · THE PARTIAL TRANSPOSE TEST</span>
+      <h2>How can one detect entanglement, and why does the test matter for distillation?</h2>
+      <p>Deciding whether a given density matrix is separable is hard in general, so one wants simple tests. The most famous is a strange-looking operation: transpose only Bob's half of the matrix.</p>
+      <div class="def"><span class="label">Definition · partial transpose, PPT and NPT (paper, introduction)</span>
+        <div class="math" data-tex="\big(\rho^{\Gamma}\big)_{(i,j),(k,l)}=\rho_{(i,l),(k,j)}."></div>
+        <p>In words: write the d<sup>2</sup> × d<sup>2</sup> matrix as a d × d grid of d × d blocks, where Alice's indices i, k pick the block and Bob's indices j, l pick the entry inside it, and transpose every block in place. The state is <span class="term">PPT</span> (positive partial transpose) if ρ<sup>Γ</sup> ⪰ 0, and <span class="term">NPT</span> if ρ<sup>Γ</sup> has a negative eigenvalue.</p>
+      </div>
+      <div class="fact"><span class="label">Fact · the Peres criterion (paper, proof of Lemma 6)</span>
+        <p>Every separable state is PPT. Equivalently, every NPT state is entangled.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can a separable state never have a negative partial transpose?</span></summary><div class="pfbody">
+        <p>This is the paper's argument. The partial transpose of a product ω<sub>A</sub> ⊗ ω<sub>B</sub> is ω<sub>A</sub> ⊗ ω<sub>B</sub><sup>T</sup>. The transpose of a density matrix has the same eigenvalues, so it is again positive semidefinite, and a tensor product of positive semidefinite matrices is positive semidefinite. A separable state is a mixture of such products, the partial transpose is linear, and a mixture of positive semidefinite matrices is positive semidefinite.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>On the Bell state, (|Φ⟩⟨Φ|)<sup>Γ</sup> moves the corner coherences ½ at positions (00, 11) and (11, 00) to positions (01, 10) and (10, 01). The result is ½ times the matrix that exchanges |01⟩ and |10⟩, which is ½SWAP, and it has the eigenvalue −½ on (|01⟩ − |10⟩)/√2. So the Bell state is NPT, as an entangled state should be. On Example S the only off-diagonal entries are −3/86 at (01, 10) and (10, 01); the partial transpose moves them to (00, 11) and (11, 00), and the new matrix splits into the 2 × 2 block with entries 20, −3, −3, 20 on |00⟩, |11⟩, with eigenvalues 17 and 23, and the diagonal entries 23, 23 on |01⟩, |10⟩. All four eigenvalues 17/86, 23/86, 23/86, 23/86 are positive, so Example S is PPT.</p>
+      <p>The animation below does these computations entry by entry, and then runs the same coefficients 23 and −3 in larger dimensions, which is where the paper's state comes from.</p>
+      <div class="player" id="pNptPt">
+        <div class="ptitle"><span class="label">Animation · the partial transpose, block by block</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="A four by four matrix split into two by two blocks, before and after transposing each block, with its eigenvalues"></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>entries that move</span><span><i class="sw" style="background:var(--bad)"></i>negative eigenvalue</span><span><i class="sw" style="background:var(--cool)"></i>nonnegative eigenvalue</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Why does the test matter for distillation? The paper quotes the 1998 result of the Horodeckis: every entangled PPT state is bound entangled. So PPT entangled states are useless for distillation. The standard reason, which the paper does not repeat and which we sketch for orientation, is that LOCC operations map PPT states to PPT states, while every state close enough to a Bell pair is NPT, so no LOCC protocol can carry a PPT state near a Bell pair.</p>
+      <div class="fact"><span class="label">Fact · the open question (Horodecki, Horodecki and Horodecki, 1998)</span>
+        <p>Are there bound entangled states with a negative partial transpose? Equivalently: can every NPT state be distilled?</p>
+      </div>
+      <p>For two qubits the answer was known: the paper cites the 1997 result that every entangled two-qubit state can be distilled. In 2000, DiVincenzo, Shor, Smolin, Terhal and Thapliyal, and independently Dür, Cirac, Lewenstein and Bruß, conjectured that some NPT states are nevertheless undistillable and gave evidence for certain Werner states. Three later preprints claimed proofs; the paper reports that two were found to have gaps and the third was withdrawn by its author. The question was listed as Problem 4 of "Five open problems in quantum information" by Horodecki, Rudnicki and Życzkowski in 2022. Even for two copies, undistillability of the conjectured Werner states was proved only in 2026, in four papers the author cites.</p>
+      <p class="short"><b>In short:</b> separable states are PPT, so NPT states are entangled; PPT entangled states can never be distilled; the open question was whether some NPT states can never be distilled either, and Example S shows that a slice of a state can be PPT even when, as we will see, the whole state is NPT.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Werner states">
+      <span class="num">3 · THE STATE</span>
+      <h2>Why is ρ = (23I − 3SWAP)/1448 a valid, entangled state?</h2>
+      <p>The candidates for NPT bound entanglement since 2000 have been <span class="term">Werner states</span>, the states of the form aI + bSWAP on ℂ<sup>d</sup> ⊗ ℂ<sup>d</sup>. They are the most symmetric bipartite states there are, and everything about one copy reduces to two operators, SWAP and |u⟩⟨u|.</p>
+      <div class="def"><span class="label">Definition · SWAP and the vector u (paper, Theorem 1 and Notation)</span>
+        <div class="math" data-tex="\begin{gathered}\mathrm{SWAP}=\sum_{i,j=1}^{d}|j\rangle\langle i|\otimes|i\rangle\langle j|,\\ |u\rangle=\sum_{i=1}^{d}|i,i\rangle.\end{gathered}"></div>
+        <p>In words: SWAP sends |i, j⟩ to |j, i⟩, exchanging Alice's and Bob's labels, and |u⟩ is the unnormalized maximally entangled vector, the sum of all "same label on both sides" basis vectors. For d = 2 it is √2 |Φ⟩.</p>
+      </div>
+      <p>Applying SWAP twice does nothing, so its eigenvalues are 1 and −1. Its trace counts the basis vectors it fixes, the d vectors |i, i⟩, so it is d. Taking the partial transpose of the expansion of SWAP exchanges i and j in Bob's factor:</p>
+      <div class="math" data-tex="\mathrm{SWAP}^{\Gamma}=\sum_{i,j}|j\rangle\langle i|\otimes|j\rangle\langle i|=|u\rangle\langle u|."></div>
+      <p>This identity, read in both directions, is the engine of the whole paper: the partial transpose turns SWAP into the projector onto |u⟩ (times ⟨u|u⟩ = d) and back. It is also what the animation showed for d = 2, where (|Φ⟩⟨Φ|)<sup>Γ</sup> = ½SWAP.</p>
+      <div class="fact"><span class="label">Fact · Lemma 1 (ρ is NPT)</span>
+        <p>The matrix ρ = (23I − 3SWAP)/1448 on ℂ<sup>8</sup> ⊗ ℂ<sup>8</sup> is a state, and ρ<sup>Γ</sup>|u⟩ = −|u⟩/1448. So ρ is NPT, and by the Peres criterion it is entangled.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where do the numbers 20, 26 and 1448 come from?</span></summary><div class="pfbody">
+        <p>The paper's proof. The space has dimension 64. Since SWAP has eigenvalues ±1, the matrix 23I − 3SWAP has eigenvalues 23 − 3 = 20 and 23 + 3 = 26, both positive, and trace 23 · 64 − 3 · 8 = 1472 − 24 = 1448. Dividing by 1448 gives a positive semidefinite matrix of trace 1, a state. By the identity above,</p>
+        <div class="math" data-tex="\begin{gathered}\rho^{\Gamma}=\frac{23\,I-3\,|u\rangle\langle u|}{1448},\\ \rho^{\Gamma}|u\rangle=\frac{23-3\cdot 8}{1448}\,|u\rangle=-\frac{1}{1448}\,|u\rangle,\end{gathered}"></div>
+        <p>using ⟨u|u⟩ = 8.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The negative eigenvalue is tiny, −1/1448, and all other eigenvalues of ρ<sup>Γ</sup> equal 23/1448 (on vectors orthogonal to |u⟩). The state is barely NPT, which is exactly where one expects undistillable NPT states to live. In the notation of Horodecki, Rudnicki and Życzkowski it is the Werner state ρ(8, −3/23).</p>
+      <p class="aside"><span class="label">A remark of ours</span>The same computation for (23I − 3SWAP) in dimension d gives the smallest eigenvalue 23 − 3d for the partial transpose, which is negative exactly when d &gt; 23/3 ≈ 7.67. So d = 8 is the smallest dimension in which these coefficients give an NPT state. Example S is the case d = 2 of the same formula, with eigenvalue 23 − 6 = 17, which is why it came out PPT. The last frame of the animation in Section 2 computes all seven cases d = 2, …, 8 by building the matrix and diagonalizing it.</p>
+      <p class="short"><b>In short:</b> SWAP has eigenvalues ±1 and partial transpose |u⟩⟨u|, so ρ has eigenvalues 20/1448 and 26/1448 and its partial transpose has the single negative eigenvalue −1/1448 on |u⟩.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · The theorem">
+      <span class="num">4 · WHAT IS CLAIMED</span>
+      <h2>What exactly does Theorem 1 say, and why does it settle the question?</h2>
+      <p>Proving that something cannot be distilled means ruling out every LOCC protocol on every number of copies, and LOCC protocols with many rounds of messages are notoriously hard to describe. The paper sidesteps them by proving a bound for a larger and simpler class.</p>
+      <div class="def"><span class="label">Definition · separable operation (paper, after Theorem 1)</span>
+        <div class="math" data-tex="\Lambda(X)=\sum_{k}(A_k\otimes B_k)\,X\,(A_k\otimes B_k)^{\dagger}."></div>
+        <p>In words: a completely positive map whose Kraus operators all have the product form A ⊗ B, with A acting on Alice's systems and B on Bob's. The trace of the output is the probability that the operation succeeds, and the output divided by its trace is the resulting state. Every LOCC protocol is a separable operation (the paper cites Chitambar, Leung, Mančinska, Ozols and Winter), so a bound for all separable operations covers all LOCC protocols, including probabilistic ones that only sometimes succeed.</p>
+      </div>
+      <div class="fact"><span class="label">Fact · Theorem 1</span>
+        <p>The state ρ = (23I − 3SWAP)/1448 is NPT, and its distillable entanglement under two-way LOCC is zero. More precisely, for every n, every two-qubit state that a separable operation produces from ρ<sup>⊗n</sup> with nonzero probability has fidelity at most (1 + √2)/4 &lt; 0.61 with a Bell state.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">why</span><span class="q">Why does a fidelity cap of 0.61 force E<sub>D</sub> = 0?</span></summary><div class="pfbody">
+        <p>The paper's argument. Suppose E<sub>D</sub>(ρ) &gt; 0. Then ε<sub>n</sub>(r) → 0 for some r &gt; 0, so for large n there are LOCC protocols producing at least one pair of qubits whose joint output is within trace distance ε<sub>n</sub>(r) of a string of Bell pairs. Discard all pairs but one; the trace norm does not increase when systems are discarded. The remaining two-qubit states have fidelity with |Φ⟩ tending to 1. Since LOCC protocols are separable operations, this contradicts the cap of 0.61 for every n.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper also derives the form of undistillability used in the open-problem list: for every n and all rank-two projectors P<sub>A</sub> on Alice's systems and P<sub>B</sub> on Bob's, the operator (P<sub>A</sub> ⊗ P<sub>B</sub>)ρ<sup>⊗n</sup>(P<sub>A</sub> ⊗ P<sub>B</sub>) is PPT. Otherwise, after normalization it would be an entangled two-qubit state, which the 1997 Horodecki result says can be distilled, and applying P<sub>A</sub> ⊗ P<sub>B</sub> to many groups of copies followed by that distillation would be a separable operation beating the cap. Example S is exactly the case n = 1 with P<sub>A</sub> and P<sub>B</sub> projecting onto span{|1⟩, |2⟩}, and we found it PPT, as the theorem requires.</p>
+      <div class="fact"><span class="label">Fact · Corollary 2</span>
+        <p>Distillable entanglement is neither additive nor convex.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">why</span><span class="q">How can two undistillable states become distillable together?</span></summary><div class="pfbody">
+        <p>The paper combines Theorem 1 with two known results. Every NPT state is distillable by operations that preserve PPT (Eggeling, Vollbrecht, Werner and Wolf), and it becomes distillable by LOCC when a suitable PPT state σ is added (Vollbrecht and Wolf). So E<sub>D</sub>(ρ) = E<sub>D</sub>(σ) = 0 but E<sub>D</sub>(ρ ⊗ σ) &gt; 0. Two states that are useless alone are useful together, a phenomenon called superactivation, and additivity fails.</p>
+        <p>For convexity, the paper follows Shor, Smolin and Terhal. Give Alice a flag qubit and set ρ′ = ρ ⊗ |0⟩⟨0| and σ′ = σ ⊗ |1⟩⟨1|. A flag in a fixed local state changes nothing, so E<sub>D</sub>(ρ′) = E<sub>D</sub>(σ′) = 0. From many copies of the mixture ½ρ′ + ½σ′, Alice reads the flags and tells Bob, so both know which copies are ρ and which are σ, about half of each. They pair them as ρ ⊗ σ and distill. The mixture has positive E<sub>D</sub>, which violates E<sub>D</sub>(½ρ′ + ½σ′) ≤ ½E<sub>D</sub>(ρ′) + ½E<sub>D</sub>(σ′).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p class="short"><b>In short:</b> Theorem 1 caps the Bell-state fidelity of every probabilistic separable operation on every number of copies at (1 + √2)/4, which rules out all LOCC distillation; superactivation and non-convexity follow from earlier work.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Choi matrices">
+      <span class="num">5 · MAPS AND THEIR MATRICES</span>
+      <h2>How can n copies of ρ be handled all at once?</h2>
+      <p>The hard part of any undistillability proof is that n is arbitrary: ρ<sup>⊗n</sup> is a matrix of size 64<sup>n</sup>. The paper's first move is to write ρ<sup>⊗n</sup> as the result of applying local maps to a fixed, very simple object, so that statements about the maps for one copy can be lifted to n copies by tensor products. This needs the language of maps on matrices.</p>
+      <div class="def"><span class="label">Definition · complete positivity and copositivity (paper, Notation)</span>
+        <p>A linear map Λ on matrices is <span class="term">completely positive</span> if it preserves positive semidefinite block matrices: whenever the block matrix with blocks G<sub>αβ</sub> is positive semidefinite, so is the block matrix with blocks Λ(G<sub>αβ</sub>). It is <span class="term">completely copositive</span> if Λ ∘ T is completely positive, where T is the transpose.</p>
+        <p>In words: completely positive maps are the ones that stay physical even when applied to half of a larger entangled system. The transpose itself is positive (it keeps eigenvalues) but not completely positive; its failure on half of a system is exactly the partial transpose test.</p>
+      </div>
+      <div class="def"><span class="label">Definition · the Choi matrix (paper)</span>
+        <div class="math" data-tex="J_{\Lambda}=\sum_{a,b}|a\rangle\langle b|\otimes\Lambda\big(|a\rangle\langle b|\big)."></div>
+        <p>In words: feed the map every matrix unit |a⟩⟨b| and stack the outputs as the blocks of one big matrix, with the input labels a, b choosing the block. The Choi matrix is a complete description of the map, and positivity questions about maps become eigenvalue questions about matrices.</p>
+      </div>
+      <p>Two Choi matrices recur. The identity map gives Σ<sub>a,b</sub>|a⟩⟨b| ⊗ |a⟩⟨b| = |u⟩⟨u|, and the transpose gives Σ<sub>a,b</sub>|a⟩⟨b| ⊗ |b⟩⟨a| = SWAP (these two examples are ours, though the paper performs the same computations in Lemma 2). The paper uses four standard facts, cited to Watrous's textbook.</p>
+      <div class="fact"><span class="label">Fact 1 · Choi matrices</span>
+        <p>(a) Every matrix on ℂ<sup>d</sup> ⊗ ℂ<sup>d</sup> is the Choi matrix of exactly one linear map. (b) A linear map is completely positive exactly when its Choi matrix is positive semidefinite. (c) A map satisfies Λ(X<sup>†</sup>) = Λ(X)<sup>†</sup> exactly when its Choi matrix is Hermitian. (d) The Choi matrix of a tensor product of maps is the tensor product of their Choi matrices, after the systems are put in order: J<sub>Λ<sup>⊗n</sup></sub> = W J<sub>Λ</sub><sup>⊗n</sup> W<sup>†</sup> for a permutation W of the tensor factors.</p>
+      </div>
+      <p>With Fact 1(b), the identity map is completely positive because |u⟩⟨u| ⪰ 0, and the transpose is not, because SWAP has the eigenvalue −1. Now the two local maps of the paper.</p>
+      <div class="def"><span class="label">Definition · the local maps, Eq. (1)</span>
+        <div class="math" data-tex="\begin{gathered}L(X)=5\,\mathrm{Tr}(X)\,I-3\,X^{T},\\ M(X)=18\,\mathrm{Tr}(X)\,I+37\,X,\\ \mathcal C=L\otimes M.\end{gathered}"></div>
+        <p>In words: L acts on Alice's system by mixing in the maximally mixed state and subtracting a little of the transpose, M acts on Bob's system by mixing in the maximally mixed state and adding a lot of the identity, and 𝒞 does both. For n copies, 𝒞<sub>n</sub> = 𝒞<sup>⊗n</sup> and |u<sub>n</sub>⟩ = |u⟩<sup>⊗n</sup>.</p>
+      </div>
+      <div class="fact"><span class="label">Fact · Lemma 2 (ρ from local maps)</span>
+        <p>The maps L and M are completely positive, and for every n,</p>
+        <div class="math" data-tex="\rho^{\otimes n}=\frac{\mathcal C_n\big(|u_n\rangle\langle u_n|\big)}{(37\cdot1448)^{n}}."></div>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why are L and M completely positive, and why does 𝒞 produce ρ?</span></summary><div class="pfbody">
+        <p>The paper's computation. On matrix units, L(|i⟩⟨j|) = 5δ<sub>ij</sub>I − 3|j⟩⟨i| and M(|i⟩⟨j|) = 18δ<sub>ij</sub>I + 37|i⟩⟨j|. The δ terms in the Choi matrix add up to a multiple of Σ<sub>i</sub>|i⟩⟨i| ⊗ I = I, so</p>
+        <div class="math" data-tex="\begin{gathered}J_L=5\,I-3\,\mathrm{SWAP},\\ J_M=18\,I+37\,|u\rangle\langle u|.\end{gathered}"></div>
+        <p>The first has eigenvalues 5 − 3 = 2 and 5 + 3 = 8, the second is a positive multiple of I plus a positive semidefinite matrix, so both are positive semidefinite and L, M are completely positive by Fact 1(b). Next apply L to the first factor and M to the second factor of |u⟩⟨u| = Σ<sub>i,j</sub>|i⟩⟨j| ⊗ |i⟩⟨j|:</p>
+        <div class="math" data-tex="\begin{aligned}\mathcal C(|u\rangle\langle u|)&amp;=\sum_{i,j}\big(5\delta_{ij}I-3|j\rangle\langle i|\big)\\&amp;\qquad\otimes\big(18\delta_{ij}I+37|i\rangle\langle j|\big)\\&amp;=720\,I+185\,I-54\,I\\&amp;\qquad-111\,\mathrm{SWAP}\\&amp;=37\,(23\,I-3\,\mathrm{SWAP})\\&amp;=37\cdot1448\,\rho.\end{aligned}"></div>
+        <p>The four products give 90 · 8 = 720 copies of I ⊗ I; 185 Σ<sub>i</sub> I ⊗ |i⟩⟨i| = 185 I; −54 Σ<sub>i</sub>|i⟩⟨i| ⊗ I = −54 I; and −111 Σ<sub>i,j</sub>|j⟩⟨i| ⊗ |i⟩⟨j| = −111 SWAP. Then 720 + 185 − 54 = 851 = 37 · 23 and 111 = 37 · 3. The statement for n copies follows by taking the n-th tensor power of both sides.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>So every copy of ρ is the vector |u⟩, maximally entangled between Alice and Bob, pushed through Alice's map L and Bob's map M. The coefficients 5, −3, 18, 37 were chosen so that the result has exactly the Werner form with ratio −3/23; the proof never needs to know how they were found.</p>
+      <p class="short"><b>In short:</b> Choi matrices turn maps into matrices, complete positivity into positive semidefiniteness, and tensor products of maps into tensor products of matrices; Lemma 2 writes ρ<sup>⊗n</sup> as local completely positive maps applied to |u<sub>n</sub>⟩⟨u<sub>n</sub>|.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · The certificate Q">
+      <span class="num">6 · THE OBSTACLE AND THE CERTIFICATE</span>
+      <h2>Why is the easy route closed, and what does the matrix Q replace it with?</h2>
+      <p>The proof will need positivity of a particular 2 × 2 block matrix built from 𝒞<sub>n</sub>. Fix vectors |v⟩, |w⟩ in the n-copy space and set</p>
+      <div class="math" data-tex="\Omega_{v,w}=\begin{pmatrix}\mathcal C_n(|w\rangle\langle w|)&amp;\mathcal C_n(|v\rangle\langle w|)\\ \mathcal C_n(|w\rangle\langle v|)&amp;\mathcal C_n(|v\rangle\langle v|)\end{pmatrix}."></div>
+      <p>If the two off-diagonal blocks were the other way round, this would be 𝒞<sub>n</sub> applied blockwise to the positive semidefinite matrix with blocks |w⟩⟨w|, |w⟩⟨v|, |v⟩⟨w|, |v⟩⟨v|, so complete positivity would make it positive semidefinite. With the blocks as written, one needs 𝒞<sub>n</sub> applied to the transposed block matrix, which is complete copositivity. If 𝒞<sub>n</sub> were completely copositive, Ω<sub>v,w</sub> ⪰ 0 for all v, w, and a known argument (the paper cites an OpenAI preprint on zero distillable key, Lemma 3.2) would finish the proof. But it is not.</p>
+      <div class="fact"><span class="label">Fact · 𝒞<sub>n</sub> is not completely copositive (paper, after Lemma 4)</span>
+        <p>The Choi matrices of L ∘ T and M ∘ T are 5I − 3|u⟩⟨u|, with eigenvalues 5 and 5 − 24 = −19, and 18I + 37SWAP, with eigenvalues 55 and −19. The Choi matrix of 𝒞<sub>n</sub> ∘ T is a tensor product of n copies of each, so it has the negative eigenvalue (−19) · 55 · (5 · 55)<sup>n−1</sup>.</p>
+      </div>
+      <p>So the easy route is closed. The paper's way out is to ask for Ω<sub>v,w</sub> ⪰ 0 not for all pairs v, w but only for pairs with |v⟩ + |w⟩ = |u<sub>n</sub>⟩, which turns out to be all the later proof uses. The tool is one explicit matrix.</p>
+      <div class="fact"><span class="label">Fact · Lemma 3 (the matrix Q)</span>
+        <p>There is a linear map 𝒮 on 64 × 64 matrices whose Choi matrix Q = J<sub>𝒮</sub> is Hermitian and satisfies</p>
+        <div class="math" data-tex="\begin{aligned}&amp;\text{(2a)}\quad J+Q\succeq0,\\&amp;\text{(2b)}\quad J-Q\succeq0,\\&amp;\text{(2c)}\quad Q^{\Gamma_{\rm in}}\succeq0,\\&amp;\text{(2d)}\quad (J-Q)\big(|u\rangle\otimes I\big)=0,\end{aligned}"></div>
+        <p>where J = J<sub>𝒞</sub> is a matrix on four eight-level systems (Alice's input, Bob's input, Alice's output, Bob's output), Γ<sub>in</sub> is the partial transpose on the two input systems, and I is the identity on the two output systems.</p>
+      </div>
+      <p>Each condition has a meaning. Conditions (2a) and (2b) say that Q lies between −J and J, so 𝒞 + 𝒮 and 𝒞 − 𝒮 are completely positive. Condition (2c) says 𝒮 is completely copositive, the property 𝒞 lacks. Condition (2d) says that 𝒮 and 𝒞 do exactly the same thing on every matrix of the form |z⟩⟨u|. So 𝒮 is a completely copositive stand-in for 𝒞 that agrees with it wherever |u⟩ is involved and never strays further from it than 𝒞 itself.</p>
+      <p>Appendix A gives Q explicitly. For each of the 24 permutations π of the four systems, let U<sub>π</sub> be the operator that permutes tensor factors, with entries (U<sub>π</sub>)<sub>r,c</sub> = Π<sub>i</sub> δ<sub>r<sub>i</sub>, c<sub>π(i)</sub></sub>, and let B<sub>π</sub> be its partial transpose on the second system. Then</p>
+      <div class="math" data-tex="Q=\frac{1}{40}\sum_{\pi}m_{\pi}\,B_{\pi},"></div>
+      <p>with integer coefficients m<sub>π</sub>, listed in lexicographic order of (π(1), π(2), π(3), π(4)) as 88, 77, 16, 24, 24, 16, 380, 40, −288, 128, −525, 760, −288, −525, 884, −876, 612, −756, 128, 760, −876, 2060, −756, −172. The paper says they were found by computer search and that the proof depends only on the four conditions, not on how the coefficients were found.</p>
+      <details class="pf"><summary><span class="tagd">how</span><span class="q">How can conditions on a 4096 × 4096 matrix be checked exactly?</span></summary><div class="pfbody">
+        <p>The paper's Appendix A. Both J and Q commute with Ū ⊗ U ⊗ Ū ⊗ Ū for every unitary U on ℂ<sup>8</sup>. Taking U diagonal with phases e<sup>iθ<sub>1</sub></sup>, …, e<sup>iθ<sub>8</sub></sup> multiplies the basis vector |i, j, k, l⟩ by e<sup>i(θ<sub>j</sub> − θ<sub>i</sub> − θ<sub>k</sub> − θ<sub>l</sub>)</sup>, so an entry of J ± Q can be nonzero only if its row and column carry the same phase for all θ. That makes J ± Q block diagonal, with the blocks of Table 1:</p>
+        <div class="tbl"><table>
+          <thead><tr><th>Index j</th><th>Indices i, k, l</th><th>Size</th><th>Blocks</th></tr></thead>
+          <tbody>
+            <tr><td>not among i, k, l</td><td>all equal</td><td class="n">1</td><td class="n">56</td></tr>
+            <tr><td>not among i, k, l</td><td>two equal</td><td class="n">3</td><td class="n">336</td></tr>
+            <tr><td>not among i, k, l</td><td>all different</td><td class="n">6</td><td class="n">280</td></tr>
+            <tr><td>among i, k, l</td><td>other two equal</td><td class="n">22</td><td class="n">8</td></tr>
+            <tr><td>among i, k, l</td><td>other two different</td><td class="n">42</td><td class="n">28</td></tr>
+          </tbody>
+        </table></div>
+        <p>The sizes add up to 56 + 3 · 336 + 6 · 280 + 22 · 8 + 42 · 28 = 4096. Permutation matrices map blocks to blocks of the same kind, so only five blocks need checking, the largest of size 42. The matrix Q<sup>Γ<sub>in</sub></sup> has the same blocks with i and j exchanged. In each block, Gaussian elimination over the integers shows all pivots are nonnegative, so the block is positive semidefinite, and (2d) is checked entry by entry.</p>
+      </div></details>
+      <div class="fact"><span class="label">Fact · our numerical check of Lemma 3</span>
+        <p>We built J and Q as 4096 × 4096 matrices from Eq. (1), Fact 1(d) and the 24 printed coefficients, and diagonalized them in double precision. The smallest eigenvalue of J + Q is 12.49, of J − Q is −1.4 × 10<sup>−12</sup> (zero up to rounding, as it must be, since (2d) gives J − Q a kernel), and of Q<sup>Γ<sub>in</sub></sup> is 0.075; the largest entry of (J − Q)(|u⟩ ⊗ I) is 3 × 10<sup>−14</sup>. All four conditions hold to machine precision. This is our floating-point check, not the paper's exact one, and it confirms the conditions for the printed coefficients under the conventions stated above.</p>
+      </div>
+      <p class="short"><b>In short:</b> complete copositivity of 𝒞<sub>n</sub> would make the proof easy but would also make ρ PPT, so it fails; Lemma 3 instead supplies a copositive map 𝒮 that agrees with 𝒞 on everything touching |u⟩ and is sandwiched by it, certified by one explicit matrix Q.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Lemma 4">
+      <span class="num">7 · FROM ONE COPY TO ALL COPIES</span>
+      <h2>How do four conditions on one copy give an inequality for every n?</h2>
+      <p>This is what the paper calls the new ingredient. The conditions (2) concern a single copy of a 64-dimensional system, and the conclusion must hold for 𝒞<sub>n</sub> on 64<sup>n</sup> dimensions.</p>
+      <div class="fact"><span class="label">Fact · Lemma 4, Eq. (3)</span>
+        <p>For every n ≥ 1 and all vectors |v⟩, |w⟩ with |v⟩ + |w⟩ = |u<sub>n</sub>⟩, the block matrix Ω<sub>v,w</sub> is positive semidefinite.</p>
+      </div>
+      <p>The proof sets 𝒮<sub>n</sub> = 𝒮<sup>⊗n</sup> and derives three facts for every n, each from the matching one-copy condition. The first is that 𝒮<sub>n</sub> is completely copositive: by (2c) the Choi matrix Q<sup>Γ<sub>in</sub></sup> of 𝒮 ∘ T is positive semidefinite, and by Fact 1(d) the Choi matrix of 𝒮<sub>n</sub> ∘ T is a tensor power of it, which is positive semidefinite too.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do 𝒮<sub>n</sub> and 𝒞<sub>n</sub> agree on every |z⟩⟨u<sub>n</sub>|? (item ii)</span></summary><div class="pfbody">
+        <p>The paper's argument. For one copy, multiply J − Q = Σ<sub>a,b</sub>|a⟩⟨b| ⊗ (𝒞 − 𝒮)(|a⟩⟨b|) on the right by |u⟩ ⊗ I. Each ⟨b| meets |u⟩ and gives the number ⟨b|u⟩, and Σ<sub>b</sub>⟨b|u⟩|a⟩⟨b| = |a⟩⟨u|, so</p>
+        <div class="math" data-tex="\begin{aligned}&amp;(J-Q)\big(|u\rangle\otimes I\big)\\&amp;\quad=\sum_a|a\rangle\otimes(\mathcal C-\mathcal S)\big(|a\rangle\langle u|\big).\end{aligned}"></div>
+        <p>The left side is zero by (2d), and the |a⟩ are orthonormal, so every term vanishes: 𝒮(|a⟩⟨u|) = 𝒞(|a⟩⟨u|) for each basis vector, hence 𝒮(|z⟩⟨u|) = 𝒞(|z⟩⟨u|) for every |z⟩ by linearity. Since J and Q are Hermitian, Fact 1(c) gives the same for |u⟩⟨z|. For n copies and a product vector |z⟩ = |z<sub>1</sub>⟩ ⊗ ⋯ ⊗ |z<sub>n</sub>⟩, the matrix |z⟩⟨u<sub>n</sub>| is the tensor product of the |z<sub>k</sub>⟩⟨u|, on which the two maps agree factor by factor. Product vectors span the space, so the maps agree for every |z⟩.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The third fact is that 𝒞<sub>n</sub> − 𝒮<sub>n</sub> is completely positive, and its proof is a pleasant piece of algebra. Put J<sub>+</sub> = (J + Q)/2 and J<sub>−</sub> = (J − Q)/2, both positive semidefinite by (2a) and (2b). Then J = J<sub>+</sub> + J<sub>−</sub> and Q = J<sub>+</sub> − J<sub>−</sub>, and expanding the tensor powers over the 2<sup>n</sup> sign strings c = (c<sub>1</sub>, …, c<sub>n</sub>) gives</p>
+      <div class="math" data-tex="\begin{aligned}&amp;J^{\otimes n}-Q^{\otimes n}\\&amp;\ =\sum_c\big(1-(-1)^{m(c)}\big)\,J_{c_1}\otimes\cdots\otimes J_{c_n}\\&amp;\ =2\sum_{c:\ m(c)\ \text{odd}}J_{c_1}\otimes\cdots\otimes J_{c_n},\end{aligned}"></div>
+      <p>where m(c) counts the minus signs. Strings with an even number of minus signs appear with the same sign in both powers and cancel; strings with an odd number survive twice. Each surviving term is a tensor product of positive semidefinite matrices, so the sum is positive semidefinite, and by Fact 1(d) and (b) the map 𝒞<sub>n</sub> − 𝒮<sub>n</sub> is completely positive. Both halves of the sandwich are needed: if J + Q had a negative eigenvalue, a term like J<sub>+</sub> ⊗ J<sub>−</sub> could be indefinite.</p>
+      <p>The animation runs this expansion on 2 × 2 matrices small enough to follow, J with entries 2, 1, 1, 2 and Q with entries 0, 1, 1, 0, listing the surviving strings and diagonalizing J<sup>⊗n</sup> − Q<sup>⊗n</sup> for n = 1, 2, 3. It then replaces Q by the matrix with entries 0, 2, 2, 0, for which J − Q is still positive semidefinite but J + Q is not, and shows the two-copy difference acquiring a negative eigenvalue. These toy matrices are ours.</p>
+      <div class="player" id="pNptSigns">
+        <div class="ptitle"><span class="label">Animation · the sign-string expansion</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Sign strings of length n with their contributions to the tensor powers, and the smallest eigenvalue of the difference"></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--ok)"></i>surviving string (odd minus count)</span><span><i class="sw" style="background:var(--muted)"></i>cancelled</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>With the three facts in hand, the proof of Lemma 4 is a short chain of block-matrix moves.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the three facts assemble into Ω<sub>v,w</sub> ⪰ 0?</span></summary><div class="pfbody">
+        <p>The paper's argument. For any |z⟩, the block matrix with blocks |u<sub>n</sub>⟩⟨u<sub>n</sub>|, |u<sub>n</sub>⟩⟨z|, |z⟩⟨u<sub>n</sub>|, |z⟩⟨z| is positive semidefinite (it is |x⟩⟨x| for the stacked vector x = (u<sub>n</sub>, z)), and so is its blockwise transpose. Apply the completely positive map 𝒮<sub>n</sub> ∘ T (fact i) to the transposed blocks:</p>
+        <div class="math" data-tex="\begin{pmatrix}\mathcal S_n(|u_n\rangle\langle u_n|)&amp;\mathcal S_n(|z\rangle\langle u_n|)\\ \mathcal S_n(|u_n\rangle\langle z|)&amp;\mathcal S_n(|z\rangle\langle z|)\end{pmatrix}\succeq0."></div>
+        <p>By fact (ii) the first three blocks are unchanged when 𝒮<sub>n</sub> is replaced by 𝒞<sub>n</sub>. By fact (iii), adding the positive semidefinite matrix (𝒞<sub>n</sub> − 𝒮<sub>n</sub>)(|z⟩⟨z|) to the last block keeps the matrix positive semidefinite. So the same matrix with 𝒞<sub>n</sub> everywhere is positive semidefinite. Now take |z⟩ = |v⟩ and conjugate by E = (I, −I; 0, I), which subtracts the second block row from the first and the second block column from the first. Congruence preserves positive semidefiniteness, and by linearity of 𝒞<sub>n</sub> with |u<sub>n</sub>⟩ − |v⟩ = |w⟩ the blocks become 𝒞<sub>n</sub>(|w⟩⟨w|), 𝒞<sub>n</sub>(|v⟩⟨w|), 𝒞<sub>n</sub>(|w⟩⟨v|) and 𝒞<sub>n</sub>(|v⟩⟨v|). That is Ω<sub>v,w</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper places this in context. Müller-Hermes, Reeb and Wolf proved that NPT bound entangled states exist if some linear map is "tensor-stable positive" (every tensor power maps positive semidefinite matrices to positive semidefinite matrices) without being completely positive or completely copositive, and left the converse open. The paper does not use their result and states that Theorem 1 does not decide whether such a map exists. Lemma 4 is a weaker, targeted kind of tensor stability: positivity for all n, but only on the pairs v + w = u<sub>n</sub>.</p>
+      <p class="short"><b>In short:</b> copositivity of 𝒮 lifts to n copies by tensor powers, agreement on |u⟩ lifts factor by factor, and the sandwich −J ⪯ Q ⪯ J lifts through the sign-string expansion; together they give Ω<sub>v,w</sub> ⪰ 0 whenever v + w = u<sub>n</sub>, for every n.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Lemma 5">
+      <span class="num">8 · BOUNDING THE COHERENCE</span>
+      <h2>How does Lemma 4 limit the coherence of any output?</h2>
+      <p>Section 1 showed that a high Bell fidelity needs a large coherence between |00⟩ and |11⟩. Lemma 5 bounds that coherence by the populations, for every n and every way Alice and Bob might measure. To state it for arbitrary local operations, the paper replaces "the |00⟩ population" by a general expression.</p>
+      <div class="def"><span class="label">Definition · populations and coherence (paper, before Lemma 5)</span>
+        <div class="math" data-tex="\begin{gathered}D_{ij}=X_i\otimes Y_j,\qquad p_{ij}=\mathrm{Tr}\big(D_{ij}\,\rho^{\otimes n}\big),\\ K=\big\|\sqrt{D_{00}}\,\rho^{\otimes n}\sqrt{D_{11}}\big\|_1,\end{gathered}"></div>
+        <p>for positive semidefinite X<sub>0</sub>, X<sub>1</sub> on Alice's n systems and Y<sub>0</sub>, Y<sub>1</sub> on Bob's. In words: X<sub>i</sub> and Y<sub>j</sub> play the role of Alice and Bob asking "is my qubit i?" and "is my qubit j?"; p<sub>ij</sub> is then the population of |ij⟩ in the output and K the size of the coherence between |00⟩ and |11⟩. In Lemma 6 they will be exactly that.</p>
+      </div>
+      <div class="fact"><span class="label">Fact · Lemma 5, Eq. (4)</span>
+        <div class="math" data-tex="K\ \le\ \big(p_{00}\,p_{01}\,p_{10}\,p_{11}\big)^{1/4}."></div>
+        <p>In words: the coherence linking 00 and 11 is at most the geometric mean of all four populations, so it is small unless the "wrong" populations p<sub>01</sub>, p<sub>10</sub> are also large.</p>
+      </div>
+      <p>Compare this with what positivity alone gives. Any positive semidefinite matrix satisfies K ≤ √(p<sub>00</sub>p<sub>11</sub>), which allows the Bell state's K = ½ with p<sub>01</sub> = p<sub>10</sub> = 0. Lemma 5 instead forces K = 0 whenever p<sub>01</sub> or p<sub>10</sub> vanishes. On Example S with n = 1, take X<sub>0</sub> = |1⟩⟨1|, X<sub>1</sub> = |2⟩⟨2|, Y<sub>0</sub> = |2⟩⟨2|, Y<sub>1</sub> = |1⟩⟨1| in the labels of ρ. Then, in units of 1/1448, p<sub>00</sub> = ⟨12|·|12⟩ = 23, p<sub>11</sub> = 23, p<sub>01</sub> = ⟨11|·|11⟩ = 20, p<sub>10</sub> = 20, and K = |⟨12|ρ|21⟩| = 3. The bound (23 · 20 · 20 · 23)<sup>1/4</sup> = √460 ≈ 21.4 holds with plenty of room, and is below the generic bound √(23 · 23) = 23. These numbers are ours.</p>
+      <p>The proof follows Lemma 3.2 of the cited OpenAI preprint, with Lemma 4 used in place of complete copositivity. Both sides of (4) scale the same way, so ρ<sup>⊗n</sup> can be replaced by R<sub>n</sub> = 𝒞<sub>n</sub>(|u<sub>n</sub>⟩⟨u<sub>n</sub>|). Everything rests on one inequality for positive semidefinite block matrices. Write κ(G) = ‖√D<sub>00</sub> G √D<sub>11</sub>‖<sub>1</sub>, so K = κ(R<sub>n</sub>).</p>
+      <div class="math" data-tex="\begin{gathered}\begin{pmatrix}G_{11}&amp;G_{12}\\G_{21}&amp;G_{22}\end{pmatrix}\succeq0\quad\Longrightarrow\\ \kappa(G_{12})\le\sqrt{\mathrm{Tr}(D_{00}G_{11})\,\mathrm{Tr}(D_{11}G_{22})}.\end{gathered}"></div>
+      <p class="eqn">Eq. 9</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does an off-diagonal block obey a Cauchy–Schwarz bound? (Appendix B, Part 1)</span></summary><div class="pfbody">
+        <p>The paper's argument. Multiply the first block row and column by √D<sub>00</sub> and the second by √D<sub>11</sub>; the result is still positive semidefinite, with blocks G′<sub>11</sub> = √D<sub>00</sub>G<sub>11</sub>√D<sub>00</sub>, G′<sub>12</sub> = √D<sub>00</sub>G<sub>12</sub>√D<sub>11</sub> and G′<sub>22</sub> = √D<sub>11</sub>G<sub>22</sub>√D<sub>11</sub>. In a positive semidefinite block matrix the corner can be written G′<sub>12</sub> = √G′<sub>11</sub> W √G′<sub>22</sub> with W of operator norm at most 1, and the Cauchy–Schwarz inequality for the trace gives ‖G′<sub>12</sub>‖<sub>1</sub> ≤ √(Tr G′<sub>11</sub> · Tr G′<sub>22</sub>). The left side is κ(G<sub>12</sub>), and Tr G′<sub>11</sub> = Tr(D<sub>00</sub>G<sub>11</sub>), Tr G′<sub>22</sub> = Tr(D<sub>11</sub>G<sub>22</sub>).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Steps 1 to 4 of the proof establish the weaker inequality</p>
+      <div class="math" data-tex="K\le\sqrt{p_{00}\,p_{01}}+\sqrt{p_{10}\,p_{11}}+2\sqrt{p_{01}\,p_{10}}."></div>
+      <p class="eqn">Eq. 5</p>
+      <p>Step 1 splits |u<sub>n</sub>⟩ = |v⟩ + |w⟩ in a way adapted to Alice's operators, so that R<sub>n</sub> = R<sub>vv</sub> + R<sub>ww</sub> + R<sub>wv</sub> + R<sub>vw</sub> with R<sub>xy</sub> = 𝒞<sub>n</sub>(|x⟩⟨y|), Eq. (6). The two diagonal parts have populations a<sub>ij</sub> and b<sub>ij</sub> that add up, p<sub>ij</sub> = a<sub>ij</sub> + b<sub>ij</sub> (Eq. 7), and are tilted in opposite directions, a<sub>0j</sub> ≥ a<sub>1j</sub> and b<sub>0j</sub> ≤ b<sub>1j</sub> (Eq. 8). Step 2 applies the triangle inequality to the four parts, and Step 3 bounds each by (9) using a positive semidefinite block matrix with that part in the corner. For R<sub>vv</sub> and R<sub>ww</sub> the matrix with four equal blocks works, giving √(a<sub>00</sub>a<sub>11</sub>) and √(b<sub>00</sub>b<sub>11</sub>). For R<sub>wv</sub>, complete positivity gives the matrix with blocks R<sub>ww</sub>, R<sub>wv</sub>, R<sub>vw</sub>, R<sub>vv</sub> and the bound √(b<sub>00</sub>a<sub>11</sub>).</p>
+      <p>For R<sub>vw</sub> the paper reaches the point where everything is decided. Complete positivity alone puts R<sub>vw</sub> in a corner only with diagonal blocks R<sub>vv</sub>, R<sub>ww</sub> in that order, which gives √(a<sub>00</sub>b<sub>11</sub>) and eventually a term √(p<sub>00</sub>p<sub>11</sub>), too weak. Lemma 4 supplies Ω<sub>v,w</sub>, with R<sub>vw</sub> in the corner and the good diagonal R<sub>ww</sub>, R<sub>vv</sub>, so κ(R<sub>vw</sub>) ≤ √(b<sub>00</sub>a<sub>11</sub>) as well. Step 4 adds the four bounds and uses (7) and (8) in the form a<sub>00</sub> ≤ p<sub>00</sub>, a<sub>11</sub> ≤ a<sub>01</sub> ≤ p<sub>01</sub>, b<sub>00</sub> ≤ b<sub>10</sub> ≤ p<sub>10</sub>, b<sub>11</sub> ≤ p<sub>11</sub>, which gives (5).</p>
+      <details class="pf"><summary><span class="tagd">detail</span><span class="q">How are v and w chosen so that (7) and (8) hold? (Appendix B, Part 2)</span></summary><div class="pfbody">
+        <p>The paper's construction. Write 𝒞<sub>n</sub> = L<sub>n</sub> ⊗ M<sub>n</sub> and pull the measurement back through the maps: E<sub>i</sub> = L<sub>n</sub><sup>†</sup>(X<sub>i</sub>), F<sub>j</sub> = M<sub>n</sub><sup>†</sup>(Y<sub>j</sub>), positive semidefinite because adjoints of completely positive maps are completely positive, with Tr(D<sub>ij</sub>𝒞<sub>n</sub>(|x⟩⟨y|)) = ⟨y|(E<sub>i</sub> ⊗ F<sub>j</sub>)|x⟩ (Eq. 11). Let H = E<sub>0</sub> + E<sub>1</sub>, let N be H<sup>−1/2</sup> on the support of H and the identity on its kernel, and set E′<sub>i</sub> = NE<sub>i</sub>N. Then E′<sub>0</sub> + E′<sub>1</sub> is the projection Π onto the support of H, so E′<sub>0</sub> and E′<sub>1</sub> commute. Let P be the projection onto the eigenvectors of E′<sub>0</sub> − E′<sub>1</sub> with nonnegative eigenvalues; it commutes with both, and P(E′<sub>0</sub> − E′<sub>1</sub>)P ⪰ 0, (I − P)(E′<sub>1</sub> − E′<sub>0</sub>)(I − P) ⪰ 0 (Eq. 12). Set |v⟩ = (NPN<sup>−1</sup> ⊗ I)|u<sub>n</sub>⟩ and |w⟩ = |u<sub>n</sub>⟩ − |v⟩. Then (11) gives a<sub>0j</sub> − a<sub>1j</sub> as ⟨u<sub>n</sub>| applied to a tensor product of positive semidefinite operators, which is (8), and the cross terms Tr(D<sub>ij</sub>R<sub>vw</sub>) vanish because (I − P)E′<sub>i</sub>P = 0, which is (7).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Step 5 removes the constant factors from (5) with a classic trick. Let g = (p<sub>00</sub>p<sub>01</sub>p<sub>10</sub>p<sub>11</sub>)<sup>1/4</sup> and h = √(p<sub>01</sub>p<sub>10</sub>). Rescaling X<sub>0</sub> → λX<sub>0</sub>, X<sub>1</sub> → X<sub>1</sub>/λ leaves K, g and h unchanged but lets the first two terms of (5) be made equal, each then equal to g, so K ≤ 2g + 2h. Applying this to nt copies with operators X<sub>i</sub><sup>⊗t</sup>, Y<sub>j</sub><sup>⊗t</sup> replaces every p<sub>ij</sub> by p<sub>ij</sub><sup>t</sup> and K by K<sup>t</sup>, because trace norms multiply under tensor products:</p>
+      <div class="math" data-tex="\begin{gathered}K^{t}\le 2g^{t}+2h^{t}\quad\text{for every }t,\\ K\le\lim_{t\to\infty}\big(2g^{t}+2h^{t}\big)^{1/t}=\max(g,h).\end{gathered}"></div>
+      <p>If h ≤ g this is K ≤ g. If h &gt; g, the generic bound K ≤ √(p<sub>00</sub>p<sub>11</sub>) = g<sup>2</sup>/h is already below g. Zero populations are handled separately in the paper. The animation computes the bound (2g<sup>t</sup> + 2h<sup>t</sup>)<sup>1/t</sup> for growing t with the Example S numbers g = √460 and h = 20.</p>
+      <div class="player" id="pNptPow">
+        <div class="ptitle"><span class="label">Animation · the tensor-power trick on Example S</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="The bound on the coherence for t equal to 1, 2, 4 and onward, approaching the geometric mean of the populations"></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>bound (2g<sup>t</sup> + 2h<sup>t</sup>)<sup>1/t</sup></span><span><i class="sw" style="background:var(--cool)"></i>g = (p<sub>00</sub>p<sub>01</sub>p<sub>10</sub>p<sub>11</sub>)<sup>1/4</sup></span><span><i class="sw" style="background:var(--ok)"></i>actual K</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> splitting |u<sub>n</sub>⟩ into two tilted parts and bounding four cross terms by a Cauchy–Schwarz inequality gives (5), with Lemma 4 needed for exactly one term; rescaling and tensor powers then sharpen (5) to the clean bound K ≤ (p<sub>00</sub>p<sub>01</sub>p<sub>10</sub>p<sub>11</sub>)<sup>1/4</sup>.</p>
+    </section>
+
+    <!-- 9 -->
+    <section data-sec="9 · The fidelity cap">
+      <span class="num">9 · THE FIDELITY CAP</span>
+      <h2>Where does (1 + √2)/4 come from?</h2>
+      <p>Lemma 6 turns the coherence bound into the fidelity cap of Theorem 1. A separable operation is a sum of product Kraus operators A ⊗ B, each taking the n copies to two qubits, with unnormalized output τ = (A ⊗ B)ρ<sup>⊗n</sup>(A ⊗ B)<sup>†</sup>. The choice X<sub>i</sub> = A<sup>†</sup>|i⟩⟨i|A, Y<sub>j</sub> = B<sup>†</sup>|j⟩⟨j|B makes p<sub>ij</sub> = ⟨ij|τ|ij⟩ the diagonal of τ and, because D<sub>00</sub> and D<sub>11</sub> then have rank one, K = |⟨00|τ|11⟩|.</p>
+      <p>Write s = p<sub>00</sub> + p<sub>11</sub> for the weight on the "right" outcomes and r = p<sub>01</sub> + p<sub>10</sub> for the weight on the "wrong" ones. Since √(p<sub>00</sub>p<sub>11</sub>) ≤ s/2 and √(p<sub>01</sub>p<sub>10</sub>) ≤ r/2 (the arithmetic-geometric mean inequality), Lemma 5 gives</p>
+      <div class="math" data-tex="\big|\langle00|\tau|11\rangle\big|\le\tfrac12\sqrt{s\,r}."></div>
+      <p class="eqn">Eq. 10</p>
+      <p>By the Cauchy–Schwarz inequality, (10) survives summing over all Kraus operators, with s and r taken from the summed diagonal. After normalizing so that s + r = 1, the fidelity formula of Section 1 gives</p>
+      <div class="math" data-tex="\begin{aligned}\langle\Phi|\tau|\Phi\rangle&amp;=\tfrac12\big(s+2\,\mathrm{Re}\,\langle00|\tau|11\rangle\big)\\&amp;\le\tfrac12\Big(s+\sqrt{s(1-s)}\Big).\end{aligned}"></div>
+      <details class="pf"><summary><span class="tagd">why</span><span class="q">Why is the maximum of the right side (1 + √2)/4?</span></summary><div class="pfbody">
+        <p>The paper substitutes s = cos<sup>2</sup>θ. Then √(s(1 − s)) = cos θ sin θ = ½ sin 2θ and s = ½(1 + cos 2θ), so the bound is ¼(1 + cos 2θ + sin 2θ). The largest value of cos x + sin x is √2, at x = π/4, so the bound is at most (1 + √2)/4 ≈ 0.6036, reached at θ = π/8, that is s = cos<sup>2</sup>(π/8) ≈ 0.854. For the other Bell states, a local unitary first maps them to |Φ⟩, and the operation stays separable.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The trade-off is visible in the formula. A state concentrated on |00⟩ and |11⟩ (s near 1) has r near 0, so Lemma 5 kills its coherence and its fidelity drops to ½, no better than the coin flip. Spreading weight onto the wrong outcomes buys coherence but loses population. The best compromise, s ≈ 0.854, gives 0.604. Without Lemma 5, positivity alone would allow fidelity s, approaching 1. The animation sweeps s and computes both curves, and marks Example S: after the local relabeling that maps its best Bell state to |Φ⟩, it has s = 46/86 ≈ 0.535 and fidelity 26/86 ≈ 0.302, below the cap of ½(0.535 + √(0.535 · 0.465)) ≈ 0.517 at that s.</p>
+      <div class="player" id="pNptFid">
+        <div class="ptitle"><span class="label">Animation · the fidelity cap</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Fidelity bounds as a function of the population weight s: positivity alone gives s, Lemma 5 gives a curve peaking at 0.604"></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--muted)"></i>positivity alone: F ≤ s</span><span><i class="sw" style="background:var(--accent)"></i>Lemma 5: F ≤ ½(s + √(s(1 − s)))</span><span><i class="sw" style="background:var(--ok)"></i>Example S</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> with populations and coherence read off the two-qubit output, Lemma 5 gives |⟨00|τ|11⟩| ≤ ½√(s(1 − s)), and maximizing ½(s + √(s(1 − s))) over s gives the cap (1 + √2)/4 for every separable operation on every number of copies.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The results</h2>
+      <p>The paper is purely theoretical. Its chain of statements:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Result</th><th>Statement</th><th>Method</th></tr></thead>
+        <tbody>
+          <tr><td>Lemma 1</td><td>ρ is a state and ρ<sup>Γ</sup>|u⟩ = −|u⟩/1448</td><td>SWAP<sup>Γ</sup> = |u⟩⟨u|</td></tr>
+          <tr><td>Lemma 2</td><td>L, M completely positive; ρ<sup>⊗n</sup> = 𝒞<sub>n</sub>(|u<sub>n</sub>⟩⟨u<sub>n</sub>|)/(37 · 1448)<sup>n</sup></td><td>Choi matrices</td></tr>
+          <tr><td>Lemma 3</td><td>An explicit Q satisfies (2a) to (2d)</td><td>computer search; exact block-wise check</td></tr>
+          <tr><td>Lemma 4</td><td>Ω<sub>v,w</sub> ⪰ 0 for all n whenever v + w = u<sub>n</sub></td><td>tensor powers, sign strings</td></tr>
+          <tr><td>Lemma 5</td><td>K ≤ (p<sub>00</sub>p<sub>01</sub>p<sub>10</sub>p<sub>11</sub>)<sup>1/4</sup></td><td>split of u<sub>n</sub>, Eq. (9), tensor-power trick</td></tr>
+          <tr><td>Lemma 6, Theorem 1</td><td>Fidelity ≤ (1 + √2)/4 for every n; E<sub>D</sub>(ρ) = 0 and ρ is NPT</td><td>Eq. (10)</td></tr>
+          <tr><td>Corollary 2</td><td>E<sub>D</sub> is neither additive nor convex</td><td>superactivation, flag argument</td></tr>
+        </tbody>
+      </table></div>
+      <p>The key numbers, with our checks marked:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Quantity</th><th>Value</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>Local dimension d</td><td class="n">8</td><td>paper</td></tr>
+          <tr><td>Eigenvalues of ρ</td><td class="n">20/1448, 26/1448</td><td>paper</td></tr>
+          <tr><td>Negative eigenvalue of ρ<sup>Γ</sup></td><td class="n">−1/1448</td><td>paper</td></tr>
+          <tr><td>Eigenvalues of J<sub>L∘T</sub>, J<sub>M∘T</sub></td><td class="n">5, −19; 55, −19</td><td>paper</td></tr>
+          <tr><td>Size of Q; largest symmetry block</td><td class="n">4096; 42</td><td>paper</td></tr>
+          <tr><td>Fidelity cap</td><td class="n">(1 + √2)/4 ≈ 0.604</td><td>paper</td></tr>
+          <tr><td>Smallest eigenvalue of J + Q, J − Q, Q<sup>Γ<sub>in</sub></sup></td><td class="n">12.49, ≈ 0, 0.075</td><td>ours (floating point)</td></tr>
+          <tr><td>Residual of (2d)</td><td class="n">3 × 10<sup>−14</sup></td><td>ours (floating point)</td></tr>
+          <tr><td>Example S: eigenvalues of τ<sub>S</sub><sup>Γ</sup>; best Bell fidelity</td><td class="n">17/86, 23/86 (×3); 26/86</td><td>ours</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Shown in the paper.</b> Every step from Lemma 1 to Theorem 1 is written out, and we followed each one. Lemmas 1, 2 and 6 are short computations we checked by hand. Lemma 4 is a complete and elementary argument given the conditions (2). Lemma 5 adapts a proof from another preprint, and the paper reproduces the adapted steps, including the three appendix arguments. The one computational ingredient, Lemma 3, is given as an explicit list of 24 integers with a description of an exact check.</p>
+      <p><b>What we verified independently.</b> We rebuilt J and Q from the printed data and confirmed all four conditions (2) numerically in double precision; the smallest relevant eigenvalues are far from zero except where (2d) forces zero. We also checked Lemma 1, the eigenvalue claims of Section 6 and our Example S numerically. A floating-point check is strong evidence that the printed certificate is right, though it is not the exact integer verification the paper describes.</p>
+      <p><b>Claimed, and not yet established by the community.</b> The paper claims to settle a problem that resisted experts for almost three decades, after three earlier claimed proofs failed. It is a single-author preprint, a few days old and not peer reviewed. It discloses that generative AI and an agent memory tool assisted in finding the Werner state and writing the paper, and says a revised version with verification code will be posted. Its Lemma 5 rests on a 2026 preprint attributed to OpenAI that we did not read, and several of its recent references (the three- to five-copy results) are preprints too. The argument is short and checkable, which is to its credit, but a result of this weight should be regarded as claimed until specialists have scrutinized it.</p>
+      <p><b>Scope.</b> The theorem is about one state in dimension 8, not the full family of Werner states conjectured in 2000 to be undistillable. It does not decide the existence of tensor-stable positive maps, as the paper says explicitly. The fidelity cap 0.604 is the paper's bound, not a claim that it is achieved.</p>
+      <p><b>Why it matters.</b> If correct, the result shows that the partial transpose test does not characterize distillability, that there are states which are detectably entangled yet useless for producing Bell pairs on their own, and that distillable entanglement can be superactivated. For quantum communication and error correction, where entanglement purification is a basic subroutine, it is a sharp statement about the limits of what purification can do. The proof is also a model of a certificate-based argument: a computer finds an object, and a human-readable proof needs only that the object satisfies a few checkable conditions.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>I. Faisal, <a href="https://arxiv.org/abs/2611.34921" target="_blank" rel="noopener">Bound Entanglement with Negative Partial Transpose Exists</a>, arXiv:2611.34921 (2026). The paper itself; lemma and equation numbers in this chapter follow its <a href="https://arxiv.org/html/2611.34921v1" target="_blank" rel="noopener">HTML version</a>.</p>
+        <p>P. Horodecki, Ł. Rudnicki and K. Życzkowski, <a href="https://arxiv.org/abs/2002.03233" target="_blank" rel="noopener">Five open problems in quantum information</a>, PRX Quantum 3, 010101 (2022). The survey that lists NPT bound entanglement as its Problem 4, alongside SIC-POVMs, mutually unbiased bases in dimension six, and absolutely maximally entangled states.</p>
+        <p>A. Peres, <a href="https://arxiv.org/abs/quant-ph/9604005" target="_blank" rel="noopener">Separability criterion for density matrices</a>, Phys. Rev. Lett. 77, 1413 (1996). The partial transpose test of Section 2, in a two-page letter.</p>
+        <p>D. P. DiVincenzo, P. W. Shor, J. A. Smolin, B. M. Terhal and A. V. Thapliyal, <a href="https://arxiv.org/abs/quant-ph/9910026" target="_blank" rel="noopener">Evidence for bound entangled states with negative partial transpose</a>, Phys. Rev. A 61, 062312 (2000). The conjecture and the reduction of the problem to Werner-type states and projections onto 2 ⊗ 2 subspaces, as in Example S.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2611.34921v1. Lemma, fact, theorem, corollary and equation numbers match the paper; section numbers in this chapter are our own, since the paper has no numbered sections. Example S, the dimension threshold d &gt; 23/3, the Choi matrices of the identity and transpose as examples, the toy matrices of the second animation, all numerical checks of Lemma 3, and the Example S values in Lemmas 5 and 6 are ours. The first animation computes partial transposes and eigenvalues exactly as described; the second diagonalizes tensor powers of 2 × 2 matrices; the third evaluates the tensor-power bound; the fourth evaluates the two fidelity bounds.</p>
+  </footer>
+</div>
 
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2611-34921',date:'2026-11-28',title:'Bound Entanglement with Negative Partial Transpose Exists',authors:'Faisal',field:'quant-ph',tags:['entanglement distillation','partial transpose','Choi matrices'],mins:45,
+     dek:'Since 1998 nobody could say whether every state that fails the partial transpose test can be distilled into clean Bell pairs, and this paper claims a state that cannot: the Werner state (23I \u2212 3SWAP)/1448 on two eight-level systems, from which no separable operation on any number of copies reaches Bell fidelity above 0.604. The proof is linear algebra throughout, turning one explicit 4096 \u00d7 4096 certificate matrix into an inequality that holds for every number of copies at once.'},
     {id:'2611-34089',date:'2026-11-27',title:'Concavity of Cardinality-Constrained Interval Stabbing and Interval Cover Problems',authors:'Brank, Hočevar',field:'cs.DS',tags:['linear programming','integrality','Lagrangian relaxation'],mins:35,
      dek:'Drop k pins on a line of weighted intervals to hit as much weight as possible, and each extra pin is worth no more than the last, even though placing pins greedily can fail. The proof writes the problem as a linear program, shows its relaxation always has a whole-number optimum, and then blends solutions in a way only fractions allow.'},
     {id:'2611-33494',date:'2026-11-26',title:'On the Cluster Duration Distribution of the Markovian Hawkes Process',authors:'Daw, Goel',field:'math.PR',tags:['Hawkes processes','parking functions','branching processes'],mins:40,
@@ -10377,6 +10795,144 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       });}
     root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(b.dataset.scen)}));
     load('r');
+  })();
+
+  // ================= 2611.34921: NPT bound entanglement =================
+  const npt={
+    eig(A){const n=A.length,a=A.map(r=>r.slice());for(let sw=0;sw<60;sw++){let off=0;for(let p=0;p<n;p++)for(let q=p+1;q<n;q++)off+=a[p][q]*a[p][q];if(off<1e-22)break;
+      for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){if(Math.abs(a[p][q])<1e-300)continue;const th=(a[q][q]-a[p][p])/(2*a[p][q]),t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),s=t*c;
+        for(let k=0;k<n;k++){const akp=a[k][p],akq=a[k][q];a[k][p]=c*akp-s*akq;a[k][q]=s*akp+c*akq}
+        for(let k=0;k<n;k++){const apk=a[p][k],aqk=a[q][k];a[p][k]=c*apk-s*aqk;a[q][k]=s*apk+c*aqk}}}
+      return a.map((r,i)=>Math.abs(r[i])<1e-9?0:r[i]).sort((x,y)=>x-y)},
+    kron(A,B){const m=A.length,n=B.length,C=[];for(let i=0;i<m*n;i++){C.push(new Array(m*n).fill(0))}
+      for(let i=0;i<m;i++)for(let j=0;j<m;j++)for(let k=0;k<n;k++)for(let l=0;l<n;l++)C[i*n+k][j*n+l]=A[i][j]*B[k][l];return C},
+    add(A,B,s){return A.map((r,i)=>r.map((v,j)=>v+(s===undefined?1:s)*B[i][j]))},
+    pt(M,d){const N=d*d,R=[];for(let r=0;r<N;r++){R.push(new Array(N).fill(0))}
+      for(let i=0;i<d;i++)for(let j=0;j<d;j++)for(let k=0;k<d;k++)for(let l=0;l<d;l++)R[i*d+j][k*d+l]=M[i*d+l][k*d+j];return R},
+    werner(d,a,b){const N=d*d,W=[];for(let r=0;r<N;r++){W.push(new Array(N).fill(0))}
+      for(let i=0;i<d;i++)for(let j=0;j<d;j++){W[i*d+j][i*d+j]+=a;W[i*d+j][j*d+i]+=b}return W},
+    fm(x,k){const v=+x.toFixed(k===undefined?2:k);return(v<0?'−':'')+Math.abs(v)}
+  };
+
+  // partial transpose, block by block
+  (function(){
+    const root=document.getElementById('pNptPt');if(!root)return;const P=Player(root);
+    const MS=npt.werner(2,23,-3),B2=[[1,0,0,1],[0,0,0,0],[0,0,0,0],[1,0,0,1]];
+    const moved=M=>{const h=[];for(let i=0;i<2;i++)for(let j=0;j<2;j++)for(let k=0;k<2;k++)for(let l=0;l<2;l++)if(j!==l&&M[i*2+j][k*2+l]!==0)h.push([i*2+j,k*2+l]);return h};
+    const dest=M=>moved(M).map(([r,c])=>{const i=r>>1,j=r&1,k=c>>1,l=c&1;return[i*2+l,k*2+j]});
+    const PS=npt.pt(MS,2),PB=npt.pt(B2,2),eS=npt.eig(PS),eB=npt.eig(PB),eS0=npt.eig(MS);
+    const dims=[2,3,4,5,6,7,8].map(d=>({d,m:npt.eig(npt.pt(npt.werner(d,23,-3),d))[0]}));
+    const F=[
+      {mat:MS,sc:'× 1/86',eig:eS0,t:'Example S',c:`The slice τ<sub>S</sub>, times 86. Alice's index picks the 2 × 2 block, Bob's index picks the entry inside it. Its eigenvalues are ${eS0.map(v=>npt.fm(v,0)).join(', ')} (over 86), all positive, so it is a state.`},
+      {mat:MS,sc:'× 1/86',hl:moved(MS),t:'Which entries move',c:'The partial transpose transposes each 2 × 2 block in place. Diagonal entries of a block stay put; only entries whose two Bob indices differ move. Here those are the two coherences −3 at (01, 10) and (10, 01).'},
+      {mat:PS,sc:'× 1/86',hl:dest(MS),eig:eS,t:'After the partial transpose',c:`Each −3 has moved to the other corner of its block, now linking |00⟩ and |11⟩. Diagonalizing gives ${eS.map(v=>npt.fm(v,0)).join(', ')} (over 86). The smallest is ${npt.fm(eS[0],0)}/86 &gt; 0, so Example S is PPT.`},
+      {mat:B2,sc:'× 1/2',hl:moved(B2),t:'The Bell state',c:'For comparison, |Φ⟩⟨Φ| times 2. Its coherences 1 sit at (00, 11) and (11, 00), and both have different Bob indices, so both will move.'},
+      {mat:PB,sc:'× 1/2',hl:dest(B2),eig:eB,t:'Its partial transpose',c:`The coherences land at (01, 10) and (10, 01): the result is SWAP, times ½. Its eigenvalues are ${eB.map(v=>npt.fm(v/2,1)).join(', ')}. The negative one, ${npt.fm(eB[0]/2,1)}, belongs to (|01⟩ − |10⟩)/√2. The Bell state is NPT, hence entangled.`},
+      {bars:dims,t:'Same coefficients, larger d',c:`Now 23I − 3SWAP in dimension d, partially transposed and diagonalized for each d (a d² × d² matrix, up to 64 × 64). Smallest eigenvalues: ${dims.map(x=>'d = '+x.d+': '+npt.fm(x.m,1)).join(', ')}. The sign flips at d = 8, where it is −1, and dividing by the trace 1448 gives the paper's −1/1448.`}];
+    F.delay=5600;
+    P.load(F,(fr,el)=>{
+      if(fr.bars){const X=i=>40+i*42,Y0=150,S=5.2;el('line',{x1:24,y1:Y0,x2:330,y2:Y0,stroke:'var(--line)','stroke-width':1.2});
+        fr.bars.forEach((b,i)=>{const h=Math.abs(b.m)*S,neg=b.m<0;el('rect',{x:X(i)-13,y:neg?Y0:Y0-h,width:26,height:Math.max(h,2),rx:3,fill:neg?'var(--bad)':'var(--cool)'});
+          el('text',{x:X(i),y:neg?Y0+h+13:Y0-h-5,class:'lab',fill:neg?'var(--bad)':'var(--fg)'}).textContent=npt.fm(b.m,1);
+          el('text',{x:X(i),y:Y0+(neg?32:16),class:'lab'}).textContent='d = '+b.d;});
+        el('text',{x:170,y:24,class:'msg',fill:'var(--fg)'}).textContent='smallest eigenvalue of (23I − 3SWAP)ᵀᴮ';
+        el('text',{x:170,y:228,class:'lab'}).textContent='formula: 23 − 3d, negative once d > 23/3';return;}
+      const C=34,X0=46,Y0=46,lb=['00','01','10','11'],hs=new Set((fr.hl||[]).map(([r,c])=>r+','+c));
+      lb.forEach((s,i)=>{el('text',{x:X0+i*C+C/2,y:Y0-8,class:'lab'}).textContent=s;el('text',{x:X0-14,y:Y0+i*C+C/2+3,class:'lab'}).textContent=s;});
+      for(let r=0;r<4;r++)for(let c=0;c<4;c++){const v=fr.mat[r][c],h=hs.has(r+','+c);
+        el('rect',{x:X0+c*C+1,y:Y0+r*C+1,width:C-2,height:C-2,rx:4,fill:h?'var(--accent)':v!==0?'var(--raise)':'var(--bg)',stroke:'var(--line)'});
+        el('text',{x:X0+c*C+C/2,y:Y0+r*C+C/2+4,class:'msg',fill:h?'var(--accent-ink)':v!==0?'var(--fg)':'var(--muted)'}).textContent=npt.fm(v,0);}
+      el('line',{x1:X0+2*C,y1:Y0-2,x2:X0+2*C,y2:Y0+4*C+2,stroke:'var(--deep)','stroke-width':1.6});
+      el('line',{x1:X0-2,y1:Y0+2*C,x2:X0+4*C+2,y2:Y0+2*C,stroke:'var(--deep)','stroke-width':1.6});
+      el('text',{x:X0+2*C,y:Y0+4*C+20,class:'lab'}).textContent=fr.sc;
+      if(fr.eig){const BX=230,BY=120,S=fr.sc==='× 1/2'?30:2.6;el('text',{x:270,y:40,class:'lab'}).textContent='eigenvalues';
+        el('line',{x1:BX-10,y1:BY,x2:332,y2:BY,stroke:'var(--line)'});
+        fr.eig.forEach((v,i)=>{const h=Math.abs(v)*S,x=BX+i*26;el('rect',{x,y:v<0?BY:BY-h,width:18,height:Math.max(h,1.5),rx:2,fill:v<0?'var(--bad)':'var(--cool)'});
+          el('text',{x:x+9,y:v<0?BY+h+12:BY-h-4,class:'lab',fill:v<0?'var(--bad)':'var(--fg)'}).textContent=npt.fm(v,0);});}
+    });
+  })();
+
+  // sign-string expansion
+  (function(){
+    const root=document.getElementById('pNptSigns');if(!root)return;const P=Player(root);
+    const J=[[2,1],[1,2]],Q=[[0,1],[1,0]],Q2=[[0,2],[2,0]];
+    const pow=(A,n)=>{let R=A;for(let i=1;i<n;i++)R=npt.kron(R,A);return R};
+    function info(Qm,n){const Jp=npt.add(J,Qm).map(r=>r.map(v=>v/2)),Jm=npt.add(J,Qm,-1).map(r=>r.map(v=>v/2));
+      const strs=[];for(let b=0;b<(1<<n);b++){const c=[];for(let i=n-1;i>=0;i--)c.push((b>>i)&1?'−':'+');const m=c.filter(x=>x==='−').length;
+        let T=null;c.forEach(x=>{const A=x==='+'?Jp:Jm;T=T?npt.kron(T,A):A});strs.push({c,m,keep:m%2===1,me:npt.eig(T)[0]})}
+      const D=npt.add(pow(J,n),pow(Qm,n),-1);return{strs,min:npt.eig(D)[0],ep:npt.eig(Jp),em:npt.eig(Jm)}}
+    const I1=info(Q,1),I2=info(Q,2),I3=info(Q,3),K1=info(Q2,1),K2=info(Q2,2);
+    const F=[
+      {setup:true,inf:I1,qn:'Q',t:'The toy pair',c:`J has entries 2, 1, 1, 2 and Q has entries 0, 1, 1, 0. Then J₊ = (J + Q)/2 has eigenvalues ${I1.ep.map(v=>npt.fm(v)).join(', ')} and J₋ = (J − Q)/2 has ${I1.em.map(v=>npt.fm(v)).join(', ')}: both positive semidefinite, the analogue of (2a) and (2b).`},
+      {inf:I1,n:1,qn:'Q',t:'One copy',c:`Two strings. "+" appears with sign + in both J and Q and cancels; "−" appears with + in J and − in Q, so it survives twice. J − Q = 2J₋, smallest eigenvalue ${npt.fm(I1.min)}.`},
+      {inf:I2,n:2,qn:'Q',t:'Two copies',c:`Four strings. "++" and "−−" have an even number of minus signs and cancel. "+−" and "−+" survive: J⊗J − Q⊗Q = 2(J₊⊗J₋ + J₋⊗J₊). Diagonalizing the 4 × 4 difference gives smallest eigenvalue ${npt.fm(I2.min)} ≥ 0.`},
+      {inf:I3,n:3,qn:'Q',t:'Three copies',c:`Eight strings, four with an odd minus count. Each surviving term is a tensor product of positive semidefinite matrices (smallest eigenvalue ≥ 0 in the right column). The 8 × 8 difference has smallest eigenvalue ${npt.fm(I3.min)}. The argument works for every n.`},
+      {inf:K1,n:1,qn:'Q′',bad:true,t:'Break (2a): one copy',c:`Now Q′ has entries 0, 2, 2, 0. J₋ = (J − Q′)/2 has eigenvalues ${K1.em.map(v=>npt.fm(v)).join(', ')}, fine, but J₊ = (J + Q′)/2 has ${K1.ep.map(v=>npt.fm(v)).join(', ')}. For one copy nothing looks wrong: J − Q′ has smallest eigenvalue ${npt.fm(K1.min)}.`},
+      {inf:K2,n:2,qn:'Q′',bad:true,t:'Break (2a): two copies',c:`The surviving terms J₊⊗J₋ and J₋⊗J₊ now contain the indefinite J₊, and J⊗J − Q′⊗Q′ has smallest eigenvalue ${npt.fm(K2.min)} &lt; 0. A one-copy inequality failed to lift to two copies. Condition (2a) is what prevents this for the paper's Q.`}];
+    F.delay=5600;
+    P.load(F,(fr,el)=>{
+      if(fr.setup){const box=(x,lab,M)=>{el('text',{x:x+30,y:60,class:'lab'}).textContent=lab;M.forEach((r,i)=>r.forEach((v,j)=>{el('rect',{x:x+j*30,y:70+i*30,width:28,height:28,rx:4,fill:'var(--raise)'});el('text',{x:x+j*30+14,y:70+i*30+18,class:'msg',fill:'var(--fg)'}).textContent=npt.fm(v,1)}))};
+        box(20,'J',J);box(100,'Q',Q);box(180,'J₊',npt.add(J,Q).map(r=>r.map(v=>v/2)));box(260,'J₋',npt.add(J,Q,-1).map(r=>r.map(v=>v/2)));
+        el('text',{x:170,y:180,class:'lab'}).textContent='J = J₊ + J₋,   Q = J₊ − J₋';return;}
+      const n=fr.n,S=fr.inf.strs,rowH=Math.min(22,170/S.length),Y0=40;
+      [['string',40],['in Jⁿ',115],['in '+fr.qn+'ⁿ',170],['net',225],['min eig of term',290]].forEach(([h,x])=>el('text',{x,y:Y0-12,class:'lab'}).textContent=h);
+      S.forEach((s,i)=>{const y=Y0+i*rowH+rowH/2+4,col=s.keep?'var(--ok)':'var(--muted)';
+        el('text',{x:40,y,class:'msg',fill:col}).textContent=s.c.join(' ');
+        el('text',{x:115,y,class:'msg',fill:'var(--fg)'}).textContent='+1';
+        el('text',{x:170,y,class:'msg',fill:'var(--fg)'}).textContent=s.m%2?'−1':'+1';
+        el('text',{x:225,y,class:'msg',fill:col}).textContent=s.keep?'2':'0';
+        el('text',{x:290,y,class:'msg',fill:s.keep?(s.me<-1e-9?'var(--bad)':'var(--ok)'):'var(--muted)'}).textContent=s.keep?npt.fm(s.me):'·';});
+      const ok=fr.inf.min>=-1e-9;el('rect',{x:40,y:218,width:260,height:24,rx:6,fill:'var(--raise)'});
+      el('text',{x:170,y:234,class:'msg',fill:ok?'var(--ok)':'var(--bad)'}).textContent=`min eig of J${n>1?'^⊗'+n:''} − ${fr.qn}${n>1?'^⊗'+n:''} = ${npt.fm(fr.inf.min)}`;
+    });
+  })();
+
+  // tensor-power trick on Example S
+  (function(){
+    const root=document.getElementById('pNptPow');if(!root)return;const P=Player(root);
+    const p=[23,20,20,23],g=Math.pow(p[0]*p[1]*p[2]*p[3],0.25),h=Math.sqrt(p[1]*p[2]),K=3;
+    const B=t=>Math.pow(2*Math.pow(g,t)+2*Math.pow(h,t),1/t),ts=[1,2,4,8,16,32,64];
+    const F=[{k:0,t:'The numbers',c:`From Section 8, in units of 1/1448: p₀₀ = p₁₁ = 23 and p₀₁ = p₁₀ = 20, so g = (23·20·20·23)^¼ = √460 ≈ ${g.toFixed(2)} and h = √(20·20) = ${h}. The actual coherence is K = ${K}. Here the first two terms of (5) are already equal, so (5) reads K ≤ 2g + 2h.`}];
+    ts.forEach((t,i)=>F.push({k:i+1,t:`t = ${t}`,c:t===1?`Bound for t = 1: 2g + 2h = ${B(1).toFixed(2)}. True, but loose by a factor of almost four over g.`:`Apply (5) to ${t} times as many copies with X<sub>i</sub><sup>⊗${t}</sup>, Y<sub>j</sub><sup>⊗${t}</sup>: K<sup>${t}</sup> ≤ 2g<sup>${t}</sup> + 2h<sup>${t}</sup>, so K ≤ ${B(t).toFixed(3)}. ${t>=16?'The factor 4<sup>1/t</sup> is now '+Math.pow(4,1/t).toFixed(3)+' and h<sup>t</sup> is negligible next to g<sup>t</sup>.':'The constant 4 is being taken to the power 1/'+t+'.'}`}));
+    F.push({k:ts.length,end:true,t:'The limit',c:`As t grows the bound falls to max(g, h) = g ≈ ${g.toFixed(2)}, which is Eq. (4). The actual K = 3 is far below, as it must be: the bound has to hold for every choice of X and Y, and this one is not a clever choice.`});
+    F.delay=4200;
+    P.load(F,(fr,el)=>{const X=t=>40+Math.log2(t)*45,YM=90,Y=v=>200-v/YM*170;
+      el('line',{x1:34,y1:200,x2:330,y2:200,stroke:'var(--line)'});el('line',{x1:34,y1:24,x2:34,y2:200,stroke:'var(--line)'});
+      ts.forEach(t=>el('text',{x:X(t),y:214,class:'lab'}).textContent=t);el('text',{x:182,y:236,class:'lab'}).textContent='t (number of copies multiplied)';
+      [0,30,60,90].forEach(v=>el('text',{x:28,y:Y(v)+3,class:'lab',style:'text-anchor:end'}).textContent=v);
+      el('line',{x1:34,y1:Y(g),x2:330,y2:Y(g),stroke:'var(--cool)','stroke-width':1.4,'stroke-dasharray':'5 4'});
+      el('text',{x:328,y:Y(g)-5,class:'lab',style:'text-anchor:end',fill:'var(--cool)'}).textContent='g ≈ '+g.toFixed(2);
+      el('line',{x1:34,y1:Y(K),x2:330,y2:Y(K),stroke:'var(--ok)','stroke-width':1.4});
+      el('text',{x:328,y:Y(K)-5,class:'lab',style:'text-anchor:end',fill:'var(--ok)'}).textContent='K = 3';
+      const shown=ts.slice(0,fr.k);if(shown.length){el('path',{d:shown.map((t,i)=>(i?'L':'M')+X(t)+' '+Y(B(t))).join(' '),stroke:'var(--accent)','stroke-width':2,fill:'none'});
+        shown.forEach(t=>el('circle',{cx:X(t),cy:Y(B(t)),r:4,fill:'var(--accent)'}));const t=shown[shown.length-1];
+        el('text',{x:Math.min(X(t)+8,300),y:Y(B(t))-8,class:'msg',fill:'var(--accent)',style:'text-anchor:start'}).textContent=B(t).toFixed(2);}
+    });
+  })();
+
+  // fidelity cap
+  (function(){
+    const root=document.getElementById('pNptFid');if(!root)return;const P=Player(root);
+    const cap=s=>0.5*(s+Math.sqrt(Math.max(0,s*(1-s)))),sS=46/86,fS=26/86,sOpt=Math.pow(Math.cos(Math.PI/8),2);
+    const pts=[1,0.95,sOpt,0.7,0.5];
+    const F=pts.map(s=>({s,t:s===sOpt?'The peak':'s = '+s.toFixed(2),c:s===1?`All weight on |00⟩ and |11⟩: r = 0, so Lemma 5 forces the coherence to 0 and the fidelity cap is ½(1 + 0) = 0.5. Positivity alone would allow a perfect Bell pair here.`:
+      s===sOpt?`At s = cos²(π/8) ≈ ${s.toFixed(3)}, the cap reaches its maximum ${cap(s).toFixed(4)} = (1 + √2)/4. No separable operation on any number of copies of ρ does better.`:
+      `With s = ${s.toFixed(2)}, the coherence may be at most ½√(s(1 − s)) = ${(0.5*Math.sqrt(s*(1-s))).toFixed(3)}, so the fidelity is at most ${cap(s).toFixed(3)}, against ${s.toFixed(2)} from positivity alone.${s<0.6?' Moving weight to the wrong outcomes buys coherence but costs population. Below s = ½ the plain bound F ≤ s is the stronger one, so the true cap there is the smaller of the two curves.':''}`}));
+    F.push({s:sS,ex:true,t:'Example S',c:`After a local relabeling that sends its best Bell state to |Φ⟩, Example S has s = 46/86 ≈ ${sS.toFixed(3)} and coherence 3/86, so its fidelity is ½(46 + 6)/86 = 26/86 ≈ ${fS.toFixed(3)}. The cap at this s is ${cap(sS).toFixed(3)}.`});
+    F.delay=5000;
+    P.load(F,(fr,el)=>{const X=s=>40+s*280,Y=f=>200-f*170;
+      el('line',{x1:40,y1:200,x2:325,y2:200,stroke:'var(--line)'});el('line',{x1:40,y1:24,x2:40,y2:200,stroke:'var(--line)'});
+      [0,0.25,0.5,0.75,1].forEach(v=>{el('text',{x:X(v),y:214,class:'lab'}).textContent=v;el('text',{x:34,y:Y(v)+3,class:'lab',style:'text-anchor:end'}).textContent=v;});
+      el('text',{x:182,y:236,class:'lab'}).textContent='s = p₀₀ + p₁₁';
+      el('line',{x1:X(0),y1:Y(0),x2:X(1),y2:Y(1),stroke:'var(--muted)','stroke-width':1.4,'stroke-dasharray':'4 4'});
+      let d='';for(let i=0;i<=100;i++){const s=i/100;d+=(i?'L':'M')+X(s).toFixed(1)+' '+Y(cap(s)).toFixed(1)}el('path',{d,stroke:'var(--accent)','stroke-width':2,fill:'none'});
+      el('line',{x1:40,y1:Y(cap(sOpt)),x2:325,y2:Y(cap(sOpt)),stroke:'var(--accent)','stroke-width':0.8,'stroke-dasharray':'2 4'});
+      el('text',{x:44,y:Y(cap(sOpt))-5,class:'lab',style:'text-anchor:start',fill:'var(--accent)'}).textContent='0.604';
+      el('line',{x1:X(fr.s),y1:200,x2:X(fr.s),y2:Y(Math.max(fr.s,cap(fr.s))),stroke:'var(--line)'});
+      el('circle',{cx:X(fr.s),cy:Y(fr.s),r:4,fill:'var(--muted)'});el('circle',{cx:X(fr.s),cy:Y(cap(fr.s)),r:5,fill:'var(--accent)'});
+      if(fr.ex)el('circle',{cx:X(sS),cy:Y(fS),r:5.5,fill:'var(--ok)'});
+      el('text',{x:320,y:40,class:'msg',fill:'var(--fg)',style:'text-anchor:end'}).textContent='cap '+cap(fr.s).toFixed(3)+(fr.ex?' · actual '+fS.toFixed(3):'');
+    });
   })();
 
   route();
