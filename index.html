@@ -8280,10 +8280,478 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2611-33685" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Sun, Nov 29</span></div>
+  <div class="paperhead">
+    <h1>The Maximum Number of Triangles in a Graph without Pentagons</h1>
+    <p class="meta">Qing Cui, Ervin Győri, Chenke Zhang and Xiutao Zhu · submitted Nov 25, announced Nov 26, 2026 · math.CO · <a href="https://arxiv.org/abs/2611.33685" target="_blank" rel="noopener">arXiv 2611.33685</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">A graph on n vertices with no cycle of length five contains at most about 0.19245·n<sup>3/2</sup> triangles, and this paper proves it, matching a construction that Bollobás and Győri published in 2008 and settling a problem that several later papers had narrowed without closing. The exact constant is 1/(3√3). The proof turns every triangle into two arrows, so that a question about triangles becomes a question about a weighted directed graph with no short odd cycles. A sparse version of the regularity method smooths that weighted graph, a short walk argument shows it is essentially bipartite, and a page of carefully weighted Cauchy–Schwarz inequalities shows that a bipartite graph of this kind can carry at most 2/(3√3) of weight. Each triangle carried two arrows, so the triangle count is at most half of that. Along the way the chapter builds the extremal graph from the seven-point Fano plane and checks every step of the argument on it.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what the generalized Turán number ex(n, K<sub>3</sub>, C<sub>5</sub>) is, and the history of its bounds leading to Theorem 1.2;</li>
+        <li>the Bollobás–Győri construction, why it has exactly as many triangles as a 4-cycle-free bipartite graph has edges, and why it contains no pentagon;</li>
+        <li>why a pentagon-free graph puts each vertex in at most d(x) triangles, and why its triangles clump into books and copies of K<sub>4</sub> (Proposition 2.6);</li>
+        <li>the reduction of Lemma 2.7 to a graph with degrees of order √n and only books, and how deleting spines and orienting pages turns triangles into arcs (Lemma 2.8);</li>
+        <li>what the 2-walk capacity measures and why it is at most 1, up to small error terms, in a pentagon-free graph;</li>
+        <li>the energy-increment idea behind the smoothing of Section 3 and what Proposition 3.1 delivers;</li>
+        <li>why a weighted graph with no closed walk of length five is essentially bipartite (Section 5 of the paper);</li>
+        <li>the bipartite estimate, Proposition 4.1, whose easy case already finds the extremal proportions 2 : 1.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>n, V</dt><dd>the number of vertices and the vertex set</dd>
+        <dt>N(x), d(x)</dt><dd>the neighbourhood and degree of a vertex x; δ and Δ denote minimum and maximum degree</dd>
+        <dt>K<sub>3</sub>, C<sub>ℓ</sub>, K<sub>4</sub></dt><dd>a triangle, a cycle of length ℓ (C<sub>5</sub> is a pentagon), the complete graph on four vertices</dd>
+        <dt>ex(n, T, H)</dt><dd>the largest number of copies of T in an n-vertex graph containing no H; ex(n, H) is the largest number of edges</dd>
+        <dt>t(G), τ(G)</dt><dd>the number of triangles in G (the paper uses both letters)</dd>
+        <dt>o(1)</dt><dd>a quantity that tends to 0 as n → ∞</dd>
+        <dt>book, spine, pages</dt><dd>triangles abz<sub>1</sub>, …, abz<sub>s</sub> sharing the edge ab (the spine); z<sub>1</sub>, …, z<sub>s</sub> are the page vertices</dd>
+        <dt>D, x → y</dt><dd>the oriented graph built in Section 5 of this chapter, and an arc of it</dd>
+        <dt>f, g, k, h</dt><dd>nonnegative (for h, real) functions on ordered pairs of vertices, thought of as weighted directed graphs</dd>
+        <dt>K(x, y)</dt><dd>the symmetrized weight k(x, y) + k(y, x); F and G are the same for f and g</dd>
+        <dt>𝒞<sub>k</sub>(x, y)</dt><dd>the 2-walk capacity of the pair (x, y)</dd>
+        <dt>R(x, y)</dt><dd>the error term in Lemma 2.8, nonzero only on spines and on the diagonal</dd>
+        <dt>‖h‖<sub>2</sub>, ‖h‖<sub>□</sub></dt><dd>the 2-norm and the cut norm of a function on pairs</dd>
+        <dt>t</dt><dd>from Section 6 on, the total weight n<sup>−2</sup>Σk(x, y), as in the paper</dd>
+        <dt>X, Y, p, q</dt><dd>the two sides of a bipartite support, and their fractions p = |X|/n ≥ q = |Y|/n</dd>
+        <dt>u<sup>+</sup>(x), u<sup>−</sup>(x)</dt><dd>the average outgoing and incoming weight at x, n<sup>−1</sup>Σ<sub>y</sub>k(x, y) and n<sup>−1</sup>Σ<sub>y</sub>k(y, x)</dd>
+        <dt>d</dt><dd>in Section 8 only, the number 2 − 3p, not a degree</dd>
+        <dt>η, ε, T</dt><dd>the assumed excess over the target constant, a small accuracy parameter, and a truncation level</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example F: the doubled Fano plane.</b> Seven points 0, …, 6 and seven lines {0, 1, 3}, {1, 2, 4}, {2, 3, 5}, {3, 4, 6}, {4, 5, 0}, {5, 6, 1}, {6, 0, 2}. Its graph has a vertex a<sub>i</sub> for each point, a copy a′<sub>i</sub> of it, and a vertex b<sub>j</sub> for each line: 21 vertices, 49 edges and 21 triangles, and no pentagon. It is the smallest case of the extremal construction.</li>
+        <li><b>Example B: one book.</b> The paper's Figure 1: a spine ab with three pages z<sub>1</sub>, z<sub>2</sub>, z<sub>3</sub>, so five vertices and three triangles. Small enough to compute everything by hand.</li>
+        <li><b>Example C: the 7-cycle.</b> It has no closed walk of length five, and it shows the bipartite-core argument of Section 7 leaving a vertex behind.</li>
+      </ul>
+      <p class="note">The paper has no worked examples. The three examples above, the use of the Fano plane, and every number computed for them are ours, checked by exhaustive computer search.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The problem">
+      <span class="num">1 · TRIANGLES AGAINST PENTAGONS</span>
+      <h2>How many triangles fit in a graph with no pentagon?</h2>
+      <p>Extremal graph theory asks how much of one structure a graph can contain while avoiding another. The founding example is Turán's theorem of 1941, which finds the most edges an n-vertex graph can have without containing a complete graph K<sub>r</sub>. Counting edges is the simplest choice, and a natural generalization counts copies of some other small graph instead.</p>
+      <div class="def"><span class="label">Definition · generalized Turán number (Section 1)</span>
+        <div class="math" data-tex="\operatorname{ex}(n,T,H)=\max\{\,\#\text{copies of }T\text{ in }G\ :\ G\text{ has }n\text{ vertices and contains no }H\,\}."></div>
+        <p>In words: among all graphs on n vertices that do not contain H as a subgraph, take the one with the most copies of T, and report how many it has. With T a single edge this is the ordinary Turán number ex(n, H). The paper credits Alon and Shikhelman (2016) with starting the systematic study of this function.</p>
+      </div>
+      <p>The pair that concerns this paper is triangles and pentagons. In 1984 Erdős conjectured that a triangle-free graph on n vertices has at most (n/5)<sup>5</sup> pentagons, which was proved in 2013. Bollobás and Győri then asked the converse question: how many triangles can a pentagon-free graph have? That number is ex(n, K<sub>3</sub>, C<sub>5</sub>). Note that the forbidden pentagon is any 5-cycle as a subgraph, not only an induced one, so a graph with a pentagon plus some chords still counts as containing it.</p>
+      <p>Both the lower and the upper bounds turned out to be of order n<sup>3/2</sup>, and the work went into the constant in front. The table collects the bounds as the paper and one earlier note report them.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Bound on ex(n, K<sub>3</sub>, C<sub>5</sub>)/n<sup>3/2</sup></th><th>Constant</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>lower, by construction</td><td class="n">1/(3√3) ≈ 0.1925</td><td>Bollobás, Győri (2008)</td></tr>
+          <tr><td>upper</td><td class="n">5/4 = 1.25</td><td>Bollobás, Győri (2008)</td></tr>
+          <tr><td>upper</td><td class="n">√3/2 ≈ 0.866</td><td>Alon, Shikhelman (2016)</td></tr>
+          <tr><td>upper</td><td class="n">1/(2√2) ≈ 0.354</td><td>Ergemlidze, Győri, Methuku, Salia (2019)</td></tr>
+          <tr><td>upper (Theorem 1.1)</td><td class="n">1/(2√6) ≈ 0.204</td><td>Lv, He, Lu (2024)</td></tr>
+          <tr><td>upper, this paper</td><td class="n">1/(3√3) ≈ 0.1925</td><td>Cui, Győri, Zhang, Zhu</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">The first four rows are as stated in the 2017 arXiv note of Ergemlidze, Győri, Methuku and Salia (see Further reading); the Lv–He–Lu bound and the new result are from the paper. All upper bounds hold up to a factor 1 + o(1).</p>
+      <div class="fact"><span class="label">Theorem 1.2 · the main result</span>
+        <div class="math" data-tex="\operatorname{ex}(n,K_3,C_5)=\Bigl(\frac{1}{3\sqrt3}+o(1)\Bigr)\,n^{3/2}."></div>
+        <p>In words: the most triangles an n-vertex pentagon-free graph can have is 1/(3√3) ≈ 0.19245 times n<sup>3/2</sup>, up to an error that is small compared with n<sup>3/2</sup> when n is large. The paper says that it settles the problem "after 19 years".</p>
+      </div>
+      <p>The scale n<sup>3/2</sup> = n·√n means that in the best graphs a typical vertex lies in a number of triangles of order √n. Section 3 shows that a vertex of a pentagon-free graph lies in at most as many triangles as its degree, so such vertices have degree at least of order √n; the Bollobás–Győri graph of the next section, for instance, has degrees of order √n and about n<sup>3/2</sup> edges, a vanishing fraction of the roughly n<sup>2</sup>/2 possible. A remark of ours: the classical regularity lemma says nothing useful about graphs this sparse, which is why the proof needs the sparse version of Section 6.</p>
+      <p>The lower bound in Theorem 1.2 is the 2008 construction, explained in the next section. All the new work is the upper bound. The proof is by contradiction: it assumes a pentagon-free graph with at least (1/(3√3) + η)n<sup>3/2</sup> triangles for a fixed η &gt; 0 and arbitrarily large n, and pushes this through a chain of reductions until it contradicts an inequality.</p>
+      <p class="short"><b>In short:</b> the number ex(n, K<sub>3</sub>, C<sub>5</sub>) is the most triangles an n-vertex graph can have without a 5-cycle; it is of order n<sup>3/2</sup>, the best constant was known to lie between 0.1925 and 0.204, and this paper proves it is 1/(3√3) ≈ 0.1925.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · The construction">
+      <span class="num">2 · THE EXTREMAL GRAPH</span>
+      <h2>Where does the constant 1/(3√3) come from?</h2>
+      <p>To understand an upper bound, start with the graph that is supposed to meet it. The Bollobás–Győri construction needs one ingredient, a bipartite graph with many edges but no 4-cycle.</p>
+      <div class="def"><span class="label">Definition · bipartite graph without 4-cycles</span>
+        <p>A graph G<sub>0</sub> is bipartite with parts P and L if every edge joins P to L. It has no C<sub>4</sub> if no two vertices of P have two common neighbours in L.</p>
+        <p>In words: any two vertices on one side share at most one neighbour. Equivalently, any two vertices on the other side share at most one neighbour too, since two vertices of L with two common neighbours in P would form the same 4-cycle.</p>
+      </div>
+      <p>The classical way to build such graphs, which is background and not from the paper, uses finite projective planes. For a prime power q, the projective plane of order q has q<sup>2</sup> + q + 1 points and as many lines; every line contains q + 1 points, every point lies on q + 1 lines, and any two points lie on exactly one common line. Make a bipartite graph with the points on one side, the lines on the other, and an edge whenever a point lies on a line. Two points share exactly one line, so the graph has no 4-cycle. With m = q<sup>2</sup> + q + 1 vertices on each side it has (q + 1)m edges, and since q + 1 is about √m, that is about m<sup>3/2</sup> edges. The 2017 note of Ergemlidze, Győri, Methuku and Salia describes the ingredient exactly this way: a C<sub>4</sub>-free bipartite graph on n/3 + n/3 vertices with about (n/3)<sup>3/2</sup> edges.</p>
+      <p>The smallest projective plane, q = 2, is the Fano plane of Example F: seven points, seven lines of three points each, each point on three lines. Its point-line graph has 7 + 7 vertices and 21 edges. For instance points 0 and 1 lie together only on the line {0, 1, 3}, and points 2 and 6 only on {6, 0, 2}.</p>
+      <div class="def"><span class="label">Definition · the Bollobás–Győri graph (Section 1)</span>
+        <p>Take a C<sub>4</sub>-free bipartite graph G<sub>0</sub> whose two parts each have n/3 vertices. Double every vertex of one part: give each vertex a<sub>i</sub> of that part a twin a′<sub>i</sub> with the same neighbours, and add the edge a<sub>i</sub>a′<sub>i</sub>.</p>
+        <p>In words: one side gets cloned, and each vertex is tied to its own clone. The result has n/3 + n/3 + n/3 = n vertices.</p>
+      </div>
+      <p>On Example F, the points are doubled: a<sub>0</sub> and a′<sub>0</sub> are both joined to the three lines through point 0, which are b<sub>0</sub> = {0, 1, 3}, b<sub>4</sub> = {4, 5, 0} and b<sub>6</sub> = {6, 0, 2}, and to each other. Each of a<sub>0</sub>, a′<sub>0</sub> has degree 4, each line vertex has degree 6, and the graph has 21 + 21 + 7 = 49 edges.</p>
+      <div class="fact"><span class="label">Fact · triangles of the construction</span>
+        <p>The triangles of the Bollobás–Győri graph are exactly a<sub>i</sub>a′<sub>i</sub>b for each edge a<sub>i</sub>b of G<sub>0</sub>, so the number of triangles equals the number of edges of G<sub>0</sub>, and the graph contains no C<sub>5</sub>.</p>
+      </div>
+      <p>The paper states both facts as known ("it is easy to check" in the 2017 note). The argument below is ours.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is every triangle of the form a<sub>i</sub>a′<sub>i</sub>b, and why is there no pentagon?</span></summary><div class="pfbody">
+        <p><b>Parity.</b> Call the twin edges a<sub>i</sub>a′<sub>i</sub> spines. Every other edge joins the doubled side to the undoubled side. Going once around a cycle, the number of side changes must be even, so a cycle of odd length uses an odd number of spines. The spines are disjoint edges, so a cycle on ℓ vertices uses at most ℓ/2 of them.</p>
+        <p><b>Triangles.</b> A triangle uses an odd number of spines, at most one, so exactly one, a<sub>i</sub>a′<sub>i</sub>. Its third vertex is adjacent to both, so it lies on the undoubled side and is a neighbour b of a<sub>i</sub> in G<sub>0</sub>. Conversely every such b gives a triangle.</p>
+        <p><b>Pentagons.</b> A 5-cycle would use an odd number of spines, at most two, so exactly one. Write it as a<sub>i</sub>, a′<sub>i</sub>, b, x, b′. From a′<sub>i</sub> the next vertex b is undoubled; from b the next vertex x must be on the doubled side, and it is neither a<sub>i</sub> nor a′<sub>i</sub>, so it is a<sub>j</sub> or a′<sub>j</sub> for some j ≠ i. Since only one spine is used, the next vertex b′ is undoubled again, b′ ≠ b, and b′ is adjacent to a<sub>i</sub>. Then i and j are both adjacent in G<sub>0</sub> to b and b′, which is a 4-cycle in G<sub>0</sub>. That is impossible.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Now count. With n/3 vertices on each side, G<sub>0</sub> has about (n/3)<sup>3/2</sup> edges, so the graph has about</p>
+      <div class="math" data-tex="\Bigl(\frac n3\Bigr)^{3/2}=\frac{n^{3/2}}{3^{3/2}}=\frac{1}{3\sqrt3}\,n^{3/2}\approx 0.19245\,n^{3/2}"></div>
+      <p>triangles. This is the lower bound ex(n, K<sub>3</sub>, C<sub>5</sub>) ≥ (1/(3√3) + o(1))n<sup>3/2</sup> that the paper quotes. The o(1) absorbs the gap between "about m<sup>3/2</sup>" and the exact edge count, and, in a remark of ours, the fact that projective planes exist only for some sizes, which costs nothing in the limit because prime numbers are dense enough. On Example F, n = 21 and the formula gives 21<sup>3/2</sup>/(3√3) ≈ 18.52, while the graph has 21 triangles: small cases beat the asymptotic constant because q + 1 = 3 exceeds √7 ≈ 2.65.</p>
+      <p>The animation builds Example F in front of you. It checks by brute force that the Fano incidence graph has no 4-cycle, doubles the points, counts all triangles, and then searches every sequence of five distinct vertices for a pentagon. The last frame uses the plane parameters (ours) to show the ratio of triangles to n<sup>3/2</sup> descending toward 1/(3√3) as q grows.</p>
+      <div class="player" id="pBgBuild">
+        <div class="ptitle"><span class="label">Animation · building the Bollobás–Győri graph from the Fano plane</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Point vertices on top, their twins just below them, line vertices at the bottom, with incidence edges"></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>point a<sub>i</sub> and twin a′<sub>i</sub></span><span><i class="sw" style="background:var(--deep)"></i>line b<sub>j</sub></span><span><i class="sw" style="background:var(--accent)"></i>highlighted</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The doubled graph does contain 4-cycles, 21 of them, all of the form a<sub>i</sub>, b, a′<sub>i</sub>, b′. They are harmless for this problem, which forbids only pentagons. They matter for the paper's Theorem 1.3, where only induced 4-cycles are forbidden, and these are not induced, because a<sub>i</sub>a′<sub>i</sub> is an edge.</p>
+      <p class="short"><b>In short:</b> clone one side of a 4-cycle-free bipartite graph with parts of size n/3 and tie each vertex to its clone; every triangle is a vertex, its clone and a common neighbour, so there are about (n/3)<sup>3/2</sup> = n<sup>3/2</sup>/(3√3) triangles and no pentagon.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Local structure">
+      <span class="num">3 · WHAT A MISSING PENTAGON FORCES</span>
+      <h2>What does a pentagon-free graph look like around its triangles?</h2>
+      <p>An upper bound needs structure that every pentagon-free graph has, not only the nice one. Two local facts carry the whole reduction. The first bounds how many triangles a vertex can be in.</p>
+      <p>Look at the neighbourhood N(x) of a vertex x. If N(x) contained a path p<sub>1</sub>p<sub>2</sub>p<sub>3</sub>p<sub>4</sub> with three edges, then x, p<sub>1</sub>, p<sub>2</sub>, p<sub>3</sub>, p<sub>4</sub> would be a pentagon, since x is adjacent to both ends. So the graph induced on N(x) has no path of length three. Its components are therefore stars or triangles, as the paper notes in the proof of Lemma 2.7, and each such component has at most as many edges as vertices.</p>
+      <details class="pf"><summary><span class="tagd">why</span><span class="q">Why is a connected graph with no 3-edge path a star or a triangle?</span></summary><div class="pfbody">
+        <p>This short argument is ours. If the component contains a cycle, that cycle has length 3, because a cycle of length 4 or more contains a path with three edges. If anything else touches that triangle, say a vertex w adjacent to its corner c, then w, c and the other two corners in order give a 3-edge path. So the component is exactly the triangle. If the component has no cycle, it is a tree, and a tree with no 3-edge path has all its vertices within distance one of a single centre, which is a star. A star on s vertices has s − 1 edges and a triangle has 3, so in both cases edges ≤ vertices.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Each edge inside N(x) closes a triangle with x, so the triangles through x are counted by those edges.</p>
+      <div class="fact"><span class="label">Fact · triangles at a vertex (proof of Lemma 2.7)</span>
+        <p>In a C<sub>5</sub>-free graph, the number of triangles containing a vertex x is e(G[N(x)]) ≤ d(x).</p>
+      </div>
+      <p>In Example F, the neighbourhood of a<sub>0</sub> is {a′<sub>0</sub>, b<sub>0</sub>, b<sub>4</sub>, b<sub>6</sub>}, and inside it the only edges are a′<sub>0</sub>b<sub>0</sub>, a′<sub>0</sub>b<sub>4</sub>, a′<sub>0</sub>b<sub>6</sub>: a star centred at a′<sub>0</sub> with 3 edges, so a<sub>0</sub> lies in 3 triangles, fewer than its degree 4. The neighbourhood of b<sub>0</sub> consists of the six vertices a<sub>0</sub>, a′<sub>0</sub>, a<sub>1</sub>, a′<sub>1</sub>, a<sub>3</sub>, a′<sub>3</sub> and contains three disjoint edges, the spines, so b<sub>0</sub> lies in 3 triangles.</p>
+      <p>The second fact describes how triangles fit together. Call two triangles neighbours if they share an edge, and group triangles into <span class="term">triangle blocks</span>: two triangles are in the same block if a chain of neighbouring triangles connects them. A <span class="term">book</span> is a set of triangles abz<sub>1</sub>, …, abz<sub>s</sub> with a common <span class="term">spine</span> ab; the z<sub>i</sub> are its page vertices.</p>
+      <div class="fact"><span class="label">Proposition 2.6 · books, K<sub>4</sub>s and common neighbours</span>
+        <p>In a C<sub>5</sub>-free graph in which every edge lies in a triangle, every triangle block is a book or a K<sub>4</sub>. Any two nonadjacent vertices have at most two common neighbours; if there are two, those neighbours are adjacent.</p>
+      </div>
+      <p>The paper quotes this from two earlier papers. The first part is proved in the 2017 note of Ergemlidze, Győri, Methuku and Salia, whose argument we follow; the second part has a short proof of ours.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can a block not grow in any other way than a book or a K<sub>4</sub>?</span></summary><div class="pfbody">
+        <p><b>Blocks.</b> Let abc<sub>1</sub> and abc<sub>2</sub> be two triangles of a block. Suppose a third triangle bc<sub>1</sub>x (or ac<sub>1</sub>x) shares the edge bc<sub>1</sub> with the first, and x ≠ c<sub>2</sub>. Then a, x, c<sub>1</sub>, b, c<sub>2</sub> is a pentagon (for bc<sub>1</sub>x the cycle is a–c<sub>2</sub>–b–x–c<sub>1</sub>–a, using the edges ac<sub>2</sub>, c<sub>2</sub>b, bx, xc<sub>1</sub>, c<sub>1</sub>a). So any triangle on a side edge of abc<sub>1</sub> other than ab must use c<sub>2</sub> as its third vertex, and then abc<sub>1</sub>c<sub>2</sub> is a K<sub>4</sub>; one checks in the same way that no triangle outside a K<sub>4</sub> can share an edge with it. Otherwise every side edge ac<sub>i</sub>, bc<sub>i</sub> is in only one triangle, every further triangle in the block must contain ab, and by induction the block is a book with spine ab.</p>
+        <p><b>Common neighbours.</b> Let x and y be nonadjacent with common neighbours z<sub>1</sub>, z<sub>2</sub>. The edge xz<sub>1</sub> lies in some triangle xz<sub>1</sub>w, and w ≠ y because x and y are not adjacent. If w ≠ z<sub>2</sub>, then x, w, z<sub>1</sub>, y, z<sub>2</sub> are five distinct vertices forming a pentagon. So w = z<sub>2</sub>, which means z<sub>1</sub> and z<sub>2</sub> are adjacent. If there were a third common neighbour z<sub>3</sub>, the same reasoning with z<sub>3</sub> in place of z<sub>2</sub> would force w = z<sub>3</sub> as well, while the cycle x, z<sub>2</sub>, z<sub>1</sub>, y, z<sub>3</sub> is already a pentagon. So there are at most two.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>In Example F every block is a book: the block of a<sub>0</sub> is the book with spine a<sub>0</sub>a′<sub>0</sub> and pages b<sub>0</sub>, b<sub>4</sub>, b<sub>6</sub>, and there are seven such books, one per point, with no K<sub>4</sub>. Two lines, for example b<sub>0</sub> and b<sub>1</sub>, are nonadjacent and have exactly two common neighbours, a<sub>1</sub> and a′<sub>1</sub>, which are adjacent: they form the spine of a book in which b<sub>0</sub> and b<sub>1</sub> are pages. This is the pattern that the capacity of Section 5 will be designed around. Example B is a single book with three pages.</p>
+      <p class="short"><b>In short:</b> in a pentagon-free graph a vertex lies in at most d(x) triangles, triangles group into books and K<sub>4</sub>s, and two nonadjacent vertices share at most two neighbours, which then form a spine.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · The reduction">
+      <span class="num">4 · CLEARING THE GROUND</span>
+      <h2>Why may we assume small degrees and only books?</h2>
+      <p>A hypothetical counterexample could be messy: some vertices in few triangles, some huge degrees, some K<sub>4</sub>s. Lemma 2.7 removes all of this at a cost that does not matter in the limit.</p>
+      <div class="fact"><span class="label">Lemma 2.7 · the reduction</span>
+        <p>If the upper bound in Theorem 1.2 fails, then for arbitrarily large n there is a graph H on n vertices with no triangle and no pentagon and with maximum degree Δ(H) ≤ 24√n. The proof builds H from a C<sub>5</sub>-free graph with at least (1/(3√3) + η/2)n<sup>3/2</sup> triangles, all in books, by deleting the spines.</p>
+      </div>
+      <p><b>Pruning.</b> Suppose G<sub>N</sub> is C<sub>5</sub>-free with t(G<sub>N</sub>) ≥ (1/(3√3) + η)N<sup>3/2</sup>. First delete all edges in no triangle. Then, while the current graph G<sub>i</sub> has i vertices and some vertex lies in fewer than (1/(3√3))(i<sup>3/2</sup> − (i − 1)<sup>3/2</sup>) triangles, delete that vertex and any edges left in no triangle. The process stops at some G<sub>n</sub>.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the pruned graph still have too many triangles, and why is it still large?</span></summary><div class="pfbody">
+        <p>This is the paper's argument. Each deletion from i to i − 1 vertices loses fewer than (1/(3√3))(i<sup>3/2</sup> − (i − 1)<sup>3/2</sup>) triangles. These amounts telescope, so going from N down to n loses less than (1/(3√3))(N<sup>3/2</sup> − n<sup>3/2</sup>), and</p>
+        <div class="math" data-tex="t(G_n)\ \ge\ \frac{1}{3\sqrt3}\,n^{3/2}+\eta N^{3/2}\ \ge\ \Bigl(\frac{1}{3\sqrt3}+\eta\Bigr)n^{3/2}."></div>
+        <p>On the other hand Theorem 1.1 gives t(G<sub>n</sub>) ≤ Cn<sup>3/2</sup> for some constant C, so (C − 1/(3√3))n<sup>3/2</sup> ≥ ηN<sup>3/2</sup>. As N grows, so does n.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Degrees.</b> At the end every vertex lies in at least (1/(3√3))(n<sup>3/2</sup> − (n − 1)<sup>3/2</sup>) ≥ √n/(3√3) triangles, and by the Fact of Section 3 its degree is at least that large. A lower bound on all degrees gives an upper bound on each degree, through counting edges between N(x) and the set N<sub>2</sub>(x) of vertices at distance two from x.</p>
+      <div class="math" data-tex="2n\ \ge\ e\bigl(N(x),N_2(x)\bigr)=\sum_{v\in N(x)}d(v)-d(x)-2e\bigl(G_n[N(x)]\bigr)\ \ge\ d(x)\bigl(\delta(G_n)-3\bigr)."></div>
+      <details class="pf"><summary><span class="tagd">why</span><span class="q">Where does each piece of this chain come from?</span></summary><div class="pfbody">
+        <p>The left inequality: every vertex of N<sub>2</sub>(x) is nonadjacent to x, so by Proposition 2.6 it has at most two neighbours in N(x), and there are at most n such vertices. The equality: the degrees of the neighbours of x count every edge leaving a neighbour, including the d(x) edges back to x and each edge inside N(x) twice; what remains are the edges from N(x) to N<sub>2</sub>(x). The right inequality: each d(v) ≥ δ(G<sub>n</sub>), and e(G<sub>n</sub>[N(x)]) ≤ d(x) by Section 3, so the total is at least d(x)δ − d(x) − 2d(x).</p>
+        <p>For n large, δ(G<sub>n</sub>) − 3 ≥ √n/(6√3), and dividing gives d(x) ≤ 12√3·√n &lt; 24√n.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>K<sub>4</sub> blocks.</b> Here the proof calls on outside machinery for the first time. Lemma 2.2, from Conlon, Fox, Sudakov and Zhao, says that every n-vertex C<sub>5</sub>-free graph can be made triangle-free by deleting o(n<sup>3/2</sup>) edges. Pick one triangle from each K<sub>4</sub> block; these triangles are edge-disjoint, so destroying all of them needs at least one deleted edge each. Hence there are only o(n<sup>3/2</sup>) K<sub>4</sub> blocks. Deleting their edges loses four triangles per block, and at least (1/(3√3) + η/2)n<sup>3/2</sup> triangles remain, all in books.</p>
+      <p><b>Spines.</b> Finally delete every spine. Every triangle used its book's spine, so the result H is triangle-free, and it is pentagon-free because it is a subgraph.</p>
+      <p>In Example F nothing needs pruning: each vertex lies in 3 triangles, there are no K<sub>4</sub>s, and degrees are 4 and 6 while √21 ≈ 4.58. Deleting the seven spines a<sub>i</sub>a′<sub>i</sub> leaves a bipartite graph with 42 edges, the doubled point side against the lines, which certainly has no triangle and no pentagon.</p>
+      <p class="short"><b>In short:</b> a counterexample can be pruned to one where every vertex has degree between about √n/(3√3) and 24√n, where only o(n<sup>3/2</sup>) triangles sit in K<sub>4</sub>s, and where deleting book spines leaves a graph with no triangle and no pentagon.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Triangles as arcs">
+      <span class="num">5 · TRIANGLES BECOME ARCS</span>
+      <h2>How can a graph with no triangles still count them?</h2>
+      <p>Deleting spines destroyed the triangles, so the information has to be stored somewhere else. The paper stores it in directions. For each book with spine ab and pages z<sub>1</sub>, …, z<sub>s</sub>, orient the two sides from the spine endpoints to the page: a → z<sub>i</sub> and b → z<sub>i</sub>. Every edge of H lies in exactly one book, so this gives an oriented graph D with underlying graph H, and each triangle has contributed exactly two arcs. Then weight each arc by √n.</p>
+      <div class="def"><span class="label">Definition · the weight function f (Section 2)</span>
+        <div class="math" data-tex="f(x,y)=\begin{cases}\sqrt n & \text{if } x\to y \text{ is an arc of } D,\\ 0 & \text{otherwise,}\end{cases}\qquad \frac1{n^2}\sum_{x,y}f(x,y)=\frac{|E(D)|}{n^{3/2}}=\frac{2\tau(G)}{n^{3/2}}\ \ge\ \frac{2}{3\sqrt3}+\eta ."></div>
+        <p>In words: f is the oriented graph with every arc worth √n, and its average weight per ordered pair, n<sup>−2</sup>Σf, is twice the number of triangles divided by n<sup>3/2</sup>. The theorem is now the statement that this average can not exceed 2/(3√3) ≈ 0.3849 in the limit.</p>
+      </div>
+      <p>The normalization is chosen so that f behaves like a dense object: typical degrees are of order √n, each arc carries √n, and so the average weight per vertex, n<sup>−1</sup>Σ<sub>y</sub>f(x, y), is of order 1. This is the rescaling that lets the sparse problem be treated with tools built for dense graphs.</p>
+      <p>The constraint that replaces "no pentagon" is a bound on 2-walks. A 2-walk from x to y through z can be oriented in four ways, and the paper gives the pattern x ← z → y, where both arcs leave the middle vertex, weight ½ and the other three weight 1.</p>
+      <div class="def"><span class="label">Definition · 2-walk capacity (Section 2)</span>
+        <div class="math" data-tex="\mathcal C_k(x,y)=\frac1n\sum_{z}\Bigl(k(x,z)k(y,z)+\tfrac12\,k(z,x)k(z,y)+k(x,z)k(z,y)+k(z,x)k(y,z)\Bigr)."></div>
+        <p>In words: for a weight function k ≥ 0, the capacity of the pair (x, y) adds up the products of weights along all 2-walks from x to y, divided by n, with walks x → z ← y, x → z → y and x ← z ← y counted fully and walks x ← z → y counted half. For f, each product is (√n)<sup>2</sup> = n, so 𝒞<sub>f</sub>(x, y) is simply the number of 2-walks between x and y in D, with the half weight for walks leaving a common source.</p>
+      </div>
+      <p>Why the half? By Proposition 2.6, the only way two nonadjacent vertices can have two common neighbours is that the neighbours form a spine and the two vertices are pages of that book. After orientation both 2-walks are of the form page ← spine end → page, and two halves make 1. Everywhere else two nonadjacent vertices have at most one common neighbour, hence at most one 2-walk of weight at most 1.</p>
+      <div class="fact"><span class="label">Lemma 2.8 · capacity at most one, up to errors</span>
+        <p>There is a nonnegative function R with</p>
+        <div class="math" data-tex="\frac{1}{n^{2}}\sum_{x,y}f(x,y)\ \ge\ \frac{2}{3\sqrt{3}}+\eta,\qquad\mathcal{C}_{f}(i,j)\ \le\ 1+R(i,j),\qquad\max_{i}\ \frac{1}{n}\sum_{j}R(i,j)\ \le\ \frac{48}{\sqrt{n}}."></div>
+        <p>In words: the capacity is at most 1 except on a sparse set of pairs, and the excess, averaged over a row, vanishes like 1/√n.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Which pairs can have capacity above 1, and why is the excess small?</span></summary><div class="pfbody">
+        <p>This is the paper's case analysis. For nonadjacent i, j with at most one common neighbour, 𝒞<sub>f</sub>(i, j) ≤ 1. With two common neighbours they are pages of a book whose spine is the pair of neighbours, both walks are i ← z → j, and the capacity is ½ + ½ = 1. For an adjacent pair that is not a spine, there is no common neighbour in D (a common neighbour would make a triangle in H). In all these cases R(i, j) = 0.</p>
+        <p>For a spine ij with s pages, the pages give s walks i → z ← j of weight 1, so the paper sets R(i, j) = R(j, i) = s. On the diagonal, 𝒞<sub>f</sub>(i, i) counts walks out and back: each out-arc contributes 1 (the term k(x, z)k(y, z) with x = y = i) and each in-arc ½, so R(i, i) = d<sup>+</sup><sub>D</sub>(i) + d<sup>−</sup><sub>D</sub>(i)/2. Summing a row, the spines at i contribute d<sup>+</sup><sub>D</sub>(i) in total, since each page of a book at i is one out-arc of i, so Σ<sub>j</sub>R(i, j) = 2d<sup>+</sup><sub>D</sub>(i) + d<sup>−</sup><sub>D</sub>(i)/2 ≤ 2Δ ≤ 48√n. Dividing by n gives the bound.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Example B by hand. There n = 5, and the arcs are a → z<sub>i</sub> and b → z<sub>i</sub> for i = 1, 2, 3, six arcs of weight √5. For two pages, the 2-walks z<sub>1</sub> ← a → z<sub>2</sub> and z<sub>1</sub> ← b → z<sub>2</sub> each have product 5 and weight ½, so 𝒞<sub>f</sub>(z<sub>1</sub>, z<sub>2</sub>) = (½·5 + ½·5)/5 = 1. For the spine ends, the walks a → z<sub>i</sub> ← b give 𝒞<sub>f</sub>(a, b) = 3·5/5 = 3 = 1 + R(a, b) with R(a, b) = 3 pages. On the diagonal, 𝒞<sub>f</sub>(a, a) = 3·5/5 = 3, within 1 + R(a, a) = 4 where R(a, a) = d<sup>+</sup>(a) + d<sup>−</sup>(a)/2 = 3, and 𝒞<sub>f</sub>(z<sub>1</sub>, z<sub>1</sub>) = (½·5 + ½·5)/5 = 1.</p>
+      <p>Two consequences of a capacity bound are used again and again. Taking x = y in the definition and summing over x gives control of the 2-norm of the symmetrized weight K.</p>
+      <div class="fact"><span class="label">Lemma 2.5 · what capacity one implies, Eq. (1)</span>
+        <div class="math" data-tex="\mathcal C_k(x,y)\le 1\ \text{ for all } x,y\quad\Longrightarrow\quad \|K\|_2^2\le\frac43,\qquad \frac1n\sum_z K(x,z)^2\le 2,"></div>
+        <p>where ‖K‖<sub>2</sub><sup>2</sup> = n<sup>−2</sup>Σ<sub>x,y</sub>K(x, y)<sup>2</sup>. In words: a weight function of capacity at most 1 has mean square symmetric weight at most 4/3 overall and at most 2 in every row.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does the diagonal of the capacity control the 2-norm?</span></summary><div class="pfbody">
+        <p>This is the paper's proof. On the diagonal the four terms become k(x, z)<sup>2</sup>, ½k(z, x)<sup>2</sup>, and twice k(x, z)k(z, x). Summing 𝒞<sub>k</sub>(x, x) ≤ 1 over x and dividing by n gives</p>
+        <div class="math" data-tex="\tfrac32\|k\|_2^2+\frac2{n^2}\sum_{x,y}k(x,y)k(y,x)\le 1 ."></div>
+        <p>Expanding K<sup>2</sup> = (k(x, y) + k(y, x))<sup>2</sup> gives ‖K‖<sub>2</sub><sup>2</sup> = 2‖k‖<sub>2</sub><sup>2</sup> + 2n<sup>−2</sup>Σk(x, y)k(y, x), which is 4/3 times the left side minus a nonnegative amount (4/3 of the cross term is 8/3 times it, more than 2 times it), so it is at most 4/3. For a single row, n<sup>−1</sup>Σ<sub>z</sub>K(x, z)<sup>2</sup> ≤ 2𝒞<sub>k</sub>(x, x) by comparing the terms one by one.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The animation computes 𝒞<sub>f</sub> on Example F after deleting spines and orienting, pair by pair, listing every 2-walk with its weight. The last frame checks 𝒞<sub>f</sub> ≤ 1 + R over all 441 ordered pairs.</p>
+      <div class="player" id="pBgCap">
+        <div class="ptitle"><span class="label">Animation · 2-walk capacities on Example F</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="The oriented doubled Fano graph with the 2-walks between a chosen pair highlighted"></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>2-walks of the pair</span><span><i class="sw" style="background:var(--ok)"></i>weight 1</span><span><i class="sw" style="background:var(--bad)"></i>weight ½</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Example F also shows why the error terms cannot simply be ignored for small n. Its 42 arcs of weight √21 give n<sup>−2</sup>Σf = 42√21/441 ≈ 0.436, more than 2/(3√3) ≈ 0.385. That is not a contradiction: the spines and the diagonal carry capacity 3 instead of 1, and the bound 48/√n on the row sums of R is only small when n is large. This observation is ours, and it is a reminder that the whole argument is asymptotic.</p>
+      <p class="short"><b>In short:</b> orienting each book from spine to pages turns each triangle into two arcs of weight √n, so the triangle count becomes half the total weight; the pentagon-free structure becomes the condition that every pair of vertices has 2-walk capacity at most 1, up to an error that vanishes like 1/√n.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Smoothing">
+      <span class="num">6 · SMOOTHING WITHOUT LOSING WEIGHT</span>
+      <h2>How does the proof get rid of the error terms?</h2>
+      <p>The function f is almost what the final argument needs, but not quite. Its capacity bound has the error R, and its support, the graph H, is pentagon-free while the final argument needs something slightly stronger. Section 3 of the paper replaces f by a cleaner function k at a small cost in total weight.</p>
+      <div class="fact"><span class="label">Proposition 3.1 · the smoothed function</span>
+        <p>For n large in terms of η, there is a function k ≥ 0 on V<sup>2</sup> whose support has no closed 5-walk and with</p>
+        <div class="math" data-tex="\frac{1}{n^{2}}\sum_{x,y}k(x,y)>\frac{2}{3\sqrt{3}},\qquad\mathcal{C}_{k}(x,y)\le 1\quad(x,y\in V)."></div>
+      </div>
+      <p>A closed 5-walk may repeat vertices, for example u, v, z, u, v, u around a triangle uvz. A remark of ours: a closed walk of odd length always contains an odd cycle no longer than the walk, so "no closed 5-walk" means exactly "no triangle, no pentagon and no loop". The paper works with walks because its counting tool, t(C<sub>5</sub>, ·), counts walks.</p>
+      <p>The method is a sparse version of the regularity lemma, built on the work of Conlon, Fox, Sudakov and Zhao for graphs with few 4-cycles. Here is the idea in three steps.</p>
+      <p><b>Averaging over a partition.</b> Split V into parts P<sub>1</sub>, …, P<sub>m</sub> and replace f by its block average g, which on P<sub>i</sub> × P<sub>j</sub> equals the average of f over that block. Averaging never changes the total weight, and it smooths out the individual arcs. How well g imitates f is measured by the cut norm.</p>
+      <div class="def"><span class="label">Definition · 2-norm and cut norm (Section 2)</span>
+        <div class="math" data-tex="\|h\|_{2}^{2}=n^{-2}\sum_{x,y}h(x,y)^{2},\qquad\|h\|_{\square}=\frac{1}{n^{2}}\max_{S,T\subseteq V}\Bigl|\sum_{x\in S,\,y\in T}h(x,y)\Bigr|."></div>
+        <p>In words: the cut norm of f − g is small if, for every choice of a set S of tails and a set T of heads, f and g put nearly the same total weight on S × T. It measures agreement on large-scale counts, not pair by pair.</p>
+      </div>
+      <p><b>Energy increment.</b> The quantity ‖g‖<sub>2</sub><sup>2</sup>, often called energy, can only go up when the partition is refined, and it stays bounded. Inequality (2) of the paper bounds it using Lemma 2.8 and Cauchy–Schwarz, ‖g‖<sub>2</sub><sup>2</sup> ≤ 1 + mr with r = 48/√n, so for n large compared with the number of parts the energy is at most 2. If g is not yet close to f in cut norm, a pair (S, T) witnesses it, and refining every part along S and T raises the energy by more than the square of the discrepancy. Since energy is bounded, this can happen only boundedly often.</p>
+      <div class="math" data-tex="\|g'\|_{2}^{2}-\|g\|_{2}^{2}=\|g'-g\|_{2}^{2}\qquad\text{whenever }\mathcal P'\text{ refines }\mathcal P."></div>
+      <p class="eqn">Eq. (3)</p>
+      <details class="pf"><summary><span class="tagd">why</span><span class="q">Why is refining like Pythagoras, and why does it stop?</span></summary><div class="pfbody">
+        <p>The paper's argument. On each block P<sub>i</sub> × P<sub>j</sub> of the coarse partition, g is constant and g′ − g sums to zero, because g′ averages to g there. So Σg(g′ − g) = 0: g and g′ − g are orthogonal, and the energies add like the squares of the legs of a right triangle. If |n<sup>−2</sup>Σ<sub>S×T</sub>(f − g)| &gt; δ, refine along S and T to get g′. Then g′ has the same block sums as f on S × T, and by Cauchy–Schwarz</p>
+        <div class="math" data-tex="\|g'-g\|_2^2\ \ge\ \Bigl|\frac1{n^2}\sum_{x\in S,\,y\in T}(g'-g)(x,y)\Bigr|^2=\Bigl|\frac1{n^2}\sum_{x\in S,\,y\in T}(f-g)(x,y)\Bigr|^2>\delta^2 ."></div>
+        <p>Each refinement raises the energy by more than δ<sup>2</sup>, and the energy stays below 2, so after at most ⌈2/δ<sup>2</sup>⌉ steps no witness remains. Each step splits every part into at most four, so the number of parts stays bounded in terms of δ alone.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Claim 3.2 runs this twice, producing a partition 𝒫 with m parts and a refinement 𝒫′ whose block averages g, g′ satisfy ‖f − g′‖<sub>□</sub> ≤ ε<sup>3</sup>/(168m<sup>2</sup>) and ‖g′‖<sub>2</sub><sup>2</sup> − ‖g‖<sub>2</sub><sup>2</sup> ≤ ε<sup>2</sup>. The coarse g has bounded capacity on most parts, and the fine g′ is close to f.</p>
+      <p><b>Trimming and removal.</b> Three things are then thrown away. Parts that are too small (p<sub>i</sub> &lt; ε/m) or on which g and g′ differ too much (e<sub>i</sub> &gt; ε) are collected in a set Z with |Z| ≤ 3εn, and Claim 3.3 shows 𝒞<sub>g</sub>(x, y) ≤ 1 + 4ε on the rest. Pairs where the symmetrized average G exceeds a level T are dropped, and the remainder is scaled by 1/(1 + 2ε) to make the capacity at most 1. This gives k<sub>1</sub> with 𝒞<sub>k<sub>1</sub></sub> ≤ 1 and, by Claim 3.4,</p>
+      <div class="math" data-tex="\frac{1}{n^{2}}\sum_{x,y}(f-k_{1})(x,y)\le 96\epsilon+\frac{4}{T}."></div>
+      <p class="eqn">Eq. (7)</p>
+      <p>Last, the counting lemma of Conlon, Fox, Sudakov and Zhao (Theorem 2.3) shows that k<sub>1</sub> has very few weighted closed 5-walks, because f has none and k<sub>1</sub> is close to f in cut norm, and their removal lemma (Theorem 2.4) deletes a symmetric set of pairs carrying at most η/4 of weight to kill all of them (Claim 3.5). Choosing T ≥ 16/η and ε small leaves total weight at least 2/(3√3) + η − 96ε − 4/T − η/4 ≥ 2/(3√3) + η/4, which proves Proposition 3.1.</p>
+      <p>This section is the most technical in the paper and the one where a reader most depends on the cited machinery. Its output, though, is clean: a weight function with capacity at most 1 everywhere, no closed 5-walk in its support, and total weight still above the target.</p>
+      <p class="short"><b>In short:</b> averaging f over a bounded partition, chosen by energy increment, and trimming a few bad parts, heavy pairs and closed 5-walks gives a function k with capacity at most 1, no closed 5-walk, and total weight still above 2/(3√3).</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Bipartite core">
+      <span class="num">7 · FINDING THE BIPARTITE CORE</span>
+      <h2>Why is a heavy graph with no closed 5-walk almost bipartite?</h2>
+      <p>The extremal example, after deleting spines, is bipartite. Section 5 of the paper shows that any function from Proposition 3.1 is nearly so: almost all of its weight sits on a bipartite piece. The argument uses nothing but short walks and Cauchy–Schwarz, and it is the most elementary part of the paper.</p>
+      <p>Write t = n<sup>−2</sup>Σk &gt; 2/(3√3) for the total weight and w for the fraction of ordered pairs where K &gt; 0, so that w n<sup>2</sup> is twice the number of support edges and n<sup>−2</sup>Σ<sub>x</sub>d(x) = w. The first step says that the support is dense.</p>
+      <div class="math" data-tex="(2t)^{2}=\Bigl(\frac{1}{n^{2}}\sum_{x,y}K(x,y)\Bigr)^{2}\le w\,\|K\|_{2}^{2}\le\frac{4}{3}\,w,\qquad w\ge 3t^{2}>\frac{4}{9}."></div>
+      <details class="pf"><summary><span class="tagd">why</span><span class="q">Where do the two inequalities come from?</span></summary><div class="pfbody">
+        <p>The first is Cauchy–Schwarz applied only over the pairs where K is positive: a sum of N numbers squared is at most N times the sum of their squares, here with N = wn<sup>2</sup>. The second is Lemma 2.5. Then t &gt; 2/(3√3) gives t<sup>2</sup> &gt; 4/27 and w &gt; 4/9.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Now pick a good edge. Summing d(x) + d(y) over the wn<sup>2</sup> ordered support edges counts each vertex x exactly d(x) times from each end, so the sum is 2Σ<sub>x</sub>d(x)<sup>2</sup>, which by Cauchy–Schwarz is at least 2(Σ<sub>x</sub>d(x))<sup>2</sup>/n = 2w<sup>2</sup>n<sup>3</sup>. The average over the wn<sup>2</sup> ordered edges is therefore at least 2wn, so some edge uv has d(u) + d(v) ≥ 2wn &gt; 8n/9. The neighbourhoods of u and v are disjoint, because a common neighbour z would give the closed 5-walk u, v, z, u, v, u. So B = N(u) ∪ N(v) has more than 8n/9 vertices.</p>
+      <div class="def"><span class="label">Definition · the two sides (Section 5)</span>
+        <div class="math" data-tex="X=\bigcup_{a\in N(u)}N(a),\qquad Y=\bigcup_{b\in N(v)}N(b),\qquad U=X\cup Y,\qquad \rho=\frac{|V\setminus U|}{n}."></div>
+        <p>In words: X is everything two steps from u through a neighbour of u, Y is everything two steps from v through a neighbour of v, and U is everything adjacent to some vertex of B. The fraction of vertices left over is ρ.</p>
+      </div>
+      <div class="fact"><span class="label">Fact · X and Y form a bipartite split (Section 5)</span>
+        <p>The sets X and Y are disjoint, and each is an independent set of the support. Moreover B ⊆ U, so ρ ≤ 1/9.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Which closed 5-walks rule out the bad cases?</span></summary><div class="pfbody">
+        <p>The paper's argument. If x ∈ X ∩ Y, choose a ∈ N(u) and b ∈ N(v) adjacent to x; then u, a, x, b, v, u is a closed 5-walk. If x, x′ ∈ X are adjacent, choose a, a′ ∈ N(u) with ax and a′x′ edges; then u, a, x, x′, a′, u is a closed 5-walk. The same works for Y. Finally u ∈ N(v) and v ∈ N(u), so every vertex of N(u) is adjacent to u ∈ B and lies in U, and likewise for N(v); hence B ⊆ U and |V \ U| &lt; n/9.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The leftover vertices cannot carry much weight. A vertex x outside U has no neighbour in B, so it has at most n/9 neighbours. Cauchy–Schwarz over those neighbours and the row bound of Lemma 2.5 give (n<sup>−1</sup>Σ<sub>y</sub>K(x, y))<sup>2</sup> ≤ (1/9)·2 = 2/9. Summing over the ρn leftover vertices,</p>
+      <div class="math" data-tex="t-\frac{1}{n^{2}}\sum_{x,y\in U}k(x,y)=\frac{1}{n^{2}}\sum_{x\in\overline{U},\,y\in V}K(x,y)-\frac{1}{n^{2}}\sum_{x,y\in\overline{U}}k(x,y)\le\frac{\sqrt{2}}{3}\,\rho."></div>
+      <p class="eqn">Eq. (9)</p>
+      <p>The animation runs this procedure on two graphs: Example C, the 7-cycle, which has no closed 5-walk because its shortest odd cycle has length 7, and Example F with spines deleted. It finds an edge maximizing d(u) + d(v), builds B, X and Y, checks disjointness and independence, and reports ρ. On the 7-cycle one vertex is left over (ρ = 1/7, larger than 1/9 because this tiny graph is not heavy enough for the bound w &gt; 4/9 to apply: its w is 2/7). On Example F the split recovers the doubled points and the lines exactly, with ρ = 0.</p>
+      <div class="player" id="pBgCore">
+        <div class="ptitle"><span class="label">Animation · finding X and Y</span><div class="scen"><button class="chip" data-scen="c7" aria-pressed="true">Example C</button><button class="chip" data-scen="h" aria-pressed="false">Example F, no spines</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="A graph with the chosen edge uv, its neighbourhoods, and the sets X and Y coloured"></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>u, v</span><span><i class="sw" style="background:var(--cool)"></i>X</span><span><i class="sw" style="background:var(--deep)"></i>Y</span><span><i class="sw" style="background:var(--bad)"></i>left over</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> a support with no closed 5-walk and weight above 2/(3√3) is dense enough to have an edge uv whose neighbourhoods cover 8/9 of the vertices; the second neighbourhoods of u and v form two disjoint independent sets, and the leftover fraction ρ ≤ 1/9 costs at most (√2/3)ρ of weight.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Bipartite estimate">
+      <span class="num">8 · THE BIPARTITE ESTIMATE</span>
+      <h2>How much weight can a bipartite graph of capacity one carry?</h2>
+      <p>Everything has been reduced to one inequality about bipartite weight functions. This is where the constant is decided, and it is Section 4 of the paper.</p>
+      <div class="fact"><span class="label">Proposition 4.1 · the bipartite estimate</span>
+        <p>Let V = X ⊔ Y have n elements. If k ≥ 0, 𝒞<sub>k</sub>(x, y) ≤ 1 for all x, y, and k(x, y) = 0 whenever x, y are on the same side, then</p>
+        <div class="math" data-tex="\frac1{n^{2}}\sum_{x,y}k(x,y)\ \le\ \frac{2}{3\sqrt{3}}."></div>
+      </div>
+      <p>Write p = |X|/n ≥ q = |Y|/n and t = n<sup>−2</sup>Σk. The first move looks only at the diagonal of the capacity on the smaller side. Summing 𝒞<sub>k</sub>(y, y) ≤ 1 over y ∈ Y gives</p>
+      <div class="math" data-tex="q\ \ge\ \frac{1}{n^{2}}\sum_{x\in X,\,y\in Y}\Bigl(k(y,x)^{2}+\tfrac{1}{2}k(x,y)^{2}+2k(x,y)k(y,x)\Bigr)\ \ge\ \frac{1}{2n^{2}}\sum_{x\in X,\,y\in Y}K(x,y)^{2}\ \ge\ \frac{t^{2}}{2pq}."></div>
+      <details class="pf"><summary><span class="tagd">why</span><span class="q">How do the three inequalities follow?</span></summary><div class="pfbody">
+        <p>The first is the definition of 𝒞<sub>k</sub>(y, y), with the sum over z restricted to X because k vanishes inside Y. For the second, the bracket exceeds ½(k(x, y) + k(y, x))<sup>2</sup> = ½K<sup>2</sup> by ½k(y, x)<sup>2</sup> + k(x, y)k(y, x) ≥ 0. The third is Cauchy–Schwarz over the |X||Y| = pqn<sup>2</sup> pairs: (Σ<sub>X×Y</sub>K)<sup>2</sup> ≤ pqn<sup>2</sup>Σ<sub>X×Y</sub>K<sup>2</sup>, and Σ<sub>X×Y</sub>K = Σ<sub>x,y</sub>k = tn<sup>2</sup> because all weight crosses between the sides.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Rearranged, t<sup>2</sup> ≤ 2pq<sup>2</sup> = 2p(1 − p)<sup>2</sup>. If p ≥ 2/3, this is at most 2·(2/3)·(1/9) = 4/27, so t ≤ 2/(3√3) and the proposition holds. The function 2p(1 − p)<sup>2</sup> has derivative 2(1 − p)(1 − 3p), negative for p &gt; 1/3, so its largest value on [2/3, 1] is at p = 2/3; this small calculus step is ours.</p>
+      <div class="fact"><span class="label">Fact · the easy case finds the extremal shape</span>
+        <p>Equality in t<sup>2</sup> ≤ 2p(1 − p)<sup>2</sup> ≤ 4/27 requires p = 2/3: the heavy side holds two thirds of the vertices.</p>
+      </div>
+      <p>That is exactly the Bollobás–Győri graph, in an observation of ours. With spines deleted and books oriented, every arc goes from the doubled side (2n/3 vertices, the points and their twins) to the lines (n/3 vertices), so X is the doubled side and p = 2/3. All arcs point into Y, so the capacity 𝒞(y, y′) between two lines counts walks y ← a → y′ of weight ½: two lines meet in one point, giving two such walks through a and a′, and capacity exactly 1. The diagonal inequality is tight in the limit. In the animation of Section 5, the pair b<sub>0</sub>, b<sub>1</sub> shows this.</p>
+      <p><b>The hard case, 1/2 ≤ p &lt; 2/3.</b> Now the diagonal bound alone is too weak, and the paper uses the off-diagonal capacities too, with a cleverly weighted combination. Set d = 2 − 3p, so 0 &lt; d ≤ 1/2 (in this section d is a number, not a degree), let u<sup>+</sup>(x) = n<sup>−1</sup>Σ<sub>y</sub>k(x, y) and u<sup>−</sup>(x) = n<sup>−1</sup>Σ<sub>y</sub>k(y, x) be the average outgoing and incoming weights, and define</p>
+      <div class="math" data-tex="\begin{aligned}I:={}&\frac{4}{n}\sum_{x\in X}\Bigl(u^{+}(x)+\bigl(1-\tfrac{d}{8}\bigr)u^{-}(x)\Bigr)^{2}+\frac{1}{n}\Bigl(1+\tfrac{7d}{4}+\tfrac{d^{2}}{64}\Bigr)\sum_{y\in Y}\bigl(u^{+}(y)+u^{-}(y)\bigr)^{2}\\&+\frac{d(16-d)}{64n}\sum_{y\in Y}\bigl(2u^{+}(y)+u^{-}(y)\bigr)^{2}+\frac{d(16-5d)}{64n}\sum_{y\in Y}u^{+}(y)^{2}.\end{aligned}"></div>
+      <p>In words: I is a weighted sum of squares of row totals. Every term is a nonnegative multiple of a square, because d ≤ 1/2 makes 16 − d and 16 − 5d positive. The coefficients are tuned so that two claims meet exactly at the answer.</p>
+      <div class="fact"><span class="label">Claims 4.2 and 4.3 · I squeezed from both sides</span>
+        <div class="math" data-tex="\frac{27}{4}\bigl[(2+2d)p^{2}+4q^{2}\bigr]t^{2}\ \le\ I\ \le\ (2+2d)p^{2}+4q^{2}."></div>
+        <p>In words: the capacity bound caps I from above by a quantity depending only on the side sizes, and Cauchy–Schwarz bounds I from below by 27/4 times the same quantity times t<sup>2</sup>. Dividing, t<sup>2</sup> ≤ 4/27, so t ≤ 2/(3√3).</p>
+      </div>
+      <p>The lower bound is Cauchy–Schwarz again. With β = n<sup>−2</sup>Σ<sub>x∈X, y∈Y</sub>k(y, x) the weight on arcs from Y to X, the four row totals inside the squares average to t − dβ/8 over X and to t, t + β and β over Y. Replacing each average of squares by the square of the average gives a quadratic form in t and β, and the paper shows it beats (27/4)[(2 + 2d)p<sup>2</sup> + 4q<sup>2</sup>]t<sup>2</sup>.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is the Cauchy–Schwarz lower bound at least 27/4 times the upper bound times t<sup>2</sup>?</span></summary><div class="pfbody">
+        <p>The paper's computation. Cauchy–Schwarz on each sum gives</p>
+        <div class="math" data-tex="I\ \ge\ \frac{4}{p}\Bigl(t-\frac{d\beta}{8}\Bigr)^{2}+\frac{(1+2d)t^{2}+\frac{d(16-d)}{32}t\beta+\frac{d(16-3d)}{32}\beta^{2}}{q}."></div>
+        <p>Call Δ the right side minus (27/4)[(2 + 2d)p<sup>2</sup> + 4q<sup>2</sup>]t<sup>2</sup>. Substituting p = (2 − d)/3 and q = (1 + d)/3 and multiplying by 12pq gives</p>
+        <div class="math" data-tex="12pq\,\Delta=d\Bigl[2d^{2}(d^{2}-2d+3)\,t^{2}-\frac{d(50-d)}{8}\,t\beta+\frac{5d^{2}-20d+32}{8}\,\beta^{2}\Bigr]."></div>
+        <p>For 0 &lt; d ≤ 1/2 one has 2(d<sup>2</sup> − 2d + 3) = 2((1 − d)<sup>2</sup> + 2) ≥ 9/2, (50 − d)/8 ≤ 27/4 and (5d<sup>2</sup> − 20d + 32)/8 ≥ 81/32. Since t, β ≥ 0, the bracket is at least</p>
+        <div class="math" data-tex="\frac{9}{2}d^{2}t^{2}-\frac{27}{4}d\,t\beta+\frac{81}{32}\beta^{2}=\frac{9}{32}(4dt-3\beta)^{2}\ \ge\ 0."></div>
+        <p>We checked the expansion of 12pqΔ numerically at random values of d, t and β.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The upper bound is the heart of the paper. Its idea fits in one line: for any real number C, 2C − C<sup>2</sup> = 1 − (1 − C)<sup>2</sup> ≤ 1. The paper writes I as a combination of capacities in which each capacity 𝒞 appears in the form 2𝒞 − 𝒞<sup>2</sup>, up to a remainder that is a sum of nonnegative terms with the right sign.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does the paper turn the capacity bound into an upper bound on I?</span></summary><div class="pfbody">
+        <p>This follows the proof of Claim 4.2. Call an arc type F if it goes from X to Y and type R otherwise. A 2-walk between two vertices of X passes through Y and has one of four type patterns FF, RR, FR, RF; in 𝒞<sub>k</sub> these get the coefficients r<sub>X</sub> = (1, ½, 1, 1), and between two vertices of Y the coefficients r<sub>Y</sub> = (½, 1, 1, 1). The paper introduces a second set of coefficients</p>
+        <div class="math" data-tex="s_X=\Bigl(3+2d,\ 1-d+\tfrac{d^2}{8},\ 3+\tfrac{7d}{4}+\tfrac{d^2}{64},\ 3+\tfrac{7d}{4}+\tfrac{d^2}{64}\Bigr),\qquad s_Y=\Bigl(0,\ 4+d-\tfrac{d^2}{16},\ 4+\tfrac d2,\ 4+\tfrac d2\Bigr),"></div>
+        <p>and the reweighted capacity S<sub>k</sub>(a, b), defined like 𝒞<sub>k</sub> but with s in place of r, with total S = n<sup>−2</sup>Σ<sub>a,b</sub>S<sub>k</sub>(a, b). Expanding the squares in I and comparing coefficients gives the identity</p>
+        <div class="math" data-tex="S=\frac{4+4d}{n^{2}}\sum_{x,x'\in X}\mathcal{C}_{k}(x,x')+\frac{8}{n^{2}}\sum_{y,y'\in Y}\mathcal{C}_{k}(y,y')-I."></div>
+        <p class="eqn">Eq. (8)</p>
+        <p>Next let J = n<sup>−2</sup>Σ<sub>a,b</sub>S<sub>k</sub>(a, b)𝒞<sub>k</sub>(a, b). Since 𝒞<sub>k</sub> ≤ 1 and S<sub>k</sub> ≥ 0, J ≤ S. Compare J with</p>
+        <div class="math" data-tex="B_{0}=\frac{2+2d}{n^{2}}\sum_{x,x'\in X}\mathcal{C}_{k}(x,x')^{2}+\frac{4}{n^{2}}\sum_{y,y'\in Y}\mathcal{C}_{k}(y,y')^{2}."></div>
+        <p>Both J and B<sub>0</sub> expand into sums over 4-cycles x, y, x′, y′ of products of four arc weights, sorted by which of the four positions carry type F arcs. Relabelling the 4-cycle (swapping x with x′ or y with y′) shows that several patterns carry equal total weight W<sub>E</sub> ≥ 0, and grouping them gives the paper's Table 1:</p>
+        <div class="tbl"><table>
+          <thead><tr><th>F positions</th><th>sum of j<sub>E</sub> − b<sub>E</sub></th></tr></thead>
+          <tbody>
+            <tr><td>1234 and none</td><td class="n">0</td></tr>
+            <tr><td>three of four</td><td class="n">d<sup>2</sup>/32</td></tr>
+            <tr><td>one of four</td><td class="n">(1 − d/8)(1 − 9d/8)</td></tr>
+            <tr><td>14, 23</td><td class="n">0</td></tr>
+            <tr><td>12, 34</td><td class="n">1/2 − d + d<sup>2</sup>/8</td></tr>
+            <tr><td>13, 24</td><td class="n">2(1 + d/8)<sup>2</sup></td></tr>
+          </tbody>
+        </table></div>
+        <p>Every entry is nonnegative for 0 &lt; d ≤ 1/2, so J − B<sub>0</sub> ≥ 0. (For the row 12, 34 the roots of d<sup>2</sup>/8 − d + 1/2 are 4 ± 2√3, and the smaller one, about 0.536, exceeds 1/2; this check is ours.) Combining (8) with B<sub>0</sub> ≤ J ≤ S,</p>
+        <div class="math" data-tex="I\le\frac{2+2d}{n^{2}}\sum_{x,x'\in X}\bigl(2\mathcal{C}_{k}-\mathcal{C}_{k}^{2}\bigr)(x,x')+\frac{4}{n^{2}}\sum_{y,y'\in Y}\bigl(2\mathcal{C}_{k}-\mathcal{C}_{k}^{2}\bigr)(y,y')\le(2+2d)p^{2}+4q^{2},"></div>
+        <p>because each 2𝒞 − 𝒞<sup>2</sup> is at most 1 and there are p<sup>2</sup>n<sup>2</sup> pairs in X and q<sup>2</sup>n<sup>2</sup> in Y. We checked identity (8) on a random weight function and recomputed all seven rows of Table 1 from the coefficient lists; both agree with the paper.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper does not say how the coefficients were found, beyond its declaration that AI systems helped generate candidate proofs which the authors then streamlined. A remark of ours: the structure is a familiar one from sum-of-squares certificates, choose weights so that a target inequality becomes a sum of manifestly nonnegative terms. The final step 2𝒞 − 𝒞<sup>2</sup> ≤ 1 is the same trick as using (1 − 𝒞)<sup>2</sup> ≥ 0.</p>
+      <p class="short"><b>In short:</b> if the larger side has p ≥ 2/3, the diagonal capacities and Cauchy–Schwarz give t<sup>2</sup> ≤ 2p(1 − p)<sup>2</sup> ≤ 4/27, with equality only at the extremal proportion p = 2/3; for 1/2 ≤ p &lt; 2/3 a tuned sum of squares I is at most (2 + 2d)p<sup>2</sup> + 4q<sup>2</sup> by the capacity bound and at least 27t<sup>2</sup>/4 times that by Cauchy–Schwarz.</p>
+    </section>
+
+    <!-- 9 -->
+    <section data-sec="9 · Finishing">
+      <span class="num">9 · PUTTING IT TOGETHER</span>
+      <h2>How do the pieces produce the contradiction?</h2>
+      <p>Proposition 4.1 is about a weight function on a whole vertex set, while Section 7 produced a bipartite piece on U, a fraction 1 − ρ of the vertices. The last step rescales. On U define k′ = √(1 − ρ)·k. Since |U| = n(1 − ρ), the capacity of k′ measured on U is</p>
+      <div class="math" data-tex="\mathcal{C}_{k'}(x,y)=\frac{1}{n}\sum_{z\in U}\Bigl(k(x,z)k(y,z)+\tfrac{1}{2}k(z,x)k(z,y)+k(x,z)k(z,y)+k(z,x)k(y,z)\Bigr)\ \le\ \mathcal C_k(x,y)\ \le 1,"></div>
+      <p>so Proposition 4.1 applies on U and gives (1/n<sup>2</sup>)Σ<sub>x,y∈U</sub>k(x, y) ≤ (2/(3√3))(1 − ρ)<sup>3/2</sup>. Adding the leftover weight from (9),</p>
+      <div class="math" data-tex="t\ \le\ \frac{2}{3\sqrt{3}}(1-\rho)^{3/2}+\frac{\sqrt{2}}{3}\,\rho\ \le\ \frac{2}{3\sqrt{3}}\qquad(0\le\rho\le 1/9)."></div>
+      <details class="pf"><summary><span class="tagd">why</span><span class="q">Why is the right side largest at ρ = 0?</span></summary><div class="pfbody">
+        <p>The paper states that the function is decreasing on [0, 1/9]; the derivative check is ours. The derivative is −(1/√3)(1 − ρ)<sup>1/2</sup> + √2/3. For ρ ≤ 1/9, (1 − ρ)<sup>1/2</sup> ≥ √8/3 = 2√2/3, so the derivative is at most (√2/3)(1 − 2/√3) &lt; 0. Losing a fraction ρ of vertices costs about (1/√3)ρ of the bipartite bound but can add back at most (√2/3)ρ ≈ 0.471ρ, less than 1/√3 ≈ 0.577 times ρ.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>This contradicts t &gt; 2/(3√3) from Proposition 3.1. So no counterexample exists, and since the total weight was twice the triangle count divided by n<sup>3/2</sup>, the number of triangles is at most (1/(3√3) + o(1))n<sup>3/2</sup>. With the construction of Section 2, Theorem 1.2 is proved.</p>
+      <p>The paper adds two applications whose proofs are a paragraph each.</p>
+      <div class="fact"><span class="label">Theorem 1.3 · edges without an induced C<sub>4</sub> and without C<sub>5</sub></span>
+        <div class="math" data-tex="\operatorname{ex}(n,\{\text{ind-}C_{4},C_{5}\})=\frac{2}{3\sqrt{3}}(1+o(1))\,n^{3/2}."></div>
+        <p>In words: a graph with no pentagon and no 4-cycle as an induced subgraph has at most about 0.385n<sup>3/2</sup> edges. The Bollobás–Győri graph has no induced 4-cycle, as noted in Section 2, and gives the lower bound; for the upper bound the reduction keeps the edges in no triangle with an arbitrary orientation, and Sections 3 to 5 of the paper run unchanged. This answers a question of Ergemlidze, Győri and Methuku.</p>
+      </div>
+      <div class="fact"><span class="label">Theorem 1.4 · hypergraphs without short Berge cycles</span>
+        <p>A 3-uniform hypergraph on n vertices with no Berge cycle of length 3, 4 or 5 has at most (1 + o(1))n<sup>3/2</sup>/(3√3) hyperedges, and this is sharp. The pairs inside its hyperedges form a C<sub>5</sub>-free graph in which each hyperedge gives a distinct triangle, and the triangles of the Bollobás–Győri graph, read as hyperedges, give the lower bound. This settles a conjecture of Győri and Salia.</p>
+      </div>
+      <p class="short"><b>In short:</b> rescaling the bipartite piece and adding the leftover weight gives t ≤ (2/(3√3))(1 − ρ)<sup>3/2</sup> + (√2/3)ρ ≤ 2/(3√3), contradicting Proposition 3.1; the same machinery also settles the induced-C<sub>4</sub> version and a hypergraph conjecture.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>Results</h2>
+      <p>The paper is purely theoretical. Its main statements:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Result</th><th>Statement</th></tr></thead>
+        <tbody>
+          <tr><td>Theorem 1.2</td><td>ex(n, K<sub>3</sub>, C<sub>5</sub>) = (1/(3√3) + o(1))n<sup>3/2</sup></td></tr>
+          <tr><td>Theorem 1.3</td><td>ex(n, {ind-C<sub>4</sub>, C<sub>5</sub>}) = (2/(3√3))(1 + o(1))n<sup>3/2</sup></td></tr>
+          <tr><td>Theorem 1.4</td><td>ex<sub>3</sub>(n, {𝓑C<sub>3</sub>, 𝓑C<sub>4</sub>, 𝓑C<sub>5</sub>}) = (1 + o(1))n<sup>3/2</sup>/(3√3)</td></tr>
+          <tr><td>Lemma 2.7</td><td>reduction to a {K<sub>3</sub>, C<sub>5</sub>}-free graph with Δ ≤ 24√n</td></tr>
+          <tr><td>Lemma 2.8</td><td>total weight ≥ 2/(3√3) + η, 𝒞<sub>f</sub> ≤ 1 + R, row sums of R at most 48/√n</td></tr>
+          <tr><td>Proposition 3.1</td><td>a function with 𝒞<sub>k</sub> ≤ 1, no closed 5-walk, total weight &gt; 2/(3√3)</td></tr>
+          <tr><td>Proposition 4.1</td><td>bipartite support and 𝒞<sub>k</sub> ≤ 1 imply total weight ≤ 2/(3√3)</td></tr>
+        </tbody>
+      </table></div>
+      <p>The key numbers, with ours marked:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Quantity</th><th>Value</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>New constant, 1/(3√3)</td><td class="n">≈ 0.19245</td><td>paper</td></tr>
+          <tr><td>Previous best upper constant, 1/(2√6)</td><td class="n">≈ 0.20412</td><td>paper (Theorem 1.1)</td></tr>
+          <tr><td>Maximum degree after reduction</td><td class="n">≤ 12√3·√n &lt; 24√n</td><td>paper</td></tr>
+          <tr><td>Weight target after orientation</td><td class="n">2/(3√3) ≈ 0.3849</td><td>paper</td></tr>
+          <tr><td>Losses in smoothing</td><td class="n">96ε + 4/T, then η/4</td><td>paper, Eq. (7), Claim 3.5</td></tr>
+          <tr><td>Support density, leftover fraction</td><td class="n">w &gt; 4/9, ρ ≤ 1/9</td><td>paper</td></tr>
+          <tr><td>Extremal side ratio</td><td class="n">p = 2/3</td><td>paper (proof of Prop. 4.1)</td></tr>
+          <tr><td>Example F: n, edges, triangles, pentagons</td><td class="n">21, 49, 21, 0</td><td>ours (exhaustive search)</td></tr>
+          <tr><td>Example F: n<sup>−2</sup>Σf</td><td class="n">≈ 0.436</td><td>ours</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Shown in the paper.</b> The argument is complete in outline and short. The reduction (Lemma 2.7), the orientation and capacity bound (Lemma 2.8), the bipartite-core argument and the bipartite estimate (Proposition 4.1) are written out in full and are elementary. We followed each of them, and the steps we expanded in this chapter (the parity proofs for the construction, the derivative checks, the sign of each Table 1 entry) are ours and are labelled as such.</p>
+      <p><b>What we verified independently.</b> We confirmed by exhaustive search that Example F has 21 triangles and no pentagon and that its capacities satisfy Lemma 2.8. We checked numerically the expansion of 12pqΔ in Claim 4.3, recomputed every row of Table 1 from the coefficient lists, and checked identity (8) on a random bipartite weight function. These are spot checks of the algebra, not a verification of the whole proof.</p>
+      <p><b>Resting on cited work.</b> Section 3 depends essentially on the sparse regularity method of Conlon, Fox, Sudakov and Zhao: the removal lemma used for K<sub>4</sub> blocks (Lemma 2.2), the cut-norm lemma (Lemma 2.1), and the counting and removal lemmas for 5-cycles (Theorems 2.3 and 2.4). The paper's own part of Section 3 is the energy-increment bookkeeping, several of whose steps are stated as "similar" or "a direct calculation". A reader checking the proof would spend most of the effort here. In our assessment, regularity-type constants make the o(1) in Theorem 1.2 decay very slowly, so the result is purely asymptotic and the paper gives no explicit bound for any particular n.</p>
+      <p><b>Presentation.</b> The text has typographical slips, for example a reference to "Proposition 2.2" that means Lemma 2.2, and a few inequalities whose intermediate steps are compressed. None that we found affects the logic. The paper is a preprint of a few days, not yet refereed, and it declares that AI systems were used "for various tasks, including generation of candidate proofs", that the first AI proof was very complicated, and that the authors verified and streamlined every suggestion they kept. Ervin Győri is a coauthor of the original 2008 construction and of several of the intermediate bounds, which makes the authors well placed to judge the problem.</p>
+      <p><b>Why it matters.</b> If correct, the paper closes a well-known problem in generalized Turán theory with a sharp constant, and it shows a general pattern: encode triangles as oriented arcs, express the forbidden cycle as a local capacity constraint, and finish with a weighted sum-of-squares inequality. A connection of ours: certificates of this sum-of-squares kind are what semidefinite programming finds in optimization and quantum information, so the method may be searchable by computer in other problems.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>Q. Cui, E. Győri, C. Zhang and X. Zhu, <a href="https://arxiv.org/abs/2611.33685" target="_blank" rel="noopener">The maximum number of triangles in a graph without pentagons</a>, arXiv:2611.33685 (2026). The paper itself; theorem, lemma and equation numbers in this chapter follow its <a href="https://arxiv.org/html/2611.33685v1" target="_blank" rel="noopener">HTML version</a>.</p>
+        <p>B. Ergemlidze, E. Győri, A. Methuku and N. Salia, <a href="https://arxiv.org/abs/1706.02830" target="_blank" rel="noopener">A note on the maximum number of triangles in a C<sub>5</sub>-free graph</a>, arXiv:1706.02830, published in J. Graph Theory 90 (2019). Four pages: the history of the bounds, a description of the Bollobás–Győri construction, and the proof that triangle blocks are books or K<sub>4</sub>s, which Section 3 follows.</p>
+        <p>D. Conlon, J. Fox, B. Sudakov and Y. Zhao, <a href="https://arxiv.org/abs/2004.10180" target="_blank" rel="noopener">The regularity method for graphs with few 4-cycles</a>, J. London Math. Soc. 104 (2021). The sparse regularity, counting and removal lemmas behind Section 6, including the statement that a C<sub>5</sub>-free graph can be made triangle-free by deleting o(n<sup>3/2</sup>) edges.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2611.33685v1. Theorem, lemma, proposition, claim and equation numbers match the paper; the section numbers of this chapter are our own. Examples F, B and C, the projective-plane background, the parity proofs for the construction, the proof of the common-neighbour part of Proposition 2.6, the derivative checks and every number computed for the examples are ours. The first animation builds Example F and counts its 4-cycles, triangles and pentagons by exhaustive search; the second computes 2-walk capacities from the definition; the third runs the bipartite-core procedure of the paper's Section 5.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2611-33685',date:'2026-11-29',title:'The Maximum Number of Triangles in a Graph without Pentagons',authors:'Cui, Győri, Zhang, Zhu',field:'math.CO',tags:['extremal graph theory','generalized Turán numbers','Cauchy–Schwarz'],mins:45,
+     dek:'A graph on n vertices with no 5-cycle holds at most about n<sup>3/2</sup>/(3√3) triangles, matching a 2008 construction built from a projective plane and closing a gap that several papers had narrowed. The proof turns each triangle into two weighted arrows, shows that the arrows must sit on an almost bipartite graph, and finishes with a tuned sum of squares that pins the heavy side at two thirds of the vertices.'},
     {id:'2611-34921',date:'2026-11-28',title:'Bound Entanglement with Negative Partial Transpose Exists',authors:'Faisal',field:'quant-ph',tags:['entanglement distillation','partial transpose','Choi matrices'],mins:45,
      dek:'Since 1998 nobody could say whether every state that fails the partial transpose test can be distilled into clean Bell pairs, and this paper claims a state that cannot: the Werner state (23I \u2212 3SWAP)/1448 on two eight-level systems, from which no separable operation on any number of copies reaches Bell fidelity above 0.604. The proof is linear algebra throughout, turning one explicit 4096 \u00d7 4096 certificate matrix into an inequality that holds for every number of copies at once.'},
     {id:'2611-34089',date:'2026-11-27',title:'Concavity of Cardinality-Constrained Interval Stabbing and Interval Cover Problems',authors:'Brank, Hočevar',field:'cs.DS',tags:['linear programming','integrality','Lagrangian relaxation'],mins:35,
@@ -10933,6 +11401,150 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       if(fr.ex)el('circle',{cx:X(sS),cy:Y(fS),r:5.5,fill:'var(--ok)'});
       el('text',{x:320,y:40,class:'msg',fill:'var(--fg)',style:'text-anchor:end'}).textContent='cap '+cap(fr.s).toFixed(3)+(fr.ex?' · actual '+fS.toFixed(3):'');
     });
+  })();
+
+  // ================= 2611.33685: triangles without pentagons =================
+  const BG=(function(){
+    const L=[[0,1,3],[1,2,4],[2,3,5],[3,4,6],[4,5,0],[5,6,1],[6,0,2]];
+    const sub=i=>'₀₁₂₃₄₅₆₇₈₉'[i];
+    const name=v=>v<7?'a'+sub(v):v<14?'a′'+sub(v-7):'b'+sub(v-14);
+    const G0=[],twin=[],spines=[];
+    L.forEach((l,j)=>l.forEach(i=>{G0.push([i,14+j]);twin.push([7+i,14+j])}));
+    for(let i=0;i<7;i++)spines.push([i,7+i]);
+    function adjOf(n,E){const A=Array.from({length:n},()=>new Set());E.forEach(([u,v])=>{A[u].add(v);A[v].add(u)});return A}
+    function cycles(A,len){let c=0;const n=A.length;
+      for(let s=0;s<n;s++){const path=[s],used=new Set([s]);
+        (function dfs(){const x=path[path.length-1];if(path.length===len){if(A[x].has(s))c++;return}
+          for(const w of A[x])if(w>s&&!used.has(w)){used.add(w);path.push(w);dfs();path.pop();used.delete(w)}})();}
+      return c/2}
+    const pos=v=>v<7?[26+v*47,40]:v<14?[26+(v-7)*47+17,80]:[26+(v-14)*47+8,206];
+    const key=(u,v)=>u<v?u+'-'+v:v+'-'+u;
+    function draw(el,E,o){o=o||{};const hl=o.hl||{},vc=o.vc||{},show=o.show||(v=>true),P=o.pos||pos,nm=o.name||name;
+      E.forEach(([u,v])=>{const a=P(u),b=P(v),h=hl[key(u,v)];
+        el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:h||'var(--line)','stroke-width':h?2.6:1,'stroke-dasharray':o.dash&&o.dash.has(key(u,v))?'3 3':'none'});});
+      (o.verts||[...Array(21).keys()]).forEach(v=>{if(!show(v))return;const a=P(v),c=vc[v];
+        const base=o.base?o.base(v):(v<14?'var(--cool)':'var(--deep)');
+        el('circle',{cx:a[0],cy:a[1],r:c?8:6.5,fill:c||'var(--raise)',stroke:c||base,'stroke-width':1.6});
+        el('text',{x:a[0],y:a[1]+(o.labBelow&&o.labBelow(v)?20:-11),class:'lab',fill:c||'var(--muted)'}).textContent=nm(v);});
+    }
+    return{L,name,G0,twin,spines,adjOf,cycles,pos,key,draw};
+  })();
+
+  // building the Bollobás–Győri graph
+  (function(){
+    const root=document.getElementById('pBgBuild');if(!root)return;const P=Player(root);
+    const A0=BG.adjOf(21,BG.G0),c4fano=BG.cycles(A0,4);
+    let mn=9,mx=0;for(let i=0;i<7;i++)for(let j=i+1;j<7;j++){const c=BG.L.filter(l=>l.includes(i)&&l.includes(j)).length;mn=Math.min(mn,c);mx=Math.max(mx,c)}
+    const E=[...BG.G0,...BG.twin,...BG.spines],A=BG.adjOf(21,E);
+    const tri=BG.cycles(A,3),c4=BG.cycles(A,4),c5=BG.cycles(A,5);
+    const deg=v=>A[v].size;
+    const lines0=BG.L.map((l,j)=>l.includes(0)?j:-1).filter(j=>j>=0);
+    const H={};const book={};[[0,7],...lines0.flatMap(j=>[[0,14+j],[7,14+j]])].forEach(([u,v])=>book[BG.key(u,v)]='var(--accent)');
+    const qs=[2,3,4,5,7,8,9,11,13,16,32,64,128,256,512,1024];
+    const ratio=q=>{const m=q*q+q+1,n=3*m;return (q+1)*m/Math.pow(n,1.5)};
+    const TARGET=1/(3*Math.sqrt(3));
+    const F=[
+      {s:'fano',t:'Fano incidences',c:`Seven points a₀ to a₆ on top and seven lines b₀ to b₆ below, with an edge when the point lies on the line: b₀ = {0,1,3}, b₁ = {1,2,4}, and so on cyclically. That is ${BG.G0.length} edges, and every vertex has degree 3.`},
+      {s:'pair',t:'No 4-cycle',c:`Over all 21 pairs of points, the number of common lines is between ${mn} and ${mx}: every two points share exactly one line. An exhaustive search of closed 4-step paths in this graph finds ${c4fano} four-cycles. Points 0 and 1, highlighted, meet only in b₀.`},
+      {s:'full',t:'Double the points',c:`Each point a<sub>i</sub> gets a twin a′<sub>i</sub> joined to the same three lines, and a spine a<sub>i</sub>a′<sub>i</sub>. Now n = 21 vertices and ${E.length} edges; points and twins have degree ${deg(0)}, lines have degree ${deg(14)}.`},
+      {s:'book',t:'One book',c:`The triangles on the spine a₀a′₀ are a₀a′₀b for the lines through 0, namely ${lines0.map(j=>BG.name(14+j)).join(', ')}: a book with three pages. A brute-force count of all triangles gives ${tri}, equal to the ${BG.G0.length} edges of the Fano graph.`},
+      {s:'c5',t:'Pentagon search',c:`Searching every path of five distinct vertices that closes up finds ${c5} pentagons. The search does find ${c4} four-cycles, all of the form a<sub>i</sub>, b, a′<sub>i</sub>, b′ like the highlighted a₀, b₀, a′₀, b₄; these are allowed. Triangles: ${tri}, against 21<sup>3/2</sup>/(3√3) ≈ ${(Math.pow(21,1.5)*TARGET).toFixed(2)}.`},
+      {s:'scale',t:'Larger planes',c:`From the plane parameters (our computation, no graphs built): order q gives n = 3(q² + q + 1) and (q + 1)(q² + q + 1) triangles. The ratio to n<sup>3/2</sup> is ${ratio(2).toFixed(4)} at q = 2, ${ratio(16).toFixed(4)} at q = 16 and ${ratio(1024).toFixed(4)} at q = 1024, falling toward 1/(3√3) ≈ ${TARGET.toFixed(4)}.`}
+    ];
+    F.delay=5600;
+    P.load(F,(fr,el)=>{
+      if(fr.s==='scale'){const X=q=>40+Math.log2(q)/10*280,Y=r=>200-(r-0.19)/0.03*170;
+        el('line',{x1:40,y1:200,x2:325,y2:200,stroke:'var(--line)'});el('line',{x1:40,y1:24,x2:40,y2:200,stroke:'var(--line)'});
+        [2,8,32,128,512].forEach(q=>el('text',{x:X(q),y:214,class:'lab'}).textContent=q);
+        [0.19,0.20,0.21,0.22].forEach(r=>el('text',{x:34,y:Y(r)+3,class:'lab',style:'text-anchor:end'}).textContent=r.toFixed(2));
+        el('text',{x:182,y:236,class:'lab'}).textContent='plane order q (log scale)';
+        el('line',{x1:40,y1:Y(TARGET),x2:325,y2:Y(TARGET),stroke:'var(--ok)','stroke-dasharray':'5 4','stroke-width':1.4});
+        el('text',{x:322,y:Y(TARGET)-6,class:'lab',fill:'var(--ok)',style:'text-anchor:end'}).textContent='1/(3√3)';
+        el('path',{d:qs.map((q,i)=>(i?'L':'M')+X(q).toFixed(1)+' '+Y(ratio(q)).toFixed(1)).join(' '),stroke:'var(--accent)','stroke-width':2,fill:'none'});
+        qs.forEach(q=>el('circle',{cx:X(q),cy:Y(ratio(q)),r:3.5,fill:'var(--accent)'}));
+        el('text',{x:X(2)+8,y:Y(ratio(2))+4,class:'lab',fill:'var(--accent)',style:'text-anchor:start'}).textContent='Fano: '+ratio(2).toFixed(3);
+        return}
+      const fano=fr.s==='fano'||fr.s==='pair';
+      const edges=fano?BG.G0:E;let hl={},vc={},dash=new Set();
+      if(fr.s==='pair'){hl[BG.key(0,14)]='var(--accent)';hl[BG.key(1,14)]='var(--accent)';vc={0:'var(--accent)',1:'var(--accent)',14:'var(--accent)'}}
+      if(fr.s==='book'){hl=book;vc={0:'var(--accent)',7:'var(--accent)'};lines0.forEach(j=>vc[14+j]='var(--accent)')}
+      if(fr.s==='c5'){[[0,14],[14,7],[7,18],[18,0]].forEach(([u,v])=>hl[BG.key(u,v)]='var(--ok)');vc={0:'var(--ok)',7:'var(--ok)',14:'var(--ok)',18:'var(--ok)'}}
+      BG.draw(el,edges,{hl,vc,show:v=>!(fano&&v>=7&&v<14),labBelow:v=>v>=14||(v>=7&&v<14)});
+      el('text',{x:170,y:240,class:'msg',fill:'var(--fg)'}).textContent=fano?`${BG.G0.length} edges · 4-cycles: ${c4fano}`:`${E.length} edges · triangles ${tri} · pentagons ${c5}`;
+    });
+  })();
+
+  // 2-walk capacities on Example F
+  (function(){
+    const root=document.getElementById('pBgCap');if(!root)return;const P=Player(root);
+    const arcs=new Set();BG.G0.forEach(([i,b])=>arcs.add(i+'>'+b));BG.twin.forEach(([i,b])=>arcs.add(i+'>'+b));
+    const k=(x,y)=>arcs.has(x+'>'+y)?1:0;
+    const dout=v=>{let s=0;for(let z=0;z<21;z++)s+=k(v,z);return s},din=v=>{let s=0;for(let z=0;z<21;z++)s+=k(z,v);return s};
+    function cap(x,y){const W=[];let c=0;
+      for(let z=0;z<21;z++){
+        if(k(x,z)&&k(y,z)){W.push({z,w:1,d:'→ z ←'});c+=1}
+        if(k(z,x)&&k(z,y)){W.push({z,w:.5,d:'← z →'});c+=.5}
+        if(k(x,z)&&k(z,y)){W.push({z,w:1,d:'→ z →'});c+=1}
+        if(k(z,x)&&k(y,z)){W.push({z,w:1,d:'← z ←'});c+=1}}
+      return{c,W}}
+    const isSpine=(x,y)=>Math.abs(x-y)===7&&Math.min(x,y)<7;
+    function R(x,y){if(x===y)return dout(x)+din(x)/2;if(isSpine(x,y)){let s=0;for(let z=0;z<21;z++)s+=k(x,z)*k(y,z);return s}return 0}
+    let worst=-9,ones=0,pairs0=0,over=0;
+    for(let x=0;x<21;x++)for(let y=0;y<21;y++){const c=cap(x,y).c,r=R(x,y);worst=Math.max(worst,c-1-r);if(r===0){pairs0++;if(c===1)ones++;if(c>1)over++}}
+    const fmt=v=>v===.5?'½':String(v);
+    const PAIRS=[[0,1,'Two points'],[14,15,'Two lines'],[0,7,'A spine'],[0,0,'The diagonal'],[0,14,'An arc']];
+    const F=PAIRS.map(([x,y,t])=>{const r=cap(x,y),Rv=R(x,y);
+      const list=r.W.map(w=>`${BG.name(x)} ${w.d.replace('z',BG.name(w.z))} ${BG.name(y)} (${fmt(w.w)})`).join('; ');
+      let why='';
+      if(t==='Two points')why='Two points share one line, so there is one walk through it, of weight 1. Here R = 0.';
+      if(t==='Two lines')why='Two lines share one point, which appears twice, as a and a′; both walks leave the middle vertex, so each counts ½. This is the case Proposition 2.6 singles out, and the reason for the half weight.';
+      if(t==='A spine')why=`The spine was deleted, but its ends still share all three pages, so the capacity is ${r.c} and the paper sets R = ${Rv}, the number of pages.`;
+      if(t==='The diagonal')why=`Out and back along each of the 3 out-arcs: capacity ${r.c}, and R(x, x) = d⁺ + d⁻/2 = ${Rv}.`;
+      if(t==='An arc')why='An arc that is not a spine: its ends have no common neighbour, since that would close a triangle in H.';
+      return{x,y,W:r.W,t,c:`The capacity 𝒞<sub>f</sub>(${BG.name(x)}, ${BG.name(y)}) is ${r.c}${r.W.length?' from '+list:''}. ${why} Bound 1 + R = ${1+Rv}.`}});
+    F.push({all:true,t:'All 441 pairs',c:`Checked every ordered pair from the definition: the excess 𝒞<sub>f</sub> − 1 − R is at most ${worst} everywhere, so Lemma 2.8 holds. Among the ${pairs0} pairs with R = 0, ${ones} have capacity exactly 1 and ${over} exceed it. All arcs point down, from points and twins to lines.`});
+    F.delay=6200;
+    P.load(F,(fr,el)=>{const hl={},vc={},dash=new Set(BG.spines.map(([u,v])=>BG.key(u,v)));
+      if(!fr.all){vc[fr.x]='var(--accent)';vc[fr.y]='var(--accent)';
+        fr.W.forEach(w=>{const col=w.w===1?'var(--ok)':'var(--bad)';hl[BG.key(fr.x,w.z)]=col;hl[BG.key(fr.y,w.z)]=col;if(!vc[w.z])vc[w.z]=col});}
+      BG.draw(el,[...BG.G0,...BG.twin,...BG.spines],{hl,vc,dash,labBelow:v=>v>=7});
+      el('text',{x:170,y:240,class:'msg',fill:'var(--fg)'}).textContent=fr.all?`max of 𝒞 − 1 − R over all pairs: ${worst}`:`𝒞 = ${cap(fr.x,fr.y).c} · R = ${R(fr.x,fr.y)}`;
+    });
+  })();
+
+  // finding the bipartite core
+  (function(){
+    const root=document.getElementById('pBgCore');if(!root)return;const P=Player(root);
+    const C7={n:7,E:[...Array(7).keys()].map(i=>[i,(i+1)%7]),pos:v=>[170+86*Math.sin(2*Math.PI*v/7),116-86*Math.cos(2*Math.PI*v/7)],name:v=>String(v),label:'the 7-cycle'};
+    const HH={n:21,E:[...BG.G0,...BG.twin],pos:BG.pos,name:BG.name,label:'Example F without spines'};
+    function run(G){const A=BG.adjOf(G.n,G.E),d=v=>A[v].size,w=2*G.E.length/(G.n*G.n);
+      let best=null;G.E.forEach(([a,b])=>{if(!best||d(a)+d(b)>d(best[0])+d(best[1]))best=[a,b]});
+      const [u,v]=best,Nu=[...A[u]],Nv=[...A[v]],common=Nu.filter(x=>A[v].has(x));
+      const X=new Set(),Y=new Set();Nu.forEach(a=>A[a].forEach(x=>X.add(x)));Nv.forEach(b=>A[b].forEach(y=>Y.add(y)));
+      const inter=[...X].filter(x=>Y.has(x));
+      const inside=S=>G.E.filter(([a,b])=>S.has(a)&&S.has(b)).length;
+      const left=[...Array(G.n).keys()].filter(x=>!X.has(x)&&!Y.has(x));
+      return{A,d,w,u,v,Nu,Nv,common,X,Y,inter,ix:inside(X),iy:inside(Y),left}}
+    function load(key){const G=key==='c7'?C7:HH,r=run(G),nm=G.name,L=s=>[...s].sort((x,y)=>x-y).map(nm).join(', ');
+      const F=[
+        {k:0,t:'The graph',c:`${G.label[0].toUpperCase()+G.label.slice(1)}: ${G.n} vertices, ${G.E.length} edges, so w = 2e/n² = ${r.w.toFixed(3)}. ${key==='c7'?'Its only odd cycle has length 7, so it has no closed 5-walk.':'It is bipartite, so it has no closed walk of odd length at all.'}`},
+        {k:1,t:'The best edge',c:`The edge maximizing d(u) + d(v) is u = ${nm(r.u)}, v = ${nm(r.v)}, with d(u) + d(v) = ${r.d(r.u)+r.d(r.v)}. The averaging argument guarantees at least 2wn = ${(2*r.w*G.n).toFixed(2)}.`},
+        {k:2,t:'Neighbourhoods',c:`The neighbourhoods are N(u) = {${L(r.Nu)}} and N(v) = {${L(r.Nv)}}. Common neighbours: ${r.common.length}, as required, since one would give the closed 5-walk u, v, z, u, v, u. So B = N(u) ∪ N(v) has ${r.Nu.length+r.Nv.length} vertices.`},
+        {k:3,t:'X and Y',c:`The set X of all neighbours of N(u) is {${L(r.X)}}, and the set Y of all neighbours of N(v) is {${L(r.Y)}}. Both u and v land in their own sides.`},
+        {k:4,t:'Checks',c:`The intersection X ∩ Y has ${r.inter.length} elements; edges inside X: ${r.ix}; edges inside Y: ${r.iy}. Each would have produced a closed 5-walk through u or v, as in the proof.`},
+        {k:5,t:'Left over',c:r.left.length?`Left over: {${L(r.left)}}, so ρ = ${r.left.length}/${G.n} ≈ ${(r.left.length/G.n).toFixed(3)}. This exceeds 1/9 only because w = ${r.w.toFixed(3)} is far below the 4/9 that a heavy weight function guarantees. Its weight is what Eq. (9) charges.`:`Nothing is left over: U is everything and ρ = 0. The split recovers the doubled points as X and the lines as Y, the extremal proportion 2 : 1.`}
+      ];F.delay=5200;
+      P.load(F,(fr,el)=>{const vc={},base=()=>'var(--muted)';
+        if(fr.k>=3){r.X.forEach(x=>vc[x]='var(--cool)');r.Y.forEach(y=>vc[y]=vc[y]?'var(--fg)':'var(--deep)')}
+        if(fr.k===2){r.Nu.forEach(x=>vc[x]='var(--cool)');r.Nv.forEach(x=>vc[x]='var(--deep)')}
+        if(fr.k>=5)r.left.forEach(x=>vc[x]='var(--bad)');
+        if(fr.k>=1&&fr.k<3){vc[r.u]='var(--accent)';vc[r.v]='var(--accent)'}
+        const hl={};if(fr.k>=1)hl[BG.key(r.u,r.v)]='var(--accent)';
+        BG.draw(el,G.E,{hl,vc,pos:G.pos,name:G.name,base,verts:[...Array(G.n).keys()],labBelow:key==='c7'?(v=>G.pos(v)[1]>130):(v=>v>=7)});
+        if(fr.k>=3){el('text',{x:key==='c7'?10:170,y:key==='c7'?236:240,class:'msg',fill:'var(--fg)',style:key==='c7'?'text-anchor:start':''}).textContent=`|X| = ${r.X.size} · |Y| = ${r.Y.size} · left over ${r.left.length}`}
+      });}
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(b.dataset.scen)}));
+    load('c7');
   })();
 
   route();
