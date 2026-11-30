@@ -8746,10 +8746,411 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<!-- ================= PAPER: 2611.37875 ================= -->
+<div class="wrap" id="view-p-2611-37875" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Mon, Nov 30</span></div>
+  <div class="paperhead">
+    <h1>Transitions in Optimal Matchings with Concave Costs on the Line</h1>
+    <p class="meta">Grigorii Buklei · submitted Nov 27, announced Nov 30, 2026 · math.OC · <a href="https://arxiv.org/abs/2611.37875" target="_blank" rel="noopener">arXiv 2611.37875</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">Pair n red points with n blue points on a line so that the total of distance<sup>p</sup> is as small as possible, and let the exponent p slide from 0 to 1: the best pairing can change, change back, and change again, and this paper shows that with n pairs it can change more than any fixed multiple of n times, though never more than n<sup>c log n</sup> times. For p ≥ 1 the answer is boring, since pairing in sorted order is optimal. For 0 &lt; p &lt; 1 the cost is concave, one long trip plus one short trip can beat two medium ones, and the optimum becomes a contest among many matchings whose costs are sums of exponentials in p. The upper bound comes from cutting every candidate matching into two smaller ones and recursing. The lower bound is a construction: points are placed so that the matching costs copy any given family of line segments, and a 1988 theorem from computational geometry supplies segments whose lowest envelope changes about m·α(m) times, where α is the inverse Ackermann function. The chapter builds each step on small examples, including the paper's own three-pair configuration where the optimum switches three times.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a matching on the line is, why sorted order is optimal for p ≥ 1, and why concave costs (0 &lt; p &lt; 1) change the picture;</li>
+        <li>what a transition is, why the minimum cost F(p) is a lower envelope of exponential sums, and what the quantity V<sub>n</sub><sup>*</sup> counts;</li>
+        <li>McCann's non-crossing theorem, the layer decomposition of Lemma 3.4, and why the problem reduces to alternating red and blue points;</li>
+        <li>the sign rule for exponential sums (Theorem 3.5) and how it limits two matchings to at most 2n − 2 exchanges;</li>
+        <li>the block lemma (Lemma 4.3) and the recursion V<sub>n</sub><sup>**</sup> ≤ 3n<sup>7</sup>V<sub>⌊3n/4⌋</sub><sup>**</sup> that gives the quasi-polynomial upper bound;</li>
+        <li>what a lower envelope of segments is, why its complexity is tied to Davenport–Schinzel sequences and the inverse Ackermann function;</li>
+        <li>how the construction of Section 5 turns segments into exponential sums and exponential sums into point positions.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>x<sub>1</sub> ≤ … ≤ x<sub>n</sub>, y<sub>1</sub> ≤ … ≤ y<sub>n</sub></dt><dd>the two point sets on the real line, called red (x) and blue (y) in this chapter</dd>
+        <dt>π, S<sub>n</sub></dt><dd>a matching, which is a permutation: x<sub>i</sub> is paired with y<sub>π(i)</sub>; S<sub>n</sub> is the set of all n! permutations</dd>
+        <dt>(π(1), …, π(n))</dt><dd>how a matching is written; (1, 2, 3) is the sorted matching for n = 3</dd>
+        <dt>p</dt><dd>the cost exponent; the paper studies 0 &lt; p &lt; 1</dd>
+        <dt>C<sub>p</sub>(π), F(p)</dt><dd>the cost of the matching π, and the minimum cost over all matchings</dd>
+        <dt>transition</dt><dd>a value of p where F is not real analytic, that is, where the optimal matching changes</dd>
+        <dt>V<sub>n</sub>(x, y), V<sub>n</sub><sup>*</sup>, V<sub>n</sub><sup>**</sup></dt><dd>the number of transitions in (0, 1) for one configuration, its maximum over all configurations of n pairs, and its maximum over alternating configurations</dd>
+        <dt>z<sub>1</sub> &lt; … &lt; z<sub>2n</sub>, h, ℓ, L<sub>ℓ</sub></dt><dd>all points in order, the running count of red minus blue, the level of a point, and the layer of level ℓ (Definition 3.3)</dd>
+        <dt>C<sub>n</sub></dt><dd>the n-th Catalan number, (2n choose n)/(n + 1)</dd>
+        <dt>S[(a<sub>j</sub>)], Z(f)</dt><dd>the number of sign changes in a coefficient sequence, and the number of real zeros of a function</dd>
+        <dt>F<sup>A</sup>, Γ, I, I<sup>c</sup></dt><dd>the optimal cost of matching only the points with indices in A, the set of blocks of size between ⌈n/4⌉ and ⌊3n/4⌋, a block, and its complement (Section 4)</dd>
+        <dt>α(n)</dt><dd>the inverse Ackermann function in Theorem 1.3; in Section 5 the paper also uses α for a small spacing parameter, and this chapter keeps both as the paper does, saying which is meant</dd>
+        <dt>s<sub>i</sub>, h<sub>i</sub>, δ, ν, K</dt><dd>segments, their exponential approximations, a separation margin and two constants of Lemma 5.2</dd>
+        <dt>r<sub>i</sub>, q<sub>i</sub>, L, 𝓜<sub>i</sub></dt><dd>gap scales, gap tilts and the far distance of the construction in Section 5.3, and the matching in which y<sub>n</sub> goes to x<sub>i</sub></dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: two pairs.</b> Red, blue, red, blue at 0, 0.3, 0.31, 0.61, so the gaps are a = 0.3, b = 0.01, c = 0.3. These numbers are the paper's (proof of Lemma 3.9). Two matchings compete, and the optimum changes once.</li>
+        <li><b>Example B: three pairs.</b> The paper's Section 3 configuration: red at 0.000015, 0.002700, 0.004550 and blue at 0.002300, 0.002930, 1. The optimum changes three times as p runs from 0 to 1.</li>
+        <li><b>Example C: ten points in a non-alternating order.</b> The colour pattern red, red, blue, red, blue, blue, blue, red, red, blue from left to right. It shows how the layers of Lemma 3.4 are found.</li>
+      </ul>
+      <p class="note">The paper gives the numbers of Examples A and B and reads off the transitions of Example B from a figure. Example C, and every number in this chapter that the paper does not print (exact transition values, sign patterns, the check of Lemma 5.6), are ours, computed in double precision or exact decimal arithmetic and marked as ours where they appear.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The problem">
+      <span class="num">1 · MATCHING ON A LINE</span>
+      <h2>What does it cost to pair points on a line?</h2>
+      <p>Optimal transport asks for the cheapest way to move a pile of mass into a hole of the same shape. Its simplest discrete form has n sources and n targets, each source must be sent to exactly one target, and the price of a trip depends only on how far it goes. On the real line the sources are red points x<sub>1</sub> ≤ … ≤ x<sub>n</sub> and the targets are blue points y<sub>1</sub> ≤ … ≤ y<sub>n</sub>. The economic picture the paper has in mind is workers and jobs, where a parameter of the market changes and one wants to know how the allocation responds.</p>
+      <div class="def"><span class="label">Definition · matching and its cost (Section 1.1)</span>
+        <p>A matching is a permutation π of {1, …, n}, pairing x<sub>i</sub> with y<sub>π(i)</sub>. For p &gt; 0 its cost and the optimal cost are</p>
+        <div class="math" data-tex="C_{p}(\pi)=\sum_{i=1}^{n}|x_{i}-y_{\pi(i)}|^{p},\qquad F(p)=\min_{\pi\in S_{n}}C_{p}(\pi)."></div>
+        <p>In words: add up the p-th powers of the lengths of the n trips, and look for the pairing that makes this total smallest. A matching that attains F(p) is written π<sub>opt</sub>.</p>
+      </div>
+      <p>The exponent decides the character of the problem. For p ≥ 1 the paper notes that the sorted matching π(i) = i is optimal (up to swapping coinciding points). For 0 &lt; p &lt; 1 the function t ↦ t<sup>p</sup> is concave: it rises steeply near 0 and flattens out. Going from a trip of length 0 to length 0.01 costs as much, at p = 1/2, as going from length 1 to length 1.21. So the cost function charges heavily for the existence of a trip and only mildly for its length, and it can pay to make one trip very long in order to make another very short.</p>
+      <p>Example A shows this. The points in order are red 0, blue 0.3, red 0.31, blue 0.61. The sorted matching pairs neighbours, with trips of lengths a = 0.3 and c = 0.3. The other matching nests one pair inside the other: the outer red point goes to the outer blue point, a trip of length a + b + c = 0.61, and the inner pair is only b = 0.01 apart. Their costs are</p>
+      <div class="math" data-tex="C_{p}(\text{sorted})=a^{p}+c^{p}=2\cdot 0.3^{p},\qquad C_{p}(\text{nested})=(a+b+c)^{p}+b^{p}=0.61^{p}+0.01^{p}."></div>
+      <p>At p = 1 the sorted matching costs 0.60 and the nested one 0.62, so sorted wins. At p = 0.1 the sorted cost is 1.7731 and the nested cost 1.5827 (our arithmetic), so nesting wins. Somewhere in between the optimum changes. The paper gives a general rule for when nesting can ever win in this two-pair situation.</p>
+      <div class="fact"><span class="label">Fact · two pairs (proof of Lemma 3.9)</span>
+        <p>For red, blue, red, blue with consecutive gaps a, b, c, the nested matching can be optimal for some p only if b &lt; min(a, c). Near p = 0 the matching with the smaller product of trip lengths wins, and near p = 1 the one with the smaller sum of trip lengths wins.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why products near 0 and sums near 1?</span></summary><div class="pfbody">
+        <p>The paper states both comparisons; the expansion below is ours. If b ≥ a then b<sup>p</sup> ≥ a<sup>p</sup> and (a + b + c)<sup>p</sup> &gt; c<sup>p</sup>, so the nested cost exceeds the sorted cost for every p; the same holds with c in place of a. That gives the condition b &lt; min(a, c).</p>
+        <p>For small p write t<sup>p</sup> = e<sup>p ln t</sup> = 1 + p ln t + O(p<sup>2</sup>). A matching with n trips of lengths d<sub>1</sub>, …, d<sub>n</sub> then costs n + p ln(d<sub>1</sub>⋯d<sub>n</sub>) + O(p<sup>2</sup>). All matchings share the leading n, so for small enough p the one with the smallest product of lengths is cheapest. In Example A the products are (a + b + c)b = 0.0061 for nested and ac = 0.09 for sorted. At p = 1 the cost is simply the sum of lengths, 0.62 against 0.60.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Solving 0.61<sup>p</sup> + 0.01<sup>p</sup> = 2·0.3<sup>p</sup> numerically puts the switch at p ≈ 0.9484 (our computation). The paper uses this example to show that one transition is possible with two pairs, and Section 4 shows that one is also the most.</p>
+      <p>A related remark in the paper handles coinciding points. If some red point sits exactly on a blue point, they are always paired with each other in an optimal matching for 0 &lt; p &lt; 1, since for any other x<sub>l</sub> and y<sub>k</sub>,</p>
+      <div class="math" data-tex="|x_{i}-y_{k}|^{p}+|x_{l}-y_{j}|^{p}\ \ge\ |x_{l}-y_{k}|^{p}\qquad(x_{i}=y_{j},\ 0\lt p\lt 1),"></div>
+      <p>which follows from the triangle inequality together with (u + v)<sup>p</sup> ≤ u<sup>p</sup> + v<sup>p</sup> for concave powers. So such pairs can be deleted, and from Lemma 3.4 on all 2n points are taken distinct.</p>
+      <p class="short"><b>In short:</b> a matching pairs red and blue points, its cost is the sum of distance<sup>p</sup>, sorted order is optimal for p ≥ 1, and for 0 &lt; p &lt; 1 concavity rewards one long trip plus one short trip, so the optimum can depend on p.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Counting switches">
+      <span class="num">2 · TRANSITIONS</span>
+      <h2>How often can the best matching change?</h2>
+      <p>Example A has one switch. The question of the paper is how many switches n pairs can produce in the worst case, as p runs through (0, 1). To count switches cleanly one needs to say what counts as one.</p>
+      <p>For a fixed matching, each term of C<sub>p</sub>(π) is d<sup>p</sup> = e<sup>p ln d</sup> for a fixed positive length d. So C<sub>p</sub>(π) is a finite sum of exponentials in p, and such a function is real analytic: it equals its Taylor series near every point. The optimal cost F(p) is the minimum of finitely many such functions, a lower envelope. It is continuous, and it is analytic except where the minimiser changes from one cost curve to another, where it has a kink.</p>
+      <div class="def"><span class="label">Definition · transitions (Section 1.2)</span>
+        <p>For a configuration (x, y) of n pairs, V<sub>n</sub>(x, y) is the number of points p ∈ (0, 1) at which F is not real analytic. The worst case is</p>
+        <div class="math" data-tex="V_{n}^{*}=\sup_{\mathbf{x},\mathbf{y}\in\mathbb{R}^{n}}V_{n}(\mathbf{x},\mathbf{y})."></div>
+        <p>In words: count the kinks of the optimal-cost curve between 0 and 1, and take the largest count any placement of n red and n blue points can achieve.</p>
+      </div>
+      <p>Remark 1.2 of the paper explains two subtleties. Two different permutations can have identical cost functions for every p, and swapping between them as the chosen minimiser is not a transition. A matching that ties with the optimum at a single value of p without taking over is not a transition either. Every genuine transition is, conversely, a kink of F. The paper also shows in Section 3 that V<sub>n</sub><sup>*</sup> is finite, so the supremum is attained, and that rescaling the points into [0, 1] changes nothing.</p>
+      <p>Example B is the paper's demonstration that optimal matchings are not ordered in any simple way as p grows. Red points sit at 0.000015, 0.002700 and 0.004550, blue points at 0.002300, 0.002930 and 1. Five points are bunched within half a hundredth of 0 and one blue point is far away at 1, so some red point must make a long trip and the only question is which.</p>
+      <div class="fact"><span class="label">Fact · Example B (Section 3)</span>
+        <p>The optimal matching of Example B is (3, 2, 1) for small p, becomes (1, 2, 3) around p = 0.20, switches to (3, 1, 2) around p = 0.31 and returns to (1, 2, 3) after p = 0.55. The sorted matching is optimal on two separate intervals.</p>
+      </div>
+      <p>Our computation of the exact crossings gives p ≈ 0.2009, 0.3099 and 0.5535, matching the paper's figure. The trip lengths explain the story. The sorted matching (1, 2, 3) has trips 0.002285, 0.00023 and 0.99545, with the long trip made by the last red point. The matching (3, 2, 1) sends the first red point to the far blue point (0.999985) and pairs the remaining four points nested, with trips 0.00023 and 0.00225. The matching (3, 1, 2) also sends the first red point far and pairs the rest as neighbours, with trips 0.0004 and 0.00162. All three share the property that one trip is about 1 and the others are tiny, and the contest is decided by tiny differences, of order 10<sup>−3</sup>, between costs near 3 or less.</p>
+      <p>The animation computes all six matching costs at each value of p and draws the differences C<sub>p</sub>(π) − C<sub>p</sub>(1, 2, 3) for the four non-crossing alternatives, so the sorted matching is the zero line and the optimum is whichever curve is lowest. It finds the three crossings by bisection. The top panel draws the current optimal matching as arcs over the points, placed at equal spacing for legibility with their true coordinates as labels.</p>
+      <div class="player" id="pMcSweep">
+        <div class="ptitle"><span class="label">Animation · sweeping p through Example B</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Top: six points with arcs for the optimal matching. Bottom: cost differences of four matchings against p."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--bad)"></i>red point x</span><span><i class="sw" style="background:var(--cool)"></i>blue point y</span><span><i class="sw" style="background:var(--accent)"></i>optimal now</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Three transitions with three pairs, and a matching that loses and later regains first place, show that no monotone quantity orders the optimal matchings in p. That is what makes counting transitions hard. The paper's main theorem gives the present state of knowledge.</p>
+      <div class="fact"><span class="label">Theorem 1.3 · the main result</span>
+        <div class="math" data-tex="c_{1}\cdot n\,\alpha(n)\ \le\ V_{n}^{*}\ \le\ n^{c_{2}\log n}"></div>
+        <p>In words: there are constants c<sub>1</sub>, c<sub>2</sub> &gt; 0, not depending on n, such that for all sufficiently large n some configuration of n pairs has at least c<sub>1</sub>nα(n) transitions, and no configuration has more than n<sup>c<sub>2</sub> log n</sup>. Here α(n) is the inverse Ackermann function, which grows without bound but extraordinarily slowly.</p>
+      </div>
+      <p>The paper reports that numerical simulations with many configurations all suggested a linear bound, so the lower bound "came as a surprise". The gap between the two sides is wide: the lower bound is barely more than linear, the upper bound is quasi-polynomial, faster than any polynomial and slower than any exponential. The true growth rate is left open.</p>
+      <p class="short"><b>In short:</b> each matching cost is a sum of exponentials in p, the optimal cost is their lower envelope, a transition is a kink of that envelope, and V<sub>n</sub><sup>*</sup>, the most kinks n pairs can produce in (0, 1), lies between c<sub>1</sub>nα(n) and n<sup>c<sub>2</sub> log n</sup>.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Non-crossing and layers">
+      <span class="num">3 · THE SHAPE OF AN OPTIMAL MATCHING</span>
+      <h2>Which matchings can ever be optimal?</h2>
+      <p>There are n! matchings, but most of them can never win. The first tool of the paper is a geometric fact due to McCann that cuts the field down drastically. Draw each pair as an upper semicircle whose diameter is the interval between its two points.</p>
+      <div class="def"><span class="label">Theorem 3.1 · non-crossing (McCann, 1999)</span>
+        <p>A matching is non-crossing if no two of its semicircles intersect, which means any two of its intervals are either nested or disjoint. For every pair of point sets and every p ∈ (0, 1), the optimal matching is non-crossing.</p>
+        <p>In words: in an optimal concave matching, two trips never partly overlap. Either one lies entirely inside the other or they are apart.</p>
+      </div>
+      <p>The paper cites McCann for the proof. The simplest case can be checked by hand, and the argument below, which is ours, shows exactly where concavity enters.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does uncrossing two overlapping trips always save cost?</span></summary><div class="pfbody">
+        <p>Take the smallest crossing case: red, red, blue, blue at positions x<sub>1</sub> &lt; x<sub>2</sub> &lt; y<sub>1</sub> &lt; y<sub>2</sub> with gaps u = x<sub>2</sub> − x<sub>1</sub>, v = y<sub>1</sub> − x<sub>2</sub>, w = y<sub>2</sub> − y<sub>1</sub>. The crossing matching x<sub>1</sub>y<sub>1</sub>, x<sub>2</sub>y<sub>2</sub> has trips u + v and v + w. The nested matching x<sub>1</sub>y<sub>2</sub>, x<sub>2</sub>y<sub>1</sub> has trips u + v + w and v. Both pairs of lengths have the same sum, u + 2v + w, but the nested pair is more spread out: v is smaller than both crossing lengths and u + v + w is larger than both.</p>
+        <p>For a concave f, spreading a pair apart while keeping its sum fixed lowers f(first) + f(second). To see it, write each middle length as a mixture of the extremes, u + v = λv + (1 − λ)(u + v + w) and v + w = (1 − λ)v + λ(u + v + w) for a suitable λ ∈ (0, 1); the two weights match because the sums agree. Concavity gives f(λs + (1 − λ)t) ≥ λf(s) + (1 − λ)f(t), and adding the two inequalities gives</p>
+        <div class="math" data-tex="(u+v)^{p}+(v+w)^{p}\ \ge\ (u+v+w)^{p}+v^{p},"></div>
+        <p>strictly when u, w &gt; 0 because t<sup>p</sup> is strictly concave for 0 &lt; p &lt; 1. So the crossing matching is never optimal. For p &gt; 1 the inequality reverses, which is why sorted order wins there.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Non-crossing matchings of 2n points are counted by the Catalan numbers, so Remark 3.2 of the paper bounds the candidates by C<sub>n</sub> = (2n choose n)/(n + 1), which grows roughly like 4<sup>n</sup>, far fewer than n!. In Example B, five of the six permutations are non-crossing. The exception is (2, 3, 1), whose trips x<sub>1</sub>y<sub>2</sub> and x<sub>2</sub>y<sub>3</sub> overlap partly, and in our computation it is the most expensive matching at every p we tried.</p>
+      <p>Non-crossing also restricts each point separately. A trip from a red point to a blue point must enclose a balanced stretch of points, otherwise some enclosed point would have to leave the trip's interval and cross it. The paper turns this into a bookkeeping device.</p>
+      <div class="def"><span class="label">Definition 3.3 · layers</span>
+        <p>List all 2n points in order as z<sub>1</sub> &lt; … &lt; z<sub>2n</sub>. Put h(0) = 0 and</p>
+        <div class="math" data-tex="h(j)=\begin{cases}h(j-1)+1, & \text{if } z_{j}\text{ is an }x\text{-point},\\ h(j-1)-1, & \text{if } z_{j}\text{ is a }y\text{-point},\end{cases}"></div>
+        <p>so that h(2n) = 0. The level of z<sub>j</sub> is ℓ(j) = max{h(j − 1), h(j)}, and the layer L<sub>ℓ</sub> is the set of points of level ℓ.</p>
+        <p>In words: walk left to right, step up at each red point and down at each blue point. Each point is the step between two heights, and its level is the higher of the two. Points whose steps cross the same horizontal strip form a layer.</p>
+      </div>
+      <p>Example C has colours red, red, blue, red, blue, blue, blue, red, red, blue. The walk h goes 0, 1, 2, 1, 2, 1, 0, −1, 0, 1, 0, and the levels of the ten points are 1, 2, 2, 2, 2, 1, 0, 0, 1, 1. So L<sub>2</sub> = {z<sub>2</sub>, z<sub>3</sub>, z<sub>4</sub>, z<sub>5</sub>} reads red, blue, red, blue; L<sub>1</sub> = {z<sub>1</sub>, z<sub>6</sub>, z<sub>9</sub>, z<sub>10</sub>} also reads red, blue, red, blue; and L<sub>0</sub> = {z<sub>7</sub>, z<sub>8</sub>} reads blue, red. The animation does this computation step by step.</p>
+      <div class="player" id="pMcLayer">
+        <div class="ptitle"><span class="label">Animation · finding the layers of Example C</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Ten coloured points on a line above a walk that steps up at red and down at blue points"></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--bad)"></i>red x</span><span><i class="sw" style="background:var(--cool)"></i>blue y</span><span><i class="sw" style="background:var(--accent)"></i>current step</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <div class="fact"><span class="label">Lemma 3.4 · layering</span>
+        <p>Let (x, y) have 2n distinct points and p ∈ (0, 1). (1) If x<sub>i</sub> is matched to y<sub>j</sub> in an optimal matching, they lie in the same layer. (2) Each layer has equally many red and blue points, alternating, starting with either colour. (3) With F<sub>ℓ</sub>(p) the optimal cost of matching the points of L<sub>ℓ</sub> among themselves, F(p) = Σ<sub>ℓ</sub>F<sub>ℓ</sub>(p), and a matching is optimal exactly when it pairs within layers and is optimal inside each. (4) With V<sub>n</sub><sup>**</sup> the maximum of V<sub>n</sub> over alternating configurations x<sub>1</sub> &lt; y<sub>1</sub> &lt; … &lt; x<sub>n</sub> &lt; y<sub>n</sub>,</p>
+        <div class="math" data-tex="V_{n}^{**}\ \le\ V_{n}^{*}\ \le\ n\,V_{n}^{**}."></div>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why must a trip stay inside one layer, and where does the factor n come from?</span></summary><div class="pfbody">
+        <p><b>(1)</b> A trip from x<sub>i</sub> to y<sub>j</sub> encloses the points strictly between them. In a non-crossing matching every enclosed point is matched to another enclosed point, so the enclosed stretch has as many red as blue points. Then h returns, just before the trip's far end, to the value it had just after its near end, and both endpoints step through the same strip: they have the same level. The paper's version of this argument is the same in words, with Figure 2.</p>
+        <p><b>(2)</b> The walk crosses the strip between heights ℓ − 1 and ℓ alternately upward (a red point) and downward (a blue point). It starts at 0, so the first crossing is upward if ℓ ≥ 1 and downward if ℓ ≤ 0, and since it ends at 0 the numbers of up and down crossings agree.</p>
+        <p><b>(3)</b> By (1) every optimal matching splits into matchings of the separate layers, and the total cost is the sum of the layer costs, each of which must then be optimal.</p>
+        <p><b>(4)</b> A layer is an alternating configuration, so the left inequality holds because alternating configurations are among all configurations. For the right one, if the layers have n<sub>1</sub>, …, n<sub>k</sub> pairs with n<sub>1</sub> + … + n<sub>k</sub> = n, a kink of F = Σ F<sub>ℓ</sub> is a kink of some F<sub>ℓ</sub>, so</p>
+        <div class="math" data-tex="V_{n}^{*}\ \le\ \max_{n_{1}+\dots+n_{k}=n}\ \sum_{j=1}^{k}V_{n_{j}}^{**}\ \le\ n\,V_{n}^{**},"></div>
+        <p>using that V<sub>n</sub><sup>**</sup> does not decrease in n (Lemma 3.9 below) and that there are at most n layers.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The factor n in (4) is harmless for Theorem 1.3, since n<sup>c log n</sup> absorbs it by a change of constant. So from here on the paper may assume the points alternate, red, blue, red, blue, which is the situation of Examples A and B.</p>
+      <p class="short"><b>In short:</b> optimal concave matchings never cross (McCann), a red point can only be matched within its layer, the layers are read off a running count of red minus blue, and each layer alternates, so it suffices to study alternating configurations.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Exponential sums">
+      <span class="num">4 · THE SIGN RULE</span>
+      <h2>How many times can two matchings trade places?</h2>
+      <p>A transition between two particular matchings happens at a zero of the difference of their costs. That difference is again a sum of exponentials, and there is a classical way to bound the zeros of such sums by looking only at the signs of their coefficients.</p>
+      <p>The difference of two matching costs has the form</p>
+      <div class="math" data-tex="f(p)=\sum_{j=1}^{k}a_{j}\,b_{j}^{\,p},\qquad b_{j}\gt 0,"></div>
+      <p>a generalized polynomial (the paper also calls it a Dirichlet polynomial): the bases b<sub>j</sub> are trip lengths and the coefficients a<sub>j</sub> are +1 for trips of the first matching and −1 for trips of the second, merged when lengths coincide. Every exchange of optimality between the two is a zero of f, though not every zero is an exchange, since the two may tie while some third matching is cheaper.</p>
+      <div class="def"><span class="label">Theorem 3.5 · sign rule (Jameson, 2006)</span>
+        <p>Let f(p) = Σ<sub>j=1</sub><sup>k</sup> a<sub>j</sub>b<sub>j</sub><sup>p</sup> with b<sub>1</sub> &gt; b<sub>2</sub> &gt; … &gt; b<sub>k</sub> &gt; 0 and every a<sub>j</sub> ≠ 0. Then the number of real zeros of f, counted with multiplicity, satisfies</p>
+        <div class="math" data-tex="Z(f)\ \le\ S[(a_{j})]\ \le\ k-1,"></div>
+        <p>where S[(a<sub>j</sub>)] is the number of sign changes in a<sub>1</sub>, a<sub>2</sub>, …, a<sub>k</sub>.</p>
+        <p>In words: sort the terms by base, from largest to smallest, and count how often the coefficient signs flip. The function cannot cross zero more often than that. This is Descartes' rule of signs, extended from powers x<sup>j</sup> to exponentials.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can sign changes bound zeros?</span></summary><div class="pfbody">
+        <p>The paper cites Jameson without proof. The standard argument by induction on the number of sign changes is sketched here; this write-up is ours. With no sign change all terms have one sign and f has no zeros. Otherwise pick a sign change between a<sub>m</sub> and a<sub>m+1</sub> and a number c with b<sub>m</sub> &gt; c &gt; b<sub>m+1</sub>. The function g(p) = c<sup>−p</sup>f(p) = Σ a<sub>j</sub>(b<sub>j</sub>/c)<sup>p</sup> has the same zeros as f. Its derivative is</p>
+        <div class="math" data-tex="g'(p)=\sum_{j=1}^{k}a_{j}\ln\!\Bigl(\frac{b_{j}}{c}\Bigr)\Bigl(\frac{b_{j}}{c}\Bigr)^{p}."></div>
+        <p>The factor ln(b<sub>j</sub>/c) is positive for j ≤ m and negative for j &gt; m, so it flips the signs of all later coefficients. The sign change at position m disappears and the others stay, so g′ has one sign change fewer. Between two zeros of g lies a zero of g′ (Rolle's theorem), so Z(g) ≤ Z(g′) + 1, and induction finishes the proof.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Apply this to two matchings of n pairs. Their cost difference has at most 2n terms, hence at most 2n − 1 sign changes. At p = 0 every term b<sup>0</sup> equals 1 and each matching contributes n of them, so p = 0 is always a zero. That leaves at most 2n − 2 zeros in (0, 1).</p>
+      <div class="fact"><span class="label">Remark 3.6 · two matchings</span>
+        <p>Two matchings with different cost functions can exchange optimality at most 2n − 2 times for p ∈ (0, 1).</p>
+      </div>
+      <p>On Example A the difference is f(p) = 0.61<sup>p</sup> − 2·0.3<sup>p</sup> + 0.01<sup>p</sup>, where the two equal sorted trips merged into one coefficient −2. The signs in order of decreasing base are +, −, +, two sign changes. One zero is at p = 0, where 1 − 2 + 1 = 0, so there is at most one zero in (0, 1), and it is the switch at p ≈ 0.9484.</p>
+      <p>On Example B the sign rule explains why the story needs three matchings. The difference C<sub>p</sub>(3, 2, 1) − C<sub>p</sub>(1, 2, 3) loses the shared trip 0.00023 and has terms with bases 0.999985 (+), 0.99545 (−), 0.002285 (−), 0.00225 (+): signs +, −, −, +, two changes, so these two matchings can trade only once in (0, 1), at p ≈ 0.2009. The difference C<sub>p</sub>(3, 1, 2) − C<sub>p</sub>(1, 2, 3) has bases 0.999985 (+), 0.99545 (−), 0.002285 (−), 0.00162 (+), 0.0004 (+), 0.00023 (−): three changes, so at most two zeros in (0, 1), and both are used, at 0.3099 and 0.5535. These sign patterns are our computation.</p>
+      <p>A first upper bound follows at once. At most C<sub>n</sub> matchings compete, each pair of them trades at most 2n − 2 times, and every transition is a trade between some pair, so</p>
+      <div class="math" data-tex="V_{n}^{*}=O(2^{4n})."></div>
+      <p class="eqn">Remark 3.7</p>
+      <p>The paper states this bound; in our reading the exponent comes from C<sub>n</sub><sup>2</sup> ≈ 16<sup>n</sup>/(πn<sup>3</sup>), whose polynomial factor more than absorbs the 2n − 2.</p>
+      <div class="fact"><span class="label">Lemma 3.9 · small cases</span>
+        <p>The small cases are V<sub>1</sub><sup>*</sup> = V<sub>1</sub><sup>**</sup> = 0 and V<sub>2</sub><sup>*</sup> = V<sub>2</sub><sup>**</sup> = 1. Both V<sub>n</sub><sup>*</sup> and V<sub>n</sub><sup>**</sup> are non-decreasing in n.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why exactly one transition for two pairs?</span></summary><div class="pfbody">
+        <p>One pair has one matching. For two alternating pairs with gaps a, b, c the difference of the nested and sorted costs is (a + b + c)<sup>p</sup> + b<sup>p</sup> − a<sup>p</sup> − c<sup>p</sup>. Nesting can only win if b &lt; min(a, c), and then the bases are ordered a + b + c, then a and c in some order, then b, with signs +, −, −, +. That is two sign changes, one used at p = 0, so at most one transition, V<sub>2</sub><sup>*</sup> ≤ 1. Example A attains it: (a + b + c)b = 0.0061 &lt; ac = 0.09, so nesting wins near p = 0, and a + b + c + b = 0.62 &gt; a + c = 0.60, so sorting wins near p = 1.</p>
+        <p>For monotonicity, take a worst configuration for n pairs and add one more pair far away; it is matched to itself and does not affect the others, so the count for n + 1 is at least the count for n.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p class="short"><b>In short:</b> the difference of two matching costs is an exponential sum with a zero at p = 0, and its sign pattern allows at most 2n − 2 further zeros; with Catalan many candidates this gives V<sub>n</sub><sup>*</sup> = O(2<sup>4n</sup>), and for two pairs exactly one transition.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Upper bound">
+      <span class="num">5 · THE UPPER BOUND</span>
+      <h2>Why can there not be exponentially many transitions?</h2>
+      <p>The bound O(2<sup>4n</sup>) treats all candidate matchings as independent rivals. They are not: non-crossing matchings are built from smaller non-crossing matchings, and their costs inherit that structure. The paper exploits this with a divide-and-conquer recursion. In this section the points alternate, indexed as one sequence 0 &lt; z<sub>1</sub> = x<sub>1</sub> &lt; z<sub>2</sub> = y<sub>1</sub> &lt; … &lt; z<sub>2n</sub> = y<sub>n</sub> &lt; 1, and the length of an arc means the number of red points it embraces, counting its own.</p>
+      <div class="def"><span class="label">Definition 4.2 · blocks and partial costs</span>
+        <p>A block of size r is a run I = {k, k + 1, …, k + 2r − 1} of 2r consecutive indices; it holds r red and r blue points. For a balanced index set A, F<sup>A</sup>(p) is the optimal cost of matching the points with indices in A among themselves. The set Γ consists of all blocks of size r with ⌈n/4⌉ ≤ r ≤ ⌊3n/4⌋, and |Γ| ≤ n<sup>2</sup>.</p>
+        <p>In words: a block is a contiguous stretch of the line with as many red as blue points, and Γ collects the stretches that hold between a quarter and three quarters of the pairs.</p>
+      </div>
+      <div class="fact"><span class="label">Lemma 4.3 · a balanced self-contained block</span>
+        <p>For every non-crossing matching of n ≥ 2 alternating pairs there is a block I of size ⌈n/4⌉ ≤ r ≤ ⌊3n/4⌋ whose points are all matched among themselves.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How is such a block found?</span></summary><div class="pfbody">
+        <p>Any two arcs of a non-crossing matching are nested or disjoint. Arcs inside no other arc are outermost, and the longest arc is outermost; let its length be l<sub>0</sub>. The paper splits into three cases.</p>
+        <p><b>Short arcs, l<sub>0</sub> &lt; ⌈n/4⌉.</b> Then all outermost arcs are shorter than ⌈n/4⌉, and together they cover the whole line. Take the first m of them, from the left, until their lengths reach at least ⌈n/4⌉. The first m − 1 sum to at most ⌈n/4⌉ − 1 and the last adds at most ⌈n/4⌉ − 1, so the total is at most 2⌈n/4⌉ − 2 ≤ (n − 1)/2 ≤ ⌊3n/4⌋. These adjacent arcs form a self-matched block of acceptable size.</p>
+        <p><b>Right size, ⌈n/4⌉ ≤ l<sub>0</sub> ≤ ⌊3n/4⌋.</b> The points under the longest arc form the block.</p>
+        <p><b>Long arc, l<sub>0</sub> &gt; ⌊3n/4⌋.</b> Look inside it at the longest arc there, of length l<sub>1</sub>, and repeat until l<sub>s+1</sub> ≤ ⌊3n/4⌋ &lt; l<sub>s</sub>. If l<sub>s+1</sub> is at least ⌈n/4⌉, use it as in the second case. Otherwise the inside of arc s holds at least ⌊3n/4⌋ pairs, all under arcs shorter than ⌈n/4⌉, and the first case applies inside it.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>On Example B with the matching (3, 2, 1), n = 3, so the allowed sizes are ⌈3/4⌉ = 1 to ⌊9/4⌋ = 2. The longest arc, x<sub>1</sub> to y<sub>3</sub>, has length 3, too long. Inside it the longest arc is x<sub>3</sub> to y<sub>1</sub>, of length 2, which embraces y<sub>1</sub>, x<sub>2</sub>, y<sub>2</sub>, x<sub>3</sub>. That stretch, z<sub>2</sub> through z<sub>5</sub>, is a self-matched block of size 2. (This worked case is ours.)</p>
+      <p>Lemma 4.3 says every candidate splits along some block in Γ. Removing a contiguous block of even length from an alternating sequence leaves an alternating sequence, a remark of ours, so both the block and its complement are smaller instances of the same problem. Therefore</p>
+      <div class="math" data-tex="F(p)=\min_{I\in\Gamma}\bigl(F^{I}(p)+F^{I^{c}}(p)\bigr)."></div>
+      <p class="eqn">Eq. (1)</p>
+      <p>Each F<sup>I</sup> and F<sup>I<sup>c</sup></sup> is an optimal cost for between n/4 and 3n/4 pairs, so by induction each has at most V<sub>⌊3n/4⌋</sub><sup>**</sup> kinks, and their sum at most twice that (Lemma 4.4). Now count the kinks of the minimum in (1). There are two kinds.</p>
+      <ul>
+        <li>A kink inside one of the functions F<sup>I</sup> + F<sup>I<sup>c</sup></sup>. Over at most n<sup>2</sup> blocks there are at most 2n<sup>2</sup>V<sub>⌊3n/4⌋</sub><sup>**</sup> such points w<sub>1</sub> &lt; … &lt; w<sub>k</sub> (Lemma 4.5, part 1).</li>
+        <li>A change of which block attains the minimum. Between consecutive points w<sub>s</sub>, every F<sup>I</sup> + F<sup>I<sup>c</sup></sup> is a single exponential sum, so two of them trade at most 2n − 2 times by Remark 3.6. Over at most n<sup>2</sup>(n<sup>2</sup> − 1)/2 pairs of blocks that is fewer than n<sup>5</sup> trades per interval (Lemma 4.5, part 2).</li>
+      </ul>
+      <div class="fact"><span class="label">Lemma 4.6 · the recursion</span>
+        <p>For n ≥ 3,</p>
+        <div class="math" data-tex="V_{n}^{**}\ \lt\ 2n^{2}V_{\lfloor 3n/4\rfloor}^{**}+\bigl(2n^{2}V_{\lfloor 3n/4\rfloor}^{**}+1\bigr)n^{5}\ \lt\ 3n^{7}\,V_{\lfloor 3n/4\rfloor}^{**}."></div>
+        <p>In words: the kinks inside the pieces cut (0, 1) into at most 2n<sup>2</sup>V′ + 1 intervals, where V′ = V<sub>⌊3n/4⌋</sub><sup>**</sup>, and each interval adds fewer than n<sup>5</sup> block changes.</p>
+      </div>
+      <p>Iterate. Put n<sub>1</sub> = n and n<sub>k+1</sub> = ⌊3n<sub>k</sub>/4⌋ until ⌊3n<sub>K</sub>/4⌋ = 2. Then</p>
+      <div class="math" data-tex="V_{n}^{**}\ \le\ 3n_{1}^{7}\cdot 3n_{2}^{7}\cdots 3n_{K}^{7}\cdot V_{2}^{**}=\prod_{k=1}^{K}3n_{k}^{7}\ \le\ (3n^{7})^{K},"></div>
+      <p class="eqn">Eq. (2)</p>
+      <p>using V<sub>2</sub><sup>**</sup> = 1. Each step shrinks n by a factor 3/4, so K = O(log n), and with Lemma 3.4,</p>
+      <div class="math" data-tex="V_{n}^{*}\ \le\ n\,V_{n}^{**}\ \le\ n\,e^{C(\ln n)^{2}}=n^{c_{2}\ln n}."></div>
+      <p>That is the upper half of Theorem 1.3 (Lemma 4.7). For n = 100 the chain is 100, 75, 56, 42, 31, 23, 17, 12, 9, 6, 4, 3, so K = 12. The paper says its constants were chosen loosely for simplicity. To see how loose, we compared n times the product in (2) with the crude count C<sub>n</sub><sup>2</sup>(n − 1) behind Remark 3.7: the recursion's explicit bound is the smaller one only from n = 98 on, and at n = 1000 it is about 10<sup>262</sup> against 10<sup>1198</sup>. These comparisons are ours.</p>
+      <p class="short"><b>In short:</b> every non-crossing matching contains a self-matched block holding between a quarter and three quarters of the pairs, so the optimal cost is a minimum of sums of two smaller optimal costs, and counting kinks gives V<sub>n</sub><sup>**</sup> &lt; 3n<sup>7</sup>V<sub>⌊3n/4⌋</sub><sup>**</sup>, hence n<sup>c log n</sup>.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Lower envelopes">
+      <span class="num">6 · SEGMENTS AND THE INVERSE ACKERMANN FUNCTION</span>
+      <h2>Where does a superlinear count come from?</h2>
+      <p>The lower bound needs configurations with many transitions, and the paper borrows them from computational geometry. The connection is that F(p) is the lowest of many curves, and the question of how often the lowest of many curves can change hands has been studied for decades.</p>
+      <div class="def"><span class="label">Definition · lower envelope of segments</span>
+        <p>Take m line segments s<sub>i</sub>, each a piece of a line a<sub>i</sub> + b<sub>i</sub>p over an interval [c<sub>i</sub>, d<sub>i</sub>]. Their lower envelope is</p>
+        <div class="math" data-tex="Y_{S}(p)=\min_{i}\,s_{i}(p),"></div>
+        <p>taken over the segments defined at p. In words: shine a light from below and record which segment is seen at each p. The envelope's complexity is the number of pieces, maximal intervals on which one segment is the lowest.</p>
+      </div>
+      <p>If the m pieces were full lines, any two would cross at most once and the envelope of lines (a concave function) would have at most m pieces, one per line. Segments can do better, because a segment can end, let another take over, and a third reappear. Background that is not in the paper explains how much better. Record the envelope as the sequence of segment names seen from left to right. Two segments cross at most once on their common interval, and one can check that this rules out the pattern a, b, a, b, a in the sequence, for any two names a and b (each piece of a or b in such a pattern would need another crossing or an endpoint, and there are not enough). A sequence with no immediate repetition that avoids every pattern a, b, a, b, a is a Davenport–Schinzel sequence of order 3. Hart and Sharir proved that the longest such sequence on m letters has length Θ(mα(m)), as Pettie's survey (Further reading) records.</p>
+      <p>The inverse Ackermann function α(m) is the inverse of a function that grows faster than any tower of exponentials. Definitions in the literature differ by constants, as Pettie notes, but all agree that α grows more slowly than log m, log log m, or any fixed number of iterated logarithms, while still tending to infinity. For every input one could write down, it is a small single-digit number. So mα(m) is superlinear in a sense that matters to theorems, though not to experiments, which fits the paper's remark that simulations all looked linear.</p>
+      <div class="fact"><span class="label">Lemma 5.1 · many envelope changes (from Wiernik and Sharir, 1988)</span>
+        <p>For every m there are m segments in [1/3, 2/3] × [0, 1], points 1/3 ≤ p<sub>1</sub> &lt; … &lt; p<sub>k</sub> ≤ 2/3 with k ≥ c·mα(m), and δ &gt; 0, such that each window (p<sub>r</sub> − δ, p<sub>r</sub> + δ) has a unique lowest segment s<sub>i(r)</sub>, the lowest segment changes between consecutive p<sub>r</sub>, and every other segment defined on the window lies at least 2δ higher.</p>
+        <p>In words: Wiernik and Sharir realized the extremal Davenport–Schinzel sequences by actual segments, so the envelope can have about mα(m) pieces; the paper takes the midpoint of each piece and a margin δ small enough that each midpoint has a clear winner.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How is the margin δ chosen?</span></summary><div class="pfbody">
+        <p>Rescale the Wiernik–Sharir segments into the box [1/3, 2/3] × [0, 1]; this keeps p away from 0 and 1 later. Let p<sub>r</sub> be the midpoint of the r-th piece of the envelope. Three small numbers are needed: δ<sub>1</sub> so that (p<sub>r</sub> − δ<sub>1</sub>, p<sub>r</sub> + δ<sub>1</sub>) stays inside the r-th piece; δ<sub>2</sub> so that on that window every other segment stays δ<sub>2</sub> above the winner, which exists because the winner is unique and there are finitely many segments; and ρ, the smallest distance from a midpoint to the domain of a segment that is not defined there. The paper sets δ = min{δ<sub>1</sub>, δ<sub>2</sub>/2, ρ}.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p class="short"><b>In short:</b> the lower envelope of m segments can change hands about mα(m) times, a Davenport–Schinzel bound realized by Wiernik and Sharir, and the paper fixes one sample point per envelope piece with a safety margin δ.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Segments to exponentials">
+      <span class="num">7 · FROM SEGMENTS TO EXPONENTIAL SUMS</span>
+      <h2>How can a sum of exponentials imitate a segment?</h2>
+      <p>Matching costs are sums of exponentials in p, and segments are pieces of straight lines that exist only on an interval. To copy the envelope of segments with matching costs, the paper first replaces each segment by a sum of four exponentials that follows the segment on its interval and shoots up off it. Two tricks do this. A slowly growing exponential is almost a straight line, and a very fast exponential is almost a wall.</p>
+      <div class="fact"><span class="label">Lemma 5.2 · four exponentials per segment</span>
+        <p>Given m segments and δ &gt; 0 there are functions h<sub>i</sub>(p) = Σ<sub>j=1</sub><sup>4</sup> f<sub>ij</sub>e<sup>g<sub>j</sub>p</sup>, with the same four rates g<sub>j</sub> for every i, that stay within δ/2 of segment s<sub>i</sub> on its interval and exceed 2 at distance δ/2 or more outside it.</p>
+      </div>
+      <p>The construction is explicit. Let A = max<sub>i</sub>(|a<sub>i</sub>| + |b<sub>i</sub>|) and B = max<sub>i</sub>|b<sub>i</sub>|, choose the rates g<sub>1</sub> = 0, g<sub>2</sub> = ν, g<sub>3</sub> = K, g<sub>4</sub> = −K with</p>
+      <div class="math" data-tex="\nu=\min\Bigl\{1,\frac{\delta}{2eB}\Bigr\},\qquad K=\frac{6}{\delta}\ln\Bigl(\max\Bigl\{\frac{8}{\delta},\,4+A+\frac{\delta}{4}\Bigr\}\Bigr),"></div>
+      <p>and set</p>
+      <div class="math" data-tex="h_{i}(p)=\underbrace{a_{i}+\frac{b_{i}}{\nu}\bigl(e^{\nu p}-1\bigr)}_{L_{i}(p)}+\underbrace{e^{K(p-d_{i}-\delta/6)}}_{V_{i}(p)}+\underbrace{e^{-K(p-c_{i}+\delta/6)}}_{W_{i}(p)}."></div>
+      <p>The part L<sub>i</sub> is the line: since e<sup>νp</sup> − 1 ≈ νp for small ν, L<sub>i</sub>(p) ≈ a<sub>i</sub> + b<sub>i</sub>p. The part V<sub>i</sub> is a wall that is tiny until p passes the right end d<sub>i</sub> and then explodes, and W<sub>i</sub> is the mirror wall at the left end c<sub>i</sub>. In the form Σ f<sub>ij</sub>e<sup>g<sub>j</sub>p</sup> the coefficients are f<sub>i1</sub> = a<sub>i</sub> − b<sub>i</sub>/ν, f<sub>i2</sub> = b<sub>i</sub>/ν, f<sub>i3</sub> = e<sup>−K(d<sub>i</sub>+δ/6)</sup> and f<sub>i4</sub> = e<sup>K(c<sub>i</sub>−δ/6)</sup>.</p>
+      <div class="math" data-tex="|L_{i}(p)-(a_{i}+b_{i}p)|=\frac{|b_{i}|}{\nu}\,|e^{\nu p}-1-\nu p|\ \le\ \frac{|b_{i}|}{\nu}\cdot\frac{\nu^{2}p^{2}}{2}e^{\nu p}\ \le\ \frac{|b_{i}|\,\nu e^{\nu}}{2}\ \le\ \frac{\delta}{4}."></div>
+      <p class="eqn">Eq. (3)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do the walls stay out of the way on the interval and dominate off it?</span></summary><div class="pfbody">
+        <p>Equation (3) uses |e<sup>x</sup> − 1 − x| ≤ (x<sup>2</sup>/2)e<sup>|x|</sup>, then p ≤ 1 and ν ≤ 1, and finally ν ≤ δ/(2eB). The choice of K makes e<sup>Kδ/6</sup> ≥ 8/δ and e<sup>Kδ/6</sup> ≥ 4 + A + δ/4.</p>
+        <p><b>On [c<sub>i</sub>, d<sub>i</sub>].</b> Here p − d<sub>i</sub> − δ/6 ≤ −δ/6, so V<sub>i</sub>(p) ≤ e<sup>−Kδ/6</sup> ≤ δ/8, and likewise W<sub>i</sub>(p) ≤ δ/8. With (3), h<sub>i</sub> is within δ/4 + δ/8 + δ/8 = δ/2 of the segment.</p>
+        <p><b>For p ≥ d<sub>i</sub> + δ/2.</b> Now p − d<sub>i</sub> − δ/6 ≥ δ/3, so V<sub>i</sub>(p) ≥ e<sup>Kδ/3</sup> ≥ e<sup>Kδ/6</sup> ≥ 4 + A + δ/4. Also W<sub>i</sub> ≥ 0 and, by (3), L<sub>i</sub>(p) ≥ −A − δ/4. Adding, h<sub>i</sub>(p) ≥ 4 &gt; 2. The case p ≤ c<sub>i</sub> − δ/2 is symmetric with W<sub>i</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The animation runs this on three segments of our own choosing inside [1/3, 2/3] × [0, 1]: a flat segment a on [0.35, 0.60] at height 0.5, a rising segment b on [0.40, 0.66] that crosses a at p = 0.5, and a flat segment c on [0.57, 0.62] at height 0.35. It computes the envelope, picks the midpoints and the margin δ by the recipe of Lemma 5.1, builds h<sub>a</sub>, h<sub>b</sub>, h<sub>c</sub> from the formulas above, and checks the envelope of the h<sub>i</sub> at the midpoints.</p>
+      <div class="player" id="pMcEnv">
+        <div class="ptitle"><span class="label">Animation · three segments and their exponential copies</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Three line segments over p from 0.3 to 0.7, their lower envelope, and smooth exponential approximations"></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>a</span><span><i class="sw" style="background:var(--deep)"></i>b</span><span><i class="sw" style="background:var(--ok)"></i>c</span><span><i class="sw" style="background:var(--accent)"></i>envelope</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Two features of the computation matter later. The envelope of three segments already has five pieces, a, b, a, c, b, more than the three that three full lines could produce. And the coefficients are enormous: f<sub>b1</sub> and f<sub>b2</sub> are about ∓1810 for a segment whose values lie between 0.25 and 0.9, and the wall rate K is about 1935. The construction of the next section can realize any such coefficients, but only with extreme point placements.</p>
+      <p class="short"><b>In short:</b> a slow exponential imitates the line through a segment within δ/4, and two steep exponentials act as walls at its ends, so each segment becomes a sum of four exponentials with shared rates 0, ν, K, −K and the same envelope winners at the sample points.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Building the points">
+      <span class="num">8 · FROM EXPONENTIAL SUMS TO POINTS</span>
+      <h2>How can point positions produce a prescribed cost curve?</h2>
+      <p>The last step is to place red and blue points so that a family of matching costs reproduces the functions h<sub>i</sub>, up to a normalisation that does not change which one is smallest. The idea is to make most gaps come in nearly equal pairs, so that the cost of switching a pair between its two neighbours is a tiny difference whose leading term is a freely chosen exponential.</p>
+      <p>The paper places alternating points with</p>
+      <div class="math" data-tex="y_{i}-x_{i}=r_{i}(1+\alpha q_{i}),\qquad x_{i+1}-y_{i}=r_{i}(1-\alpha q_{i})\quad(i=1,\dots,n-1),\qquad y_{n}-x_{n}=L."></div>
+      <p>Here α is a small spacing parameter (not the inverse Ackermann function), r<sub>i</sub> &gt; 0 sets the scale of the i-th pair of gaps and q<sub>i</sub> tilts it slightly to the right or the left, and the last blue point is a distance L away. So the red points sit at spacing 2r<sub>i</sub> and each blue point sits nearly halfway to the next red point.</p>
+      <div class="def"><span class="label">Definition 5.3 · the matchings 𝓜<sub>i</sub></span>
+        <p>The matching 𝓜<sub>i</sub> sends the far blue point y<sub>n</sub> to x<sub>i</sub> and matches everything else in order: 𝓜<sub>i</sub>(j) = j for j &lt; i, 𝓜<sub>i</sub>(i) = n and 𝓜<sub>i</sub>(j) = j − 1 for j &gt; i.</p>
+        <p>In words: one red point takes the long trip; the red points to its left pair with the blue point on their right, and those to its right pair with the blue point on their left.</p>
+      </div>
+      <p>Lemma 5.4 chooses α small and L large so that, for p ∈ [1/3, 2/3], once y<sub>n</sub> is assigned to x<sub>i</sub> the best completion is 𝓜<sub>i</sub>, and so that the far trip contributes a negligible amount to the comparisons below. The candidates for optimality are then just 𝓜<sub>1</sub>, …, 𝓜<sub>n</sub>. Compare 𝓜<sub>i</sub> with 𝓜<sub>1</sub>: they agree to the right of x<sub>i</sub>, and to the left each red point x<sub>j</sub> with j &lt; i uses its right gap r<sub>j</sub>(1 + αq<sub>j</sub>) in 𝓜<sub>i</sub> but the left gap of x<sub>j+1</sub>, namely r<sub>j</sub>(1 − αq<sub>j</sub>), in 𝓜<sub>1</sub>.</p>
+      <div class="fact"><span class="label">Lemma 5.6 · cost differences</span>
+        <div class="math" data-tex="C_{p}(\mathcal{M}_{i})-C_{p}(\mathcal{M}_{1})=2\alpha p\cdot\sum_{j=1}^{i-1}r_{j}^{\,p}q_{j}+\bigl(|x_{i}-y_{n}|^{p}-|x_{1}-y_{n}|^{p}\bigr)+O(\alpha^{2})."></div>
+        <p>In words: up to the factor 2αp, the far-trip correction and a second-order error, moving the long trip from x<sub>1</sub> to x<sub>i</sub> costs Σ<sub>j&lt;i</sub> q<sub>j</sub>r<sub>j</sub><sup>p</sup>, an exponential sum whose bases r<sub>j</sub> and coefficients q<sub>j</sub> are anything one likes.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where does the factor 2αp come from?</span></summary><div class="pfbody">
+        <p>The paired gaps contribute Σ<sub>j&lt;i</sub>r<sub>j</sub><sup>p</sup>((1 + αq<sub>j</sub>)<sup>p</sup> − (1 − αq<sub>j</sub>)<sup>p</sup>), and the long trips contribute |x<sub>i</sub> − y<sub>n</sub>|<sup>p</sup> − |x<sub>1</sub> − y<sub>n</sub>|<sup>p</sup>. By Taylor's theorem (1 ± αq)<sup>p</sup> = 1 ± pαq + O(α<sup>2</sup>), so the bracket is 2pαq<sub>j</sub> + O(α<sup>2</sup>). The paper writes out these four lines; the remark that this is a symmetric difference quotient for the derivative of t<sup>p</sup> at t = 1 is ours.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>A numerical check of ours, with n = 3, r = (1, 0.5), q = (1, −1), α = 0.01 and p = 1/2. The target values of Σ<sub>j&lt;i</sub>q<sub>j</sub>r<sub>j</sub><sup>p</sup> are 1 for 𝓜<sub>2</sub> and 1 − 0.5<sup>1/2</sup> ≈ 0.2929 for 𝓜<sub>3</sub>. With L = 100 the exact normalised differences (C<sub>p</sub>(𝓜<sub>i</sub>) − C<sub>p</sub>(𝓜<sub>1</sub>))/(2αp) are −8.90 and −14.60: the far-trip term swamps everything, which is why Lemma 5.4 needs L large. With L = 10<sup>8</sup> they become 0.9900 and 0.2779, and the remaining gap is almost entirely the far-trip term (0.0100 and 0.0150 after normalising); the second-order error is about 10<sup>−7</sup> before normalising.</p>
+      <p>The functions h<sub>i</sub> have four terms each and must all appear as costs at once. Lemma 5.5 strings them together. With n = 4m − 3 pairs, the increments between consecutive h<sub>i</sub> are fed in four terms at a time.</p>
+      <div class="fact"><span class="label">Lemma 5.5 · a staircase of partial sums</span>
+        <p>Put s<sub>ij</sub> = f<sub>i+1,j</sub> − f<sub>ij</sub> and order the four terms of each step so that positive s<sub>ij</sub> come first, then zeros, then negatives; use them as the q's, with r = e<sup>g<sub>j</sub></sup> as the bases. Then the partial sums P<sub>ℓ</sub>(p) = h<sub>1</sub>(p) + Σ<sub>j&lt;ℓ</sub>r<sub>j</sub><sup>p</sup>q<sub>j</sub> satisfy</p>
+        <div class="math" data-tex="P_{4i-3}(p)=h_{i}(p),\qquad P_{4i-3+t}(p)\ \ge\ \min\{h_{i}(p),h_{i+1}(p)\}\quad(t=1,2,3),\qquad \min_{1\le\ell\le n}P_{\ell}(p)=\min_{1\le i\le m}h_{i}(p)."></div>
+        <p>In words: walking from h<sub>i</sub> to h<sub>i+1</sub>, the sum first goes up through the positive increments and then down through the negative ones, so the three intermediate matchings never undercut both ends. The minimum over all n matchings is the minimum over the m that copy the h<sub>i</sub>.</p>
+      </div>
+      <p>Lemma 5.7 puts the pieces together. Dividing every cost difference by the positive quantity 2pα and adding the common function h<sub>1</sub> does not change which matching is cheapest, and after this normalisation the cost of 𝓜<sub>4i−3</sub> equals h<sub>i</sub>(p) + γ<sub>i</sub>(p) with |γ<sub>i</sub>| &lt; δ/2 by Lemmas 5.4 and 5.6. At each sample point p<sub>r</sub> the winning h<sub>i</sub> leads all others by at least δ, so the errors cannot change the winner, and</p>
+      <div class="math" data-tex="\operatorname*{argmin}_{1\le i\le n}C_{p_{r}}(\mathcal{M}_{i})=\operatorname*{argmin}_{1\le i\le m}h_{i}(p_{r})."></div>
+      <p>Consecutive sample points have different winners, so the optimal matching changes at least k − 1 times on [1/3, 2/3].</p>
+      <div class="fact"><span class="label">Lemma 5.8 · the lower bound</span>
+        <p>Take m = ⌊(n + 3)/4⌋ Wiernik–Sharir segments with k ≥ c·mα(m) sample points (Lemma 5.1), approximate them within δ/2 by four-term exponential sums (Lemma 5.2), so that each winner still leads by δ, and place points by Lemmas 5.4 to 5.7. The optimal matching changes at least k − 1 times, and since m ≈ n/4 this gives V<sub>n</sub><sup>*</sup> ≥ c<sub>1</sub>nα(n).</p>
+      </div>
+      <p>The construction works directly when n + 3 is divisible by 4; other n follow from monotonicity (Lemma 3.9), as a footnote of the paper says.</p>
+      <p class="short"><b>In short:</b> nearly equal paired gaps make the cost of moving the one long trip a freely chosen exponential sum, a staircase of 4m − 3 matchings strings the four-term sums h<sub>i</sub> together, and the matching optimum then follows the segment envelope through about mα(m) changes.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is purely theoretical and has no experiments beyond the examples. Its quantitative statements, and the values we computed for the running examples, are:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Quantity</th><th>Value</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>Main theorem</td><td class="n">c<sub>1</sub>nα(n) ≤ V<sub>n</sub><sup>*</sup> ≤ n<sup>c<sub>2</sub> log n</sup></td><td>Theorem 1.3</td></tr>
+          <tr><td>Small cases</td><td class="n">V<sub>1</sub><sup>*</sup> = 0, V<sub>2</sub><sup>*</sup> = 1</td><td>Lemma 3.9</td></tr>
+          <tr><td>Reduction to alternating points</td><td class="n">V<sub>n</sub><sup>**</sup> ≤ V<sub>n</sub><sup>*</sup> ≤ nV<sub>n</sub><sup>**</sup></td><td>Lemma 3.4</td></tr>
+          <tr><td>Exchanges between two matchings</td><td class="n">≤ 2n − 2</td><td>Remark 3.6</td></tr>
+          <tr><td>Candidate matchings</td><td class="n">≤ C<sub>n</sub> = (2n choose n)/(n + 1)</td><td>Remark 3.2</td></tr>
+          <tr><td>First upper bound</td><td class="n">O(2<sup>4n</sup>)</td><td>Remark 3.7</td></tr>
+          <tr><td>Recursion</td><td class="n">V<sub>n</sub><sup>**</sup> ≤ 3n<sup>7</sup>V<sub>⌊3n/4⌋</sub><sup>**</sup></td><td>Lemma 4.6</td></tr>
+          <tr><td>Pairs used for m segments</td><td class="n">n = 4m − 3</td><td>Lemma 5.5</td></tr>
+          <tr><td>Example B transitions</td><td class="n">≈ 0.20, 0.31, 0.55</td><td>paper, Section 3</td></tr>
+          <tr><td>Example B, exact crossings</td><td class="n">0.2009, 0.3099, 0.5535</td><td>ours</td></tr>
+          <tr><td>Example A transition</td><td class="n">p ≈ 0.9484</td><td>ours</td></tr>
+          <tr><td>Recursion bound beats crude count</td><td class="n">from n = 98</td><td>ours</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Shown in the paper.</b> Both halves of Theorem 1.3 come with complete arguments. The upper bound is self-contained apart from McCann's non-crossing theorem and Jameson's sign rule, both classical, and its counting is elementary. The lower bound is a chain of explicit lemmas (5.2 to 5.7) built on the Wiernik–Sharir realization of order-3 Davenport–Schinzel sequences by segments, which the paper cites rather than reproves. The constants c<sub>1</sub> and c<sub>2</sub> are not made explicit.</p>
+      <p><b>What we checked.</b> We recomputed the transitions of Example B and the claims of Lemma 3.9 on Example A, checked the sign patterns that bound their zeros, ran Lemma 5.2 on a three-segment instance, and tested the expansion of Lemma 5.6 numerically. These are spot checks of the mechanics, not a verification of the proofs.</p>
+      <p><b>Where the text is compressed.</b> Part (1) of Lemma 5.4 is argued through an O(α) estimate rather than in full, the proof of Lemma 3.4(4) refers to monotonicity proved later, and a few cross-references are off (the upper-bound section cites "Lemma 3.9.(4)" for what is Lemma 3.4(4)). None of these, as far as we can tell, affects the logic. The preprint is a few days old, single-authored and not yet refereed.</p>
+      <p><b>What the result does and does not say.</b> The lower bound shows that transitions can be superlinear in principle, but the factor α(n) is never larger than a small constant in practice, and the configurations involve gaps tuned to second order in a tiny α plus one point at an enormous distance. In our assessment they say little about typical data, and the question that matters for the economic motivation, how many transitions random points produce on average, is raised by the paper as an open direction rather than answered. The upper bound, as the paper says, is deliberately loose; the gap between nα(n) and n<sup>c log n</sup> is the real open problem.</p>
+      <p><b>Why it is worth knowing.</b> The proof shows a transfer that recurs across mathematics: once costs are exponential sums in a parameter, point geometry can encode any finite exponential sum, so combinatorial geometry's knowledge of lower envelopes passes directly into a transport problem. A connection of ours: parametric optimization problems, such as tracing an optimal solution as a penalty weight or annealing temperature varies, raise the same question of how many times the optimum can switch, and lower-envelope arguments are a natural tool there too.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>G. Buklei, <a href="https://arxiv.org/abs/2611.37875" target="_blank" rel="noopener">Transitions in optimal matchings with concave costs on the line</a>, arXiv:2611.37875 (2026). The paper itself; theorem, lemma, remark and equation numbers in this chapter follow its <a href="https://arxiv.org/html/2611.37875" target="_blank" rel="noopener">HTML version</a>.</p>
+        <p>S. Pettie, <a href="https://arxiv.org/abs/1204.1086" target="_blank" rel="noopener">Sharp bounds on Davenport–Schinzel sequences of every order</a>, arXiv:1204.1086. The introduction explains how lower envelopes become Davenport–Schinzel sequences, records the Hart–Sharir result λ<sub>3</sub>(n) = Θ(nα(n)), and discusses definitions of the inverse Ackermann function.</p>
+        <p>A. Ottolini and S. Steinerberger, <a href="https://arxiv.org/abs/2307.03140" target="_blank" rel="noopener">Greedy matching in optimal transport with concave cost</a>, arXiv:2307.03140, Annales Fennici Mathematici 50 (2025), as cited by the paper. A readable companion on concave matching: repeatedly pair the closest red and blue points, and see how close to optimal that gets.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2611.37875v1. Theorem, lemma, remark and equation numbers match the paper; the section numbers of this chapter are our own. Example C, the exact transition values, the sign-pattern checks, the uncrossing proof for two arcs, the proof sketch of the sign rule, the bound comparison in Section 5, the three-segment instance and the numerical check of Lemma 5.6 are ours. The first animation computes all matching costs of Example B and finds its transitions by bisection; the second computes the walk and levels of Definition 3.3; the third runs the recipes of Lemmas 5.1 and 5.2 on three segments.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2611-37875',date:'2026-11-30',title:'Transitions in Optimal Matchings with Concave Costs on the Line',authors:'Buklei',field:'math.OC',tags:['optimal transport','lower envelopes','exponential sums'],mins:40,
+     dek:'Pair red and blue points on a line to minimize the total of distance<sup>p</sup>, and as p slides from 0 to 1 the best pairing can switch back and forth: with n pairs, more than any fixed multiple of n times, but never more than n<sup>c log n</sup>. The upper bound splits every candidate matching into two smaller ones and recurses, and the lower bound places points so that matching costs copy a family of segments whose lower envelope changes about nα(n) times.'},
     {id:'2611-33685',date:'2026-11-29',title:'The Maximum Number of Triangles in a Graph without Pentagons',authors:'Cui, Győri, Zhang, Zhu',field:'math.CO',tags:['extremal graph theory','generalized Turán numbers','Cauchy–Schwarz'],mins:45,
      dek:'A graph on n vertices with no 5-cycle holds at most about n<sup>3/2</sup>/(3√3) triangles, matching a 2008 construction built from a projective plane and closing a gap that several papers had narrowed. The proof turns each triangle into two weighted arrows, shows that the arrows must sit on an almost bipartite graph, and finishes with a tuned sum of squares that pins the heavy side at two thirds of the vertices.'},
     {id:'2611-34921',date:'2026-11-28',title:'Bound Entanglement with Negative Partial Transpose Exists',authors:'Faisal',field:'quant-ph',tags:['entanglement distillation','partial transpose','Choi matrices'],mins:45,
@@ -11545,6 +11946,160 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       });}
     root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(b.dataset.scen)}));
     load('c7');
+  })();
+
+
+  // ================= 2611.37875: optimal matchings with concave costs =================
+  const MC={
+    X:[0.000015,0.002700,0.004550],Y:[0.002300,0.002930,1],
+    perms:[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]],
+    nm:pi=>'('+pi.map(v=>v+1).join(', ')+')',
+    cost(pi,p){let s=0;for(let i=0;i<3;i++)s+=Math.pow(Math.abs(this.X[i]-this.Y[pi[i]]),p);return s},
+    crossing(pi){const iv=pi.map((j,i)=>[Math.min(this.X[i],this.Y[j]),Math.max(this.X[i],this.Y[j])]);
+      for(let a=0;a<3;a++)for(let b=0;b<3;b++){if(a===b)continue;const A=iv[a],B=iv[b];if(A[0]<B[0]&&B[0]<A[1]&&A[1]<B[1])return true}return false},
+    bisect(f,lo,hi){let flo=f(lo);for(let t=0;t<80;t++){const m=(lo+hi)/2,fm=f(m);if((fm>0)===(flo>0)){lo=m;flo=fm}else hi=m}return (lo+hi)/2}
+  };
+  (function(){
+    const root=document.getElementById('pMcSweep');if(!root)return;const P=Player(root);
+    const id=MC.perms[0],nc=MC.perms.filter(pi=>!MC.crossing(pi)),cr=MC.perms.filter(pi=>MC.crossing(pi));
+    const D=(pi,p)=>MC.cost(pi,p)-MC.cost(id,p);
+    const best=p=>nc.reduce((b,pi)=>MC.cost(pi,p)<MC.cost(b,p)?pi:b,nc[0]);
+    // locate transitions by scanning and bisection
+    const tr=[];let prev=best(0.001);
+    for(let i=2;i<=999;i++){const p=i/1000,b=best(p);if(b!==prev){const f=q=>MC.cost(prev,q)-MC.cost(b,q);tr.push({p:MC.bisect(f,(i-1)/1000,p),from:prev,to:b});prev=b}}
+    const others=nc.filter(pi=>pi!==id);
+    const cols={'(1, 3, 2)':'var(--ok)','(2, 1, 3)':'var(--deep)','(3, 1, 2)':'var(--cool)','(3, 2, 1)':'var(--bad)'};
+    const f3=v=>(v<0?'−':'+')+Math.abs(v*1000).toFixed(2);
+    const listD=p=>others.map(pi=>MC.nm(pi)+' '+f3(D(pi,p))).join(', ');
+    const fr=[];
+    fr.push({p:0.05,t:'p = 0.05',c:`Six matchings, ${nc.length} of them non-crossing; ${cr.map(MC.nm).join(', ')} crosses and costs ${(D(cr[0],0.05)*1000).toFixed(1)} × 10⁻³ more than sorted. Differences from (1, 2, 3) in units of 10⁻³: ${listD(0.05)}. The lowest is (3, 2, 1): x₁ makes the long trip and the other four points nest.`});
+    fr.push({p:0.15,t:'p = 0.15',c:`Differences: ${listD(0.15)}. The nested matching still leads, but its margin over sorted order is shrinking.`});
+    fr.push({p:tr[0].p,tie:0,t:'First transition',c:`At p = ${tr[0].p.toFixed(4)} (bisection) ${MC.nm(tr[0].from)} and ${MC.nm(tr[0].to)} cost the same. Their difference has sign pattern +, −, −, +, so by the sign rule of Section 4 they can tie only once in (0, 1).`});
+    fr.push({p:0.25,t:'p = 0.25',c:`Differences: ${listD(0.25)}. Every curve is above zero, so sorted order (1, 2, 3) is optimal: x₃ makes the long trip to y₃.`});
+    fr.push({p:tr[1].p,tie:1,t:'Second transition',c:`At p = ${tr[1].p.toFixed(4)} the curve of ${MC.nm(tr[1].to)} dips through zero. This matching also sends x₁ far but pairs the rest as neighbours.`});
+    fr.push({p:0.42,t:'p = 0.42',c:`Differences: ${listD(0.42)}. Now (3, 1, 2) is optimal, by less than one thousandth.`});
+    fr.push({p:tr[2].p,tie:2,t:'Third transition',c:`At p = ${tr[2].p.toFixed(4)} the curve of (3, 1, 2) climbs back through zero. Its difference with sorted order has three sign changes, one zero at p = 0 and these two in (0, 1).`});
+    fr.push({p:0.75,t:'p = 0.75',c:`Differences: ${listD(0.75)}. Sorted order is optimal again and stays so: the scan finds no further transition up to p = 0.999.`});
+    fr.push({p:0.95,end:true,t:'The whole sweep',c:`Optimal: (3, 2, 1) until ${tr[0].p.toFixed(2)}, then (1, 2, 3) until ${tr[1].p.toFixed(2)}, then (3, 1, 2) until ${tr[2].p.toFixed(2)}, then (1, 2, 3). Three transitions for three pairs, and the sorted matching wins on two separate intervals, as the paper reports.`});
+    fr.delay=5200;
+    const PX=[28,80,132,184,236,312],PT=['x₁','y₁','x₂','y₂','x₃','y₃'],PV=['0.000015','0.0023','0.0027','0.00293','0.00455','1'];
+    const pos=(c,i)=>c==='x'?PX[2*i]:PX[2*i+1];
+    const gx=p=>36+p*292,YLO=-1.6e-3,YHI=4.2e-3,gy=v=>222-(Math.max(YLO,Math.min(YHI,v))-YLO)/(YHI-YLO)*100;
+    P.load(fr,(f,el)=>{
+      const b=best(f.p),BASE=82;
+      el('line',{x1:14,y1:BASE,x2:330,y2:BASE,stroke:'var(--line)','stroke-width':1.5});
+      el('path',{d:`M268 ${BASE-5} l6 10 M274 ${BASE-5} l6 10`,stroke:'var(--muted)','stroke-width':1.2,fill:'none'});
+      const drawM=(pi,col,dash)=>pi.forEach((j,i)=>{const a=pos('x',i),c=pos('y',j),x1=Math.min(a,c),x2=Math.max(a,c),rx=(x2-x1)/2,ry=Math.min(rx,62);
+        el('path',{d:`M${x1} ${BASE} A${rx} ${ry} 0 0 1 ${x2} ${BASE}`,fill:'none',stroke:col,'stroke-width':2.2,'stroke-dasharray':dash||''})});
+      if(f.tie!=null){drawM(tr[f.tie].from,'var(--muted)','5 4');drawM(tr[f.tie].to,'var(--accent)')}
+      else drawM(b,'var(--accent)');
+      for(let k=0;k<6;k++){el('circle',{cx:PX[k],cy:BASE,r:5.5,fill:k%2?'var(--cool)':'var(--bad)'});
+        el('text',{x:PX[k],y:BASE+16,class:'lab'}).textContent=PT[k];el('text',{x:PX[k],y:BASE+27,class:'lab',style:'font-size:8px'}).textContent=PV[k]}
+      el('text',{x:330,y:14,class:'msg',fill:'var(--accent)',style:'text-anchor:end'}).textContent='p = '+f.p.toFixed(f.tie!=null?4:2)+'   optimal '+(f.tie!=null?'tie':MC.nm(b));
+      // plot
+      el('line',{x1:gx(0),y1:gy(0),x2:gx(1),y2:gy(0),stroke:'var(--fg)','stroke-width':1.2,opacity:.6});
+      el('line',{x1:gx(0),y1:122,x2:gx(0),y2:222,stroke:'var(--line)'});
+      el('text',{x:gx(1),y:gy(0)-4,class:'lab',style:'text-anchor:end'}).textContent='(1, 2, 3) = 0';
+      [-1e-3,0,1e-3,2e-3,3e-3,4e-3].forEach(v=>el('text',{x:gx(0)-4,y:gy(v)+3,class:'lab',style:'text-anchor:end;font-size:8px'}).textContent=(v*1000).toFixed(0));
+      [0,0.25,0.5,0.75,1].forEach(p=>el('text',{x:gx(p),y:236,class:'lab'}).textContent=p);
+      el('text',{x:gx(0.5),y:248,class:'lab'}).textContent='p   (vertical: difference × 10⁻³)';
+      others.forEach(pi=>{let d='';for(let i=1;i<=200;i++){const p=i/200;d+=(i>1?'L':'M')+gx(p).toFixed(1)+' '+gy(D(pi,p)).toFixed(1)}
+        el('path',{d,fill:'none',stroke:cols[MC.nm(pi)],'stroke-width':1.6,opacity:.9})});
+      const edge=f.end?1:f.p;let d='';for(let i=1;i<=400;i++){const p=i/400;if(p>edge)break;const v=Math.min(0,...others.map(pi=>D(pi,p)));d+=(i>1?'L':'M')+gx(p).toFixed(1)+' '+gy(v).toFixed(1)}
+      if(d)el('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':3,opacity:.75});
+      tr.forEach(t=>{if(t.p<=f.p+1e-12||f.end)el('circle',{cx:gx(t.p),cy:gy(0),r:3.5,fill:'var(--accent)'})});
+      if(!f.end)el('line',{x1:gx(f.p),y1:122,x2:gx(f.p),y2:222,stroke:'var(--accent)','stroke-dasharray':'3 3'});
+      const ly=[['(3, 2, 1)',0],['(3, 1, 2)',1],['(2, 1, 3)',2],['(1, 3, 2)',3]];
+      ly.forEach(([n,k])=>{el('rect',{x:46+k*72,y:103,width:8,height:8,fill:cols[n]});el('text',{x:58+k*72,y:110,class:'lab',style:'text-anchor:start;font-size:8.5px'}).textContent=n});
+    });
+  })();
+  (function(){
+    const root=document.getElementById('pMcLayer');if(!root)return;const P=Player(root);
+    const S='xxyxyyyxxy'.split(''),N=S.length,h=[0];S.forEach(s=>h.push(h.at(-1)+(s==='x'?1:-1)));
+    const lev=S.map((_,j)=>Math.max(h[j],h[j+1]));
+    const layers={};lev.forEach((l,j)=>(layers[l]=layers[l]||[]).push(j));
+    const LC={2:'var(--accent)',1:'var(--ok)',0:'var(--deep)'};
+    const word=s=>s==='x'?'red':'blue',mn=v=>v<0?'−'+(-v):String(v);
+    const fr=[{k:0,t:'The colours',c:`Ten points in order: ${S.map(word).join(', ')}. The walk starts at height h(0) = 0 and will step up at every red point and down at every blue point.`}];
+    for(let j=0;j<N;j++)fr.push({k:j+1,t:`Point z${j+1}`,c:`Point z${j+1} is ${word(S[j])}, so h goes from ${mn(h[j])} to ${mn(h[j+1])}. Its level is the higher of the two, ℓ = max{${mn(h[j])}, ${mn(h[j+1])}} = ${mn(lev[j])}.`+(j===N-1?` The walk ends at h(10) = 0, as it must with five of each colour.`:'')});
+    const desc=l=>`L${l} = {${layers[l].map(j=>'z'+(j+1)).join(', ')}}, reading ${layers[l].map(j=>word(S[j])).join(', ')}`;
+    fr.push({k:N,lay:true,t:'The layers',c:`The layers are ${Object.keys(layers).sort((a,b)=>b-a).map(l=>desc(+l)).join('; ')}. Each layer alternates and is balanced, as Lemma 3.4 says; L0 starts with blue because its strip lies below height 0.`});
+    fr.push({k:N,lay:true,arcs:true,t:'Arcs stay in layers',c:`An optimal matching may only pair points of the same layer, so z1 can go only to z6 or z10, and z7 must go to z8. The arcs drawn are one valid choice: neighbours within each layer. Each layer is now a separate alternating problem.`});
+    fr.delay=3200;
+    const X=j=>30+j*31,BASE=60,HY=v=>178-v*30;
+    P.load(fr,(f,el)=>{
+      el('line',{x1:14,y1:BASE,x2:326,y2:BASE,stroke:'var(--line)','stroke-width':1.5});
+      if(f.arcs){Object.keys(layers).forEach(l=>{const L=layers[l];for(let a=0;a<L.length;a+=2){const x1=X(L[a]),x2=X(L[a+1]),rx=(x2-x1)/2;
+        el('path',{d:`M${x1} ${BASE} A${rx} ${Math.min(rx,40)} 0 0 1 ${x2} ${BASE}`,fill:'none',stroke:LC[l],'stroke-width':2.2})}})}
+      for(let j=0;j<N;j++){const on=j<f.k,cur=j===f.k-1&&!f.lay;
+        el('circle',{cx:X(j),cy:BASE,r:cur?8:6,fill:S[j]==='x'?'var(--bad)':'var(--cool)',stroke:cur?'var(--accent)':'none','stroke-width':2.5});
+        el('text',{x:X(j),y:BASE+18,class:'lab'}).textContent='z'+(j+1);
+        if(on)el('text',{x:X(j),y:BASE+31,class:'msg',fill:f.lay?LC[lev[j]]:'var(--fg)'}).textContent='ℓ'+lev[j];}
+      // strips and walk
+      [-1,0,1,2].forEach(v=>{el('line',{x1:20,y1:HY(v),x2:326,y2:HY(v),stroke:'var(--line)','stroke-width':v===0?1.2:.6,'stroke-dasharray':v===0?'':'2 3'});
+        el('text',{x:12,y:HY(v)+3,class:'lab'}).textContent=mn(v)});
+      if(f.lay)[0,1,2].forEach(l=>el('rect',{x:20,y:HY(l),width:306,height:30,fill:LC[l],opacity:.08}));
+      const wx=j=>X(j)-15.5;let d='M'+wx(0)+' '+HY(0);
+      for(let j=0;j<f.k;j++)d+=` L${wx(j+1)} ${HY(h[j+1])}`;
+      el('path',{d,fill:'none',stroke:'var(--fg)','stroke-width':2});
+      for(let j=0;j<f.k;j++){const cur=j===f.k-1&&!f.lay;el('line',{x1:wx(j),y1:HY(h[j]),x2:wx(j+1),y2:HY(h[j+1]),stroke:f.lay?LC[lev[j]]:(cur?'var(--accent)':(S[j]==='x'?'var(--bad)':'var(--cool)')),'stroke-width':cur||f.lay?3.5:2.5})}
+      for(let j=0;j<=f.k;j++)el('circle',{cx:wx(j),cy:HY(h[j]),r:2.5,fill:'var(--fg)'});
+      el('text',{x:170,y:240,class:'lab'}).textContent=f.lay?'shaded strips: the layers of level 2, 1 and 0':'walk h(j): up at red, down at blue';
+    });
+  })();
+  (function(){
+    const root=document.getElementById('pMcEnv');if(!root)return;const P=Player(root);
+    const S=[{n:'a',c:0.35,d:0.60,a:0.5,b:0,col:'var(--cool)'},{n:'b',c:0.40,d:0.66,a:0.25-2.5*0.40,b:2.5,col:'var(--deep)'},{n:'c',c:0.57,d:0.62,a:0.35,b:0,col:'var(--ok)'}];
+    const sv=(s,p)=>(p>=s.c&&p<=s.d)?s.a+s.b*p:Infinity;
+    const lowest=p=>{let bi=-1,bv=Infinity;S.forEach((s,i)=>{const v=sv(s,p);if(v<bv){bv=v;bi=i}});return bi};
+    // envelope pieces by fine scan
+    const pcs=[];let cur=null;for(let i=0;i<=40000;i++){const p=1/3+(i/40000)/3,w=lowest(p);if(w<0){cur=null;continue}
+      if(!cur||cur.i!==w){cur={i:w,lo:p,hi:p};pcs.push(cur)}else cur.hi=p}
+    const mids=pcs.map(q=>(q.lo+q.hi)/2);
+    const d1=Math.min(...pcs.map(q=>(q.hi-q.lo)/2));
+    let rho=Infinity;mids.forEach(m=>S.forEach(s=>{if(m<s.c)rho=Math.min(rho,s.c-m);if(m>s.d)rho=Math.min(rho,m-s.d)}));
+    let d2=Infinity;pcs.forEach((q,r)=>{for(let t=-0.999;t<=0.999;t+=0.001){const p=mids[r]+t*d1,wv=sv(S[q.i],p);S.forEach((s,i)=>{if(i!==q.i){const v=sv(s,p);if(v<Infinity)d2=Math.min(d2,v-wv)}})}});
+    const delta=Math.min(d1,d2/2,rho);
+    const A=Math.max(...S.map(s=>Math.abs(s.a)+Math.abs(s.b))),B=Math.max(...S.map(s=>Math.abs(s.b)));
+    const nu=Math.min(1,delta/(2*Math.E*B)),K=6/delta*Math.log(Math.max(8/delta,4+A+delta/4));
+    const Lf=(s,p)=>s.a+s.b/nu*(Math.exp(nu*p)-1),Vf=(s,p)=>Math.exp(K*(p-s.d-delta/6)),Wf=(s,p)=>Math.exp(-K*(p-s.c+delta/6));
+    const hf=(s,p)=>Lf(s,p)+Vf(s,p)+Wf(s,p);
+    let err=0;S.forEach(s=>{for(let i=0;i<=1000;i++){const p=s.c+(s.d-s.c)*i/1000;err=Math.max(err,Math.abs(hf(s,p)-(s.a+s.b*p)))}});
+    let errL=0;S.forEach(s=>{for(let i=0;i<=1000;i++){const p=1/3+i/3000;errL=Math.max(errL,Math.abs(Lf(s,p)-(s.a+s.b*p)))}});
+    let outMin=Infinity;S.forEach(s=>{for(let i=0;i<=3000;i++){const p=1/3+i/9000;if(p>=s.d+delta/2||p<=s.c-delta/2)outMin=Math.min(outMin,hf(s,p))}});
+    const hWin=mids.map(m=>{let bi=0,bv=Infinity,sec=Infinity;S.forEach((s,i)=>{const v=hf(s,m);if(v<bv){sec=bv;bv=v;bi=i}else if(v<sec)sec=v});return{bi,gap:sec-bv}});
+    const agree=hWin.every((w,r)=>w.bi===pcs[r].i),minGap=Math.min(...hWin.map(w=>w.gap));
+    const seq=pcs.map(q=>S[q.i].n).join(', ');
+    const sb=S[1];
+    const fr=[
+      {k:'seg',t:'Three segments',c:`Segment a: height 0.5 on [0.35, 0.60]. Segment b: 0.25 + 2.5(p − 0.40) on [0.40, 0.66]. Segment c: height 0.35 on [0.57, 0.62]. All lie in the box [1/3, 2/3] × [0, 1] required by Lemma 5.1.`},
+      {k:'env',t:'The lower envelope',c:`Scanning p finds ${pcs.length} envelope pieces, in order ${seq}. Segment a returns after b because b crosses it, and b returns after c because c ends. Three full lines could give at most three pieces.`},
+      {k:'mid',t:'Midpoints and margin',c:`Midpoints p_r = ${mids.map(m=>m.toFixed(3)).join(', ')}. Lemma 5.1's recipe gives δ₁ = ${d1.toFixed(4)} (half the narrowest piece), δ₂/2 = ${(d2/2).toFixed(4)} (half the smallest lead on the windows) and ρ = ${rho.toFixed(4)}, so δ = ${delta.toFixed(4)}.`},
+      {k:'L',t:'The slow exponential',c:`The slow rate is ν = min{1, δ/(2eB)} = ${nu.toFixed(6)} with B = ${B}. The smooth parts L_i are drawn over the whole range; the largest deviation from the lines is ${errL.toFixed(5)}, below δ/4 = ${(delta/4).toFixed(4)} as Eq. (3) promises. For b the coefficients are f_b1 = −${Math.abs(sb.a-sb.b/nu).toFixed(1)} and f_b2 = ${(sb.b/nu).toFixed(1)}.`},
+      {k:'h',t:'Adding the walls',c:`The wall rate is K = ${K.toFixed(0)} (with A = ${A.toFixed(2)}). The walls are invisible on each segment's interval and vertical just past its ends. On the intervals, |h_i − s_i| is at most ${err.toFixed(4)} ≤ δ/2 = ${(delta/2).toFixed(4)}; at distance δ/2 or more outside, h_i is at least ${outMin>1e4?Math.round(outMin).toLocaleString('en-US'):outMin.toFixed(1)} &gt; 2.`},
+      {k:'check',t:'Same winners',c:`At every midpoint the lowest h_i is the lowest segment (${agree?'all '+mids.length+' agree':'mismatch'}), and the winner leads by at least ${minGap.toFixed(4)} ≥ δ = ${delta.toFixed(4)}. These are the conditions Lemma 5.7 needs before the points are placed.`}
+    ];
+    fr.delay=6000;
+    const gx=p=>30+(p-0.3)/0.4*295,gy=v=>205-v*180;
+    P.load(fr,(f,el)=>{
+      el('line',{x1:gx(0.3),y1:gy(0),x2:gx(0.7),y2:gy(0),stroke:'var(--line)'});el('line',{x1:gx(0.3),y1:gy(0),x2:gx(0.3),y2:gy(1.05),stroke:'var(--line)'});
+      [0.3,0.4,0.5,0.6,0.7].forEach(p=>el('text',{x:gx(p),y:gy(0)+13,class:'lab'}).textContent=p.toFixed(1));
+      [0,0.5,1].forEach(v=>el('text',{x:gx(0.3)-4,y:gy(v)+3,class:'lab',style:'text-anchor:end'}).textContent=v);
+      [1/3,2/3].forEach(p=>el('line',{x1:gx(p),y1:gy(0),x2:gx(p),y2:gy(1.05),stroke:'var(--line)','stroke-dasharray':'2 3'}));
+      el('text',{x:gx(0.5),y:gy(0)+26,class:'lab'}).textContent='p';
+      const smooth=f.k==='L'||f.k==='h'||f.k==='check';
+      S.forEach(s=>{el('line',{x1:gx(s.c),y1:gy(s.a+s.b*s.c),x2:gx(s.d),y2:gy(s.a+s.b*s.d),stroke:s.col,'stroke-width':smooth?1.2:2.6,opacity:smooth?.45:1});
+        if(!smooth)el('text',{x:gx(s.c)-6,y:gy(s.a+s.b*s.c)+4,class:'msg',fill:s.col,style:'text-anchor:end'}).textContent=s.n});
+      if(f.k==='env'||f.k==='mid'){pcs.forEach(q=>{const s=S[q.i];el('line',{x1:gx(q.lo),y1:gy(s.a+s.b*q.lo),x2:gx(q.hi),y2:gy(s.a+s.b*q.hi),stroke:'var(--accent)','stroke-width':5,opacity:.55,'stroke-linecap':'round'})});
+        pcs.forEach((q,r)=>el('text',{x:gx(mids[r]),y:gy(0)-6,class:'msg',fill:'var(--accent)'}).textContent=S[q.i].n)}
+      if(f.k==='mid')mids.forEach(m=>{el('line',{x1:gx(m),y1:gy(0),x2:gx(m),y2:gy(1.0),stroke:'var(--accent)','stroke-dasharray':'3 3'});
+        el('rect',{x:gx(m-delta),y:gy(1.0),width:gx(m+delta)-gx(m-delta),height:gy(0)-gy(1.0),fill:'var(--accent)',opacity:.08})});
+      if(smooth)S.forEach(s=>{let d='',pen=false;for(let i=0;i<=800;i++){const p=0.3+0.4*i/800,v=f.k==='L'?Lf(s,p):hf(s,p);
+        if(v>1.05||v<-0.05){pen=false;continue}d+=(pen?'L':'M')+gx(p).toFixed(1)+' '+gy(v).toFixed(1);pen=true}
+        el('path',{d,fill:'none',stroke:s.col,'stroke-width':2.2})});
+      if(f.k==='check')mids.forEach((m,r)=>{const s=S[hWin[r].bi];el('circle',{cx:gx(m),cy:gy(hf(s,m)),r:4,fill:'var(--accent)'});el('text',{x:gx(m),y:gy(0)-6,class:'msg',fill:'var(--accent)'}).textContent=s.n});
+      el('text',{x:325,y:14,class:'lab',style:'text-anchor:end'}).textContent=f.k==='L'?'smooth parts L_i (no walls)':smooth?'h_i = L_i + V_i + W_i':'segments s_i';
+    });
   })();
 
   route();
