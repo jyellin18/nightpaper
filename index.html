@@ -9145,10 +9145,423 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<!-- ================= PAPER: 2611.39372 ================= -->
+<div class="wrap" id="view-p-2611-39372" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Tue, Dec 1</span></div>
+  <div class="paperhead">
+    <h1>Optimal Transport and Risk Measurement for Order Statistics</h1>
+    <p class="meta">Liyuan Lin, Liulei Sun, Ruodu Wang · submitted Nov 29, 2026 · q-fin.MF · <a href="https://arxiv.org/abs/2611.39372" target="_blank" rel="noopener">arXiv 2611.39372</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">If you know how likely each of several airports is to need a backup slot tomorrow, but not how their bad days line up, then the worst-case probability that more than m of them ask at once is one explicit number, and this paper shows how to compute it, how to build the joint behaviour that attains it, and exactly when a single joint behaviour is worst at every threshold at once. The setting is called dependence uncertainty: the distribution of each risk on its own is known, the way they move together is not, and one wants the best and worst values of a risk measure over every possible joint distribution. For sums of risks this is a classic and hard problem. Here the quantity of interest is an order statistic, such as the largest loss, the median loss, or the k-th smallest of n losses. For the largest loss the answer is clean: the worst case makes the tails of the risks mutually exclusive, a structure the paper calls tail counter-monotonicity, and the best case makes them move in lockstep. For a middle order statistic the worst case can depend on the threshold, and the paper finds the sharp bound at every threshold by folding intervals into layers, then gives necessary and sufficient conditions for one coupling to be worst everywhere. It ends with an application to a shared reserve desk for eight northeastern US airports, where the sharp bound would have avoided most of the overflow days that other rules allowed in 2025.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a Fréchet class is, why fixing marginals still leaves a huge family of joint distributions, and what problems (1) and (2) ask;</li>
+        <li>Value-at-Risk and Expected Shortfall, stochastic order, and why stochastic order settles every monotone, law-invariant risk measure at once (Corollary 1);</li>
+        <li>tail counter-monotonicity, why it always exists while ordinary counter-monotonicity often does not, and why it gives the stochastically largest maximum (Theorem 2);</li>
+        <li>the quantity b<sub>k</sub>(<b>p</b>), the sharp upper bound on the probability that at least k of n events occur, and the folding construction that attains it (Lemma 1, Proposition 7, Remark 4);</li>
+        <li>the pointwise bounds on the distribution of X<sub>(k)</sub> (Proposition 10) and why a single extremal coupling can fail to exist (Example 2);</li>
+        <li>the conditions of Theorem 4 and Proposition 11 for a single coupling to be extremal, and the explicit identical-marginal case (Proposition 13 and Corollary 3);</li>
+        <li>the VaR, mean and ES bounds of Theorems 5 to 7 and how the paper uses them to size an airport reserve desk.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>X = (X<sub>1</sub>, …, X<sub>n</sub>)</dt><dd>a random vector of n risks (losses); bold letters are vectors</dd>
+        <dt>F<sub>i</sub>, F<sub>i</sub>(t−)</dt><dd>the distribution function of X<sub>i</sub>, F<sub>i</sub>(t) = P(X<sub>i</sub> ≤ t), and its left limit P(X<sub>i</sub> &lt; t)</dd>
+        <dt>𝓕(F<sub>1</sub>, …, F<sub>n</sub>)</dt><dd>the Fréchet class: all random vectors whose i-th component has distribution F<sub>i</sub></dd>
+        <dt>X<sub>(k)</sub></dt><dd>the k-th smallest of X<sub>1</sub>, …, X<sub>n</sub>; X<sub>(n)</sub> is the maximum, X<sub>(1)</sub> the minimum</dd>
+        <dt>[n], (x)<sub>+</sub>, a ∧ b, a ∨ b</dt><dd>the set {1, …, n}, the positive part max{x, 0}, the minimum and the maximum of a and b</dd>
+        <dt>≤<sub>st</sub></dt><dd>stochastic order: X ≤<sub>st</sub> Y when P(X ≤ t) ≥ P(Y ≤ t) for every t</dd>
+        <dt>VaR<sub>α</sub>, ES<sub>α</sub>, RVaR<sub>p,q</sub></dt><dd>Value-at-Risk, Expected Shortfall and Range Value-at-Risk at tail level α (Section 2 of this chapter)</dd>
+        <dt>Δ<sub>n</sub>, Δ<sub>n</sub><sup>0</sup></dt><dd>vectors in [0, 1]<sup>n</sup> whose entries sum to exactly 1, and to at most 1</dd>
+        <dt>p-tail event</dt><dd>an event of probability p on which X is at least as large as anywhere off it</dd>
+        <dt>co, tc</dt><dd>superscripts for the comonotonic and the tail counter-monotonic coupling</dd>
+        <dt>τ</dt><dd>the threshold of Proposition 5 (for the maximum) or Theorem 4 (for X<sub>(k)</sub>)</dd>
+        <dt>b<sub>k</sub>(<b>p</b>), N<sub>A</sub></dt><dd>the largest possible probability that at least k of n events with probabilities <b>p</b> occur, equation (8), and the number of the events A<sub>1</sub>, …, A<sub>n</sub> that occur</dd>
+        <dt>G(t), H(t)</dt><dd>the sharp upper and lower bounds on P(X<sub>(k)</sub> ≤ t) at each threshold t (Section 7 of the paper)</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: three dice.</b> Three losses X<sub>1</sub>, X<sub>2</sub>, X<sub>3</sub>, each a fair die showing 1 to 6, with nothing known about how the dice are linked. It is used for the maximum, the median and every risk measure.</li>
+        <li><b>Example B: four airports.</b> Four airports request a backup slot on a given day with probabilities 0.1, 0.25, 0.25 and 0.4, with no information on which requests coincide. These are the probabilities of the paper's Figure 1. The question is the worst-case chance that at least k request together.</li>
+        <li><b>Example C: three risks without a single worst case.</b> The paper's Example 2: three distributions on {1, 2, 3} with F<sub>1</sub>(1) = 0.01, F<sub>1</sub>(2) = 0.9, F<sub>2</sub>(1) = F<sub>3</sub>(1) = 0.05, F<sub>2</sub>(2) = F<sub>3</sub>(2) = 0.1. For the median no coupling is extremal at every threshold.</li>
+      </ul>
+      <p class="note">Examples A and B (except the probabilities of B, which are the paper's) are ours. Every number computed for them, including all independent-case values, the twelve-outcome coupling table and the airport comparison table, is ours and is labeled as such where it appears. Example C and its bounds 0.055 and 0.2 are the paper's.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The problem">
+      <span class="num">1 · KNOWN PIECES, UNKNOWN GLUE</span>
+      <h2>What can be said about a portfolio when only the individual risks are known?</h2>
+      <p>A risk manager often has good data on each risk separately and poor data on how they move together. Default rates of individual borrowers, disruption counts at individual airports and losses on individual trading desks can each be estimated from their own history, but joint extremes are rare, so the dependence between them is hard to pin down. The honest response is to compute the best and worst values of a quantity over every dependence structure consistent with what is known.</p>
+      <div class="def"><span class="label">Definition · Fréchet class (Section 3)</span>
+        <p>For distribution functions F<sub>1</sub>, …, F<sub>n</sub> on the real line,</p>
+        <div class="math" data-tex="\mathcal{F}(F_{1},\dots,F_{n})=\{\mathbf{X}=(X_{1},\ldots,X_{n}):X_{i}\sim F_{i},\ i\in[n]\}."></div>
+        <p>In words: the Fréchet class is the set of all ways to put the n given random variables on one probability space. Each member is called a coupling.</p>
+      </div>
+      <p>In Example A the class contains, among many others, three dice that always show the same number, three independent dice, and three dice wired so that exactly one of them shows 5 or 6 at any time. All three have fair dice as marginals, and they give very different portfolios.</p>
+      <p>The paper studies order statistics. Sort the components and let X<sub>(k)</sub> be the k-th smallest, so X<sub>(n)</sub> is the maximum. Order statistics appear wherever a decision depends on how many things go wrong rather than on their total: the winner of a second-price auction pays the second-highest bid, and on an airline network the k-th largest daily disruption tells whether at least k airports exceeded a common threshold. The paper poses two families of problems. For a cost function c,</p>
+      <div class="math" data-tex="\inf_{\mathbf{X}\in\mathcal{F}(F_{1},\dots,F_{n})}\mathbb{E}\big[c(X_{(k)})\big]\quad\text{and}\quad\sup_{\mathbf{X}\in\mathcal{F}(F_{1},\dots,F_{n})}\mathbb{E}\big[c(X_{(k)})\big],"></div>
+      <p class="eqn">(1)</p>
+      <p>and, for a law-invariant risk measure ρ (one whose value depends only on the distribution of its argument),</p>
+      <div class="math" data-tex="\inf_{\mathbf{X}\in\mathcal{F}(F_{1},\dots,F_{n})}\rho(c(X_{(k)}))\quad\text{and}\quad\sup_{\mathbf{X}\in\mathcal{F}(F_{1},\dots,F_{n})}\rho(c(X_{(k)})).">
+      </div>
+      <p class="eqn">(2)</p>
+      <p>Problem (1) is a multi-marginal optimal transport problem: the marginals are fixed, the coupling is chosen, and the cost depends on all coordinates jointly. Problem (2) replaces the expectation by a risk measure and is what Liu et al. call distorted optimal transport. One identity, which the paper uses throughout, controls everything. The k-th smallest value is at most t exactly when at least k of the components are at most t:</p>
+      <div class="math" data-tex="\mathbb{P}(X_{(k)}\leqslant t)=\mathbb{P}\left(\sum_{i=1}^{n}\mathbf{1}_{\{X_{i}\leqslant t\}}\geqslant k\right)."></div>
+      <p class="eqn">(11)</p>
+      <p>So the distribution of an order statistic is a statement about how many of n events, each with known probability F<sub>i</sub>(t), happen together. That reduces a question about continuous random variables to a question about arranging events, and the rest of the paper is built on it.</p>
+      <p>Applied to Example A with k = 3 (the maximum) and t = 4: the maximum of the three dice is at most 4 exactly when all three dice show at most 4, three events of probability 2/3 each. If the dice are identical the three events coincide and the probability is 2/3. If the dice are independent it is (2/3)<sup>3</sup> = 8/27 ≈ 0.296 (our arithmetic). Section 3 shows it can be 0.</p>
+      <p class="short"><b>In short:</b> the marginals are known, the coupling is not, and the paper asks for the extreme values of costs and risk measures of an order statistic over all couplings, which by (11) is a question about how many of n events of known probability can occur together.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Measuring risk">
+      <span class="num">2 · VALUE-AT-RISK, EXPECTED SHORTFALL AND STOCHASTIC ORDER</span>
+      <h2>How does one compare two risky outcomes?</h2>
+      <p>Banks and insurers summarise a loss distribution by a single number. The two standard choices are a quantile of the loss and the average of the losses beyond that quantile. The paper uses the convention that α is the small tail probability.</p>
+      <div class="def"><span class="label">Definition · VaR and ES (Section 3)</span>
+        <p>For α ∈ [0, 1), Value-at-Risk is the left (1 − α)-quantile, and for α ∈ (0, 1) Expected Shortfall averages VaR over the worst α of outcomes:</p>
+        <div class="math" data-tex="\mathrm{VaR}_{\alpha}(X)=\inf\{x\in\mathbb{R}:\mathbb{P}(X\leqslant x)\geqslant 1-\alpha\},\qquad \mathrm{ES}_{\alpha}(X)=\frac{1}{\alpha}\int_{0}^{\alpha}\mathrm{VaR}_{\beta}(X)\,\mathrm{d}\beta."></div>
+        <p>In words: Value-at-Risk at level α is the smallest loss level that is exceeded with probability at most α, and ES<sub>α</sub> is the average loss in the worst α fraction of cases. The case ES<sub>1</sub> is the mean. Range Value-at-Risk RVaR<sub>p,q</sub> averages VaR<sub>β</sub> over β between p and q instead of between 0 and α.</p>
+      </div>
+      <p>For one fair die, F(x) = x/6 at the integers. VaR<sub>1/2</sub> is the smallest x with F(x) ≥ 1/2, which is 3. The quantile VaR<sub>β</sub> equals 6 for β &lt; 1/6 and 5 for 1/6 ≤ β &lt; 1/3, so ES<sub>1/3</sub> is the average of 6 and 5, namely 5.5: the mean of the top third of outcomes. These numbers are ours and recur below.</p>
+      <p>Both measures are monotone (a loss that is larger in every scenario has a larger value) and law-invariant. Those two properties are all the paper needs, because of a single ordering of distributions.</p>
+      <div class="def"><span class="label">Definition · stochastic order (Section 3)</span>
+        <p>The variable X is smaller than Y in stochastic order, written X ≤<sub>st</sub> Y, if P(X ≤ t) ≥ P(Y ≤ t) for all t ∈ ℝ.</p>
+        <p>In words: at every level, X is at least as likely as Y to stay below it. The distribution function of X lies on or above that of Y everywhere.</p>
+      </div>
+      <div class="fact"><span class="label">Corollary 1 · one ordering settles all monotone risk measures</span>
+        <p>If ρ is law-invariant and monotone and a coupling X<sup>*</sup> in the Fréchet class has the stochastically largest maximum, then the supremum of ρ(max{X<sub>1</sub>, …, X<sub>n</sub>}) over the class equals ρ(max{X<sub>1</sub><sup>*</sup>, …, X<sub>n</sub><sup>*</sup>}); likewise for the smallest maximum and the infimum. The paper states this for the two specific couplings of Theorem 2.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does stochastic order imply an ordering of every such ρ?</span></summary><div class="pfbody">
+        <p>The paper's proof is one line: law-invariance and monotonicity imply ρ(X) ≤ ρ(Y) whenever X ≤<sub>st</sub> Y. The reason, which we spell out, is the quantile coupling. If U is uniform on (0, 1), the random variables F<sub>X</sub><sup>−1</sup>(U) and F<sub>Y</sub><sup>−1</sup>(U) have the distributions of X and Y. When P(X ≤ t) ≥ P(Y ≤ t) for all t, every quantile of X is at most the corresponding quantile of Y, so F<sub>X</sub><sup>−1</sup>(U) ≤ F<sub>Y</sub><sup>−1</sup>(U) in every scenario. Monotonicity compares these two, and law-invariance transfers the comparison back to X and Y.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Expected costs E[c(·)] with c increasing are also monotone and law-invariant, so problem (1) for increasing costs is covered by the same argument. The paper also notes distorted expectations ρ<sub>g</sub>, which include the mean, ES and VaR as special cases (Section 7.1).</p>
+      <p class="short"><b>In short:</b> VaR is a tail quantile, ES is the average beyond it, and both respect stochastic order, so a coupling that is extreme in stochastic order solves problems (1) and (2) for every increasing cost and every monotone law-invariant risk measure at once.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · The maximum">
+      <span class="num">3 · THE LARGEST LOSS</span>
+      <h2>Which coupling makes the largest loss as large as possible?</h2>
+      <p>For the maximum, (11) says that max{X<sub>1</sub>, …, X<sub>n</sub>} ≤ t exactly when all n events {X<sub>i</sub> ≤ t} occur. The classical Fréchet inequalities bound the probability of such an intersection:</p>
+      <div class="math" data-tex="\left(\sum_{i=1}^{n}F_{i}(x_{i})-(n-1)\right)_{+}\leqslant\mathbb{P}(X_{1}\leqslant x_{1},\dots,X_{n}\leqslant x_{n})\leqslant\min\left\{F_{1}(x_{1}),\dots,F_{n}(x_{n})\right\}."></div>
+      <p class="eqn">(5)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where do the two Fréchet bounds come from?</span></summary><div class="pfbody">
+        <p>The paper quotes (5) as well known; this standard argument is ours. The intersection is contained in each event {X<sub>i</sub> ≤ x<sub>i</sub>}, which gives the upper bound. For the lower bound, the complement of the intersection is the union of the events {X<sub>i</sub> &gt; x<sub>i</sub>}, and a union has probability at most the sum, so P(intersection) ≥ 1 − Σ(1 − F<sub>i</sub>(x<sub>i</sub>)) = ΣF<sub>i</sub>(x<sub>i</sub>) − (n − 1). Probabilities are also nonnegative, which gives the positive part.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The upper bound is attained by the comonotonic coupling, in which every component is an increasing function of one common random variable, so that all the risks are high together and low together. For three dice, comonotonic means all three show the same face. The lower bound is the interesting one. For n = 2 it is attained by a counter-monotonic pair, one variable increasing and the other decreasing in a common driver (a standard fact). For n ≥ 3 the paper recalls that the counter-monotonic copula does not exist and that not all marginals admit a counter-monotonic vector. The paper's new idea is to ask for less: only the upper tails need to avoid each other.</p>
+      <div class="def"><span class="label">Definition 1 · p-tail counter-monotonicity</span>
+        <p>An event A is a p-tail event of X if P(A) = p and X(ω) ≥ X(ω′) for almost every ω ∈ A and ω′ ∉ A. For <b>p</b> = (p<sub>1</sub>, …, p<sub>n</sub>) with entries summing to at most 1, X is <b>p</b>-tail counter-monotonic if there are mutually exclusive events A<sub>1</sub>, …, A<sub>n</sub> with A<sub>i</sub> a p<sub>i</sub>-tail event of X<sub>i</sub>.</p>
+        <p>In words: the top p<sub>i</sub> fraction of outcomes of each risk can be chosen so that no two of these top fractions ever happen at the same time. Below the top, the risks may depend on each other in any way.</p>
+      </div>
+      <p>Unlike counter-monotonicity, this structure exists for every set of marginals and every admissible <b>p</b> (Proposition 4). The construction uses disjoint events A<sub>i</sub> with P(A<sub>i</sub>) = p<sub>i</sub> and independent uniforms V<sub>i</sub>:</p>
+      <div class="math" data-tex="U_{i}=\left(1-p_{i}+p_{i}V_{i}\right)\mathbf{1}_{A_{i}}+(1-p_{i})V_{i}\mathbf{1}_{A_{i}^{c}},\qquad i\in[n],"></div>
+      <p class="eqn">(4)</p>
+      <p>and then X<sub>i</sub><sup>tc</sup> = F<sub>i</sub><sup>−1</sup>(U<sub>i</sub>). On A<sub>i</sub> the uniform U<sub>i</sub> is spread over the top interval (1 − p<sub>i</sub>, 1) and off A<sub>i</sub> over the bottom interval (0, 1 − p<sub>i</sub>), with the right proportions, so U<sub>i</sub> is uniform and A<sub>i</sub> is its top-p<sub>i</sub> tail. Applying the increasing quantile function keeps the tail event (Proposition 3).</p>
+      <p>Which <b>p</b> to use is decided by a threshold where the lower Fréchet bound switches on.</p>
+      <div class="fact"><span class="label">Proposition 5 · the switching threshold</span>
+        <p>There are τ ∈ ℝ and <b>p</b> with entries summing to exactly 1 such that</p>
+        <div class="math" data-tex="\sum_{i=1}^{n}F_{i}(\tau-)\leqslant n-1\leqslant\sum_{i=1}^{n}F_{i}(\tau)\quad\text{and}\quad F_{i}(\tau-)\leqslant 1-p_{i}\leqslant F_{i}(\tau)\quad\text{for all }i\in[n]."></div>
+        <p class="eqn">(6)</p>
+        <p>In words: the threshold τ is the first level at which the Fréchet lower bound ΣF<sub>i</sub>(t) − (n − 1) becomes nonnegative, and p<sub>i</sub> is the probability that X<sub>i</sub> exceeds τ, with ties at τ split so the p<sub>i</sub> sum to 1.</p>
+      </div>
+      <p>For three dice, ΣF<sub>i</sub>(t) = 3t/6 = t/2, which reaches n − 1 = 2 at t = 4. So τ = 4, F(τ−) = 1/2 and F(τ) = 2/3, and the choice p<sub>i</sub> = 1/3 satisfies (6) with a sum of exactly 1. The tail events are A<sub>i</sub> = {X<sub>i</sub> ≥ 5}, each of probability 1/3, and they must be disjoint and together cover everything: in every scenario exactly one die shows 5 or 6.</p>
+      <div class="fact"><span class="label">Theorem 2 · extreme couplings for the maximum</span>
+        <p>With τ and <b>p</b> as in (6), let X<sup>tc</sup> be <b>p</b>-tail counter-monotonic and X<sup>co</sup> comonotonic, both in 𝓕(F<sub>1</sub>, …, F<sub>n</sub>). Then for every X in the class</p>
+        <div class="math" data-tex="\max\{X_{1}^{\rm co},\dots,X_{n}^{\rm co}\}\leqslant_{\rm st}\max\{X_{1},\dots,X_{n}\}\leqslant_{\rm st}\max\{X_{1}^{\rm tc},\dots,X_{n}^{\rm tc}\}."></div>
+        <p>In words: making the risks move together gives the smallest maximum, and making their upper tails mutually exclusive gives the largest, in the strong sense of stochastic order. Remark 2 records that the two couplings attain the two Fréchet bounds of (5) at x<sub>1</sub> = … = x<sub>n</sub> = t for every t.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the tail counter-monotone coupling hit the lower Fréchet bound at every t?</span></summary><div class="pfbody">
+        <p>The comonotone half is the upper bound in (5). For the other half the paper splits at τ. Because 1 − F<sub>i</sub>(τ) ≤ p<sub>i</sub> ≤ 1 − F<sub>i</sub>(τ−), each tail event satisfies {X<sub>i</sub><sup>tc</sup> &gt; τ} ⊆ A<sub>i</sub> ⊆ {X<sub>i</sub><sup>tc</sup> ≥ τ}.</p>
+        <p>For t &lt; τ, the event {X<sub>i</sub><sup>tc</sup> ≤ t} lies outside A<sub>i</sub>. The A<sub>i</sub> cover the whole space because their probabilities sum to 1 and they are disjoint, so no scenario lies outside all of them, and P(all X<sub>i</sub><sup>tc</sup> ≤ t) = 0. Since t &lt; τ, also ΣF<sub>i</sub>(t) ≤ n − 1, so the Fréchet lower bound is 0 too.</p>
+        <p>For t ≥ τ, look inside one A<sub>i</sub>. Every other component X<sub>j</sub><sup>tc</sup> is outside its own tail there, hence at most τ ≤ t. So on A<sub>i</sub> the maximum is at most t exactly when X<sub>i</sub><sup>tc</sup> ≤ t, and</p>
+        <div class="math" data-tex="\mathbb{P}\left(\{X_{i}^{\rm tc}\leqslant t\}\cap A_{i}\right)=1-(1-F_{i}(t))-(1-p_{i})=F_{i}(t)+p_{i}-1,"></div>
+        <p>using that {X<sub>i</sub><sup>tc</sup> &gt; t} lies inside A<sub>i</sub>, so it is disjoint from A<sub>i</sub><sup>c</sup>. Summing over the disjoint A<sub>i</sub> and using Σp<sub>i</sub> = 1 gives ΣF<sub>i</sub>(t) − (n − 1), the lower bound in (5). Every coupling has P(max ≤ t) at least this, which is the second stochastic inequality.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The animation below makes Example A concrete. Twelve equally likely scenarios are enough to build a tail counter-monotone coupling of three fair dice: in each scenario one die shows 5 or 6 and the other two show values from 1 to 4, arranged so that each die still shows every face in exactly two of the twelve scenarios. The code checks the marginals, then sweeps t from 1 to 6 and counts the scenarios in which the maximum is at most t. The chip switches to the comonotone coupling, in which all three dice agree. The independent curve is computed by enumerating all 216 outcomes. The table and the independent numbers are ours.</p>
+      <div class="player" id="pOsDice">
+        <div class="ptitle"><span class="label">Animation · the maximum of three dice</span><div class="scen"><button class="chip" data-scen="tc" aria-pressed="true">tail counter-monotone</button><button class="chip" data-scen="co" aria-pressed="false">comonotone</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 260" role="img" aria-label="Top: a table of twelve scenarios for three dice. Bottom: P(max at most t) against t for three couplings."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>tail event (5 or 6)</span><span><i class="sw" style="background:var(--bad)"></i>tail counter-monotone</span><span><i class="sw" style="background:var(--deep)"></i>independent</span><span><i class="sw" style="background:var(--cool)"></i>comonotone</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>For identical marginals the bounds have a closed form in terms of the single distribution F.</p>
+      <div class="fact"><span class="label">Proposition 6 · identical marginals</span>
+        <p>If every X<sub>i</sub> has distribution F and X ∼ F, then for α ∈ (0, 1)</p>
+        <div class="math" data-tex="\sup\mathrm{VaR}_{\alpha}(\max_{i}X_{i})=\mathrm{VaR}_{\alpha/n}(X),\qquad \inf\mathrm{VaR}_{\alpha}(\max_{i}X_{i})=\mathrm{VaR}_{\alpha}(X),"></div>
+        <div class="math" data-tex="\sup\mathrm{ES}_{\alpha}(\max_{i}X_{i})=\mathrm{ES}_{\alpha/n}(X),\qquad \sup\mathbb{E}(\max_{i}X_{i})=\mathrm{ES}_{1/n}(X),\qquad \inf\mathbb{E}(\max_{i}X_{i})=\mathbb{E}[X]."></div>
+        <p>In words: in the worst case the maximum of n copies behaves like a single copy viewed n times deeper into its tail. The best case is a single copy.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the tail level divide by n?</span></summary><div class="pfbody">
+        <p>Under tail counter-monotonicity P(max ≤ t) = (nF(t) − (n − 1))<sub>+</sub> by Remark 2. This is at least 1 − α exactly when F(t) ≥ 1 − α/n, so the smallest such t is VaR<sub>α/n</sub>(X). Averaging over the tail level, (1/α)∫<sub>0</sub><sup>α</sup>VaR<sub>β/n</sub>(X) dβ = ES<sub>α/n</sub>(X) after the substitution β′ = β/n, and the mean is the case α = 1. The lower bounds hold because the comonotone maximum has distribution F.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>For three dice this gives (our arithmetic) a largest possible mean of the maximum of ES<sub>1/3</sub>(X) = 5.5 and a smallest of E[X] = 3.5. Independent dice sit in between, at 119/24 ≈ 4.958. At α = 1/2 the VaR of the maximum ranges from VaR<sub>1/2</sub>(X) = 3 to VaR<sub>1/6</sub>(X) = 5.</p>
+      <p>The minimum is handled by reflection (Remark 3): min X<sub>i</sub> = −max(−X<sub>i</sub>), so the comonotone coupling now gives the largest minimum and a tail counter-monotone coupling of the negated risks gives the smallest. For identical marginals the paper writes the bounds as VaR<sub>(n−1+α)/n</sub>(X) ≤ VaR<sub>α</sub>(min X<sub>i</sub>) ≤ VaR<sub>α</sub>(X) and RVaR<sub>(n−1)/n,1</sub>(X) ≤ E(min X<sub>i</sub>) ≤ E[X]. Theorem 1 ties the new notion back to the old one: a vector is counter-monotonic exactly when it is <b>p</b>-tail counter-monotonic for every admissible <b>p</b>. Tail counter-monotonicity for one <b>p</b> is much weaker, and the paper remarks that it does not imply negative dependence in any of the usual senses.</p>
+      <p class="short"><b>In short:</b> the smallest maximum comes from moving all risks together; the largest comes from choosing the upper tails at level τ to be mutually exclusive, a structure that always exists, and it attains the lower Fréchet bound at every threshold, which gives every monotone risk measure of the maximum in closed form.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · At least k events">
+      <span class="num">4 · LAYERED ARRANGEMENTS</span>
+      <h2>How likely can it be that at least k of n events happen together?</h2>
+      <p>For a middle order statistic, (11) asks for the probability that at least k of n events occur, each event having a known probability. Take Example B with k = 3: four airports with request probabilities 0.1, 0.25, 0.25, 0.4. How large can P(at least three request) be? A first bound comes from counting. If N is the number of events that occur, then k·1<sub>{N ≥ k}</sub> ≤ N in every scenario, and taking expectations gives</p>
+      <div class="math" data-tex="\mathbb{P}(X_{(k)}\leqslant t)\leqslant 1\wedge\frac{1}{k}\sum_{i=1}^{n}F_{i}(t),\qquad t\in\mathbb{R}."></div>
+      <p class="eqn">(3)</p>
+      <p>The one-line derivation is ours; the paper states (3) and attributes its sharpness for identical marginals to Caraux and Gascuel. For Example B it gives (0.1 + 0.25 + 0.25 + 0.4)/3 = 1/3. That is not attainable. The airport with probability 0.1 can take part in at most 0.1 of the scenarios, so in the rest at least three of the other three airports would be needed, and the counting has to account for that. The sharp answer is a fixed point.</p>
+      <div class="def"><span class="label">Definition · b<sub>k</sub>(<b>p</b>), equation (8)</span>
+        <div class="math" data-tex="b_{k}(\mathbf{p})=\sup\left\{b\in[0,1]:\sum_{i=1}^{n}(p_{i}\wedge b)\geqslant kb\right\}."></div>
+        <p>In words: on an event B of probability b where at least k of the events happen, event i can contribute at most min(p<sub>i</sub>, b) of probability, and together they must supply k·b. The largest b for which there is enough supply is b<sub>k</sub>(<b>p</b>).</p>
+      </div>
+      <div class="fact"><span class="label">Lemma 1 · a formula for b<sub>k</sub></span>
+        <p>With p<sub>(1)</sub> ≤ … ≤ p<sub>(n)</sub> the sorted probabilities,</p>
+        <div class="math" data-tex="b_{k}(\mathbf{p})=1\wedge\left(\min_{0\leqslant r\leqslant k-1}\frac{\sum_{j=1}^{n-r}p_{(j)}}{k-r}\right),"></div>
+        <p>and b<sub>k</sub>(<b>p</b>) = 1 exactly when Σp<sub>i</sub> ≥ k. In words: set aside the r most likely events, assume they always occur, and ask the remaining ones to supply the other k − r occurrences; the tightest such count is the answer. This is the upper bound of Rüger (1978), equation (7) of the paper.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is the minimum over r the same as the fixed point?</span></summary><div class="pfbody">
+        <p>If b satisfies Σ(p<sub>i</sub> ∧ b) ≥ kb, bound the r largest terms by b and the rest by p<sub>(j)</sub>: kb ≤ Σ<sub>j≤n−r</sub>p<sub>(j)</sub> + rb, so b ≤ Σ<sub>j≤n−r</sub>p<sub>(j)</sub>/(k − r) for every r &lt; k. Conversely let a be the right-hand side and r<sub>a</sub> the number of p<sub>i</sub> above a. If r<sub>a</sub> ≥ k, the capped sum is already at least ka. If r<sub>a</sub> &lt; k, the capped sum equals Σ<sub>j≤n−r<sub>a</sub></sub>p<sub>(j)</sub> + r<sub>a</sub>a, and the definition of a with r = r<sub>a</sub> makes this at least (k − r<sub>a</sub>)a + r<sub>a</sub>a = ka. So a is feasible, and the two quantities agree.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>For Example B with k = 3 the three ratios are 1.0/3 ≈ 0.333 (r = 0), 0.6/2 = 0.3 (r = 1) and 0.35/1 = 0.35 (r = 2), so b<sub>3</sub> = 0.3, as in the paper's Figure 1. Check with (8): at b = 0.3 the capped sum is 0.1 + 0.25 + 0.25 + 0.3 = 0.9 = 3 × 0.3. The paper also gives a second proof of the upper bound that works directly with indicators: for any set J of fewer than k indices, at least k − |J| coordinates outside J must be at most t whenever X<sub>(k)</sub> ≤ t, so</p>
+      <div class="math" data-tex="\mathbf{1}_{\{X_{(k)}\leqslant t\}}\leqslant\frac{1}{k-|J|}\sum_{i\notin J}\mathbf{1}_{\{X_{i}\leqslant t\}},"></div>
+      <p>and minimizing the expectation over J recovers b<sub>k</sub>. The choice of J is the "set aside" step of Lemma 1.</p>
+      <p>The bound is attained by a specific arrangement of the events, and Proposition 7 shows it is the only kind that attains it.</p>
+      <div class="def"><span class="label">Definition 2 · k-layered p-arrangement</span>
+        <p>Events A<sub>1</sub>, …, A<sub>n</sub> with P(A<sub>i</sub>) = p<sub>i</sub> form a k-layered <b>p</b>-arrangement if, when b<sub>k</sub>(<b>p</b>) &lt; 1, there is an event B<sub><b>p</b></sub> of probability b<sub>k</sub>(<b>p</b>) on which exactly k of them occur and off which fewer than k occur; and, when b<sub>k</sub>(<b>p</b>) = 1, at least k occur in every scenario.</p>
+        <p>In words: no probability is wasted. Where the threshold k is reached it is reached exactly, never exceeded, and everywhere else it is not reached at all.</p>
+      </div>
+      <div class="fact"><span class="label">Proposition 7 · the bound and its maximizers</span>
+        <div class="math" data-tex="\mathbb{P}(N_{A}\geqslant k)\leqslant b_{k}(\mathbf{p}),"></div>
+        <p class="eqn">(9)</p>
+        <p>with equality if and only if A<sub>1</sub>, …, A<sub>n</sub> form a k-layered <b>p</b>-arrangement.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why must an optimal arrangement hit exactly k on B?</span></summary><div class="pfbody">
+        <p>Suppose equality holds with b = b<sub>k</sub>(<b>p</b>) strictly between 0 and 1 and put B = {N<sub>A</sub> ≥ k}. By maximality in (8), Σ(p<sub>i</sub> ∧ b) = kb, and</p>
+        <div class="math" data-tex="kb\leqslant\mathbb{E}[N_{A}\mathbf{1}_{B}]=\sum_{i=1}^{n}\mathbb{P}(A_{i}\cap B)\leqslant\sum_{i=1}^{n}(p_{i}\wedge b)=kb."></div>
+        <p class="eqn">(10)</p>
+        <p>Both inequalities are equalities, so N<sub>A</sub> = k on B, and each P(A<sub>i</sub> ∩ B) equals p<sub>i</sub> ∧ b. That last fact says more: an event with p<sub>i</sub> ≤ b lies entirely inside B, and an event with p<sub>i</sub> &gt; b contains B. Off B fewer than k occur by definition of B. The saturated case b = 1 is immediate.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Remark 4 builds such an arrangement by folding, on the interval [0, 1) with length as probability. Let a = b<sub>k</sub>(<b>p</b>). If a &lt; 1, the events with p<sub>i</sub> ≤ a are laid end to end along [0, Σp<sub>i</sub>) and then wrapped modulo a onto [0, a), like winding a tape around a drum of circumference a; their total length is exactly (k − (n − r<sup>*</sup>))·a, where r<sup>*</sup> counts them, so they cover [0, a) that many times. Each of the remaining n − r<sup>*</sup> larger events is then made to contain [0, a). On B = [0, a) the count is (k − (n − r<sup>*</sup>)) + (n − r<sup>*</sup>) = k, and outside B only the n − r<sup>*</sup> &lt; k large events can occur. If a = 1, all events are wound around [0, 1) and the total length Σp<sub>i</sub> ≥ k gives at least k layers everywhere. Since each p<sub>i</sub> ≤ a, the wrapped piece of an event never overlaps itself.</p>
+      <p>The animation runs this construction. It computes b<sub>k</sub> from the formula of Lemma 1, winds the small events one at a time, places the large ones, and counts how many events cover each piece of [0, 1). It then compares with the comonotone arrangement, in which the events are nested so that at least k occur with probability equal to the k-th largest p<sub>i</sub>, and with independent events. The three chips are Example B at k = 3 (the paper's Figure 1), Example B at k = 2 (ours), and the saturated case of the paper's Figure 2, four events of probability 0.8 with k = 3.</p>
+      <div class="player" id="pOsFold">
+        <div class="ptitle"><span class="label">Animation · folding events into layers</span><div class="scen"><button class="chip" data-scen="k3" aria-pressed="true">airports, k = 3</button><button class="chip" data-scen="k2" aria-pressed="false">airports, k = 2</button><button class="chip" data-scen="sat" aria-pressed="false">Figure 2</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Four rows show events placed as intervals on [0, 1). Below, a row shows how many events cover each point."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>event</span><span><i class="sw" style="background:var(--accent)"></i>at least k occur</span><span><i class="sw" style="background:var(--line)"></i>fewer than k</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Two special cases recover the maximum and minimum (Example 1). With k = 1, b<sub>1</sub>(<b>p</b>) = min(Σp<sub>i</sub>, 1), the union bound, attained by mutually exclusive events when Σp<sub>i</sub> &lt; 1: this is tail counter-monotonicity again (Proposition 8). With k = n, b<sub>n</sub>(<b>p</b>) = min p<sub>i</sub>, attained by nested events: this is comonotonicity. In between, the layered arrangement mixes the two. Small events are spread out to avoid waste, and large events are stacked on the region where the count matters. Definition 3 lifts the arrangement to random vectors: X is k-layered <b>p</b>-tail-optimal if some k-layered <b>p</b>-arrangement consists of p<sub>i</sub>-tail events of the X<sub>i</sub>, and Remark 5 builds one with given marginals by the same recipe as (4).</p>
+      <p class="short"><b>In short:</b> the largest probability that at least k of n events occur is b<sub>k</sub>(<b>p</b>), the largest b for which the capped probabilities supply k·b; it is attained exactly by arrangements that reach k with no overshoot, and winding the small events around a drum of circumference b builds one.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Bounds at a threshold">
+      <span class="num">5 · THE DISTRIBUTION OF X<sub>(k)</sub></span>
+      <h2>What are the sharp bounds on P(X<sub>(k)</sub> ≤ t) at one threshold?</h2>
+      <p>With (11), Section 4 transfers directly. At a fixed t, the events {X<sub>i</sub> ≤ t} have probabilities <b>p</b>(t) = (F<sub>1</sub>(t), …, F<sub>n</sub>(t)), so their best arrangement gives the upper bound. For the lower bound, X<sub>(k)</sub> ≤ t fails exactly when at least n − k + 1 of the complementary events {X<sub>i</sub> &gt; t} occur:</p>
+      <div class="math" data-tex="\mathbb{P}\left(\sum_{i=1}^{n}\mathbf{1}_{\{X_{i}\leqslant t\}}\geqslant k\right)=1-\mathbb{P}\left(\sum_{i=1}^{n}\mathbf{1}_{\{X_{i}>t\}}\geqslant n-k+1\right)."></div>
+      <p class="eqn">(12)</p>
+      <div class="fact"><span class="label">Proposition 10 · sharp bounds at a fixed threshold</span>
+        <p>For every t and every X in 𝓕(F<sub>1</sub>, …, F<sub>n</sub>),</p>
+        <div class="math" data-tex="H(t):=1-b_{n-k+1}(\mathbf{1}_{n}-\mathbf{p}(t))\ \leqslant\ \mathbb{P}(X_{(k)}\leqslant t)\ \leqslant\ b_{k}(\mathbf{p}(t))=:G(t),"></div>
+        <p>and both bounds are attained by explicit couplings built from layered arrangements: one in which the lower tails {X<sub>i</sub> ≤ t} form a k-layered arrangement, and one in which the upper tails {X<sub>i</sub> &gt; t} form an (n − k + 1)-layered arrangement. The names G and H are the paper's (Section 7). The probability bounds go back to Rüger (1978) and their attainability to Salako (2025); the paper's contribution here is the explicit construction.</p>
+      </div>
+      <p>The construction mirrors (4). With A<sub>1</sub>, …, A<sub>n</sub> a k-layered <b>p</b>(t)-arrangement and independent uniforms V<sub>i</sub>, put U<sub>i</sub> = p<sub>i</sub>V<sub>i</sub> on A<sub>i</sub> and U<sub>i</sub> = p<sub>i</sub> + (1 − p<sub>i</sub>)V<sub>i</sub> off it, and X<sub>i</sub> = F<sub>i</sub><sup>−1</sup>(U<sub>i</sub>). Then X<sub>i</sub> ≤ t exactly on A<sub>i</sub>, and (11) turns the arrangement into P(X<sub>(k)</sub> ≤ t) = b<sub>k</sub>(<b>p</b>(t)).</p>
+      <p>The paper's application uses this with requests in place of losses. Airport i requests a slot when its shifted disruption count Y<sub>i</sub> is positive, with probability p<sub>i</sub>, and with m slots the desk overflows when the number of requests N exceeds m. For m &lt; n the overflow event {N &gt; m} is {Y<sub>(n−m)</sub> &gt; 0}, and the paper's equation (26) reads</p>
+      <div class="math" data-tex="U(m):=\sup_{\mathbf{Y}\in\mathcal{F}(G_{1},\ldots,G_{8})}\mathbb{P}(N>m)=b_{m+1}(\mathbf{p}),\qquad m=0,\ldots,7."></div>
+      <p class="eqn">(26)</p>
+      <p>Here G<sub>i</sub> denotes the distribution of Y<sub>i</sub>, not the bound G. Applied to the four airports of Example B (our computation, using the paper's formulas), the worst-case overflow probability with m slots compares with the comonotone and independent values as follows.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Slots m</th><th>Sharp b<sub>m+1</sub>(<b>p</b>)</th><th>Comonotone</th><th>Independent</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td class="n">1</td><td class="n">0.40</td><td class="n">0.696</td></tr>
+          <tr><td>1</td><td class="n">0.5</td><td class="n">0.25</td><td class="n">0.258</td></tr>
+          <tr><td>2</td><td class="n">0.3</td><td class="n">0.25</td><td class="n">0.044</td></tr>
+          <tr><td>3</td><td class="n">0.1</td><td class="n">0.10</td><td class="n">0.0025</td></tr>
+        </tbody>
+      </table></div>
+      <p>The comonotone column is the (m + 1)-th largest request probability, as in the paper's CO rule. Two features stand out, and both are ours to point out on this example. With no slots, the worst case overflows every day, because the four probabilities sum to exactly 1 and mutually exclusive requests fill every day with exactly one: this is tail counter-monotonicity from Section 3. The comonotone coupling, which is the worst case for sums of risks in convex order as the paper's literature review recalls, is not the worst case here: with one slot its overflow probability is half the sharp bound, and with two slots it is 0.25 against 0.3. For the last slot (m = 3) the two agree. The reason is that comonotonicity piles requests onto the same days. With one slot, every comonotone day with at least two requests in fact has three or four, and those surplus requests could have been moved to other days to create more two-request days.</p>
+      <p>At a single threshold everything is explicit. The difficulty is that the optimal arrangement depends on t, and the paper's Example 2 shows that the best arrangements at two thresholds can be incompatible.</p>
+      <div class="fact"><span class="label">Example 2 · no universal maximizer (Example C)</span>
+        <p>Take n = 3, k = 2 and F<sub>1</sub>(1) = 0.01, F<sub>1</sub>(2) = 0.9, F<sub>2</sub>(1) = F<sub>3</sub>(1) = 0.05, F<sub>2</sub>(2) = F<sub>3</sub>(2) = 0.1, with all three distributions supported between 0 and 3. Proposition 10 gives P(X<sub>(2)</sub> ≤ 1) ≤ 0.055 and P(X<sub>(2)</sub> ≤ 2) ≤ 0.2. No single coupling attains both, so no coupling makes the median stochastically smallest.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can't one coupling be optimal at both t = 1 and t = 2?</span></summary><div class="pfbody">
+        <p>The bounds follow from Lemma 1: at t = 1 the sorted probabilities are 0.01, 0.05, 0.05 and the ratios are 0.11/2 = 0.055 and 0.06/1 = 0.06; at t = 2 they are 0.1, 0.1, 0.9 with ratios 1.1/2 = 0.55 and 0.2/1 = 0.2.</p>
+        <p>At t = 1 write A<sub>i</sub> = {X<sub>i</sub> ≤ 1}. The probability that at least two occur is P(A<sub>1</sub>A<sub>2</sub>) + P(A<sub>1</sub>A<sub>3</sub>) + P(A<sub>2</sub>A<sub>3</sub>) − 2P(A<sub>1</sub>A<sub>2</sub>A<sub>3</sub>). The first two terms are at most P(A<sub>1</sub>) = 0.01 each, so reaching 0.055 forces P(A<sub>2</sub> ∩ A<sub>3</sub>) ≥ 0.035.</p>
+        <p>At t = 2 write B<sub>i</sub> = {X<sub>i</sub> ≤ 2} and E for the event that at least two occur. On E at least one of B<sub>2</sub>, B<sub>3</sub> occurs, so 0.2 = P(E) ≤ P(B<sub>2</sub> ∪ B<sub>3</sub>) = 0.2 − P(B<sub>2</sub> ∩ B<sub>3</sub>), forcing P(B<sub>2</sub> ∩ B<sub>3</sub>) = 0. But A<sub>i</sub> ⊆ B<sub>i</sub>, so P(B<sub>2</sub> ∩ B<sub>3</sub>) ≥ 0.035 under any coupling attaining the first bound. The two requirements conflict.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>In words: at t = 1 the bound needs risks 2 and 3 to be low together, and at t = 2 it needs them never to be low together. A coupling has to choose.</p>
+      <p class="short"><b>In short:</b> at each threshold the sharp bounds on the distribution of X<sub>(k)</sub> are G(t) = b<sub>k</sub>(<b>p</b>(t)) and H(t) = 1 − b<sub>n−k+1</sub>(<b>1</b> − <b>p</b>(t)), each attained by a layered coupling, but the optimal coupling can change with t, and then no single coupling is extremal.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · One coupling for all t">
+      <span class="num">6 · WHEN ONE COUPLING WORKS EVERYWHERE</span>
+      <h2>When does a single coupling attain the bound at every threshold?</h2>
+      <p>The bound G is itself a distribution function (Lemma 1 makes it nondecreasing and right-continuous), so the question is whether some coupling has X<sub>(k)</sub> with distribution exactly G. If so, that coupling gives the stochastically smallest k-th order statistic and solves (1) and (2) for every increasing cost and monotone risk measure at once. The paper answers this exactly, building on a theorem of Rychlik (1995, Lemma 2 in the paper) for the cruder bound (3).</p>
+      <div class="fact"><span class="label">Theorem 4 · a universal lower bound in stochastic order</span>
+        <p>Let G(t) = b<sub>k</sub>(<b>p</b>(t)) and τ = inf{t : ΣF<sub>i</sub>(t) ≥ k}. Some X in the class has X<sub>(k)</sub> ≤<sub>st</sub> Y<sub>(k)</sub> for every Y in the class if and only if</p>
+        <p>(i) for every i, the function t ↦ (G(t) − F<sub>i</sub>(t))<sub>+</sub> is increasing on (−∞, τ); and</p>
+        <p>(ii) if τ &lt; ∞, the jump condition</p>
+        <div class="math" data-tex="\sum_{i=1}^{n}\bigl[\bigl(F_{i}(\tau)-(F_{i}(\tau-)\wedge G(\tau-))\bigr)\wedge(1-G(\tau-))\bigr]\geqslant k(1-G(\tau-))"></div>
+        <p>holds. In words: as t grows, the amount by which the bound G exceeds each marginal must never shrink, and at the point τ where G reaches 1 the atoms must be large enough to close the gap.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof sketch</span><span class="q">Where does the monotonicity condition come from?</span></summary><div class="pfbody">
+        <p>The paper replaces each F<sub>i</sub> by F̃<sub>i</sub> = F<sub>i</sub> ∧ G, the part of risk i that can live on the event {X<sub>(k)</sub> ≤ t}. For t &lt; τ the definition of b<sub>k</sub> gives ΣF̃<sub>i</sub>(t) = kG(t), so G is the crude bound (3) for the capped marginals. A coupling with X<sub>(k)</sub> ∼ G exists for the original marginals exactly when one exists for the capped ones: in one direction set Z<sub>i</sub> = X<sub>i</sub> ∨ X<sub>(k)</sub>, in the other use the same uniforms with the larger distribution functions F<sub>i</sub> to push values down. Rychlik's condition for the capped marginals says no single marginal may grow faster than 1/k of the total; with ΣF̃<sub>i</sub> = kG, that is F̃<sub>i</sub>(t) − F̃<sub>i</sub>(s) ≤ G(t) − G(s) for s &lt; t &lt; τ, which is condition (i). Rychlik's atom condition becomes (ii).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Example C fails condition (i), which gives a second view of Example 2 (this check is ours). The excess (G − F<sub>1</sub>)<sub>+</sub> is 0.055 − 0.01 = 0.045 at t = 1 and (0.2 − 0.9)<sub>+</sub> = 0 at t = 2. It shrinks, because the first risk's distribution jumps by 0.89 between 1 and 2 while the bound G only rises by 0.145. Proposition 11 gives the mirror-image conditions (iii) and (iv) for the upper bound H, obtained by negating all the risks.</p>
+      <p>Two families satisfy all four conditions (Proposition 12): identical marginals, for every k; and marginals with densities f<sub>i</sub> satisfying (k ∨ (n − k + 1))f<sub>i</sub> ≤ Σf<sub>j</sub> everywhere, so that no single risk carries more than a 1/(k ∨ (n − k + 1)) share of the total density at any point. The paper's Example 4 gives two instances for the median of three: two standard normals with a normal of standard deviation 3/4, and two uniforms on (−1, 1) with a uniform on (−3/4, 3/4). For continuous marginals the jump conditions hold automatically (Remark 7).</p>
+      <p>For identical marginals the extremal couplings are explicit.</p>
+      <div class="fact"><span class="label">Proposition 13 · identical marginals</span>
+        <p>Let J be a uniformly random k-element subset of [n] and V, W uniform, independent of J. Put</p>
+        <div class="math" data-tex="\underline{U_{i}}=\begin{cases}\dfrac{k}{n}V, & i\in J,\\[4pt] \dfrac{k}{n}+\left(1-\dfrac{k}{n}\right)W, & i\notin J,\end{cases}"></div>
+        <p class="eqn">(13)</p>
+        <p>and X<sub>i</sub> = F<sup>−1</sup>(U<sub>i</sub>). Then X<sub>(k)</sub> is stochastically smallest, with P(X<sub>(k)</sub> ≤ t) = 1 ∧ nF(t)/k. The mirror construction (14), with a random set of size n − k + 1 sharing a high value, gives the stochastically largest X<sub>(k)</sub>, with P(X<sub>(k)</sub> ≤ t) = ((nF(t) − (k − 1))/(n − k + 1))<sub>+</sub>.</p>
+        <p>In words: to make the k-th smallest value small, pick k risks at random and make them all equal to one common low value from the bottom k/n of the distribution; the others take values from the top. The k-th smallest is then that common low value.</p>
+      </div>
+      <p>For the median of three dice (k = 2, n = 3; our worked example), construction (13) picks two dice at random and gives them a common value uniform on {1, 2, 3, 4}, the bottom 2/3 of a die, while the third die shows 5 or 6. Each die is fair: with probability 2/3 it is in J and uniform on 1 to 4, with probability 1/3 it is outside and uniform on 5 and 6, so each face has probability 1/6. The median is the shared low value, with mean 2.5. The mirror construction shares a value uniform on {3, 4, 5, 6} between two dice and gives the third a 1 or 2, so the median has mean 4.5. Independent dice give a median of mean 3.5 (our enumeration). These match the formulas of the next section.</p>
+      <p class="short"><b>In short:</b> one coupling is extremal at every threshold exactly when the excess of the bound over each marginal never shrinks and an atom condition holds at the top; identical marginals and marginals without a dominant density always qualify, and for identical marginals the optimal coupling shares one common value among k randomly chosen risks.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Risk measure bounds">
+      <span class="num">7 · VaR, MEAN AND ES</span>
+      <h2>What do the distribution bounds say about VaR, the mean and ES?</h2>
+      <p>When a single extremal coupling exists the risk measure bounds follow at once. For identical marginals they have a closed form.</p>
+      <div class="fact"><span class="label">Corollary 3 · identical marginals</span>
+        <p>For X ∼ F, every α ∈ (0, 1), and the infimum and supremum over 𝓕(F, …, F),</p>
+        <div class="math" data-tex="\inf\mathrm{VaR}_{\alpha}(X_{(k)})=\mathrm{VaR}_{1-k(1-\alpha)/n}(X),\qquad\sup\mathrm{VaR}_{\alpha}(X_{(k)})=\mathrm{VaR}_{(n-k+1)\alpha/n}(X),"></div>
+        <div class="math" data-tex="\inf\mathrm{ES}_{\alpha}(X_{(k)})=\mathrm{RVaR}_{1-k/n,\,1-k(1-\alpha)/n}(X),\qquad\sup\mathrm{ES}_{\alpha}(X_{(k)})=\mathrm{ES}_{(n-k+1)\alpha/n}(X),"></div>
+        <div class="math" data-tex="\inf\mathbb{E}[X_{(k)}]=\mathrm{RVaR}_{1-k/n,\,1}(X),\qquad\sup\mathbb{E}[X_{(k)}]=\mathrm{ES}_{(n-k+1)/n}(X),"></div>
+        <p>and all of them are attained. In words: the best case for the mean of the k-th smallest is the average of the bottom k/n of the distribution, and the worst case is the average of the top (n − k + 1)/n.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the levels in Corollary 3 arise?</span></summary><div class="pfbody">
+        <p>Under the couplings of Proposition 13, X<sub>(k)</sub> has distribution 1 ∧ nF(t)/k or ((nF(t) − (k − 1))/(n − k + 1))<sub>+</sub>. The first reaches 1 − α when F(t) ≥ k(1 − α)/n, the second when F(t) ≥ 1 − (n − k + 1)α/n, which gives the two VaR formulas. ES integrates VaR over the tail level, and the substitutions β′ = 1 − k(1 − β)/n and β′ = (n − k + 1)β/n turn these integrals into an RVaR and an ES of X. The mean is the case α = 1.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>For the median of three dice, 1 − k/n = 1/3, so the smallest mean is RVaR<sub>1/3,1</sub>(X), the average of the bottom two thirds of a die, (1 + 2 + 3 + 4)/4 = 2.5, and the largest is ES<sub>2/3</sub>(X) = (3 + 4 + 5 + 6)/4 = 4.5. These agree with the constructions of Section 6. With k = n = 3 the formulas return Proposition 6: the worst mean of the maximum is ES<sub>1/3</sub>(X) = 5.5.</p>
+      <p>For general marginals the paper treats each measure separately, since an extremal coupling may not exist. VaR is the easiest, because it looks at one threshold at a time.</p>
+      <div class="fact"><span class="label">Theorem 5 · VaR bounds for any marginals</span>
+        <div class="math" data-tex="\inf_{\mathbf{X}}\mathrm{VaR}_{\alpha}(X_{(k)})=G^{-1}(1-\alpha),\qquad\sup_{\mathbf{X}}\mathrm{VaR}_{\alpha}(X_{(k)})=H^{-1}(1-\alpha)=\inf\{t\in\mathbb{R}:b_{n-k+1}(\mathbf{1}_{n}-\mathbf{p}(t))\leqslant\alpha\}."></div>
+        <p class="eqn">(18)</p>
+        <p>The infimum is always attained. The supremum is attained when H(H<sup>−1</sup>(1 − α)−) &lt; 1 − α, and in the boundary case exactly when at least n − k + 1 marginals either still put more than α of their mass at or above the level H<sup>−1</sup>(1 − α), or put positive mass immediately below it (condition (19)).</p>
+      </div>
+      <p>The attainment subtlety is real: the paper's Example 5 gives three marginals and α = 1/2 where the supremum of VaR is 0 but no coupling reaches it. The reason is that VaR is a left quantile, so pushing mass to exactly the bound at a single threshold is not enough if there is no room just below it. The paper also notes that the supremum is attained for every α whenever at least n − k + 1 of the distribution functions are strictly increasing, or all marginals share a support.</p>
+      <p>The mean and ES integrate over thresholds, so their bounds come from integrating G and H, and they are sharp exactly when an extremal coupling exists over the relevant range.</p>
+      <div class="fact"><span class="label">Theorems 6 and 7 · mean and ES</span>
+        <div class="math" data-tex="\inf_{\mathbf{X}}\mathbb{E}[X_{(k)}]\geqslant\int_{0}^{\infty}(1-G(t))\,\mathrm{d}t-\int_{-\infty}^{0}G(t)\,\mathrm{d}t,\qquad\sup_{\mathbf{X}}\mathbb{E}[X_{(k)}]\leqslant\int_{0}^{\infty}(1-H(t))\,\mathrm{d}t-\int_{-\infty}^{0}H(t)\,\mathrm{d}t,"></div>
+        <p class="eqn">(21), (22)</p>
+        <div class="math" data-tex="\inf_{\mathbf{X}}\mathrm{ES}_{\alpha}(X_{(k)})\geqslant\inf_{z\in\mathbb{R}}\left\{z+\frac{1}{\alpha}\int_{z}^{\infty}(1-G(t))\,\mathrm{d}t\right\},\qquad\sup_{\mathbf{X}}\mathrm{ES}_{\alpha}(X_{(k)})\leqslant\inf_{z\in\mathbb{R}}\left\{z+\frac{1}{\alpha}\int_{z}^{\infty}(1-H(t))\,\mathrm{d}t\right\}."></div>
+        <p class="eqn">(23), (24)</p>
+        <p>All extrema are attained (by a compactness argument, Lemma 3). Equality in (21) and (22) holds exactly under the conditions of Theorem 4 and Proposition 11. For ES the conditions only need to hold where G (or H) lies above 1 − α, because ES ignores the body of the distribution.</p>
+      </div>
+      <p>The mean bounds are the tail-integral formula E[Y] = ∫<sub>0</sub><sup>∞</sup>(1 − F<sub>Y</sub>) − ∫<sub>−∞</sub><sup>0</sup>F<sub>Y</sub> applied to the bounding distributions; the ES bounds use the representation ES<sub>α</sub>(Y) = min<sub>z</sub>{z + E[(Y − z)<sub>+</sub>]/α}. When the conditions fail, the bounds are still valid but not sharp. For that case Appendix A shows that, with finitely supported marginals, the set of attainable distributions of X<sub>(k)</sub> is the projection of a polytope with O(nm) variables and constraints, where m is the number of support points (Proposition 15, constraints (29)). The exact mean and ES bounds are then linear programs, equations (30a) and (30b), and Proposition 16 extends the characterization to general marginals.</p>
+      <p class="short"><b>In short:</b> for identical marginals the extremes of VaR, ES and the mean of X<sub>(k)</sub> are quantile averages of one distribution at shifted levels; for general marginals VaR bounds are the quantiles of G and H, mean and ES bounds integrate G and H and are sharp exactly when an extremal coupling exists, and otherwise a linear program gives the exact values.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Airports">
+      <span class="num">8 · A SHARED RESERVE DESK</span>
+      <h2>How many backup slots should eight airports share?</h2>
+      <p>The paper's application is a hypothetical reserve desk shared by eight northeastern US airports: Boston Logan, JFK, LaGuardia, Newark, Philadelphia, Baltimore/Washington, Reagan National and Dulles. An airport makes one request on a day when its disruption count exceeds a trigger, each slot serves one request, and the planner wants the fewest slots that cover all requests on at least 90% of days. The data are domestic nonstop flights marketed by Delta Air Lines from the Bureau of Transportation Statistics. A departure counts as disrupted if it is cancelled or leaves at least 60 minutes late: of 925,822 scheduled departures, 24,726 were cancelled and 68,827 left at least an hour late. There are 1,461 days from January 2022 to December 2025; the first 1,096 calibrate and the 365 days of 2025 evaluate.</p>
+      <p>Airport i's trigger is t<sub>i</sub> = ⌊a·v<sub>i</sub>⌋, where v<sub>i</sub> is its median number of daily departures and a ∈ {0.10, 0.15, 0.20, 0.25}. Four rules estimate the overflow probability for m slots from calibration data: the Historical rule uses the empirical frequency of days with N &gt; m; IND assumes independent requests; CO assumes comonotonic requests, giving the (m + 1)-th largest request probability; and Sharp uses the worst case b<sub>m+1</sub>(<b>p̂</b>) from (26), with the empirical request probabilities. Each rule picks</p>
+      <div class="math" data-tex="m_{\mathrm{Sharp}}=\min\{m\in\{0,\ldots,8\}\colon U(m)\leqslant\varepsilon\},\qquad\varepsilon=10\%,"></div>
+      <p class="eqn">(27)</p>
+      <p>and the paper counts how many days of 2025 overflow with the chosen capacity. A 90% target over 365 days allows at most 36 overflow days (our arithmetic).</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Trigger a</th><th>Historical</th><th>IND</th><th>CO</th><th>Sharp</th></tr></thead>
+        <tbody>
+          <tr><td>10%</td><td class="n">7 (46)</td><td class="n">4 (112)</td><td class="n">8 (0)</td><td class="n">8 (0)</td></tr>
+          <tr><td>15%</td><td class="n">5 (53)</td><td class="n">3 (92)</td><td class="n">8 (0)</td><td class="n">8 (0)</td></tr>
+          <tr><td>20%</td><td class="n">3 (60)</td><td class="n">2 (79)</td><td class="n">5 (32)</td><td class="n">7 (10)</td></tr>
+          <tr><td>25%</td><td class="n">2 (60)</td><td class="n">2 (60)</td><td class="n">2 (60)</td><td class="n">5 (17)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Table 1 of the paper: slots chosen at a 90% service target, with 2025 overflow days in parentheses.</p>
+      <p>Historical and IND miss the target in 2025 at every trigger. At the 25% trigger the three other rules all choose two slots, with calibration overflow estimates of 8.67% (Historical), 1.69% (IND) and 8.12% (CO), while the sharp bound at two slots is 19.89%; it falls from 11.93% at four slots to 9.33% at five, so Sharp chooses five. In 2025 those five slots overflow on 17 days (4.66%) instead of 60 (16.44%). At the 20% trigger the sharp bounds at the CO and Sharp choices are 14.29% and 6.93%, and both choices meet the target, with 32 and 10 overflow days.</p>
+      <p>The paper also splits days by weather, calling a day severe when at least two of the eight weather stations record strong wind gusts (at least 18 m/s), heavy snow (at least 51 mm) or thunder. The calibration years have 287 severe and 808 other days, and 2025 has 130 and 235. The five slots chosen from all days overflow on 16 of the 130 severe days of 2025 (12.31%), above tolerance. Calibrating separately, both CO and Sharp choose eight slots for severe days, with no overflow; for other days CO chooses zero slots (63 overflow days, 26.81%) and Sharp chooses two (17 days, 7.23%).</p>
+      <p class="short"><b>In short:</b> on four years of flight records the sharp worst-case rule is the only one of the four that meets a 90% service target in the 2025 evaluation at every trigger, at the price of more slots, and conditioning on weather lowers the price on ordinary days.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper's main statements and numbers, with the running-example values computed for this chapter marked as ours.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Quantity</th><th>Value</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>Extremes of the maximum</td><td class="n">co ≤<sub>st</sub> X ≤<sub>st</sub> tc</td><td>Theorem 2</td></tr>
+          <tr><td>Worst mean of maximum, identical F</td><td class="n">ES<sub>1/n</sub>(X)</td><td>Proposition 6</td></tr>
+          <tr><td>At least k of n events</td><td class="n">≤ b<sub>k</sub>(<b>p</b>), sharp</td><td>Lemma 1, Proposition 7</td></tr>
+          <tr><td>Bounds on P(X<sub>(k)</sub> ≤ t)</td><td class="n">[H(t), G(t)], each attained</td><td>Proposition 10</td></tr>
+          <tr><td>Worst mean of X<sub>(k)</sub>, identical F</td><td class="n">ES<sub>(n−k+1)/n</sub>(X)</td><td>Corollary 3</td></tr>
+          <tr><td>Figure 1 example</td><td class="n">b<sub>3</sub>(0.1, 0.25, 0.25, 0.4) = 0.3</td><td>Figure 1</td></tr>
+          <tr><td>Example 2 bounds</td><td class="n">0.055 at t = 1, 0.2 at t = 2</td><td>Example 2</td></tr>
+          <tr><td>Airports, 25% trigger, Sharp</td><td class="n">5 slots, 17 overflow days</td><td>Table 1</td></tr>
+          <tr><td>Airports, 25% trigger, others</td><td class="n">2 slots, 60 overflow days</td><td>Table 1</td></tr>
+          <tr><td>Sharp bound at 2 / 4 / 5 slots</td><td class="n">19.89% / 11.93% / 9.33%</td><td>Section 8.3</td></tr>
+          <tr><td>Three dice, mean of maximum</td><td class="n">3.5 / 4.958 / 5.5</td><td>ours (co / ind / tc)</td></tr>
+          <tr><td>Three dice, mean of median</td><td class="n">2.5 / 3.5 / 4.5</td><td>ours (best / ind / worst)</td></tr>
+          <tr><td>Airports of Example B, P(N ≥ 2) worst case</td><td class="n">0.5 (co 0.25, ind 0.258)</td><td>ours</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Shown in the paper.</b> The results on the maximum and minimum (Theorems 1 and 2, Propositions 4 to 6) come with complete, short proofs. Proposition 7 and the folding construction are proved in full, as are Proposition 10, Theorem 4, Proposition 11 and the VaR, mean and ES theorems. Theorem 4 rests on Rychlik's 1995 characterization, which is quoted rather than reproved, and the attainment results rest on a standard compactness argument (Lemma 3). The polytope description of Appendix A uses a result of Budish et al. on decomposing matrices with constraints, again cited.</p>
+      <p><b>What is new and what is not.</b> The paper is careful about credit: the probability bounds in (7) are Rüger's, their attainability is Salako's, and (3) for identical marginals is Caraux and Gascuel's. The new contributions are the tail counter-monotone structure, the explicit layered couplings, the exact conditions for a single extremal coupling, the treatment of VaR attainment and ES sharpness, and the linear-programming characterization.</p>
+      <p><b>What we checked.</b> We recomputed b<sub>k</sub> for the Figure 1 and Figure 2 examples and both bounds of Example 2, built and verified (in code, in the first animation) a twelve-scenario tail counter-monotone coupling of three dice, and checked Corollary 3 on the median of three dice against explicit constructions. These are checks of the statements on small cases, not of the general proofs.</p>
+      <p><b>The application.</b> The airport study is an illustration rather than a test. It uses one carrier, one region and one evaluation year, and the request probabilities are estimated from calibration data, so the "sharp" bound is sharp for the estimated marginals, not for the true ones. The Historical rule, which uses the actual joint calibration data, also misses the target in 2025; on our reading this points to a shift between the calibration years and 2025 rather than to dependence alone, and the weather split shows how much the answer depends on conditions: on severe days even five slots were not enough. The worst case is by design pessimistic, and the paper does not claim it is the right planning target in general, only that it gives the least capacity that is guaranteed to meet the target whatever the dependence.</p>
+      <p><b>Why it is worth knowing.</b> The paper shows how far one can get by thinking about events rather than distributions: one identity, (11), turns order statistics into counts, and the counting problem has an exact, constructive answer. A connection of ours: the quantity b<sub>k</sub>(<b>p</b>) is the value of a small linear program over how probability mass is shared among events, and its folding solution has the same flavour as the greedy and rearrangement arguments in combinatorial optimization, where an extremal configuration is found by packing pieces as evenly as possible.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>L. Lin, L. Sun and R. Wang, <a href="https://arxiv.org/abs/2611.39372" target="_blank" rel="noopener">Optimal transport and risk measurement for order statistics</a>, arXiv:2611.39372 (2026). The paper itself; theorem, proposition, example and equation numbers in this chapter follow its <a href="https://arxiv.org/html/2611.39372" target="_blank" rel="noopener">HTML version</a>.</p>
+        <p>G. Puccetti and R. Wang, <a href="https://arxiv.org/abs/1512.03232" target="_blank" rel="noopener">Extremal dependence concepts</a>, arXiv:1512.03232, Statistical Science 30 (2015). A survey of extremal positive and negative dependence, cited by the paper for the fact that counter-monotonicity fails in three or more dimensions; it explains why negative dependence has several competing definitions once there are more than two variables.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2611.39372v1, including Appendix A. Theorem, proposition, lemma, example and equation numbers match the paper; the section numbers of this chapter are our own. Examples A and B (apart from the Figure 1 probabilities), the twelve-scenario coupling, the independent-case values, the airport comparison table of Section 5, the dice medians and the check of condition (i) on Example C are ours. The first animation builds and checks the dice coupling and computes all three distribution curves; the second computes b<sub>k</sub> by Lemma 1 and runs the folding construction of Remark 4.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2611-39372',date:'2026-12-01',title:'Optimal Transport and Risk Measurement for Order Statistics',authors:'Lin, Sun, Wang',field:'q-fin.MF',tags:['dependence uncertainty','order statistics','Value-at-Risk'],mins:40,
+     dek:'If you know how often each of several airports needs a backup slot but not how their bad days line up, the worst-case chance that more than m ask at once is one explicit number, attained by winding the request probabilities around a circle like tape on a drum. For the largest of several risks the worst case makes their tails mutually exclusive, while for a middle order statistic the worst case can change with the threshold, and the paper says exactly when one coupling is worst everywhere.'},
     {id:'2611-37875',date:'2026-11-30',title:'Transitions in Optimal Matchings with Concave Costs on the Line',authors:'Buklei',field:'math.OC',tags:['optimal transport','lower envelopes','exponential sums'],mins:40,
      dek:'Pair red and blue points on a line to minimize the total of distance<sup>p</sup>, and as p slides from 0 to 1 the best pairing can switch back and forth: with n pairs, more than any fixed multiple of n times, but never more than n<sup>c log n</sup>. The upper bound splits every candidate matching into two smaller ones and recurses, and the lower bound places points so that matching costs copy a family of segments whose lower envelope changes about nα(n) times.'},
     {id:'2611-33685',date:'2026-11-29',title:'The Maximum Number of Triangles in a Graph without Pentagons',authors:'Cui, Győri, Zhang, Zhu',field:'math.CO',tags:['extremal graph theory','generalized Turán numbers','Cauchy–Schwarz'],mins:45,
@@ -12100,6 +12513,109 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       if(f.k==='check')mids.forEach((m,r)=>{const s=S[hWin[r].bi];el('circle',{cx:gx(m),cy:gy(hf(s,m)),r:4,fill:'var(--accent)'});el('text',{x:gx(m),y:gy(0)-6,class:'msg',fill:'var(--accent)'}).textContent=s.n});
       el('text',{x:325,y:14,class:'lab',style:'text-anchor:end'}).textContent=f.k==='L'?'smooth parts L_i (no walls)':smooth?'h_i = L_i + V_i + W_i':'segments s_i';
     });
+  })();
+
+
+  // ================= 2611.39372: maximum of three dice =================
+  (function(){
+    const root=document.getElementById('pOsDice');if(!root)return;const P=Player(root);
+    const TAB={
+      tc:[[5,6,5,6,1,2,3,4,4,3,2,1],[1,2,3,4,5,6,5,6,3,4,1,2],[3,4,1,2,4,3,2,1,5,6,5,6]],
+      co:[[1,1,2,2,3,3,4,4,5,5,6,6],[1,1,2,2,3,3,4,4,5,5,6,6],[1,1,2,2,3,3,4,4,5,5,6,6]]};
+    const C=12,fr=x=>(+(x).toFixed(3)).toString();
+    function cdf(T,t){let c=0;for(let j=0;j<C;j++)if(Math.max(T[0][j],T[1][j],T[2][j])<=t)c++;return c/C}
+    function meanMax(T){let s=0;for(let j=0;j<C;j++)s+=Math.max(T[0][j],T[1][j],T[2][j]);return s/C}
+    const IND=[0,0,0,0,0,0,0];let indMean=0;
+    for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++){const m=Math.max(a,b,c);indMean+=m/216;for(let t=m;t<=6;t++)IND[t]+=1/216}
+    const curves={tc:[1,2,3,4,5,6].map(t=>cdf(TAB.tc,t)),co:[1,2,3,4,5,6].map(t=>cdf(TAB.co,t)),ind:IND.slice(1)};
+    const COL={tc:'var(--bad)',co:'var(--cool)',ind:'var(--deep)'};
+    function load(key){
+      const T=TAB[key],name=key==='tc'?'tail counter-monotone':'comonotone';
+      const counts=T.map(row=>[1,2,3,4,5,6].map(v=>row.filter(x=>x===v).length));
+      const fair=counts.every(c=>c.every(x=>x===2));
+      const perCol=[];for(let j=0;j<C;j++)perCol.push(T.filter(row=>row[j]>=5).length);
+      const F=[{k:'setup',t:'Twelve scenarios, three dice',c:`Each column is one of twelve equally likely scenarios, and each row lists what one die shows. ${fair?'Counting each row, every face from 1 to 6 appears exactly twice, so each die on its own is fair':'A row does not show each face twice'}. This is a member of the Fréchet class of three fair dice, the ${name} one.`},
+        {k:'tail',t:'Where the tails are',c:key==='tc'?`Highlighted cells show 5 or 6, the top third of a die: these are the tail events A<sub>i</sub> of probability 1/3. Counting per column, ${perCol.every(x=>x===1)?'every scenario has exactly one highlighted cell':'some scenario does not have exactly one'}. So the three tails are mutually exclusive and together cover everything, as Theorem 2 requires with τ = 4 and p = (1/3, 1/3, 1/3).`:`Highlighted cells show 5 or 6. In the comonotone table they sit in the same ${perCol.filter(x=>x===3).length} columns for all three dice: the tails coincide, the opposite of tail counter-monotonicity.`}];
+      for(let t=1;t<=6;t++){const v=curves[key][t-1],n=Math.round(v*C);const lo=Math.max(0,3*t/6-2),hi=t/6;
+        F.push({k:'t',t:t,tt:`Threshold t = ${t}`,c:`The maximum is at most ${t} in ${n} of 12 scenarios (outlined), so P(max ≤ ${t}) = ${fr(v)} for this coupling. The Fréchet bounds (5) at t = ${t} are ${fr(lo)} and ${fr(hi)}. Independent dice give (${t}/6)<sup>3</sup> = ${fr(curves.ind[t-1])}. ${key==='tc'?(t<4?'Below τ = 4 no scenario has every die low.':t===4?'At τ = 4 still none: some die is always in its tail.':'From here on the curve follows the lower bound 3t/6 − 2.'):'The comonotone curve is the upper bound t/6.'}`});}
+      F.push({k:'end',t:7,tt:'The ordering',c:`Mean of the maximum: comonotone ${meanMax(TAB.co).toFixed(3)}, independent ${indMean.toFixed(3)}, tail counter-monotone ${meanMax(TAB.tc).toFixed(3)}. The tail counter-monotone curve lies on or below the others at every t, so its maximum is stochastically largest; the comonotone curve lies on or above, so its maximum is smallest. Every monotone risk measure inherits this order (Corollary 1).`});
+      const G=F.map(f=>Object.assign({},f,{t:f.tt||f.t,tv:typeof f.t==='number'?f.t:0}));G.delay=4200;
+      P.load(G,(f,el)=>{
+        const x0=58,w=23,ys=[14,36,58],h=18,tv=f.tv;
+        ['die 1','die 2','die 3','max'].forEach((s,i)=>el('text',{x:24,y:(i<3?ys[i]:80)+13,class:'lab'}).textContent=s);
+        for(let j=0;j<C;j++){const m=Math.max(T[0][j],T[1][j],T[2][j]);const sel=f.k==='t'&&m<=tv;
+          if(sel)el('rect',{x:x0+j*w-1,y:ys[0]-3,width:w,height:88,rx:4,fill:'none',stroke:'var(--accent)','stroke-width':1.6});
+          for(let i=0;i<3;i++){const v=T[i][j],tail=f.k!=='setup'&&v>=5;
+            el('rect',{x:x0+j*w+1,y:ys[i],width:w-4,height:h,rx:3,fill:tail?'var(--accent)':'var(--raise)'});
+            el('text',{x:x0+j*w+w/2-1,y:ys[i]+13,class:'msg',fill:tail?'var(--accent-ink)':'var(--fg)'}).textContent=v;}
+          el('text',{x:x0+j*w+w/2-1,y:93,class:'msg',fill:f.k==='t'?(sel?'var(--accent)':'var(--muted)'):'var(--muted)'}).textContent=f.k==='setup'||f.k==='tail'?'·':m;}
+        const gx=t=>x0+(t-1)*50,gy=v=>238-v*110;
+        el('line',{x1:x0-8,y1:gy(0),x2:330,y2:gy(0),stroke:'var(--line)'});el('line',{x1:x0-8,y1:gy(1),x2:330,y2:gy(1),stroke:'var(--line)','stroke-dasharray':'2 4'});
+        el('text',{x:x0-20,y:gy(0)+4,class:'lab'}).textContent='0';el('text',{x:x0-20,y:gy(1)+4,class:'lab'}).textContent='1';
+        for(let t=1;t<=6;t++)el('text',{x:gx(t),y:252,class:'lab'}).textContent='t='+t;
+        el('text',{x:196,y:gy(1)-6,class:'lab'}).textContent='P(max ≤ t)';
+        const upto=f.k==='t'?tv:f.k==='end'?6:0;
+        ['co','ind','tc'].forEach(key2=>{let d='';for(let t=1;t<=upto;t++){const X=gx(t),Y=gy(curves[key2][t-1]);d+=(t===1?'M':'L')+X+' '+Y;}
+          if(d)el('path',{d,fill:'none',stroke:COL[key2],'stroke-width':key2===key?2.6:1.4,opacity:key2===key?1:.8});
+          for(let t=1;t<=upto;t++)el('circle',{cx:gx(t),cy:gy(curves[key2][t-1]),r:key2===key?3.6:2.4,fill:COL[key2]});});
+        if(f.k==='t')el('line',{x1:gx(tv),y1:gy(0),x2:gx(tv),y2:gy(1),stroke:'var(--accent)','stroke-dasharray':'3 3'});
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(b.dataset.scen)}));
+    load('tc');
+  })();
+
+  // ================= 2611.39372: folding events into layers =================
+  (function(){
+    const root=document.getElementById('pOsFold');if(!root)return;const P=Player(root);
+    const SC={k3:{p:[0.1,0.25,0.25,0.4],k:3,name:'Example B, k = 3'},k2:{p:[0.1,0.25,0.25,0.4],k:2,name:'Example B, k = 2'},sat:{p:[0.8,0.8,0.8,0.8],k:3,name:'Figure 2'}};
+    const R=x=>Math.round(x*1e9)/1e9,f=x=>(+R(x).toFixed(4)).toString();
+    function bk(p,k){const q=[...p].sort((a,b)=>a-b),n=q.length,rat=[];let m=Infinity;
+      for(let r=0;r<k;r++){let s=0;for(let j=0;j<n-r;j++)s+=q[j];rat.push({r,s:R(s),v:R(s/(k-r))});m=Math.min(m,s/(k-r))}
+      return{a:R(Math.min(1,m)),rat}}
+    function indep(p,k){let d=[1];p.forEach(pi=>{const e=new Array(d.length+1).fill(0);d.forEach((v,i)=>{e[i]+=v*(1-pi);e[i+1]+=v*pi});d=e});let s=0;for(let i=k;i<d.length;i++)s+=d[i];return s}
+    function load(key){
+      const S=SC[key],p=[...S.p].sort((a,b)=>a-b),n=p.length,k=S.k,B=bk(p,k),a=B.a,sat=a>=1;
+      const L=sat?1:a,small=p.map((pi,i)=>i).filter(i=>sat||p[i]<=a+1e-12),big=p.map((pi,i)=>i).filter(i=>!small.includes(i));
+      const segs=p.map(()=>[]),notes=[];let pos=0;
+      small.forEach(i=>{let rem=p[i];const start=pos;const parts=[];
+        while(rem>1e-12){const s=R(pos-Math.floor(R(pos/L)+1e-12)*L),take=R(Math.min(L-s,rem));parts.push([s,R(s+take)]);pos=R(pos+take);rem=R(rem-take)}
+        segs[i]=parts;notes.push({i,start,end:pos,parts})});
+      big.forEach(i=>{segs[i]=[[0,p[i]]]});
+      const cuts=[...new Set([0,1,...segs.flat().flat()].map(R))].sort((x,y)=>x-y),pieces=[];
+      for(let j=0;j+1<cuts.length;j++){const lo=cuts[j],hi=cuts[j+1],mid=(lo+hi)/2;let c=0;segs.forEach(sg=>{if(sg.some(([s,e])=>s<=mid&&mid<e))c++});pieces.push({lo,hi,c})}
+      const reach=R(pieces.filter(q=>q.c>=k).reduce((s,q)=>s+q.hi-q.lo,0));
+      const co=[...p].sort((x,y)=>y-x)[k-1],ind=indep(p,k),crude=Math.min(1,p.reduce((s,x)=>s+x,0)/k);
+      const lay=sat?Math.floor(R(pos)):Math.round(R(pos/a));
+      const F=[{k:'in',upto:-1,t:'The input',c:`${S.name}: n = ${n} events with probabilities ${p.map(f).join(', ')} (sorted), and the question is the largest possible P(at least ${k} occur). The counting bound (3) gives min(1, ${f(p.reduce((s,x)=>s+x,0))}/${k}) = ${f(crude)}.`},
+        {k:'b',upto:-1,t:'Computing b<sub>'+k+'</sub>',c:`Lemma 1: set aside the r largest and divide the rest by k − r. ${B.rat.map(o=>`r = ${o.r}: ${f(o.s)}/${k-o.r} = ${f(o.v)}`).join('; ')}. The minimum, capped at 1, is b<sub>${k}</sub> = ${f(a)}. ${sat?'It equals 1, the saturated case: the probabilities sum to at least k.':`The dashed line marks B = [0, ${f(a)}).`}`},
+        {k:'split',upto:-1,t:'Small and large events',c:sat?`Saturated case: every event is wound around the whole interval [0, 1), a drum of circumference 1.`:`Events with p<sub>i</sub> ≤ ${f(a)} are small (${small.length} of them) and will be wound around a drum of circumference ${f(a)}. Their total length ${f(small.reduce((s,i)=>s+p[i],0))} is exactly ${lay} × ${f(a)}, so they will cover B ${lay} times. ${big.length?`The ${big.length} large event${big.length>1?'s':''} will contain all of B.`:'There are no large events.'}`}];
+      notes.forEach((o,idx)=>{const i=o.i;F.push({k:'place',upto:idx,t:`Wind A<sub>${i+1}</sub>`,c:`A<sub>${i+1}</sub> has length ${f(p[i])} and occupies [${f(o.start)}, ${f(o.end)}) of the tape. Modulo ${f(L)} that is ${o.parts.map(([s,e])=>`[${f(s)}, ${f(e)})`).join(' and ')}${o.parts.length>1?': it wraps around and continues from 0 on the next layer':''}.`})});
+      if(big.length)F.push({k:'place',upto:notes.length,t:'Place the large events',c:`${big.map(i=>`A<sub>${i+1}</sub> = [0, ${f(p[i])})`).join(', ')}: each large event contains B = [0, ${f(a)}), and its extra length sits just to the right of B, where only large events can occur.`});
+      F.push({k:'count',upto:99,t:'Count the layers',c:`The bottom row counts the events covering each piece: ${pieces.map(q=>`[${f(q.lo)}, ${f(q.hi)}) → ${q.c}`).join(', ')}. At least ${k} occur on total length ${f(reach)}${sat?', which is everything':`, exactly B, and on B the count is exactly ${k}, never more`}. So P(at least ${k}) = ${f(reach)} = b<sub>${k}</sub>.`});
+      F.push({k:'cmp',upto:99,t:'Against other couplings',c:`Nested (comonotone) events give P(at least ${k}) = the ${['','largest','second-largest','third-largest','fourth-largest'][k]} probability = ${f(co)}. Independent events give ${f(ind)}. The layered arrangement gives ${f(reach)}, the largest possible (Proposition 7), while the counting bound ${f(crude)} ${Math.abs(crude-reach)<1e-9?'is attained here':'is not attainable'}.`});
+      F.delay=4600;
+      P.load(F,(fr,el)=>{const X0=44,W=262,gx=x=>X0+x*W,rows=p.map((_,i)=>24+i*28);
+        p.forEach((pi,i)=>{el('text',{x:20,y:rows[i]+11,class:'lab'}).textContent='A'+(i+1);
+          el('line',{x1:gx(0),y1:rows[i]+7,x2:gx(1),y2:rows[i]+7,stroke:'var(--line)','stroke-dasharray':'2 3'});
+          const smallIdx=notes.findIndex(o=>o.i===i),shown=fr.k==='count'||fr.k==='cmp'||(fr.k==='place'&&(smallIdx>=0?smallIdx<=fr.upto:fr.upto>=notes.length));
+          if(shown)segs[i].forEach(([s,e])=>el('rect',{x:gx(s),y:rows[i],width:Math.max(1,gx(e)-gx(s)),height:14,rx:3,fill:'var(--cool)',opacity:fr.k==='place'&&smallIdx===fr.upto?1:.75}));
+          el('text',{x:336,y:rows[i]+11,class:'lab',style:'text-anchor:end'}).textContent=f(pi);});
+        const yC=146;
+        if(fr.k==='count'||fr.k==='cmp')pieces.forEach(q=>{el('rect',{x:gx(q.lo)+.5,y:yC,width:Math.max(1,gx(q.hi)-gx(q.lo)-1),height:20,rx:3,fill:q.c>=k?'var(--accent)':'var(--line)'});
+          if(gx(q.hi)-gx(q.lo)>12)el('text',{x:(gx(q.lo)+gx(q.hi))/2,y:yC+14,class:'msg',fill:q.c>=k?'var(--accent-ink)':'var(--fg)'}).textContent=q.c;});
+        el('text',{x:20,y:yC+14,class:'lab'}).textContent='N';
+        el('line',{x1:gx(0),y1:178,x2:gx(1),y2:178,stroke:'var(--muted)'});
+        const ticks=sat?[0,1]:[0,a,1];ticks.forEach(t=>{el('line',{x1:gx(t),y1:174,x2:gx(t),y2:182,stroke:'var(--muted)'});el('text',{x:gx(t),y:194,class:'lab'}).textContent=f(t)});
+        if(fr.k!=='in'&&!sat)el('line',{x1:gx(a),y1:16,x2:gx(a),y2:172,stroke:'var(--accent)','stroke-dasharray':'4 3','stroke-width':1.4});
+        if(fr.k!=='in'&&!sat)el('text',{x:gx(a/2),y:12,class:'lab',fill:'var(--accent)'}).textContent='B';
+        const msg=fr.k==='in'?`k = ${k}; counting bound ${f(crude)}`:fr.k==='cmp'?`layered ${f(reach)} · nested ${f(co)} · independent ${f(ind)}`:`b${k} = ${f(a)}`+(sat?' (saturated)':` · layer length ${f(a)}`);
+        el('text',{x:170,y:222,class:'lab'}).textContent=msg;
+        el('text',{x:170,y:240,class:'lab'}).textContent='Ω = [0, 1), length = probability';
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(b.dataset.scen)}));
+    load('k3');
   })();
 
   route();
