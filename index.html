@@ -9556,10 +9556,517 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-00992" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Wed, Dec 2</span></div>
+  <div class="paperhead">
+    <h1>The Distance via the Nearest Defibrillator</h1>
+    <p class="meta">Paul Keeler · submitted Dec 1, 2026 · math.PR · <a href="https://arxiv.org/abs/2612.00992" target="_blank" rel="noopener">arXiv 2612.00992</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">When volunteers and defibrillators are scattered at random over a city, sending the volunteer nearest the victim and letting them pick the best defibrillator on the way gives a shorter average trip than fixing the defibrillator nearest the victim first, exactly when there are fewer than about 0.4665 volunteers per defibrillator. This paper by Paul Keeler compares the two strategies in a model where both populations are independent Poisson point processes in the plane, and it gets everything in closed form: the distribution of each route length, every moment, and the exact crossover. The engine is one idea. Hold a piece of string whose length is the route you are willing to accept; as the string lengthens, the places the second point could be grow as a disk or as an ellipse, and the expected number of points the region has swept up when it first catches one is always a unit exponential random variable. Two such exponentials per strategy give an exact simulation without drawing any random map, and the ellipse explains a surprise: when defibrillators are plentiful, the extra distance the nearest volunteer travels to fetch one shrinks like the density to the power −3/2, not the usual −1/2, because a defibrillator slightly off the straight path costs almost nothing.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a homogeneous Poisson point process is, and why the probability that a region is empty, e<sup>−λ|C|</sup>, drives every result;</li>
+        <li>why the distance to the nearest point is Rayleigh distributed with mean 1/(2√λ) (equation (2));</li>
+        <li>the two strategies, their route lengths L<sub>Y</sub> and L<sub>X</sub>, and the growing disk and ellipse behind them (Lemma 3.1);</li>
+        <li>why the swept mass at the first hit is a unit exponential (Corollary 3.3), and how two exponentials give exact simulation and every moment (Propositions 4.1 and 4.3, Corollaries 4.2 and 4.5);</li>
+        <li>the closed-form distributions and means of both route lengths (Propositions 5.1, 5.2 and 6.2, Theorem 6.4);</li>
+        <li>the crossover η<sub>c</sub> = (1 + √3)/4 (Corollary 6.5);</li>
+        <li>why the responder-first detour falls like λ<sub>Y</sub><sup>−3/2</sup> when defibrillators are dense, through the thin ellipse (Section 7 and Corollary 7.4).</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>o</dt><dd>the victim, placed at the origin of the plane ℝ<sup>2</sup></dd>
+        <dt>X, Y</dt><dd>the responder process and the defibrillator process: random sets of points in the plane</dd>
+        <dt>λ<sub>X</sub>, λ<sub>Y</sub></dt><dd>their densities, the expected numbers of responders and defibrillators per unit area</dd>
+        <dt>X(C), Y(C), |C|</dt><dd>the numbers of responders and defibrillators in a region C, and the area of C</dd>
+        <dt>X<sub>1</sub>, Y<sub>1</sub>; S<sub>X</sub>, S<sub>Y</sub></dt><dd>the responder and defibrillator nearest the victim, and their distances from it (the contact distances)</dd>
+        <dt>ℓ(x, y)</dt><dd>the two-leg distance ‖x − y‖ + ‖y‖ from responder x through defibrillator y to the victim</dd>
+        <dt>L<sub>Y</sub>, L<sub>X</sub>, L<sup>*</sup></dt><dd>route lengths of the defibrillator-first strategy, the responder-first strategy and the best pair overall</dd>
+        <dt>X<sub>Y</sub>, Y<sub>X</sub></dt><dd>the responder chosen by defibrillator-first, the defibrillator chosen by responder-first</dd>
+        <dt>η</dt><dd>the square-root density ratio √(λ<sub>X</sub>/λ<sub>Y</sub>); small η means defibrillators are plentiful</dd>
+        <dt>D(y, d), E(x, d)</dt><dd>the feasible disk and the feasible ellipse at string length d; A<sub>D</sub>, A<sub>E</sub> their areas</dd>
+        <dt>G, H</dt><dd>swept masses (expected numbers of points in a region): G for the first choice, H for the second</dd>
+        <dt>T, U</dt><dd>the total G + H and the fraction G/(G + H)</dd>
+        <dt>Δ<sub>X</sub>, Δ<sub>Y</sub></dt><dd>detours: the route length minus the chosen responder's straight-line distance to the victim</dd>
+        <dt>Exp(1), Gamma(2, 1), Γ(z)</dt><dd>the unit-mean exponential law, the law of a sum of two independent Exp(1) variables, and the gamma function ∫<sub>0</sub><sup>∞</sup>t<sup>z−1</sup>e<sup>−t</sup>dt, with Γ(n + 1) = n! and Γ(3/2) = √π/2</dd>
+        <dt>Rayleigh(λ)</dt><dd>the law with tail e<sup>−πλr<sup>2</sup></sup>, in the paper's parametrization by a density</dd>
+        <dt>=<sup>d</sup>, ∼</dt><dd>equal in distribution; asymptotically equal (the ratio tends to 1)</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: a small map.</b> Victim at o = (0, 0). Responders R<sub>1</sub> = (4, 0) and R<sub>2</sub> = (−5, −4). Defibrillators D<sub>1</sub> = (−2, 0), D<sub>2</sub> = (2, 1.5) and D<sub>3</sub> = (0, −4). Every distance can be checked with Pythagoras; it shows the two strategies and the disk and ellipse on a fixed picture.</li>
+        <li><b>Example B: plentiful defibrillators.</b> One responder and sixteen defibrillators per unit area on average: λ<sub>X</sub> = 1, λ<sub>Y</sub> = 16, so η = 1/4. Most formulas give round numbers here.</li>
+        <li><b>Example C: equal densities.</b> Both densities equal 1, so η = 1, on the other side of the crossover.</li>
+      </ul>
+      <p class="note">All three examples and every number computed for them are ours, not the paper's. We checked the paper's formulas against them, and against our own simulation of random patterns.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Two strategies">
+      <span class="num">1 · THE MODEL AND THE TWO STRATEGIES</span>
+      <h2>Which volunteer should fetch which defibrillator?</h2>
+      <p>Someone collapses on a street with a cardiac arrest. A volunteer responder, alerted by phone, has to pick up a public defibrillator and bring it to the victim. A dispatcher can proceed in two natural ways. The defibrillator-first strategy fixes the defibrillator nearest the victim and alerts the responder nearest to that defibrillator. The responder-first strategy alerts the responder nearest the victim and lets them choose the defibrillator that makes their whole two-leg trip shortest. The question is which gives shorter trips, and by how much. Earlier work had simulated such detours or studied defibrillator placement, but the paper reports no earlier exact comparison of these two sequential strategies in a planar random model.</p>
+      <p>To make "scattered at random" precise the paper uses the standard model of random points with no preferred location. The definition below is the textbook one, which the paper uses without restating.</p>
+      <div class="def"><span class="label">Definition · homogeneous Poisson point process (background)</span>
+        <p>A random set of points X in the plane is a homogeneous Poisson point process of density λ if, for every bounded region C, the number of points X(C) in C satisfies</p>
+        <div class="math" data-tex="\mathbb{P}\big(X(C)=n\big)=e^{-\lambda|C|}\,\frac{(\lambda|C|)^{n}}{n!},\qquad n=0,1,2,\ldots,"></div>
+        <p>and the counts in disjoint regions are independent.</p>
+        <p>In words: the number of points in any region is Poisson with mean λ times its area, and what happens in one region tells you nothing about another.</p>
+      </div>
+      <p>Setting n = 0 gives the single formula on which the whole paper runs.</p>
+      <div class="fact"><span class="label">Fact · the void probability</span>
+        <div class="math" data-tex="\mathbb{P}\big(X(C)=0\big)=e^{-\lambda|C|}."></div>
+        <p>In words: the chance that a region contains no point decays exponentially in its expected number of points λ|C|, whatever the shape of the region.</p>
+      </div>
+      <p>In the paper the responders form a Poisson process X of density λ<sub>X</sub> and the defibrillators an independent Poisson process Y of density λ<sub>Y</sub>. Because no location is special, the victim can be placed at the origin o. The nearest responder and nearest defibrillator are X<sub>1</sub> and Y<sub>1</sub>, at contact distances</p>
+      <div class="math" data-tex="S_{X}\coloneqq\|X_{1}\|,\qquad S_{Y}\coloneqq\|Y_{1}\|."></div>
+      <p class="eqn">(1)</p>
+      <p>A responder at x who collects the defibrillator at y walks the two-leg distance</p>
+      <div class="math" data-tex="\ell(x,y)\coloneqq\|x-y\|+\|y\|."></div>
+      <p class="eqn">(3)</p>
+      <p>Both strategies minimize this distance, but over different choices. Defibrillator-first fixes Y<sub>1</sub> and picks the best responder; responder-first fixes X<sub>1</sub> and picks the best defibrillator; the global optimum chooses both:</p>
+      <div class="math" data-tex="L_{Y}\coloneqq\min_{x\in X}\ell(x,Y_{1}),\qquad L_{X}\coloneqq\min_{y\in Y}\ell(X_{1},y),\qquad L^{*}\coloneqq\min_{x\in X,\,y\in Y}\ell(x,y)."></div>
+      <p class="eqn">(4), (5), (6)</p>
+      <p>In words: L<sub>Y</sub> is the shortest route through the defibrillator nearest the victim, which is the route of the responder nearest that defibrillator (call that responder X<sub>Y</sub>); L<sub>X</sub> is the shortest route that starts at the responder nearest the victim, and its defibrillator Y<sub>X</sub> need not be the one nearest the victim or nearest the responder. Since each sequential strategy searches a subset of the pairs, the global optimum can only be better:</p>
+      <div class="math" data-tex="L^{*}\leq\min(L_{X},L_{Y})."></div>
+      <p class="eqn">(82)</p>
+      <p>The comparison will depend on the densities mainly through the square-root density ratio</p>
+      <div class="math" data-tex="\eta\coloneqq\sqrt{\frac{\lambda_{X}}{\lambda_{Y}}}."></div>
+      <p class="eqn">(7)</p>
+      <p>Small η means defibrillators are plentiful compared with responders; large η means responders are plentiful.</p>
+      <p>In Example A, the defibrillator distances to the victim are ‖D<sub>1</sub>‖ = 2, ‖D<sub>2</sub>‖ = √(4 + 2.25) = 2.5 and ‖D<sub>3</sub>‖ = 4, so Y<sub>1</sub> = D<sub>1</sub>. The responder distances are ‖R<sub>1</sub>‖ = 4 and ‖R<sub>2</sub>‖ = √41 ≈ 6.40, so X<sub>1</sub> = R<sub>1</sub>. Defibrillator-first compares the responders' distances to D<sub>1</sub>: R<sub>1</sub> is 6 away and R<sub>2</sub> is √(9 + 16) = 5 away, so it sends R<sub>2</sub>, and L<sub>Y</sub> = 5 + 2 = 7. Responder-first compares R<sub>1</sub>'s three routes: via D<sub>1</sub>, 6 + 2 = 8; via D<sub>2</sub>, 2.5 + 2.5 = 5; via D<sub>3</sub>, √32 + 4 ≈ 9.66. It picks D<sub>2</sub>, so L<sub>X</sub> = 5. Checking the remaining three pairs (R<sub>2</sub> via D<sub>2</sub> ≈ 11.40, via D<sub>3</sub> = 9) shows L<sup>*</sup> = 5 here. The responder-first route uses neither the nearest defibrillator nor the responder nearest to it.</p>
+      <p class="short"><b>In short:</b> responders and defibrillators are independent Poisson clouds, the void probability e<sup>−λ|C|</sup> is the key formula, and the two strategies differ only in which population is fixed first: L<sub>Y</sub> fixes the nearest defibrillator, L<sub>X</sub> the nearest responder.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Nearest point">
+      <span class="num">2 · HOW FAR IS THE NEAREST POINT?</span>
+      <h2>What is the distribution of the distance to the nearest responder?</h2>
+      <p>Both strategies begin by finding a nearest point, so the first quantity to understand is the contact distance. The nearest responder is farther than r exactly when the disk B(o, r) of radius r around the victim holds no responder, and that disk has area πr<sup>2</sup>. The void probability then gives the tail distributions</p>
+      <div class="math" data-tex="\mathbb{P}(S_{X}>r)=e^{-\pi\lambda_{X}r^{2}},\qquad\mathbb{P}(S_{Y}>r)=e^{-\pi\lambda_{Y}r^{2}},\qquad r\geq 0."></div>
+      <p class="eqn">(2)</p>
+      <div class="def"><span class="label">Definition · Rayleigh(λ) (Section 2)</span>
+        <p>A nonnegative random variable S has the Rayleigh(λ) distribution if P(S &gt; r) = e<sup>−πλr<sup>2</sup></sup> for r ≥ 0. Its mean is 1/(2√λ).</p>
+        <p>In words: it is the law of the distance from a fixed spot to the nearest point of a Poisson cloud of density λ. The paper labels it by the density λ, not by the usual Rayleigh scale parameter.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where do the mean 1/(2√λ) and the other moments come from?</span></summary><div class="pfbody">
+        <p>For a nonnegative random variable, the mean is the integral of the tail, E[S] = ∫<sub>0</sub><sup>∞</sup>P(S &gt; r) dr. (The reason, ours: write S = ∫<sub>0</sub><sup>∞</sup>1{S &gt; r} dr and take expectations inside.) With the Gaussian integral ∫<sub>0</sub><sup>∞</sup>e<sup>−ar<sup>2</sup></sup>dr = ½√(π/a) and a = πλ,</p>
+        <div class="math" data-tex="\mathbb{E}[S]=\int_{0}^{\infty}e^{-\pi\lambda r^{2}}\,dr=\frac{1}{2}\sqrt{\frac{\pi}{\pi\lambda}}=\frac{1}{2\sqrt{\lambda}}."></div>
+        <p>More generally the paper uses E[S<sup>p</sup>] = Γ(1 + p/2)/(πλ)<sup>p/2</sup> (in the proof of Proposition 5.2). To see it, note that M = πλS<sup>2</sup> satisfies P(M &gt; m) = P(S &gt; √(m/(πλ))) = e<sup>−m</sup>, so M is Exp(1), and S<sup>p</sup> = (M/(πλ))<sup>p/2</sup>. The definition of the gamma function gives E[M<sup>p/2</sup>] = ∫<sub>0</sub><sup>∞</sup>m<sup>p/2</sup>e<sup>−m</sup>dm = Γ(1 + p/2). For p = 1, Γ(3/2) = √π/2 recovers the mean.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The last derivation contains a fact worth isolating, because Section 4 generalizes it: πλS<sup>2</sup>, the expected number of points in the disk that just reaches the nearest point, is a unit exponential random variable. Its value is λ times the area swept out before the first hit.</p>
+      <p>In Example B the nearest responder is on average E[S<sub>X</sub>] = 1/(2√1) = 0.5 away and the nearest defibrillator E[S<sub>Y</sub>] = 1/(2√16) = 0.125 away. Quadrupling the density only halves the typical distance: in the plane, distances scale like λ<sup>−1/2</sup>. Keep this rule of thumb in mind; Section 8 is about a quantity that breaks it.</p>
+      <p class="short"><b>In short:</b> the nearest point lies beyond r exactly when a disk of area πr<sup>2</sup> is empty, so contact distances are Rayleigh with tail e<sup>−πλr<sup>2</sup></sup> and mean 1/(2√λ), and πλS<sup>2</sup> is Exp(1).</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Disk and ellipse">
+      <span class="num">3 · A PIECE OF STRING</span>
+      <h2>What shape does the set of usable second points have?</h2>
+      <p>After the first point is fixed, each strategy searches the other population. The paper pictures this with a string of length d, the longest route one is willing to accept, and asks which locations of the second point would complete a route within d. As d grows, this feasible region grows, and the route length is the first d at which it contains a point.</p>
+      <p>For defibrillator-first, the string first runs from the victim to the fixed defibrillator y, using up ‖y‖, and the rest can reach any responder within distance d − ‖y‖ of y:</p>
+      <div class="math" data-tex="D(y,d)\coloneqq\{x^{\prime}\in\mathbb{R}^{2}:\|y\|+\|x^{\prime}-y\|\leq d\},\qquad d\geq\|y\|."></div>
+      <p class="eqn">(8)</p>
+      <p>In words: the feasible disk is the closed disk centred at the defibrillator with radius d − ‖y‖. For responder-first, pin the two ends of the string at the responder x and at the victim and pull it taut around a candidate defibrillator y′:</p>
+      <div class="math" data-tex="E(x,d)\coloneqq\{y^{\prime}\in\mathbb{R}^{2}:\|x-y^{\prime}\|+\|y^{\prime}\|\leq d\},\qquad d\geq\|x\|."></div>
+      <p class="eqn">(9)</p>
+      <p>In words: the feasible ellipse is the set of points whose distances to the two foci x and o add up to at most d. This is the gardener's construction of an ellipse, with major axis d. At d = ‖x‖ it collapses to the straight segment from responder to victim. The route lengths are the first string lengths at which these regions catch a point:</p>
+      <div class="math" data-tex="L_{Y}=\min\{d\geq S_{Y}:X(D(Y_{1},d))\geq 1\},\qquad L_{X}=\min\{d\geq S_{X}:Y(E(X_{1},d))\geq 1\}."></div>
+      <p class="eqn">(10), (11)</p>
+      <p>Only the areas of these regions matter for Poisson counts.</p>
+      <div class="fact"><span class="label">Lemma 3.1 · areas of the feasible regions</span>
+        <p>For 0 ≤ s ≤ d, with the fixed defibrillator or responder at distance s from the victim,</p>
+        <div class="math" data-tex="A_{D}(s,d)\coloneqq|D(y,d)|=\pi(d-s)^{2},\qquad A_{E}(s,d)\coloneqq|E(x,d)|=\frac{\pi d\,(d^{2}-s^{2})^{1/2}}{4}."></div>
+        <p class="eqn">(12), (13)</p>
+        <p>In words: the disk's area depends only on the slack d − s, while the ellipse's area depends on both d and s.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is the ellipse area πd(d² − s²)<sup>1/2</sup>/4?</span></summary><div class="pfbody">
+        <p>The paper's proof reads off the axes; we add the two background facts. On the boundary the distances to the foci add up to d. At the end of the major axis this sum is twice the semi-major axis a, so a = d/2. The foci are s apart, so each is c = s/2 from the centre. At the end of the minor axis the point is equidistant from both foci, each distance d/2, so Pythagoras gives b<sup>2</sup> + c<sup>2</sup> = (d/2)<sup>2</sup>, that is b = (d<sup>2</sup> − s<sup>2</sup>)<sup>1/2</sup>/2.</p>
+        <p>An ellipse with semi-axes a and b is the unit disk stretched by the diagonal matrix diag(a, b), and a linear map multiplies areas by its determinant ab. So the area is πab = π(d/2)(d<sup>2</sup> − s<sup>2</sup>)<sup>1/2</sup>/2.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Writing the string length as d = s + t, with t the detour allowance beyond the direct distance, the disk area is πt<sup>2</sup>, while</p>
+      <div class="math" data-tex="A_{E}(s,s+t)=\frac{\pi(s+t)(2st+t^{2})^{1/2}}{4}."></div>
+      <p class="eqn">(14)</p>
+      <p>The two formulas already differ in an important way. For small t the disk has area of order t<sup>2</sup>, but the ellipse has area of order √t: a tiny detour allowance already opens a long, thin region along the whole direct path. Section 8 turns this into the λ<sub>Y</sub><sup>−3/2</sup> law.</p>
+      <p>In Example A the responder-first ellipse has foci o and R<sub>1</sub> = (4, 0), so s = 4. At d = 4.5 its semi-axes are 2.25 and √(20.25 − 16)/2 ≈ 1.03, its area is about 7.29 by (13), and it holds no defibrillator. At d = 5 the semi-axes are 2.5 and 1.5, the area is 3.75π ≈ 11.78, and D<sub>2</sub> = (2, 1.5) sits exactly at the top of the minor axis: the first hit, so L<sub>X</sub> = 5. The defibrillator-first disk around D<sub>1</sub> has radius d − 2; it reaches R<sub>2</sub> at radius 5, so at d = 7, while R<sub>1</sub> would need d = 8. The animation grows both regions and tests every point at each step.</p>
+      <div class="player" id="pDfString">
+        <div class="ptitle"><span class="label">Animation · growing the string on Example A</span><div class="scen"><button class="chip" data-scen="rf" aria-pressed="true">responder-first</button><button class="chip" data-scen="df" aria-pressed="false">defibrillator-first</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 260" role="img" aria-label="A map with the victim, two responders and three defibrillators, and a growing ellipse or disk."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>victim</span><span><i class="sw" style="background:var(--cool)"></i>responder</span><span><i class="sw" style="background:var(--ok)"></i>defibrillator</span><span><i class="sw" style="background:var(--bad)"></i>first hit</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> after the first choice, the usable second points at route length d form a disk (defibrillator-first) or an ellipse with foci at the responder and the victim (responder-first), with areas π(d − s)<sup>2</sup> and πd(d<sup>2</sup> − s<sup>2</sup>)<sup>1/2</sup>/4, and the route length is the first d at which the region catches a point.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Swept mass">
+      <span class="num">4 · THE SWEPT MASS IS EXPONENTIAL</span>
+      <h2>Why does the first hit always come after a unit exponential amount of searching?</h2>
+      <p>A region that grows until it catches a point is a search, and the paper calls it a first-hit search. Its route length depends on the shape, but there is a way of measuring progress that makes every first-hit search look the same: count not distance but the expected number of points swept up so far, the swept mass λ|C|.</p>
+      <p>The formal version maps every point of the searched process to the route length it would produce, turning the planar cloud into a cloud of numbers on the half-line. For fixed first choices the maps are</p>
+      <div class="math" data-tex="\ell_{Y_{1}}(x^{\prime})\coloneqq\ell(x^{\prime},Y_{1})=S_{Y}+\|x^{\prime}-Y_{1}\|,\qquad\ell_{X_{1}}(y^{\prime})\coloneqq\ell(X_{1},y^{\prime})=\|X_{1}-y^{\prime}\|+\|y^{\prime}\|,"></div>
+      <p class="eqn">(15), (16)</p>
+      <p>and L<sub>Y</sub>, L<sub>X</sub> are the smallest mapped values.</p>
+      <div class="fact"><span class="label">Lemma 3.2 · mapped route lengths</span>
+        <p>Given Y<sub>1</sub> with S<sub>Y</sub> = s, the numbers {ℓ<sub>Y<sub>1</sub></sub>(x) : x ∈ X} form a Poisson process on [s, ∞) whose expected number of points in [s, d] is</p>
+        <div class="math" data-tex="M_{D}([s,d])=\lambda_{X}A_{D}(s,d)=\lambda_{X}\pi(d-s)^{2},\qquad d\geq s."></div>
+        <p class="eqn">(17)</p>
+        <p>Given X<sub>1</sub> with S<sub>X</sub> = s, the numbers {ℓ<sub>X<sub>1</sub></sub>(y) : y ∈ Y} form a Poisson process on [s, ∞) with</p>
+        <div class="math" data-tex="M_{E}([s,d])=\lambda_{Y}A_{E}(s,d)=\frac{\lambda_{Y}\pi d(d^{2}-s^{2})^{1/2}}{4},\qquad d\geq s."></div>
+        <p class="eqn">(18)</p>
+        <p>In words: the routes that would come in under d are exactly the points inside the feasible region at d, so their expected number is the region's swept mass. The paper proves this with the Poisson mapping theorem.</p>
+      </div>
+      <div class="fact"><span class="label">Corollary 3.3 · swept mass at first hit</span>
+        <div class="math" data-tex="\lambda_{X}A_{D}(S_{Y},L_{Y})=\lambda_{X}\pi(L_{Y}-S_{Y})^{2}\overset{\mathrm{d}}{=}\mathrm{Exp}(1),"></div>
+        <p class="eqn">(19)</p>
+        <div class="math" data-tex="\lambda_{Y}A_{E}(S_{X},L_{X})=\frac{\lambda_{Y}\pi L_{X}(L_{X}^{2}-S_{X}^{2})^{1/2}}{4}\overset{\mathrm{d}}{=}\mathrm{Exp}(1)."></div>
+        <p class="eqn">(20)</p>
+        <p>Both hold conditionally on the first selected point, and hence unconditionally. In words: however the region is shaped, it has swept up a unit exponential amount of expected points when it catches its first point.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is it exactly Exp(1), with no dependence on the shape?</span></summary><div class="pfbody">
+        <p>The paper argues by rescaling the mapped process by its mean measure, which produces a unit-rate Poisson process whose first arrival is Exp(1). Here is the same argument written with the void probability only (our phrasing). Take responder-first and condition on X<sub>1</sub>, with S<sub>X</sub> = s. The defibrillator process is independent of the responders, so conditioning changes nothing about it. Let H be the swept mass at the first hit. For any m ≥ 0, pick the string length d with λ<sub>Y</sub>A<sub>E</sub>(s, d) = m; one exists and is unique because the area grows continuously from 0 to ∞. The swept mass at the first hit exceeds m exactly when the first hit comes after d, that is, when E(X<sub>1</sub>, d) holds no defibrillator. So</p>
+        <div class="math" data-tex="\mathbb{P}(H>m\mid S_{X}=s)=\mathbb{P}\big(Y(E(X_{1},d))=0\big)=e^{-\lambda_{Y}A_{E}(s,d)}=e^{-m}."></div>
+        <p>The answer does not involve s, so H is Exp(1) and independent of S<sub>X</sub>. The disk case is identical with λ<sub>X</sub>A<sub>D</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Section 2 was the special case of a disk centred at the victim. The paper relates these identities to gamma-distribution results of Møller and Zuyev, where the content of a region determined by Poisson points has a gamma law.</p>
+      <p>Worked on Example B: suppose the nearest responder is at its mean distance s = 0.5. The probability that no defibrillator allows a detour of at most t = 0.05 is the probability that E(X<sub>1</sub>, 0.55) is empty. By (13) its area is π(0.55)(0.3025 − 0.25)<sup>1/2</sup>/4 ≈ 0.0990, so its swept mass is 16 × 0.0990 ≈ 1.58 and the probability is e<sup>−1.58</sup> ≈ 0.205. Allowing t = 0.1 raises the mass to about 2.50 and drops the probability to about 0.082. An ellipse of area 0.099 is long and thin: its semi-axes are 0.275 and about 0.115, yet it already holds 1.6 defibrillators on average.</p>
+      <p class="short"><b>In short:</b> measured in expected points swept, every first-hit search ends after an Exp(1) amount, independent of where the first point was; this is the void probability read backwards.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Two exponentials">
+      <span class="num">5 · TWO EXPONENTIALS PER STRATEGY</span>
+      <h2>How can a whole random map be replaced by two numbers?</h2>
+      <p>Each strategy is two first-hit searches in a row: a disk around the victim that finds the first point, then a disk or ellipse that finds the second. Each search contributes one Exp(1) swept mass, and the route length is a function of the two.</p>
+      <div class="fact"><span class="label">Proposition 4.1 · first-hit exponential representations</span>
+        <p>Define the contact and search swept masses</p>
+        <div class="math" data-tex="G_{Y}\coloneqq\pi\lambda_{Y}S_{Y}^{2},\quad H_{Y}\coloneqq\lambda_{X}A_{D}(S_{Y},L_{Y})=\pi\lambda_{X}\|X_{Y}-Y_{1}\|^{2},\quad G_{X}\coloneqq\pi\lambda_{X}S_{X}^{2},\quad H_{X}\coloneqq\lambda_{Y}A_{E}(S_{X},L_{X})."></div>
+        <p class="eqn">(21) to (24)</p>
+        <p>Each pair (G<sub>Y</sub>, H<sub>Y</sub>) and (G<sub>X</sub>, H<sub>X</sub>) consists of independent Exp(1) variables, and</p>
+        <div class="math" data-tex="L_{Y}=\frac{1}{\sqrt{\pi}}\left[\left(\frac{G_{Y}}{\lambda_{Y}}\right)^{1/2}+\left(\frac{H_{Y}}{\lambda_{X}}\right)^{1/2}\right],"></div>
+        <p class="eqn">(25)</p>
+        <div class="math" data-tex="L_{X}^{2}=\frac{1}{2\pi}\left[\frac{G_{X}}{\lambda_{X}}+\left(\frac{G_{X}^{2}}{\lambda_{X}^{2}}+\frac{64H_{X}^{2}}{\lambda_{Y}^{2}}\right)^{1/2}\right]."></div>
+        <p class="eqn">(26)</p>
+        <p>In words: each route length is an explicit function of two independent unit exponentials, one for finding the first point and one for finding the second.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How is the responder-first route recovered from its two swept masses?</span></summary><div class="pfbody">
+        <p>Independence and the Exp(1) laws come from (2) and Corollary 3.3, as in the previous fold. Formula (25) just solves (21) and (22) for S<sub>Y</sub> and ‖X<sub>Y</sub> − Y<sub>1</sub>‖ and adds. For (26), square (24) with q = L<sub>X</sub><sup>2</sup>: 16H<sub>X</sub><sup>2</sup> = π<sup>2</sup>λ<sub>Y</sub><sup>2</sup>q(q − S<sub>X</sub><sup>2</sup>), which is the quadratic</p>
+        <div class="math" data-tex="q^{2}-S_{X}^{2}q-\frac{16H_{X}^{2}}{\pi^{2}\lambda_{Y}^{2}}=0."></div>
+        <p class="eqn">(27)</p>
+        <p>Its positive root is</p>
+        <div class="math" data-tex="q=\frac{1}{2}\left[S_{X}^{2}+\left(S_{X}^{4}+\frac{64H_{X}^{2}}{\pi^{2}\lambda_{Y}^{2}}\right)^{1/2}\right],"></div>
+        <p class="eqn">(28)</p>
+        <p>and substituting S<sub>X</sub><sup>2</sup> = G<sub>X</sub>/(πλ<sub>X</sub>) gives (26).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The next step separates the overall size of the pair from how it is shared. This is a classical fact about exponentials.</p>
+      <div class="fact"><span class="label">Corollary 4.2 · total and fraction variables</span>
+        <div class="math" data-tex="T_{Y}\coloneqq G_{Y}+H_{Y},\quad U_{Y}\coloneqq\frac{G_{Y}}{G_{Y}+H_{Y}},\qquad T_{X}\coloneqq G_{X}+H_{X},\quad U_{X}\coloneqq\frac{G_{X}}{G_{X}+H_{X}}."></div>
+        <p class="eqn">(29)</p>
+        <p>Both totals are Gamma(2, 1), both fractions are Uniform(0, 1), and in each strategy the total is independent of the fraction. In words: the sum of two unit exponentials and the share contributed by the first one carry separate, independent information, and the share is uniform.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is the fraction uniform and independent of the total?</span></summary><div class="pfbody">
+        <p>The paper cites the standard beta-gamma factorization. A short derivation (ours) uses a change of variables. The pair (G, H) has joint density e<sup>−g</sup>e<sup>−h</sup> = e<sup>−(g+h)</sup> on g, h &gt; 0. Put g = tu and h = t(1 − u) with t &gt; 0 and 0 &lt; u &lt; 1. The Jacobian matrix of (t, u) ↦ (g, h) has rows (u, t) and (1 − u, −t), with determinant −tu − t(1 − u) = −t, so the density of (T, U) is</p>
+        <div class="math" data-tex="f_{T,U}(t,u)=e^{-t}\cdot t=\underbrace{t\,e^{-t}}_{\text{Gamma}(2,1)}\cdot\underbrace{1}_{\text{Uniform}(0,1)}."></div>
+        <p>It factors into a function of t times a function of u, which is exactly independence, with the stated marginals.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Substituting G = TU and H = T(1 − U) into (25) and (26) pulls out a factor T<sup>1/2</sup> and leaves a function of U alone. For u ∈ [0, 1] the paper defines the route functions</p>
+      <div class="math" data-tex="g_{Y}(u)\coloneqq\pi^{-1/2}\lambda_{X}^{-1/2}\left((1-u)^{1/2}+\eta u^{1/2}\right),"></div>
+      <p class="eqn">(30)</p>
+      <div class="math" data-tex="g_{X}(u)\coloneqq(2\pi)^{-1/2}\lambda_{X}^{-1/2}\left[u+\left(u^{2}+64\eta^{4}(1-u)^{2}\right)^{1/2}\right]^{1/2}."></div>
+      <p class="eqn">(31)</p>
+      <div class="fact"><span class="label">Proposition 4.3 · exact simulation of each strategy</span>
+        <p>With T′<sub>Y</sub>, T′<sub>X</sub> ∼ Gamma(2, 1) and U′<sub>Y</sub>, U′<sub>X</sub> ∼ Uniform(0, 1), all independent, set</p>
+        <div class="math" data-tex="\widetilde{S}_{Y}\coloneqq\pi^{-1/2}\lambda_{Y}^{-1/2}(T_{Y}^{\prime}U_{Y}^{\prime})^{1/2},\qquad\widetilde{S}_{X}\coloneqq\pi^{-1/2}\lambda_{X}^{-1/2}(T_{X}^{\prime}U_{X}^{\prime})^{1/2},"></div>
+        <p class="eqn">(32)</p>
+        <div class="math" data-tex="\widetilde{L}_{Y}\coloneqq(T_{Y}^{\prime})^{1/2}g_{Y}(U_{Y}^{\prime}),\qquad\widetilde{L}_{X}\coloneqq(T_{X}^{\prime})^{1/2}g_{X}(U_{X}^{\prime})."></div>
+        <p class="eqn">(33)</p>
+        <p>Then (S̃<sub>Y</sub>, L̃<sub>Y</sub>) and (S̃<sub>X</sub>, L̃<sub>X</sub>) have exactly the joint laws of (S<sub>Y</sub>, L<sub>Y</sub>) and (S<sub>X</sub>, L<sub>X</sub>), equation (34). In words: four random numbers replace two infinite random clouds.</p>
+      </div>
+      <p>There is one caveat, which the paper states as Remark 4.4. The simulation reproduces each strategy on its own but not the two together. On a real map both strategies can choose the same pair, so P(L<sub>Y</sub> = L<sub>X</sub>) &gt; 0 (equation (35)), while the independent simulated lengths are never equal (equation (36)). In our own simulation of random patterns this coincidence happened about 40 percent of the time in Example C and about 29 percent in Example B; these two figures are ours and approximate.</p>
+      <p>The factorization also gives every moment as a single integral.</p>
+      <div class="fact"><span class="label">Corollary 4.5 · moments</span>
+        <div class="math" data-tex="\mathbb{E}[L_{Y}^{p}]=\Gamma(2+p/2)\int_{0}^{1}g_{Y}(u)^{p}\,du,\qquad\mathbb{E}[L_{X}^{p}]=\Gamma(2+p/2)\int_{0}^{1}g_{X}(u)^{p}\,du,\qquad p>0."></div>
+        <p class="eqn">(37), (38)</p>
+        <p>In words: since L = T<sup>1/2</sup>g(U) with T and U independent, the expectation splits as E[T<sup>p/2</sup>] times E[g(U)<sup>p</sup>], and E[T<sup>p/2</sup>] = ∫t<sup>p/2</sup>·te<sup>−t</sup>dt = Γ(2 + p/2).</p>
+      </div>
+      <p>A check of ours with p = 1: Γ(5/2) = 3√π/4, and ∫<sub>0</sub><sup>1</sup>(1 − u)<sup>1/2</sup>du = ∫<sub>0</sub><sup>1</sup>u<sup>1/2</sup>du = 2/3, so E[L<sub>Y</sub>] = (3√π/4)·π<sup>−1/2</sup>λ<sub>X</sub><sup>−1/2</sup>·(2/3)(1 + η) = (1 + η)/(2√λ<sub>X</sub>). For Example B this is 1.25/2 = 0.625, which Section 6 confirms another way.</p>
+      <p>The animation below does what the theory says is unnecessary: it scatters real Poisson clouds of responders and defibrillators, runs both strategies on each, records the swept masses, and then compares the averages over many maps with the exact formulas of Sections 6 and 7. The histogram frame tests Corollary 3.3 directly.</p>
+      <div class="player" id="pDfSim">
+        <div class="ptitle"><span class="label">Animation · both strategies on random maps</span><div class="scen"><button class="chip" data-scen="B" aria-pressed="true">Example B · η = 1/4</button><button class="chip" data-scen="C" aria-pressed="false">Example C · η = 1</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 260" role="img" aria-label="Random responders and defibrillators near a victim, with both chosen routes, followed by averages and a histogram over many maps."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>responders</span><span><i class="sw" style="background:var(--ok)"></i>defibrillators</span><span><i class="sw" style="background:var(--bad)"></i>defibrillator-first route</span><span><i class="sw" style="background:var(--deep)"></i>responder-first route</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> each strategy is driven by two independent Exp(1) swept masses; splitting them into a Gamma(2, 1) total and a uniform fraction gives an exact four-number simulation and every moment as one integral, at the cost of losing the dependence between the two strategies on a common map.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Defibrillator-first">
+      <span class="num">6 · DEFIBRILLATOR-FIRST</span>
+      <h2>What is the exact law of the defibrillator-first route?</h2>
+      <p>For defibrillator-first the second search is a disk centred at Y<sub>1</sub>, and the distance from Y<sub>1</sub> to its nearest responder is a contact distance like any other, because the responder cloud is independent of Y<sub>1</sub> and looks the same from every point. So the route is the sum of two independent Rayleigh distances. With S′<sub>X</sub> an independent copy of S<sub>X</sub>,</p>
+      <div class="math" data-tex="L_{Y}\overset{\mathrm{d}}{=}S_{Y}+S_{X}^{\prime}."></div>
+      <p class="eqn">(39)</p>
+      <p>In words: walk to the nearest defibrillator from the victim, then to the nearest responder from there, and the two legs do not interact. A consequence the paper notes is that swapping λ<sub>X</sub> and λ<sub>Y</sub> leaves the law of L<sub>Y</sub> unchanged.</p>
+      <div class="fact"><span class="label">Proposition 5.1 · distribution of the defibrillator-first route length</span>
+        <p>For d ≥ 0,</p>
+        <div class="math" data-tex="\mathbb{P}(L_{Y}>d)=e^{-\pi\lambda_{Y}d^{2}}+\int_{0}^{d}2\pi\lambda_{Y}r\,e^{-\pi\lambda_{Y}r^{2}-\pi\lambda_{X}(d-r)^{2}}\,dr."></div>
+        <p class="eqn">(40)</p>
+        <p>Completing the square turns this into a closed form with two error functions erf(z) = (2/√π)∫<sub>0</sub><sup>z</sup>e<sup>−u<sup>2</sup></sup>du:</p>
+        <div class="math" data-tex="\mathbb{P}(L_{Y}>d)=\frac{\lambda_{X}e^{-\pi\lambda_{Y}d^{2}}+\lambda_{Y}e^{-\pi\lambda_{X}d^{2}}}{\lambda_{X}+\lambda_{Y}}+\frac{\pi\lambda_{X}\lambda_{Y}d}{(\lambda_{X}+\lambda_{Y})^{3/2}}e^{-\frac{\pi\lambda_{X}\lambda_{Y}d^{2}}{\lambda_{X}+\lambda_{Y}}}\left[\operatorname{erf}\!\left(\frac{\sqrt{\pi}\lambda_{Y}d}{\sqrt{\lambda_{X}+\lambda_{Y}}}\right)+\operatorname{erf}\!\left(\frac{\sqrt{\pi}\lambda_{X}d}{\sqrt{\lambda_{X}+\lambda_{Y}}}\right)\right]."></div>
+        <p class="eqn">(41)</p>
+        <p>The paper says it is not aware of a closed form for this sum of two independent Rayleigh variables in the literature.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where does the integral (40) come from?</span></summary><div class="pfbody">
+        <p>Condition on S<sub>Y</sub> = r. If r &gt; d the route is already too long, which happens with probability e<sup>−πλ<sub>Y</sub>d<sup>2</sup></sup>. If r ≤ d, the route exceeds d when the second leg exceeds d − r, with probability e<sup>−πλ<sub>X</sub>(d−r)<sup>2</sup></sup> by independence. Differentiating (2) gives the density 2πλ<sub>Y</sub>re<sup>−πλ<sub>Y</sub>r<sup>2</sup></sup> of S<sub>Y</sub>, and averaging gives (40). The closed form (41) follows by completing the square in the exponent; we checked numerically (our check) that (40) and (41) agree, for example both give 0.3586 at λ<sub>X</sub> = 1, λ<sub>Y</sub> = 16, d = 0.7.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="fact"><span class="label">Proposition 5.2 · moments</span>
+        <p>For every positive integer k,</p>
+        <div class="math" data-tex="\mathbb{E}[L_{Y}^{k}]=\frac{1}{\pi^{k/2}}\sum_{j=0}^{k}\binom{k}{j}\Gamma\!\left(1+\frac{j}{2}\right)\Gamma\!\left(1+\frac{k-j}{2}\right)\lambda_{Y}^{-j/2}\lambda_{X}^{-(k-j)/2},"></div>
+        <p class="eqn">(42)</p>
+        <p>and in particular</p>
+        <div class="math" data-tex="\mathbb{E}[L_{Y}]=\frac{1}{2\sqrt{\lambda_{Y}}}+\frac{1}{2\sqrt{\lambda_{X}}},\qquad\mathbb{V}(L_{Y})=\frac{4-\pi}{4\pi}\left(\frac{1}{\lambda_{Y}}+\frac{1}{\lambda_{X}}\right)."></div>
+        <p class="eqn">(43), (44)</p>
+        <p>In words: expand (S<sub>Y</sub> + S′<sub>X</sub>)<sup>k</sup> by the binomial theorem and use E[S<sup>p</sup>] = Γ(1 + p/2)/(πλ)<sup>p/2</sup> for each independent factor. The variance adds because the legs are independent, and each leg contributes (4 − π)/(4πλ).</p>
+      </div>
+      <p>For Example B, E[L<sub>Y</sub>] = 0.125 + 0.5 = 0.625 and V(L<sub>Y</sub>) = ((4 − π)/(4π))(1/16 + 1) ≈ 0.0726. For Example C, E[L<sub>Y</sub>] = 1 and V(L<sub>Y</sub>) ≈ 0.1366. In terms of η, (43) reads E[L<sub>Y</sub>] = (1 + η)/(2√λ<sub>X</sub>), the form used for the comparison.</p>
+      <p class="short"><b>In short:</b> defibrillator-first is a sum of two independent Rayleigh distances, which gives a closed-form tail with error functions, every moment by the binomial theorem, and mean 1/(2√λ<sub>Y</sub>) + 1/(2√λ<sub>X</sub>).</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Responder-first">
+      <span class="num">7 · RESPONDER-FIRST AND THE CROSSOVER</span>
+      <h2>How long is the responder-first route, and when does it win?</h2>
+      <p>For responder-first the second search is the ellipse, whose area depends on the responder's distance s. So the route is no longer a sum of independent pieces, and one has to average over s. Given s, the void probability of the ellipse gives everything.</p>
+      <div class="fact"><span class="label">Lemma 6.1 · conditional first-hit law</span>
+        <div class="math" data-tex="\mathbb{P}(L_{X}>d\mid S_{X}=s)=\begin{cases}1,&d<s,\\ \exp[-\lambda_{Y}A_{E}(s,d)],&d\geq s.\end{cases}"></div>
+        <p class="eqn">(45)</p>
+        <p>In words: once the responder is known, the route is longer than d exactly when the ellipse at string length d is empty, the event identity {L<sub>X</sub> &gt; d} = {H<sub>X</sub> &gt; λ<sub>Y</sub>A<sub>E</sub>(s, d)} of equation (46).</p>
+      </div>
+      <div class="fact"><span class="label">Proposition 6.2 · distribution of the responder-first route length</span>
+        <div class="math" data-tex="\mathbb{P}(L_{X}>d)=\int_{0}^{d}2\pi\lambda_{X}s\exp\!\left[-\pi\lambda_{X}s^{2}-\frac{\pi\lambda_{Y}}{4}d(d^{2}-s^{2})^{1/2}\right]ds+e^{-\pi\lambda_{X}d^{2}}."></div>
+        <p class="eqn">(47)</p>
+        <p>The substitution v = (d<sup>2</sup> − s<sup>2</sup>)<sup>1/2</sup> and completing the square give a closed form, equation (48), in terms of the imaginary error function erfi(z) = (2/√π)∫<sub>0</sub><sup>z</sup>e<sup>u<sup>2</sup></sup>du. The paper again reports no earlier appearance of this distribution.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does the averaging over s go, and why does erfi appear?</span></summary><div class="pfbody">
+        <p>Average (45) over S<sub>X</sub>, whose density is 2πλ<sub>X</sub>se<sup>−πλ<sub>X</sub>s<sup>2</sup></sup>; responders farther than d contribute P(S<sub>X</sub> &gt; d) = e<sup>−πλ<sub>X</sub>d<sup>2</sup></sup>. That is (47). With a = πλ<sub>X</sub>, b = −πλ<sub>Y</sub>d/4 and v = (d<sup>2</sup> − s<sup>2</sup>)<sup>1/2</sup>, so that s ds = −v dv, the integral becomes</p>
+        <div class="math" data-tex="\int_{0}^{d}2as\,e^{-as^{2}+b(d^{2}-s^{2})^{1/2}}\,ds=2ae^{-ad^{2}}\int_{0}^{d}v\,e^{av^{2}+bv}\,dv."></div>
+        <p class="eqn">(49)</p>
+        <p>The identity</p>
+        <div class="math" data-tex="v\,e^{av^{2}+bv}=\frac{1}{2a}\frac{d}{dv}e^{av^{2}+bv}-\frac{b}{2a}e^{av^{2}+bv}"></div>
+        <p class="eqn">(50)</p>
+        <p>leaves a Gaussian integral with a positive coefficient av<sup>2</sup>, which after completing the square is an erfi rather than an erf. We checked (47) against (48) numerically at three density pairs (our check).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>To measure the cost of fetching, the paper compares the route with the responder's straight trip, through the detour</p>
+      <div class="math" data-tex="\Delta_{X}\coloneqq L_{X}-\|X_{1}\|=L_{X}-S_{X}."></div>
+      <p class="eqn">(51)</p>
+      <div class="fact"><span class="label">Lemma 6.3 · the mean detour as one integral</span>
+        <div class="math" data-tex="\mathbb{E}[\Delta_{X}]=\frac{\lambda_{X}\lambda_{Y}^{-3/2}}{2}\int_{0}^{1}\frac{v\,dv}{\left(v/4+\eta^{2}(1-v^{2})\right)^{3/2}}."></div>
+        <p class="eqn">(52)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does a double integral over s and the route length collapse to one integral?</span></summary><div class="pfbody">
+        <p>Integrate the tail (47) over the threshold, now called ℓ, to get E[L<sub>X</sub>]. The term e<sup>−πλ<sub>X</sub>ℓ<sup>2</sup></sup> integrates to E[S<sub>X</sub>], so what is left is the mean detour:</p>
+        <div class="math" data-tex="\mathbb{E}[\Delta_{X}]=2\pi\lambda_{X}\int_{0}^{\infty}\int_{0}^{\ell}s\exp\!\left[-\pi\lambda_{X}s^{2}-\lambda_{Y}A_{E}(s,\ell)\right]ds\,d\ell."></div>
+        <p class="eqn">(53)</p>
+        <p>The key substitution is s = ℓ sin φ with 0 ≤ φ ≤ π/2, so ds = ℓ cos φ dφ. It makes the ellipse area a pure square in ℓ,</p>
+        <div class="math" data-tex="A_{E}(\ell\sin\phi,\ell)=\frac{\pi}{4}\ell^{2}\cos\phi,"></div>
+        <p class="eqn">(54)</p>
+        <p>since (ℓ<sup>2</sup> − ℓ<sup>2</sup>sin<sup>2</sup>φ)<sup>1/2</sup> = ℓ cos φ. Everything is nonnegative, so by Tonelli's theorem the order of integration can be swapped, giving</p>
+        <div class="math" data-tex="\mathbb{E}[\Delta_{X}]=2\pi\lambda_{X}\int_{0}^{\pi/2}\!\sin\phi\cos\phi\int_{0}^{\infty}\ell^{2}\exp\!\left[-\pi\ell^{2}\left(\lambda_{X}\sin^{2}\phi+\frac{\lambda_{Y}}{4}\cos\phi\right)\right]d\ell\,d\phi."></div>
+        <p class="eqn">(55)</p>
+        <p>The inner integral is Gaussian:</p>
+        <div class="math" data-tex="\int_{0}^{\infty}\ell^{2}e^{-\pi\ell^{2}\kappa}\,d\ell=\frac{1}{4\pi\kappa^{3/2}},\qquad\kappa=\lambda_{X}\sin^{2}\phi+\frac{\lambda_{Y}}{4}\cos\phi."></div>
+        <p class="eqn">(56)</p>
+        <p>Factor λ<sub>Y</sub><sup>3/2</sup> out of κ<sup>3/2</sup>, so κ/λ<sub>Y</sub> = η<sup>2</sup>sin<sup>2</sup>φ + cos φ/4, and set v = cos φ, so sin φ dφ = −dv and sin<sup>2</sup>φ = 1 − v<sup>2</sup>. That is (52).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="fact"><span class="label">Theorem 6.4 · exact responder-first mean detour</span>
+        <p>For all positive densities,</p>
+        <div class="math" data-tex="\mathbb{E}[\Delta_{X}]=\frac{8\lambda_{X}\lambda_{Y}^{-3/2}}{1+4\eta+8\eta^{2}},\qquad\frac{\mathbb{E}[L_{X}]}{\mathbb{E}[S_{X}]}=1+\frac{16\eta^{3}}{1+4\eta+8\eta^{2}}."></div>
+        <p class="eqn">(57), (58)</p>
+        <p>Adding E[S<sub>X</sub>] = 1/(2√λ<sub>X</sub>) gives the mean route length</p>
+        <div class="math" data-tex="\mathbb{E}[L_{X}]=\frac{1}{\sqrt{\lambda_{X}}}\left(\frac{1}{2}+\frac{8\eta^{3}}{1+4\eta+8\eta^{2}}\right)."></div>
+        <p class="eqn">(61)</p>
+        <p>In words: the average fetch overhead of responder-first is a rational function of η times the scale λ<sub>X</sub>λ<sub>Y</sub><sup>−3/2</sup>.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How is the integral in (52) evaluated in closed form?</span></summary><div class="pfbody">
+        <p>The paper exhibits an antiderivative and checks it by differentiation:</p>
+        <div class="math" data-tex="\frac{d}{dv}\left[\frac{32}{1+64\eta^{4}}\frac{v/4+2\eta^{2}}{\left(v/4+\eta^{2}(1-v^{2})\right)^{1/2}}\right]=\frac{v}{\left(v/4+\eta^{2}(1-v^{2})\right)^{3/2}}."></div>
+        <p class="eqn">(59)</p>
+        <p>At v = 1 the bracket is (32/(1 + 64η<sup>4</sup>))·(1/4 + 2η<sup>2</sup>)/(1/2) = 16(1 + 8η<sup>2</sup>)/(1 + 64η<sup>4</sup>); at v = 0 it is (32/(1 + 64η<sup>4</sup>))·2η<sup>2</sup>/η = 64η/(1 + 64η<sup>4</sup>) (this endpoint arithmetic is ours). The difference is 16(1 − 4η + 8η<sup>2</sup>)/(1 + 64η<sup>4</sup>), and the factorization 1 + 64η<sup>4</sup> = (1 − 4η + 8η<sup>2</sup>)(1 + 4η + 8η<sup>2</sup>) gives</p>
+        <div class="math" data-tex="\int_{0}^{1}\frac{v\,dv}{\left(v/4+\eta^{2}(1-v^{2})\right)^{3/2}}=\frac{16}{1+4\eta+8\eta^{2}}."></div>
+        <p class="eqn">(60)</p>
+        <p>Multiplying by λ<sub>X</sub>λ<sub>Y</sub><sup>−3/2</sup>/2 gives (57); dividing by E[S<sub>X</sub>] and using λ<sub>X</sub><sup>3/2</sup>λ<sub>Y</sub><sup>−3/2</sup> = η<sup>3</sup> gives (58).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Example B makes the numbers easy: η = 1/4, so 1 + 4η + 8η<sup>2</sup> = 2.5, and E[Δ<sub>X</sub>] = 8·16<sup>−3/2</sup>/2.5 = 0.125/2.5 = 0.05. The mean route is E[L<sub>X</sub>] = 0.5 + 0.05 = 0.55, ten percent more than the straight trip, against 0.625 for defibrillator-first. In Example C, E[Δ<sub>X</sub>] = 8/13 ≈ 0.615 and E[L<sub>X</sub>] ≈ 1.115, against E[L<sub>Y</sub>] = 1. The winner switches between the two examples.</p>
+      <div class="fact"><span class="label">Corollary 6.5 · which strategy has the smaller mean</span>
+        <p>The mean route lengths are equal exactly when</p>
+        <div class="math" data-tex="\eta=\eta_{c}\coloneqq\frac{1+\sqrt{3}}{4}\approx 0.683."></div>
+        <p class="eqn">(62)</p>
+        <p>Responder-first has the smaller mean when η &lt; η<sub>c</sub>, and defibrillator-first when η &gt; η<sub>c</sub>. Equivalently, responder-first wins on average when λ<sub>X</sub>/λ<sub>Y</sub> &lt; (2 + √3)/8 ≈ 0.4665.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where does the quadratic 8η² − 4η − 1 come from?</span></summary><div class="pfbody">
+        <p>Set (1 + η)/2 equal to 1/2 + 8η<sup>3</sup>/(1 + 4η + 8η<sup>2</sup>), after multiplying both means by √λ<sub>X</sub>. Cancel the 1/2 and multiply through: η(1 + 4η + 8η<sup>2</sup>) = 16η<sup>3</sup>, so for η &gt; 0, 1 + 4η + 8η<sup>2</sup> = 16η<sup>2</sup>, that is 8η<sup>2</sup> − 4η − 1 = 0. The positive root is (4 + √(16 + 32))/16 = (1 + √3)/4. For the ordering, the same algebra (ours) gives √λ<sub>X</sub>(E[L<sub>Y</sub>] − E[L<sub>X</sub>]) = −η(8η<sup>2</sup> − 4η − 1)/(2(1 + 4η + 8η<sup>2</sup>)). The quadratic is negative between its roots, so for 0 &lt; η &lt; η<sub>c</sub> the difference is positive and responder-first is shorter on average; above η<sub>c</sub> it is negative.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The crossover is not simply "fix whichever population is scarcer". Responder-first keeps winning until there are about 0.4665 responders per defibrillator, so even when defibrillators are moderately scarce it pays to start with the nearest responder, because the ellipse lets that responder pick up a defibrillator near their path almost for free. The paper also reads off the opposite limit: as η → ∞, E[Δ<sub>X</sub>]/λ<sub>Y</sub><sup>−1/2</sup> = 8η<sup>2</sup>/(1 + 4η + 8η<sup>2</sup>) → 1, so with responders everywhere the route is essentially an out-and-back trip from the victim to the nearest defibrillator.</p>
+      <p>The animation evaluates both exact means (43) and (61) along η with λ<sub>X</sub> = 1, the setting of the paper's Figure 5, and steps a marker through several density ratios.</p>
+      <div class="player" id="pDfCross">
+        <div class="ptitle"><span class="label">Animation · where the two means cross</span></div>
+        <div class="stage"><svg viewBox="0 0 340 260" role="img" aria-label="Two curves of mean route length against the square-root density ratio, crossing at about 0.683."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--bad)"></i>E[L<sub>Y</sub>] defibrillator-first</span><span><i class="sw" style="background:var(--deep)"></i>E[L<sub>X</sub>] responder-first</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> averaging the ellipse's void probability over the responder's distance gives the full law of L<sub>X</sub>, a substitution s = ℓ sin φ collapses the mean detour to one integral with an explicit antiderivative, and the two mean routes cross at η<sub>c</sub> = (1 + √3)/4.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Dense defibrillators">
+      <span class="num">8 · THE THIN ELLIPSE</span>
+      <h2>Why does the responder-first detour shrink so fast when defibrillators are everywhere?</h2>
+      <p>The rule of thumb from Section 2 says that typical distances in a Poisson cloud of density λ scale like λ<sup>−1/2</sup>. The defibrillator-first detour obeys it; the responder-first detour does not. To see the first, the paper looks at the triangle formed by the victim, Y<sub>1</sub> and X<sub>Y</sub>, using a fact about Gaussian vectors.</p>
+      <div class="fact"><span class="label">Lemma 7.1 · Rayleigh lengths under Gaussian vector addition</span>
+        <p>Let V<sub>1</sub>, V<sub>2</sub> be independent planar vectors with densities</p>
+        <div class="math" data-tex="f_{V_{i}}(v)=\lambda_{i}e^{-\pi\lambda_{i}\|v\|^{2}},\qquad v\in\mathbb{R}^{2}."></div>
+        <p class="eqn">(63)</p>
+        <p>Then V<sub>1</sub> + V<sub>2</sub> has a density of the same form with parameter</p>
+        <div class="math" data-tex="\left(\frac{1}{\lambda_{1}}+\frac{1}{\lambda_{2}}\right)^{-1},"></div>
+        <p class="eqn">(64)</p>
+        <p>and the three lengths ‖V<sub>1</sub>‖, ‖V<sub>2</sub>‖, ‖V<sub>1</sub> + V<sub>2</sub>‖ are Rayleigh with the corresponding parameters. In words: the coordinates of each vector are independent normals with variance 1/(2πλ<sub>i</sub>), variances of independent sums add, and the length of such a vector is Rayleigh.</p>
+      </div>
+      <p>The displacement from a fixed spot to its nearest Poisson point has exactly this form: its length is Rayleigh by (2) and its direction is uniform and independent of the length. So the leg vectors Y<sub>1</sub> (victim to defibrillator) and X<sub>Y</sub> − Y<sub>1</sub> (defibrillator to responder) are independent Gaussian vectors, and their sum is the responder's position X<sub>Y</sub>. Define the defibrillator-first detour as the extra distance beyond the chosen responder's straight trip,</p>
+      <div class="math" data-tex="\Delta_{Y}\coloneqq L_{Y}-\|X_{Y}\|."></div>
+      <p class="eqn">(65)</p>
+      <div class="fact"><span class="label">Proposition 7.2 · three Rayleigh sides and the exact mean detour</span>
+        <div class="math" data-tex="\mathbb{P}(S_{Y}>r)=e^{-\pi\lambda_{Y}r^{2}},\quad\mathbb{P}(\|X_{Y}-Y_{1}\|>r)=e^{-\pi\lambda_{X}r^{2}},\quad\mathbb{P}(\|X_{Y}\|>r)=\exp\!\left[-\pi\frac{\lambda_{X}\lambda_{Y}}{\lambda_{X}+\lambda_{Y}}r^{2}\right]."></div>
+        <p class="eqn">(66) to (68)</p>
+        <p>The first two sides are independent; the third is not an independent third variable. The mean detour is</p>
+        <div class="math" data-tex="\mathbb{E}[\Delta_{Y}]=\frac{1}{2}\left(\frac{1}{\sqrt{\lambda_{Y}}}+\frac{1}{\sqrt{\lambda_{X}}}-\sqrt{\frac{1}{\lambda_{Y}}+\frac{1}{\lambda_{X}}}\right)=\frac{1+\eta-\sqrt{1+\eta^{2}}}{2\sqrt{\lambda_{X}}},"></div>
+        <p class="eqn">(69)</p>
+        <p>and for fixed λ<sub>X</sub>,</p>
+        <div class="math" data-tex="\mathbb{E}[\Delta_{Y}]\sim\frac{1}{2\sqrt{\lambda_{Y}}},\qquad\lambda_{Y}\to\infty."></div>
+        <p class="eqn">(70)</p>
+      </div>
+      <p>The three mean side lengths satisfy Pythagoras: (E‖X<sub>Y</sub>‖)<sup>2</sup> = (E S<sub>Y</sub>)<sup>2</sup> + (E‖X<sub>Y</sub> − Y<sub>1</sub>‖)<sup>2</sup>, so the mean detour (69) is how much the two legs of a right triangle exceed its hypotenuse, even though the random triangle is not right-angled. In Example B the mean sides are 0.125, 0.5 and √(1/16 + 1)/2 ≈ 0.515, so E[Δ<sub>Y</sub>] ≈ 0.110, already close to the limit 1/(2√16) = 0.125. The reason it does not vanish: the nearest defibrillator lies in a random direction, so on average the responder walks about half a defibrillator spacing out of the way.</p>
+      <p>Responder-first is different. As η → 0, (57) gives</p>
+      <div class="math" data-tex="\mathbb{E}[\Delta_{X}]\sim 8\lambda_{X}\lambda_{Y}^{-3/2}."></div>
+      <p class="eqn">(71)</p>
+      <p>That is a whole factor λ<sub>Y</sub><sup>−1</sup> smaller than the rule of thumb. The explanation is the shape of the ellipse when the detour allowance t is small compared with the direct distance s:</p>
+      <div class="math" data-tex="A_{E}(s,s+t)=\frac{\pi\sqrt{2}}{4}s^{3/2}t^{1/2}\left(1+O(t/s)\right),\qquad t\downarrow 0."></div>
+      <p class="eqn">(72)</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where does the t<sup>1/2</sup> in (72) come from?</span></summary><div class="pfbody">
+        <p>The paper states the expansion; this short derivation is ours. In (14) write s + t = s(1 + t/s) and 2st + t<sup>2</sup> = 2st(1 + t/(2s)). Then</p>
+        <div class="math" data-tex="A_{E}(s,s+t)=\frac{\pi}{4}\,s\left(1+\frac{t}{s}\right)\sqrt{2st}\left(1+\frac{t}{2s}\right)^{1/2}=\frac{\pi\sqrt{2}}{4}s^{3/2}t^{1/2}\left(1+O(t/s)\right)."></div>
+        <p>Geometrically: the semi-minor axis of E(x, s + t) is ((s + t)<sup>2</sup> − s<sup>2</sup>)<sup>1/2</sup>/2 ≈ √(2st)/2, which is much bigger than t when t is small, while the length stays about s.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper's heuristic runs as follows. Only a narrow corridor around the direct segment matters. A corridor of length s and half-width h has area about 2sh, so the defibrillator nearest the segment lies at sideways distance h of order (λ<sub>Y</sub>s)<sup>−1</sup>. Moving sideways by h lengthens the trip only to second order, by about 2h<sup>2</sup>/s, which is the Pythagorean fact that a small sideways step barely changes a long distance. So for a fixed responder distance s the detour is of order λ<sub>Y</sub><sup>−2</sup>s<sup>−3</sup>, even smaller than (71).</p>
+      <p>The mean is larger than λ<sub>Y</sub><sup>−2</sup> because of rare configurations. When the responder happens to be within c λ<sub>Y</sub><sup>−1/2</sup> of the victim, the corridor is too short to contain a defibrillator, and the detour is of the ordinary size λ<sub>Y</sub><sup>−1/2</sup>. By (2) that happens with probability</p>
+      <div class="math" data-tex="\mathbb{P}(S_{X}\leq c\lambda_{Y}^{-1/2})=1-\exp\!\left(-\pi c^{2}\frac{\lambda_{X}}{\lambda_{Y}}\right)\sim\pi c^{2}\frac{\lambda_{X}}{\lambda_{Y}}."></div>
+      <p>Probability λ<sub>X</sub>/λ<sub>Y</sub> times distance λ<sub>Y</sub><sup>−1/2</sup> gives the order λ<sub>X</sub>λ<sub>Y</sub><sup>−3/2</sup> of (71): the mean is dominated by the unlucky maps in which the responder is almost on top of the victim. The same reasoning predicts that the k-th moment has order λ<sub>X</sub>λ<sub>Y</sub><sup>−(k+2)/2</sup>, and the paper proves it.</p>
+      <div class="fact"><span class="label">Proposition 7.3 and Corollary 7.4 · all detour moments</span>
+        <p>With b<sub>k</sub> = π<sup>k/2</sup>/Γ(1 + k/2) the volume of the unit ball in ℝ<sup>k</sup>, for every positive integer k,</p>
+        <div class="math" data-tex="\mathbb{E}[\Delta_{X}^{k}]=\frac{k}{b_{k}}\lambda_{X}\lambda_{Y}^{-(k+2)/2}\int_{0}^{1}\frac{v\left(1-(1-v^{2})^{1/2}\right)^{k-1}}{\left(v/4+\eta^{2}(1-v^{2})\right)^{(k+2)/2}}\,dv,"></div>
+        <p class="eqn">(74)</p>
+        <p>and as λ<sub>Y</sub>/λ<sub>X</sub> → ∞,</p>
+        <div class="math" data-tex="\mathbb{E}[\Delta_{X}^{k}]\sim c_{k}\lambda_{X}\lambda_{Y}^{-(k+2)/2},\qquad c_{k}=\frac{2^{k+2}k}{b_{k}}\int_{0}^{1}v^{-k/2}\left(1-(1-v^{2})^{1/2}\right)^{k-1}dv,"></div>
+        <p class="eqn">(79), (80)</p>
+        <p>with c<sub>1</sub> = 8 and c<sub>2</sub> = 32(1 − log 2)/π ≈ 3.13 (equation (81)).</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the moment formula and the limit follow?</span></summary><div class="pfbody">
+        <p>For a nonnegative variable, E[Δ<sup>k</sup>] = k∫<sub>0</sub><sup>∞</sup>t<sup>k−1</sup>P(Δ &gt; t) dt (equation (75)), and averaging (45) over S<sub>X</sub> gives the detour tail</p>
+        <div class="math" data-tex="\mathbb{P}(\Delta_{X}>t)=2\pi\lambda_{X}\int_{0}^{\infty}s\exp\!\left[-\pi\lambda_{X}s^{2}-\lambda_{Y}A_{E}(s,s+t)\right]ds."></div>
+        <p class="eqn">(73)</p>
+        <p>The same substitutions as for the mean (ℓ = s + t, then s = ℓ sin φ) give t<sup>k−1</sup> = ℓ<sup>k−1</sup>(1 − sin φ)<sup>k−1</sup> and the angular rate κ(φ) = λ<sub>X</sub>sin<sup>2</sup>φ + (λ<sub>Y</sub>/4)cos φ (equation (76)); the radial integral is the gamma integral Γ((k + 2)/2)/(2(πκ)<sup>(k+2)/2</sup>) (equation (78)), and v = cos φ gives (74). As η → 0 the denominator v/4 + η<sup>2</sup>(1 − v<sup>2</sup>) decreases to v/4, so the integrand increases to 2<sup>k+2</sup>v<sup>−k/2</sup>(1 − (1 − v<sup>2</sup>)<sup>1/2</sup>)<sup>k−1</sup>, which is integrable because 1 − (1 − v<sup>2</sup>)<sup>1/2</sup> ∼ v<sup>2</sup>/2 near 0. Monotone convergence gives (79). For k = 1 the integral is ∫<sub>0</sub><sup>1</sup>v<sup>−1/2</sup>dv = 2 and b<sub>1</sub> = 2, so c<sub>1</sub> = 8·2/2 = 8; for k = 2 it is 1 − log 2 and b<sub>2</sub> = π.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Numbers of ours make the gap concrete. With λ<sub>X</sub> = 1 and λ<sub>Y</sub> = 400 (η = 0.05), (69) gives E[Δ<sub>Y</sub>] ≈ 0.0244, close to its limit 0.025, while (57) gives E[Δ<sub>X</sub>] = 8·400<sup>−3/2</sup>/1.22 ≈ 0.00082, close to its limit 0.001 and about thirty times smaller. Going from 16 to 400 defibrillators per unit area divides the defibrillator-first detour by about 4.5 but the responder-first detour by about 61.</p>
+      <p class="short"><b>In short:</b> the defibrillator-first detour is the excess of two Rayleigh legs over a Rayleigh hypotenuse and stays of order λ<sub>Y</sub><sup>−1/2</sup>; the responder-first detour falls like 8λ<sub>X</sub>λ<sub>Y</sub><sup>−3/2</sup> because a thin ellipse along the direct path finds a defibrillator that costs only second-order extra distance, and the mean is set by the rare maps where the responder is very close to the victim.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper's results are exact formulas rather than experiments. The table lists them, with the running-example values computed for this chapter marked as ours.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Quantity</th><th>Value</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>Contact distance</td><td class="n">Rayleigh, mean 1/(2√λ)</td><td>(2)</td></tr>
+          <tr><td>Swept mass at first hit</td><td class="n">Exp(1)</td><td>Corollary 3.3</td></tr>
+          <tr><td>Total, fraction</td><td class="n">Gamma(2, 1), Uniform(0, 1)</td><td>Corollary 4.2</td></tr>
+          <tr><td>Mean defibrillator-first route</td><td class="n">(1 + η)/(2√λ<sub>X</sub>)</td><td>(43)</td></tr>
+          <tr><td>Mean responder-first route</td><td class="n">(1/2 + 8η<sup>3</sup>/(1 + 4η + 8η<sup>2</sup>))/√λ<sub>X</sub></td><td>(61)</td></tr>
+          <tr><td>Mean responder-first detour</td><td class="n">8λ<sub>X</sub>λ<sub>Y</sub><sup>−3/2</sup>/(1 + 4η + 8η<sup>2</sup>)</td><td>Theorem 6.4</td></tr>
+          <tr><td>Crossover</td><td class="n">η<sub>c</sub> = (1 + √3)/4 ≈ 0.683; λ<sub>X</sub>/λ<sub>Y</sub> ≈ 0.4665</td><td>Corollary 6.5</td></tr>
+          <tr><td>Dense limit, defibrillator-first detour</td><td class="n">∼ 1/(2√λ<sub>Y</sub>)</td><td>(70)</td></tr>
+          <tr><td>Dense limit, responder-first detour</td><td class="n">∼ 8λ<sub>X</sub>λ<sub>Y</sub><sup>−3/2</sup></td><td>(71)</td></tr>
+          <tr><td>Moment constants</td><td class="n">c<sub>1</sub> = 8, c<sub>2</sub> = 32(1 − log 2)/π</td><td>(81)</td></tr>
+          <tr><td>Example A routes</td><td class="n">L<sub>Y</sub> = 7, L<sub>X</sub> = L<sup>*</sup> = 5</td><td>ours</td></tr>
+          <tr><td>Example B (η = 1/4) means</td><td class="n">L<sub>Y</sub> 0.625, L<sub>X</sub> 0.55, Δ<sub>X</sub> 0.05, Δ<sub>Y</sub> ≈ 0.110</td><td>ours</td></tr>
+          <tr><td>Example C (η = 1) means</td><td class="n">L<sub>Y</sub> 1, L<sub>X</sub> ≈ 1.115, Δ<sub>X</sub> ≈ 0.615, Δ<sub>Y</sub> ≈ 0.293</td><td>ours</td></tr>
+          <tr><td>λ<sub>Y</sub> = 400, λ<sub>X</sub> = 1 detours</td><td class="n">Δ<sub>Y</sub> ≈ 0.0244, Δ<sub>X</sub> ≈ 0.00082</td><td>ours</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Shown in the paper.</b> Every numbered result comes with a proof, and the proofs are short. They rest on standard facts that are cited rather than reproved: the Poisson mapping theorem (Lemma 3.2 and Corollary 3.3), the beta-gamma factorization (Corollary 4.2), and the contact distance law (2). The closed forms (41) and (48) are obtained by completing the square, and the paper gives the key substitutions rather than every line of algebra. The antiderivative (59) is stated and checked by differentiation.</p>
+      <p><b>Heuristic, and labeled as such.</b> The corridor argument of Section 7.2, with its orders (λ<sub>Y</sub>s)<sup>−1</sup>, 2h<sup>2</sup>/s and λ<sub>Y</sub><sup>−2</sup>s<sup>−3</sup>, is an explanation, not a proof. The rigorous statement behind it is Corollary 7.4, which follows from the exact moment formula by monotone convergence.</p>
+      <p><b>What we checked.</b> We recomputed Example A by hand, evaluated (40) against (41) and (47) against (48) numerically, checked (60) and c<sub>2</sub> by numerical integration, and simulated both strategies on 20,000 random patterns at each of Examples B and C. The simulated means of L<sub>Y</sub>, L<sub>X</sub>, Δ<sub>X</sub> and Δ<sub>Y</sub>, the variance of L<sub>Y</sub>, and the mean and variance of H<sub>X</sub> all agreed with the formulas to within simulation error (for instance, simulated E[L<sub>X</sub>] = 0.551 against 0.55 in Example B). These are checks on cases, not of the general proofs, but the proofs are short enough to follow line by line.</p>
+      <p><b>Limits of the model.</b> The paper is explicit that the model is idealized: straight-line distances, equal speeds, every responder and defibrillator always available, homogeneous Poisson placement. Roads, building access, opening hours and the fact that real defibrillators cluster in public buildings would change the numbers. The comparison is also of means; the two strategies' full distributions are given, but the paper does not compare, say, the probability of arriving within a fixed time, which is what matters medically. And the strategies are compared separately: Remark 4.4 notes that on a common map they are dependent and often coincide, and the paper does not analyse the joint law or the global optimum L<sup>*</sup> beyond the bound (82).</p>
+      <p><b>Why it is worth knowing.</b> The paper is a clean demonstration of one technique: change the clock from distance to expected points swept, and every nearest-point search becomes a unit exponential. A connection of ours: the same move underlies the time-change theorem for point processes, and the Exp(1) swept mass is the spatial version of the fact that, for any continuous random variable with tail F̄, the quantity −log F̄(X) is Exp(1). The paper calls the general class "fetching problems", which includes couriers and warehouse robots, and the disk-versus-ellipse contrast is the reusable lesson: whenever a pickup can lie along the way, sideways error costs only to second order.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>P. Keeler, <a href="https://arxiv.org/abs/2612.00992" target="_blank" rel="noopener">The distance via the nearest defibrillator</a>, arXiv:2612.00992 (2026). The paper itself; lemma, proposition, theorem and equation numbers in this chapter follow its <a href="https://arxiv.org/html/2612.00992" target="_blank" rel="noopener">HTML version</a>.</p>
+        <p>J. Göbel, H. P. Keeler, A. E. Krzesinski and P. G. Taylor, <a href="https://arxiv.org/abs/1505.05343" target="_blank" rel="noopener">Bitcoin blockchain dynamics: the selfish-mine strategy in the presence of propagation delay</a>, arXiv:1505.05343, Performance Evaluation 104 (2016). Cited by the paper as an earlier use of the same ellipse-and-mapping idea, here in a spatial Poisson model of miners in the Bitcoin network.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.00992v1. Lemma, proposition, theorem, corollary and equation numbers match the paper; the section numbers of this chapter are our own (paper Section 2 spans our Sections 1 and 2, paper Section 3 our Sections 3 and 4, and paper Sections 4 to 7 are our Sections 5 to 8). The Poisson process definition, the derivations of the Rayleigh moments, the ellipse area, the beta-gamma factorization, the expansion (72) and the endpoint arithmetic for (60) are written out by us. Examples A, B and C, all numbers computed for them and the simulation figures are ours. The first animation tests every point against the growing disk and ellipse of Example A; the second simulates Poisson patterns and both strategies with a fixed random seed; the third evaluates (43) and (61).</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-00992',date:'2026-12-02',title:'The Distance via the Nearest Defibrillator',authors:'Keeler',field:'math.PR',tags:['Poisson point processes','first-hit searches','stochastic geometry'],mins:40,
+     dek:'A volunteer must pick up a defibrillator on the way to a cardiac arrest, and with volunteers and defibrillators scattered at random, sending the nearest volunteer first gives the shorter average trip exactly when there are fewer than about 0.47 volunteers per defibrillator. Every route length reduces to two independent unit exponentials, the amounts of space a growing disk or ellipse sweeps before it hits a point, and the thin ellipse explains why the nearest volunteer\u2019s detour shrinks like the defibrillator density to the power \u22123/2.'},
     {id:'2611-39372',date:'2026-12-01',title:'Optimal Transport and Risk Measurement for Order Statistics',authors:'Lin, Sun, Wang',field:'q-fin.MF',tags:['dependence uncertainty','order statistics','Value-at-Risk'],mins:40,
      dek:'If you know how often each of several airports needs a backup slot but not how their bad days line up, the worst-case chance that more than m ask at once is one explicit number, attained by winding the request probabilities around a circle like tape on a drum. For the largest of several risks the worst case makes their tails mutually exclusive, while for a middle order statistic the worst case can change with the threshold, and the paper says exactly when one coupling is worst everywhere.'},
     {id:'2611-37875',date:'2026-11-30',title:'Transitions in Optimal Matchings with Concave Costs on the Line',authors:'Buklei',field:'math.OC',tags:['optimal transport','lower envelopes','exponential sums'],mins:40,
@@ -12616,6 +13123,142 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
     }
     root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(b.dataset.scen)}));
     load('k3');
+  })();
+
+  // ================= 2612.00992: growing the string on Example A =================
+  (function(){
+    const root=document.getElementById('pDfString');if(!root)return;const P=Player(root);
+    const O=[0,0],R=[{n:'R₁',p:[4,0]},{n:'R₂',p:[-5,-4]}],D=[{n:'D₁',p:[-2,0]},{n:'D₂',p:[2,1.5]},{n:'D₃',p:[0,-4]}];
+    const nrm=v=>Math.hypot(v[0],v[1]),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),f=x=>(+x.toFixed(2)).toString();
+    const ell=(x,y)=>dist(x,y)+nrm(y);
+    const X1=R.reduce((a,b)=>nrm(a.p)<=nrm(b.p)?a:b),Y1=D.reduce((a,b)=>nrm(a.p)<=nrm(b.p)?a:b);
+    const SX=nrm(X1.p),SY=nrm(Y1.p);
+    const LX=Math.min(...D.map(d=>ell(X1.p,d.p))),YX=D.find(d=>Math.abs(ell(X1.p,d.p)-LX)<1e-9);
+    const LY=Math.min(...R.map(r=>ell(r.p,Y1.p))),XY=R.find(r=>Math.abs(ell(r.p,Y1.p)-LY)<1e-9);
+    const AE=(s,d)=>Math.PI*d*Math.sqrt(Math.max(0,d*d-s*s))/4,AD=(s,d)=>Math.PI*(d-s)*(d-s);
+    const sx=x=>20+(x+7.5)*21,sy=y=>112-y*21;
+    function build(mode){
+      const F=[{k:'start',t:'The map',c:`Victim at the origin. Responder distances: ${R.map(r=>r.n+' '+f(nrm(r.p))).join(', ')}. Defibrillator distances: ${D.map(d=>d.n+' '+f(nrm(d.p))).join(', ')}. So X₁ = ${X1.n} at S<sub>X</sub> = ${f(SX)} and Y₁ = ${Y1.n} at S<sub>Y</sub> = ${f(SY)}.`}];
+      if(mode==='rf'){
+        [SX,SX+0.25,SX+0.5,SX+0.75,LX].forEach((d,i)=>{const a=d/2,b=Math.sqrt(Math.max(0,d*d-SX*SX))/2;
+          const ins=D.map(q=>({q,l:ell(X1.p,q.p)})),hit=ins.filter(o=>o.l<=d+1e-9);
+          F.push({k:'grow',d,t:`String length ${f(d)}`,c:`${i===0?'At d = S<sub>X</sub> the ellipse with foci '+X1.n+' and o is just the straight segment between them. ':''}Semi-axes ${f(a)} and ${f(b)}; area by (13): ${f(AE(SX,d))}. Route via each defibrillator: ${ins.map(o=>o.q.n+' '+f(o.l)).join(', ')}. ${hit.length?'Inside: '+hit.map(o=>o.q.n).join(', ')+'. First hit, so L<sub>X</sub> = '+f(d)+'.':'No defibrillator has route ≤ '+f(d)+', so the ellipse is empty.'}`});});
+        F.push({k:'route',d:LX,t:'The responder-first route',c:`${X1.n} walks to ${YX.n} (${f(dist(X1.p,YX.p))}) and on to the victim (${f(nrm(YX.p))}): L<sub>X</sub> = ${f(LX)}, a detour of ${f(LX-SX)} over the straight ${f(SX)}. ${YX.n} is not the nearest defibrillator; it lies near the straight path.`});
+      }else{
+        [SY,SY+1,SY+2,SY+3,SY+4,LY].forEach((d,i)=>{const rad=d-SY;const ins=R.map(r=>({r,l:ell(r.p,Y1.p)})),hit=ins.filter(o=>o.l<=d+1e-9);
+          F.push({k:'grow',d,t:`String length ${f(d)}`,c:`${i===0?'The string first runs from the victim to '+Y1.n+', using '+f(SY)+'. ':''}What is left, ${f(rad)}, is the radius of the disk around ${Y1.n}; area by (12): ${f(AD(SY,d))}. Route via ${Y1.n} for each responder: ${ins.map(o=>o.r.n+' '+f(o.l)).join(', ')}. ${hit.length?'Inside: '+hit.map(o=>o.r.n).join(', ')+'. First hit, so L<sub>Y</sub> = '+f(d)+'.':'No responder yet.'}`});});
+        F.push({k:'route',d:LY,t:'The defibrillator-first route',c:`${XY.n} walks to ${Y1.n} (${f(dist(XY.p,Y1.p))}) and on to the victim (${f(SY)}): L<sub>Y</sub> = ${f(LY)}. That is ${f(LY-LX)} longer than the responder-first route on this map, and the sent responder is not the one nearest the victim.`});
+      }
+      F.delay=3800;
+      P.load(F,(fr,el)=>{
+        for(let g=-7;g<=5;g++)el('line',{x1:sx(g),y1:sy(5.2),x2:sx(g),y2:sy(-5.2),stroke:'var(--line)','stroke-width':.5,opacity:.5});
+        for(let g=-5;g<=5;g++)el('line',{x1:sx(-7.5),y1:sy(g),x2:sx(5.5),y2:sy(g),stroke:'var(--line)','stroke-width':.5,opacity:.5});
+        if(fr.k!=='start'){
+          if(mode==='rf'){const d=fr.d,a=d/2,b=Math.sqrt(Math.max(0,d*d-SX*SX))/2,c=[(X1.p[0])/2,(X1.p[1])/2],ang=Math.atan2(X1.p[1],X1.p[0])*180/Math.PI;
+            if(b<1e-6)el('line',{x1:sx(0),y1:sy(0),x2:sx(X1.p[0]),y2:sy(X1.p[1]),stroke:'var(--deep)','stroke-width':2});
+            else el('ellipse',{cx:sx(c[0]),cy:sy(c[1]),rx:a*21,ry:b*21,transform:`rotate(${-ang} ${sx(c[0])} ${sy(c[1])})`,fill:'var(--deep)','fill-opacity':.16,stroke:'var(--deep)','stroke-width':1.5});}
+          else{const rad=fr.d-SY;el('circle',{cx:sx(Y1.p[0]),cy:sy(Y1.p[1]),r:Math.max(rad*21,1.5),fill:'var(--bad)','fill-opacity':.12,stroke:'var(--bad)','stroke-width':1.5});
+            el('line',{x1:sx(0),y1:sy(0),x2:sx(Y1.p[0]),y2:sy(Y1.p[1]),stroke:'var(--bad)','stroke-width':1.5,'stroke-dasharray':'4 3'});}
+        }
+        if(fr.k==='route'){const pts=mode==='rf'?[X1.p,YX.p,O]:[XY.p,Y1.p,O];
+          el('path',{d:'M'+pts.map(p=>sx(p[0])+' '+sy(p[1])).join(' L'),fill:'none',stroke:mode==='rf'?'var(--deep)':'var(--bad)','stroke-width':3});}
+        const hitName=fr.k==='grow'||fr.k==='route'?(mode==='rf'?(fr.d>=LX-1e-9?YX.n:''):(fr.d>=LY-1e-9?XY.n:'')):'';
+        D.forEach(q=>{const h=q.n===hitName;el('rect',{x:sx(q.p[0])-6,y:sy(q.p[1])-6,width:12,height:12,rx:2,fill:h?'var(--bad)':'var(--ok)'});el('text',{x:sx(q.p[0])+(q.p[0]<0?-14:14),y:sy(q.p[1])-8,class:'lab'}).textContent=q.n;});
+        R.forEach(r=>{const h=r.n===hitName;el('circle',{cx:sx(r.p[0]),cy:sy(r.p[1]),r:7,fill:h?'var(--bad)':'var(--cool)'});el('text',{x:sx(r.p[0])+(r.p[0]<0?-14:14),y:sy(r.p[1])-9,class:'lab'}).textContent=r.n;});
+        el('circle',{cx:sx(0),cy:sy(0),r:6,fill:'var(--accent)'});el('text',{x:sx(0)+2,y:sy(0)+20,class:'lab'}).textContent='o';
+        el('text',{x:170,y:248,class:'lab'}).textContent=fr.k==='start'?'grid spacing 1':(mode==='rf'?'ellipse E(X₁, d)':'disk D(Y₁, d)')+' · d = '+f(fr.d);
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+    build('rf');
+  })();
+
+  // ================= 2612.00992: both strategies on random Poisson maps =================
+  (function(){
+    const root=document.getElementById('pDfSim');if(!root)return;const P=Player(root);
+    const SC={B:{lx:1,ly:16,W:3,name:'Example B'},C:{lx:1,ly:1,W:4.5,name:'Example C'}};
+    const NT=5000,PI=Math.PI,f2=x=>x.toFixed(2),f3=x=>x.toFixed(3);
+    function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+    function knuth(mu,r){const L=Math.exp(-mu);let k=0,p=1;do{k++;p*=r()}while(p>L);return k-1}
+    function pois(mu,r){let n=0;while(mu>20){n+=knuth(20,r);mu-=20}return n+knuth(mu,r)}
+    function cloud(lam,W,r){const n=pois(lam*4*W*W,r),a=[];for(let i=0;i<n;i++)a.push([(2*r()-1)*W,(2*r()-1)*W]);return a}
+    const nrm=v=>Math.hypot(v[0],v[1]),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+    function run(s){const r=rng(20261202),out=[],maps=[];
+      for(let t=0;t<NT;t++){const X=cloud(s.lx,s.W,r),Y=cloud(s.ly,s.W,r);if(!X.length||!Y.length){t--;continue}
+        let ix=0;X.forEach((p,i)=>{if(nrm(p)<nrm(X[ix]))ix=i});let iy=0;Y.forEach((p,i)=>{if(nrm(p)<nrm(Y[iy]))iy=i});
+        const x1=X[ix],y1=Y[iy],SX=nrm(x1),SY=nrm(y1);
+        let jx=0;X.forEach((p,i)=>{if(dist(p,y1)<dist(X[jx],y1))jx=i});const xy=X[jx],LY=SY+dist(xy,y1);
+        let jy=0,best=Infinity;Y.forEach((p,i)=>{const l=dist(x1,p)+nrm(p);if(l<best){best=l;jy=i}});const yx=Y[jy],LX=best;
+        const HX=s.ly*PI*LX*Math.sqrt(Math.max(0,LX*LX-SX*SX))/4,HY=s.lx*PI*dist(xy,y1)**2;
+        out.push({SX,SY,LX,LY,HX,HY,DX:LX-SX,DY:LY-nrm(xy),same:jx===ix&&jy===iy});
+        if(t<3)maps.push({X,Y,x1,y1,xy,yx,SX,SY,LX,LY,HX,HY});}
+      return{out,maps}}
+    const cache={};
+    function load(key){const s=SC[key],eta=Math.sqrt(s.lx/s.ly);const R=cache[key]||(cache[key]=run(s));const O=R.out;
+      const mean=k=>O.reduce((a,o)=>a+o[k],0)/O.length;
+      const ex={LY:(1/Math.sqrt(s.ly)+1/Math.sqrt(s.lx))/2,LX:(0.5+8*eta**3/(1+4*eta+8*eta*eta))/Math.sqrt(s.lx),DX:8*s.lx*s.ly**-1.5/(1+4*eta+8*eta*eta),DY:(1+eta-Math.sqrt(1+eta*eta))/(2*Math.sqrt(s.lx))};
+      const sim={LY:mean('LY'),LX:mean('LX'),DX:mean('DX'),DY:mean('DY')};
+      const mH=mean('HX'),pH=O.filter(o=>o.HX>1).length/O.length,mHY=mean('HY'),same=O.filter(o=>o.same).length/O.length;
+      const bins=new Array(16).fill(0);O.forEach(o=>{const b=Math.floor(o.HX/0.25);if(b<16)bins[b]++});
+      const F=R.maps.map((m,i)=>({k:'map',m,t:`${s.name}, map ${i+1}`,c:`${s.name}: λ<sub>X</sub> = ${s.lx}, λ<sub>Y</sub> = ${s.ly}. Defibrillator-first (red): Y₁ is ${f3(m.SY)} from the victim, its nearest responder ${f3(m.LY-m.SY)} further, so L<sub>Y</sub> = ${f3(m.LY)}. Responder-first (purple): X₁ is ${f3(m.SX)} away and its best route is L<sub>X</sub> = ${f3(m.LX)}, a detour of ${f3(m.LX-m.SX)}. Swept masses at the hits: H<sub>Y</sub> = ${f2(m.HY)}, H<sub>X</sub> = ${f2(m.HX)}.${m.LX<m.LY-1e-12?' Responder-first wins on this map.':m.LY<m.LX-1e-12?' Defibrillator-first wins on this map.':' Both strategies pick the same pair here.'}`}));
+      F.push({k:'means',sim,ex,t:`Averages over ${NT} maps`,c:`Simulated against exact: E[L<sub>Y</sub>] ${f3(sim.LY)} vs ${f3(ex.LY)} by (43); E[L<sub>X</sub>] ${f3(sim.LX)} vs ${f3(ex.LX)} by (61); E[Δ<sub>X</sub>] ${f3(sim.DX)} vs ${f3(ex.DX)} by (57); E[Δ<sub>Y</sub>] ${f3(sim.DY)} vs ${f3(ex.DY)} by (69). ${ex.LX<ex.LY?'Responder-first has the smaller mean, as η = '+f2(eta)+' &lt; η<sub>c</sub> predicts.':'Defibrillator-first has the smaller mean, as η = '+f2(eta)+' &gt; η<sub>c</sub> predicts.'} Both strategies chose the same pair on ${Math.round(same*100)}% of maps.`});
+      F.push({k:'hist',bins,t:'The swept mass is Exp(1)',c:`Histogram of H<sub>X</sub>, the expected number of defibrillators in the ellipse at the moment it catches one, over ${NT} maps, with the Exp(1) density e<sup>−h</sup> overlaid. Mean ${f3(mH)} (Exp(1): 1); fraction above 1 is ${f3(pH)} (e<sup>−1</sup> ≈ 0.368). The disk's H<sub>Y</sub> has mean ${f3(mHY)}. Corollary 3.3, seen in data.`});
+      F.delay=5200;
+      P.load(F,(fr,el)=>{
+        if(fr.k==='map'){const m=fr.m,Z=Math.max(nrm(m.xy),nrm(m.x1),nrm(m.yx),m.LX*0.6)*1.15,sc=105/Z,cx=170,cy=112,X=p=>cx+p[0]*sc,Y=p=>cy-p[1]*sc,inz=p=>Math.abs(p[0])<=Z*1.55&&Math.abs(p[1])<=Z;
+          el('rect',{x:cx-Z*1.55*sc,y:cy-Z*sc,width:Z*3.1*sc,height:2*Z*sc,fill:'none',stroke:'var(--line)'});
+          const a=m.LX/2,b=Math.sqrt(Math.max(0,m.LX*m.LX-m.SX*m.SX))/2,ang=Math.atan2(m.x1[1],m.x1[0])*180/Math.PI,c=[m.x1[0]/2,m.x1[1]/2];
+          el('ellipse',{cx:X(c),cy:Y(c),rx:a*sc,ry:b*sc,transform:`rotate(${-ang} ${X(c)} ${Y(c)})`,fill:'var(--deep)','fill-opacity':.1,stroke:'var(--deep)','stroke-dasharray':'3 3'});
+          el('circle',{cx:X(m.y1),cy:Y(m.y1),r:(m.LY-m.SY)*sc,fill:'var(--bad)','fill-opacity':.07,stroke:'var(--bad)','stroke-dasharray':'3 3'});
+          el('path',{d:`M${X(m.xy)} ${Y(m.xy)} L${X(m.y1)} ${Y(m.y1)} L${cx} ${cy}`,fill:'none',stroke:'var(--bad)','stroke-width':2.4});
+          el('path',{d:`M${X(m.x1)} ${Y(m.x1)} L${X(m.yx)} ${Y(m.yx)} L${cx} ${cy}`,fill:'none',stroke:'var(--deep)','stroke-width':2.4});
+          m.Y.filter(inz).forEach(p=>el('rect',{x:X(p)-2.5,y:Y(p)-2.5,width:5,height:5,fill:'var(--ok)',opacity:.8}));
+          m.X.filter(inz).forEach(p=>el('circle',{cx:X(p),cy:Y(p),r:4.2,fill:'var(--cool)',stroke:'var(--bg)','stroke-width':1}));
+          el('circle',{cx,cy,r:5,fill:'var(--accent)'});
+          el('text',{x:170,y:248,class:'lab'}).textContent=`L_Y = ${f3(m.LY)} · L_X = ${f3(m.LX)}`;}
+        else if(fr.k==='means'){const rows=[['E[L_Y]','LY','var(--bad)'],['E[L_X]','LX','var(--deep)'],['E[Δ_X]','DX','var(--deep)'],['E[Δ_Y]','DY','var(--bad)']];
+          const mx=Math.max(...Object.values(fr.ex),...Object.values(fr.sim))*1.1,w=v=>v/mx*210;
+          rows.forEach(([lab,k,col],i)=>{const y=28+i*52;el('text',{x:58,y:y+14,class:'lab',style:'text-anchor:end'}).textContent=lab;
+            el('rect',{x:70,y,width:Math.max(1,w(fr.sim[k])),height:14,rx:3,fill:col});
+            el('rect',{x:70,y:y+18,width:Math.max(1,w(fr.ex[k])),height:14,rx:3,fill:'none',stroke:col,'stroke-dasharray':'3 2'});
+            el('text',{x:Math.min(300,78+w(Math.max(fr.sim[k],fr.ex[k])))+12,y:y+12,class:'lab'}).textContent=f3(fr.sim[k]);
+            el('text',{x:Math.min(300,78+w(Math.max(fr.sim[k],fr.ex[k])))+12,y:y+30,class:'lab'}).textContent=f3(fr.ex[k]);});
+          el('text',{x:170,y:248,class:'lab'}).textContent='solid: simulated · dashed: exact formula';}
+        else{const X0=40,W=280,B=210,mxb=Math.max(...fr.bins),sc=150/Math.max(mxb/(NT*0.25),1);
+          fr.bins.forEach((c,i)=>{const h=c/(NT*0.25)*sc;el('rect',{x:X0+i*W/16+1,y:B-h,width:W/16-2,height:h,fill:'var(--deep)',opacity:.8})});
+          let d='';for(let i=0;i<=80;i++){const hh=i*4/80;d+=(i?'L':'M')+(X0+hh/4*W)+' '+(B-Math.exp(-hh)*sc)}el('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':2});
+          el('line',{x1:X0,y1:B,x2:X0+W,y2:B,stroke:'var(--muted)'});[0,1,2,3,4].forEach(v=>el('text',{x:X0+v/4*W,y:B+16,class:'lab'}).textContent=v);
+          el('text',{x:170,y:248,class:'lab'}).textContent='swept mass H_X · curve e^(−h)';}
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(b.dataset.scen)}));
+    load('B');
+  })();
+
+  // ================= 2612.00992: the crossover =================
+  (function(){
+    const root=document.getElementById('pDfCross');if(!root)return;const P=Player(root);
+    const Q=e=>1+4*e+8*e*e,mY=e=>(1+e)/2,mX=e=>0.5+8*e**3/Q(e),ec=(1+Math.sqrt(3))/4,f=x=>x.toFixed(3);
+    const ETAS=[0.1,0.25,0.5,ec,1,1.5,2];
+    const F=ETAS.map(e=>{const y=mY(e),x=mX(e),diff=y-x,ratio=(e*e);
+      let c=`At η = ${f(e)} the density ratio is λ<sub>X</sub>/λ<sub>Y</sub> = ${f(ratio)}. Defibrillator-first (43): (1 + η)/2 = ${f(y)}. Responder-first (61): 1/2 + 8η³/(1 + 4η + 8η²) = ${f(x)}, of which the detour is ${f(x-0.5)}. `;
+      if(Math.abs(e-ec)<1e-9)c+=`This is η<sub>c</sub> = (1 + √3)/4, the root of 8η² − 4η − 1 = 0: the two means coincide.`;
+      else if(diff>0)c+=`Responder-first is shorter on average by ${f(diff)}.${e<=0.25?' Both means are close to the nearest-responder distance 1/2, the responder-first one much closer.':''}`;
+      else c+=`Defibrillator-first is shorter on average by ${f(-diff)}.${e>=1.5?' The responder-first curve now rises about twice as fast, since its detour approaches a full out-and-back trip to a defibrillator.':''}`;
+      return{e,t:Math.abs(e-ec)<1e-9?'The crossover':diff>0?'Responder-first ahead':'Defibrillator-first ahead',c}});
+    F.delay=4200;
+    const X0=46,W=270,gx=e=>X0+e/2*W,gy=v=>220-(v-0.4)/1.8*190;
+    P.load(F,(fr,el)=>{
+      el('line',{x1:X0,y1:gy(0.4),x2:X0+W,y2:gy(0.4),stroke:'var(--muted)'});el('line',{x1:X0,y1:gy(0.4),x2:X0,y2:gy(2.2),stroke:'var(--muted)'});
+      [0,0.5,1,1.5,2].forEach(v=>el('text',{x:gx(v),y:gy(0.4)+16,class:'lab'}).textContent=v);
+      [0.5,1,1.5,2].forEach(v=>{el('text',{x:X0-16,y:gy(v)+4,class:'lab'}).textContent=v;el('line',{x1:X0,y1:gy(v),x2:X0+W,y2:gy(v),stroke:'var(--line)','stroke-dasharray':'2 4'})});
+      let dY='',dX='';for(let i=0;i<=100;i++){const e=i*2/100;dY+=(i?'L':'M')+gx(e)+' '+gy(mY(e));dX+=(i?'L':'M')+gx(e)+' '+gy(mX(e))}
+      el('path',{d:dY,fill:'none',stroke:'var(--bad)','stroke-width':2.2});el('path',{d:dX,fill:'none',stroke:'var(--deep)','stroke-width':2.2,'stroke-dasharray':'6 3'});
+      el('circle',{cx:gx(ec),cy:gy(mY(ec)),r:4.5,fill:'none',stroke:'var(--fg)','stroke-width':1.4});
+      el('line',{x1:gx(fr.e),y1:gy(0.4),x2:gx(fr.e),y2:gy(2.2),stroke:'var(--accent)','stroke-dasharray':'3 3'});
+      el('circle',{cx:gx(fr.e),cy:gy(mY(fr.e)),r:4,fill:'var(--bad)'});el('circle',{cx:gx(fr.e),cy:gy(mX(fr.e)),r:4,fill:'var(--deep)'});
+      el('text',{x:170,y:250,class:'lab'}).textContent='η = √(λX/λY), with λX = 1 · mean route length';
+    });
   })();
 
   route();
