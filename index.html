@@ -10061,10 +10061,425 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-03014" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Thu, Dec 3</span></div>
+  <div class="paperhead">
+    <h1>A Linear-Size, Logarithmic-Depth Quantum Constant Adder with One Dirty Ancilla</h1>
+    <p class="meta">Jingquan Luo, Lvzhou Li · submitted Dec 2, 2026 · quant-ph · <a href="https://arxiv.org/abs/2612.03014" target="_blank" rel="noopener">arXiv 2612.03014</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">Adding a fixed number c to an n-qubit register can be done with a number of gates proportional to n, in a number of layers proportional to log n, while borrowing a single spare qubit that may hold anything and must be handed back untouched, and none of these three costs can be improved for the worst choice of c. Constant addition is the inner loop of Shor's factoring algorithm, where modular exponentiation breaks into multiplications and those into additions of numbers known when the circuit is built. Earlier circuits with one borrowed qubit paid an extra factor of log n somewhere, in gates or in depth. This paper by Jingquan Luo and Lvzhou Li closes the gap with one idea about carries: split the bit positions of c into the zeros and the ones, and in each half the whole sum becomes a list of separate increments or decrements on segments of bits, whose boundaries are read off from bits that stay fixed during that half. A borrowed register of junk and its bitwise complement add up to −1, which turns those decrements into ordinary additions, and a ladder of Toffoli gates that can be parallelized to logarithmic depth performs them all at once. Everything is made of NOT, CNOT and Toffoli gates and is exact.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a constant adder U<sub>c</sub> is (equation (2)), why reversible classical circuits are quantum circuits, and the bit-level carry rule (6);</li>
+        <li>the three costs, gate count, depth and ancillas, and the difference between a clean and a dirty ancilla;</li>
+        <li>why no circuit can beat Ω(n) gates and Ω(log n) depth, and why incrementing n ≥ 4 qubits with NOT, CNOT and Toffoli gates needs one extra qubit (Section 1 of the paper);</li>
+        <li>the two passes: increments on the zero positions of c and decrements on the one positions, with segment boundaries given by equations (7), (8) and (9);</li>
+        <li>why a borrowed register a and its complement satisfy a + a̅ ≡ −1, and how that turns a decrement into two additions;</li>
+        <li>CNOT, Toffoli and product-controlled ladders (equations (3), (4), (5) and Lemma 8), including how a junk qubit can carry a signal and cancel its own contribution;</li>
+        <li>the seven-step segmented adder of Table 3 and Lemma 9, and the halving trick that brings the workspace down to one dirty qubit (Lemma 10, Theorem 1, equation (11)).</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>n, x, c</dt><dd>the register width, the input stored in the register, and the classical constant, both integers from 0 to 2<sup>n</sup> − 1</dd>
+        <dt>x<sub>i</sub>, c<sub>i</sub></dt><dd>bit i of x and of c; bits are numbered from 0, the least significant, so x = Σ 2<sup>i</sup>x<sub>i</sub></dd>
+        <dt>(101010)<sub>2</sub></dt><dd>a binary numeral, written as usual with the most significant bit on the left</dd>
+        <dt>σ, σ<sub>i</sub></dt><dd>the sum (x + c) mod 2<sup>n</sup> and its bits</dd>
+        <dt>r<sub>i</sub></dt><dd>the carry into position i of the ordinary addition x + c</dd>
+        <dt>⊕, juxtaposition, ∨</dt><dd>XOR of bits, AND of bits (so ab means a AND b), OR of bits</dd>
+        <dt>[P]</dt><dd>the bit that is 1 when the statement P holds and 0 otherwise</dd>
+        <dt>X, CNOT, Toffoli</dt><dd>NOT; NOT controlled by one bit; NOT controlled by the AND of two bits. Together the NCT gate set</dd>
+        <dt>U<sub>c</sub></dt><dd>the constant adder, |x⟩ ↦ |(x + c) mod 2<sup>n</sup>⟩</dd>
+        <dt>size, depth</dt><dd>total number of gates; number of layers, where gates in one layer touch disjoint wires</dd>
+        <dt>clean, dirty ancilla</dt><dd>an extra qubit that starts and ends in |0⟩; an extra qubit in an unknown state that must be returned exactly as found</dd>
+        <dt>segment</dt><dd>a run of target positions in one pass that are updated together as one binary number</dd>
+        <dt>q<sub>j</sub>, F<sub>j</sub></dt><dd>q<sub>j</sub> = 1 when targets j and j + 1 lie in the same segment; F<sub>j</sub> is the gap of non-target positions between them</dd>
+        <dt>α, k</dt><dd>the amount added to the lowest segment in the first pass, and the carry-in of a segmented addition</dd>
+        <dt>a, a̅</dt><dd>the unknown value of a borrowed register and its bitwise complement</dd>
+        <dt>𝒯<sub>v</sub>, L<sub>v</sub></dt><dd>the forward Toffoli ladder with controls v and its inverse</dd>
+        <dt>A, B, p, ρ, u, w, d<sub>A</sub></dt><dd>the two registers of segmented addition and the intermediate values of Table 3</dd>
+        <dt>ℓ, h, L, H, f</dt><dd>the sizes and values of the low and high halves of the register, and the single external dirty qubit</dd>
+        <dt>O, Ω</dt><dd>at most, and at least, a constant multiple of, as n grows</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: the paper's addition.</b> Six bits, constant c = 42 = (101010)<sub>2</sub>, input x = 29 = (011101)<sub>2</sub>. The answer is 71 mod 64 = 7 = (000111)<sub>2</sub>. The paper works this example in Figures 5 and 6 and Table 2.</li>
+        <li><b>Example B: incrementing three bits.</b> Three bits, constant c = 1 = (001)<sub>2</sub>, input x = 3 = (011)<sub>2</sub>. The answer is 4 = (100)<sub>2</sub>. Adding 1 is the hardest case for the lower bounds in Section 3, and three bits are few enough to check every claim by hand.</li>
+      </ul>
+      <p class="note">Example A and its two passes are the paper's. Example B and every other number computed for either example are ours; we checked all of them, and the constructions of Sections 4 to 8 on every input of up to eight bits, with a short simulation of our own.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Adding a constant">
+      <span class="num">1 · ADDING A NUMBER YOU ALREADY KNOW</span>
+      <h2>What exactly has to be built, and why is it a quantum problem at all?</h2>
+      <p>Shor's algorithm factors an integer N by finding the period of a<sup>x</sup> mod N, and almost all of its gates are spent computing that power on a superposition of exponents. The power is built from controlled modular multiplications, and each multiplication is built from repeated additions of numbers that the person compiling the circuit already knows, such as multiples of a<sup>2<sup>j</sup></sup> mod N. So the workhorse is a circuit that adds a known classical constant to a quantum register. The paper calls this a classical–quantum adder or constant adder, and distinguishes it from a quantum–quantum adder, in which both numbers sit in qubits:</p>
+      <div class="math" data-tex="\operatorname{ADD}_{n}\lvert a\rangle\lvert x\rangle=\lvert a\rangle\lvert(x+a)\bmod 2^{n}\rangle,\qquad U_{c}\lvert x\rangle=\lvert(x+c)\bmod 2^{n}\rangle."></div>
+      <p class="eqn">(1), (2)</p>
+      <div class="def"><span class="label">Definition · constant adder (equation (2))</span>
+        <p>For a fixed integer c with 0 ≤ c &lt; 2<sup>n</sup>, the constant adder U<sub>c</sub> is the linear map on n qubits that sends each basis state |x⟩, for x = 0, …, 2<sup>n</sup> − 1, to |(x + c) mod 2<sup>n</sup>⟩, extended linearly to superpositions.</p>
+        <p>In words: it adds c to whatever number the register holds, wrapping around at 2<sup>n</sup>, and it does so to every branch of a superposition at once. The constant c is baked into the wiring of the circuit; it is not an input.</p>
+      </div>
+      <p>The map x ↦ (x + c) mod 2<sup>n</sup> is a bijection of {0, …, 2<sup>n</sup> − 1}, since subtracting c undoes it. A linear map that permutes an orthonormal basis is unitary, so U<sub>c</sub> is a legitimate quantum operation. More than that, it can be built entirely from gates that are themselves permutations of basis states: the <span class="term">NCT gate set</span> of X (NOT), CNOT (flip the target if the control is 1) and Toffoli (flip the target if both controls are 1). These are reversible classical gates, and a circuit of them acts on a superposition by acting on each basis state separately. This is why the paper can check correctness bit by bit, on classical inputs, and conclude it for every quantum state; the last line of its proof of Lemma 9 says exactly this.</p>
+      <div class="fact"><span class="label">Fact · classical checks suffice (used throughout the paper)</span>
+        <p>If an NCT circuit maps every basis state |x⟩ to the right basis state, it implements the right unitary on every superposition, including superpositions entangled with other qubits.</p>
+        <p>In words: for these circuits, being correct on all 2<sup>n</sup> classical inputs is the whole job.</p>
+      </div>
+      <p>The bit-level rule for addition is the grade-school one, written so that each constant bit chooses which rule applies. With r<sub>i</sub> the carry into position i and σ = (x + c) mod 2<sup>n</sup>,</p>
+      <div class="math" data-tex="r_{0}=0,\qquad\sigma_{i}=x_{i}\oplus c_{i}\oplus r_{i},\qquad r_{i+1}=\begin{cases}x_{i}r_{i},&c_{i}=0,\\ x_{i}\lor r_{i},&c_{i}=1.\end{cases}"></div>
+      <p class="eqn">(6)</p>
+      <p>In words: the sum bit is the parity of the three bits in the column, and the carry out is 1 when at least two of x<sub>i</sub>, c<sub>i</sub>, r<sub>i</sub> are 1. Where c has a 0 that means both x<sub>i</sub> and r<sub>i</sub>; where c has a 1 it means either of them.</p>
+      <p>Run (6) on Example A, reading the columns from position 0 upward. The bits are x = 1, 0, 1, 1, 1, 0 and c = 0, 1, 0, 1, 0, 1 at positions 0 to 5. Position 0: σ<sub>0</sub> = 1, carry out 1 · 0 = 0. Position 1: σ<sub>1</sub> = 0 ⊕ 1 ⊕ 0 = 1, carry out 0 ∨ 0 = 0. Position 2: σ<sub>2</sub> = 1, carry out 0. Position 3: σ<sub>3</sub> = 1 ⊕ 1 ⊕ 0 = 0, carry out 1 ∨ 0 = 1. Position 4: σ<sub>4</sub> = 1 ⊕ 0 ⊕ 1 = 0, carry out 1 · 1 = 1. Position 5: σ<sub>5</sub> = 0 ⊕ 1 ⊕ 1 = 0, and the final carry is discarded. Reading σ from the top gives (000111)<sub>2</sub> = 7, as it should.</p>
+      <p>That calculation is a chain: each carry waits for the one before it. A circuit that follows it literally, a ripple-carry adder, has depth proportional to n. The paper's goal is depth proportional to log n, which means the carries must somehow be decided in parallel, and it wants to do this with almost no extra qubits.</p>
+      <p class="short"><b>In short:</b> U<sub>c</sub> adds a known constant modulo 2<sup>n</sup>; it is a permutation of basis states, so it can be built from reversible NOT, CNOT and Toffoli gates and checked on classical inputs; the carry rule (6) is sequential, and the problem is to break that chain cheaply.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Costs and dirty qubits">
+      <span class="num">2 · WHAT A CIRCUIT COSTS</span>
+      <h2>Which resources are being counted, and what is a dirty ancilla?</h2>
+      <p>Three costs matter, and the paper wants all three to be as small as possible at once. The <span class="term">size</span> is the total number of NCT gates. The <span class="term">depth</span> is the number of time steps when gates acting on disjoint wires may run simultaneously; the paper assumes all-to-all connectivity, so any three wires may share a gate. The third cost is extra qubits, called ancillas, beyond the n data qubits. Here the paper draws a distinction that drives the whole construction.</p>
+      <div class="def"><span class="label">Definition · clean and dirty ancillas (Section 2.1)</span>
+        <p>A clean ancilla starts and ends in |0⟩. A dirty ancilla may start in an arbitrary state. If a circuit implements U on the data and borrows a register D, its joint action must be U ⊗ I<sub>D</sub>, including when D is entangled with the data or with some other reference system.</p>
+        <p>In words: a dirty ancilla is a qubit borrowed from somewhere else in the computer, possibly in the middle of its own computation. The circuit may use it as scratch space, but it must give it back exactly as it was, without ever learning or disturbing its value.</p>
+      </div>
+      <p>Dirty ancillas are cheap in practice: in a large algorithm many qubits sit idle at any moment, and a dirty-ancilla circuit can borrow any of them without resetting it. They are also harder to use, because their value is unknown. A borrowed qubit cannot simply be set to 0, and anything its unknown value contributes must be cancelled by the end. The standard way to cancel is to use the borrowed value twice, once with each sign or once before and once after a change, so that only the change survives. That pattern appears three times in this paper: in the product-controlled ladders of Section 6, in the "junk plus its complement" trick of Section 5, and in the carry correction of Section 8.</p>
+      <p>The paper places its result against earlier constant adders in Table 1.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Constant adder</th><th>Gates</th><th>Depth</th><th>Extra qubits</th></tr></thead>
+        <tbody>
+          <tr><td>Häner, Roetteler, Svore</td><td class="n">O(n log n)</td><td class="n">O(n)</td><td>1 dirty</td></tr>
+          <tr><td>Remaud, Vandaele</td><td class="n">O(n log² n)</td><td class="n">O(log³ n)</td><td>1 dirty</td></tr>
+          <tr><td>Gidney</td><td class="n">O(n)</td><td class="n">O(n)</td><td>3 clean</td></tr>
+          <tr><td>Vandaele</td><td class="n">O(n log n)</td><td class="n">O(log² n)</td><td>1 dirty</td></tr>
+          <tr><td>This paper (Theorem 1)</td><td class="n">O(n)</td><td class="n">O(log n)</td><td>1 dirty</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Table 1 of the paper. Gidney's circuit also uses mid-circuit measurement and classical feedforward. The paper also notes that the textbook Fourier-based constant adder of Draper uses O(n<sup>2</sup>) gates and O(n) depth with no ancillas, if controlled phase rotations count as single gates.</p>
+      <div class="fact"><span class="label">Theorem 1 · constant addition</span>
+        <p>For every n ≥ 1 and c ∈ {0, …, 2<sup>n</sup> − 1}, there is an exact NCT circuit for U<sub>c</sub> ⊗ I on n + 1 qubits with all-to-all connectivity. It uses O(n) gates and has depth O(log(n + 1)). The identity acts on the single dirty ancilla.</p>
+        <p>In words: one borrowed qubit, a linear number of gates and a logarithmic number of layers suffice to add any constant, with no measurements and no approximation.</p>
+      </div>
+      <p class="short"><b>In short:</b> the costs are gates, layers and extra qubits; a dirty ancilla is a borrowed qubit in an unknown state that must be returned intact; Theorem 1 gets O(n) gates, O(log n) depth and one dirty ancilla together, which no earlier constant adder in Table 1 did.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Lower bounds">
+      <span class="num">3 · WHY THIS IS THE BEST POSSIBLE</span>
+      <h2>Could a cleverer circuit use fewer gates, fewer layers, or no extra qubit?</h2>
+      <p>Before building the circuit, the paper shows that each of its three costs is unavoidable for some constant. The constant that does it is c = 1, the increment. Adding 1 to x flips the top bit exactly when every lower bit is 1, because only then does a carry run all the way up. So the most significant output bit is</p>
+      <div class="math" data-tex="x_{n-1}\oplus\prod_{i=0}^{n-2}x_{i},"></div>
+      <p>which depends on every one of the n input bits. In Example B this reads x<sub>2</sub> ⊕ x<sub>0</sub>x<sub>1</sub> = 0 ⊕ 1 · 1 = 1, and indeed 3 + 1 = 4 = (100)<sub>2</sub> has its top bit set.</p>
+      <div class="fact"><span class="label">Fact · light-cone bounds (Section 1)</span>
+        <p>Any NCT circuit for U<sub>1</sub> with depth D and G gates satisfies 3<sup>D</sup> ≥ n and 1 + 2G ≥ n. Hence every constant adder needs Ω(log n) depth and Ω(n) gates in the worst case over c.</p>
+        <p>In words: one output bit must hear from all n inputs, and each gate can only merge information from three wires.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does one output bit force log n layers and n/2 gates?</span></summary><div class="pfbody">
+        <p>Follow the top output wire backward through the circuit and keep the set of wires that could have influenced it, its backward light cone. At the end the set is one wire. Going back through one layer, each wire in the set was last touched by at most one gate of that layer, and that gate acts on at most three wires, so the set at most triples. After D layers the set has at most 3<sup>D</sup> wires. It must contain all n input wires, so 3<sup>D</sup> ≥ n and D ≥ log<sub>3</sub> n.</p>
+        <p>For gates, trace back gate by gate instead. A gate that touches the set adds at most its other two wires, so after G gates the set has at most 1 + 2G wires, and 1 + 2G ≥ n. (The paper gives both arguments in two sentences; the wording here is ours.)</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The ancilla bound is a parity argument, and it is the reason the paper's one dirty qubit is truly needed. Every reversible circuit permutes the 2<sup>n</sup> basis states, and every permutation is either even or odd: a product of an even or an odd number of swaps.</p>
+      <div class="fact"><span class="label">Fact · an extra qubit is necessary (Section 1, citing Shende et al., Lemma 11)</span>
+        <p>Increment is a single cycle on the 2<sup>n</sup> basis states, hence an odd permutation. On n ≥ 4 wires, every NCT gate induces an even permutation. So no NCT circuit on n ≥ 4 wires alone implements U<sub>1</sub>; it needs an additional qubit.</p>
+        <p>In words: gates on at most three wires can only produce even shuffles of a register of four or more qubits, and adding 1 is an odd shuffle.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is increment odd, and every gate even?</span></summary><div class="pfbody">
+        <p>Background facts, ours: a cycle of length m is a product of m − 1 swaps, so it is odd exactly when m is even. Increment sends 0 → 1 → 2 → ⋯ → 2<sup>n</sup> − 1 → 0, one cycle of length 2<sup>n</sup>, which is even for n ≥ 1, so increment is odd.</p>
+        <p>The paper's argument for gates: a gate supported on k ≤ 3 wires permutes the 2<sup>k</sup> settings of those wires and leaves the other n − k wires alone. On the full register it therefore acts as 2<sup>n−k</sup> separate copies of its local permutation, one for each setting of the untouched wires. When n ≥ 4 we have n − k ≥ 1, so the number of copies is even, and an even number of copies of any permutation is even. A product of even permutations is even.</p>
+        <p>Two remarks of ours. On n = 3 wires the argument fails, and so does the conclusion: a Toffoli gate on all three wires swaps only the two states 110 and 111, an odd permutation, and three bits can be incremented with no extra qubit (a Toffoli, then a CNOT, then an X, from the top bit down). With one extra wire the obstruction disappears for the paper's circuit, because U<sub>c</sub> ⊗ I is two copies of the same permutation, one for each value of the extra qubit, and is therefore even.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p class="short"><b>In short:</b> for c = 1 the top output bit depends on all n inputs, which forces Ω(log n) depth and Ω(n) gates, and increment is an odd permutation that gates on three of four or more wires cannot produce, which forces an extra qubit. Theorem 1 meets all three bounds.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Two passes">
+      <span class="num">4 · TWO PASSES OVER THE BITS</span>
+      <h2>How can the carry chain be cut into independent pieces?</h2>
+      <p>The rule (6) behaves differently at the zeros and at the ones of c. The paper's first idea is to update the two kinds of positions separately, in two passes. In the first pass it writes the final sum bits at the positions where c<sub>i</sub> = 0, leaving the other positions untouched; in the second pass it writes the sum bits where c<sub>i</sub> = 1. The positions updated in a pass are its <span class="term">targets</span>, listed from least to most significant; the untouched positions between two consecutive targets form a <span class="term">gap</span>. During a pass the gaps hold fixed values, and those values decide how carries travel between targets.</p>
+      <div class="def"><span class="label">Definition · segment (Section 3.1)</span>
+        <p>Within a pass, two consecutive targets belong to the same segment when the gap between them passes the carry through unchanged. When the gap forces a fixed carry instead, the higher target begins a new segment. Each segment is then treated as one binary number made of its target bits, lowest target as least significant.</p>
+        <p>In words: a segment is a stretch of target bits that behaves like an ordinary contiguous counter, because the bits in between are transparent to the carry.</p>
+      </div>
+      <h3>First pass: the zeros of c</h3>
+      <p>The targets are the positions with c<sub>i</sub> = 0, so every gap position has c<sub>i</sub> = 1, and during the first pass it still holds its original input bit x<sub>i</sub>. At a gap position (6) says r<sub>i+1</sub> = x<sub>i</sub> ∨ r<sub>i</sub>. Iterating across a gap F,</p>
+      <div class="math" data-tex="r_{\mathrm{out}}=r_{\mathrm{in}}\lor\bigvee_{i\in F}x_{i}."></div>
+      <p>So a gap containing any input 1 sends a carry of 1 to the next target no matter what came in; that target starts a new segment. A gap of input zeros passes the incoming carry along, joining the two targets into one segment. At the targets themselves c<sub>i</sub> = 0, so (6) reads σ<sub>i</sub> = x<sub>i</sub> ⊕ r<sub>i</sub> and r<sub>i+1</sub> = x<sub>i</sub>r<sub>i</sub>: exactly the rule for adding a single incoming carry to a counter. Every segment after the first starts with carry 1 and is therefore incremented. The lowest segment receives whatever carry the positions below the lowest target i<sub>0</sub> produce. Those are all ones of c, so they produce a carry exactly when some input bit there is 1:</p>
+      <div class="math" data-tex="\alpha=\bigvee_{i<i_{0}}x_{i},"></div>
+      <p class="eqn">(7)</p>
+      <p>with the empty OR equal to 0. In words: the lowest segment gets α added, and every other segment gets incremented.</p>
+      <div class="fact"><span class="label">Fact · the first pass (Section 3.1)</span>
+        <p>Incrementing every segment except the lowest, and adding α to the lowest, writes precisely the final sum bits at the zero positions of c.</p>
+      </div>
+      <p>In Example A the targets of the first pass are positions 0, 2 and 4. The gap between 0 and 2 is position 1, holding x<sub>1</sub> = 0, so it passes the carry and positions 0 and 2 form one segment. The gap between 2 and 4 is position 3, holding x<sub>3</sub> = 1, so position 4 starts a new segment. There is nothing below position 0, so α = 0. The segments are (0, 2) | (4), as in the paper's Figure 5. The first segment holds x<sub>0</sub> = 1 and x<sub>2</sub> = 1, the number (11)<sub>2</sub> = 3, and adding α = 0 leaves it alone. The second holds x<sub>4</sub> = 1; incrementing a one-bit counter turns 1 into 0. After the first pass the register reads (001101)<sub>2</sub>, matching the row "After the first pass" of Table 2: positions 0, 2 and 4 now hold σ<sub>0</sub> = 1, σ<sub>2</sub> = 1 and σ<sub>4</sub> = 0, the final sum bits found in Section 1.</p>
+      <h3>Second pass: the ones of c</h3>
+      <p>Now the targets are the positions with c<sub>i</sub> = 1, and the gaps hold the sum bits just written. At a gap position c<sub>i</sub> = 0, so σ<sub>i</sub> = x<sub>i</sub> ⊕ r<sub>i</sub> and r<sub>i+1</sub> = x<sub>i</sub>r<sub>i</sub>. If σ<sub>i</sub> = 1, exactly one of x<sub>i</sub> and r<sub>i</sub> is 1, so their product is 0 and the carry dies. If σ<sub>i</sub> = 0, then x<sub>i</sub> = r<sub>i</sub>, so the carry out equals the carry in. Across a gap F,</p>
+      <div class="math" data-tex="r_{\mathrm{out}}=r_{\mathrm{in}}\prod_{i\in F}(1\oplus\sigma_{i})."></div>
+      <p class="eqn">(8)</p>
+      <p>In words: a gap with any sum bit equal to 1 kills the carry, so the next target starts a new segment with carry 0; a gap of zero sum bits is transparent. The lowest target also starts with carry 0, since every constant bit below it is 0 and (6) can only carry a 1 through a zero of c if a 1 was already arriving.</p>
+      <p>What does each segment receive? Its target bits are all ones of c, so as a t-bit number the constant contributes (11…1)<sub>2</sub> = 2<sup>t</sup> − 1, and with carry-in 0 the segment gets 2<sup>t</sup> − 1 added modulo 2<sup>t</sup>.</p>
+      <div class="fact"><span class="label">Fact · the second pass (Section 3.1)</span>
+        <div class="math" data-tex="2^{t}-1\equiv-1\pmod{2^{t}}."></div>
+        <p>In words: every segment of the second pass, of whatever length t, is decremented by one, and that writes the remaining sum bits.</p>
+      </div>
+      <p>In Example A the targets are positions 1, 3 and 5. The gap between 1 and 3 is position 2, now holding σ<sub>2</sub> = 1, which kills the carry: position 3 starts a new segment. The gap between 3 and 5 is position 4, holding σ<sub>4</sub> = 0, which is transparent. The segments are (1) | (3, 5), as in Figure 6. The first segment holds x<sub>1</sub> = 0, and 0 − 1 modulo 2 is 1. The second holds x<sub>3</sub> = 1 and x<sub>5</sub> = 0, the number (01)<sub>2</sub> = 1, and 1 − 1 = 0. So positions 1, 3 and 5 become 1, 0 and 0, and the register reads (000111)<sub>2</sub> = 7, the paper's Table 2.</p>
+      <p>Example B shows how increment itself splits. The constant c = 1 has its only 1 at position 0. First pass: targets 1 and 2, adjacent, so one segment holding (x<sub>2</sub>x<sub>1</sub>)<sub>2</sub> = (01)<sub>2</sub> = 1, and α = x<sub>0</sub> = 1, so it becomes 2 = (10)<sub>2</sub> and the register reads (101)<sub>2</sub>. Second pass: one target, position 0, holding 1, decremented to 0. Result (100)<sub>2</sub> = 4.</p>
+      <p>The point of all this is that within one pass, the segments do not talk to each other: each is a separate counter whose boundaries are fixed by bits that do not change during the pass. The animation runs both passes on either example, reading the segment boundaries from the gaps exactly as above.</p>
+      <div class="player" id="pCaPass">
+        <div class="ptitle"><span class="label">Animation · the two passes</span><div class="scen"><button class="chip" data-scen="A" aria-pressed="true">Example A</button><button class="chip" data-scen="B" aria-pressed="false">Example B</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="Rows of bits for the constant, the input, and the register after each pass, with targets highlighted and segments bracketed."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>target of this pass</span><span><i class="sw" style="background:var(--cool)"></i>gap passes carry</span><span><i class="sw" style="background:var(--bad)"></i>gap starts new segment</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> the first pass updates the zero positions of c, incrementing every segment and adding α to the lowest (7); the second pass updates the one positions, decrementing every segment (8); within a pass the segments are independent counters whose boundaries are set by bits that stay fixed.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Borrowed addend">
+      <span class="num">5 · DECREMENTING WITH SOMEONE ELSE'S QUBITS</span>
+      <h2>How do you subtract 1 from many segments at once without clean workspace?</h2>
+      <p>Each pass asks for "plus or minus one in every segment, simultaneously". Incrementing a counter is itself a carry chain, and doing many of them at once with no clean qubits is the next obstacle. The paper's way around it is a short identity about an unknown number and its complement. Borrow s dirty qubits, one per target, holding some unknown value a, and write a<sub>S</sub> for the bits of a lined up with a segment S of t targets. Flipping every bit of a<sub>S</sub> gives the complement a̅<sub>S</sub>, and the two together have a 1 in every position:</p>
+      <div class="math" data-tex="a_{S}+\overline{a_{S}}=2^{t}-1\equiv-1\pmod{2^{t}}."></div>
+      <p>In words: whatever junk the borrowed qubits hold, adding it and then adding its complement adds exactly −1 to each segment.</p>
+      <div class="fact"><span class="label">Fact · decrement from two additions (Section 3.1, "Reduction to segmented addition")</span>
+        <p>Add the borrowed register A to the targets within each segment, with a carry-in k for the lowest segment. Complement A, add it again with zero carry-in, and complement it once more. The result subtracts one from every segment and adds k to the lowest, and A is restored to its initial value.</p>
+      </div>
+      <p>"Add within each segment" is a new operation, <span class="term">segmented addition</span>: an addition in which the carry is reset to 0 at every segment boundary, so that each segment receives its own slice of a, modulo 2 to the length of the segment. Section 7 builds it.</p>
+      <p>In the second pass the paper sets k = 0, which gives exactly the decrements it needs. In the first pass it needs increments, plus α at the bottom. Running the same circuit backward turns both additions into subtractions, so every segment goes up by one and the lowest goes up by 1 − k. Choosing</p>
+      <div class="math" data-tex="k=1\oplus\alpha=\prod_{i<i_{0}}(1\oplus x_{i})"></div>
+      <p>makes the lowest segment go up by α. Both segmented additions of a pass use the same boundaries. Numbering the targets j = 0, …, s − 1 from the bottom, and writing q<sub>j</sub> = 1 when targets j and j + 1 lie in the same segment, the two gap rules of Section 4 become one formula. If F<sub>j</sub> is the gap between them and z<sub>i</sub> is the bit currently stored at position i,</p>
+      <div class="math" data-tex="q_{j}=\prod_{i\in F_{j}}(1\oplus z_{i})."></div>
+      <p class="eqn">(9)</p>
+      <p>In words: two targets are joined exactly when every bit between them is currently 0. In the first pass the stored bits are input bits, in the second they are sum bits, and in both a single 1 cuts the segment. The gap positions are known when the circuit is built, since they depend only on c; their values may be in superposition, so q<sub>j</sub> is not a number but a product of qubits, to be used as the control of a gate. An empty gap gives the empty product q<sub>j</sub> = 1.</p>
+      <p>Work the second pass of Example A with borrowed bits a = (a<sub>0</sub>, a<sub>1</sub>, a<sub>2</sub>) = (1, 1, 0), our choice. The targets are positions 1, 3, 5, holding y = (0, 1, 0), with q<sub>0</sub> = 1 ⊕ σ<sub>2</sub> = 0 and q<sub>1</sub> = 1 ⊕ σ<sub>4</sub> = 1. The segments are {target 0} and {targets 1, 2}. First addition, k = 0: the first segment gets 0 + 1 = 1; the second holds (01)<sub>2</sub> = 1 and gets a<sub>1</sub> + 2a<sub>2</sub> = 1, giving 2 = (10)<sub>2</sub>. Complementing a gives (0, 0, 1). Second addition: the first segment gets 1 + 0 = 1; the second gets 2 + (0 + 2 · 1) = 4 ≡ 0 modulo 4. So y becomes (1, 0, 0) and a is complemented back to (1, 1, 0). That is the decrement of Section 4, reached without ever knowing a. In the first pass of Example A, q<sub>0</sub> = 1 ⊕ x<sub>1</sub> = 1, q<sub>1</sub> = 1 ⊕ x<sub>3</sub> = 0, and k = 1 because no positions lie below target 0.</p>
+      <p class="short"><b>In short:</b> since a + a̅ = −1 in every segment, adding a borrowed register and then its complement decrements every segment and returns the register unchanged; reversing gives increments, and the carry-in k = 1 ⊕ α handles the bottom segment. What remains is segmented addition with boundaries controlled by the qubit products q<sub>j</sub> of (9).</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Ladders">
+      <span class="num">6 · LADDERS</span>
+      <h2>Which simple circuits do the carry work, and how can they run in logarithmic depth?</h2>
+      <p>Segmented addition will be assembled from four calls to one kind of circuit, the ladder. A ladder looks inherently sequential, a staircase of gates each waiting for the one before it, and the content of this section is that it is not.</p>
+      <h3>CNOT ladders</h3>
+      <p>On an s-bit data register z = (z<sub>0</sub>, …, z<sub>s−1</sub>), the forward CNOT ladder applies a CNOT from wire j to wire j + 1 for j = 0, …, s − 2, in that order. Since each gate reads the already updated wire, wire j ends holding the prefix parity z<sub>0</sub> ⊕ ⋯ ⊕ z<sub>j</sub>. The inverse ladder applies the same gates in reverse order and recovers z. On z = (1, 0, 1), the forward ladder gives (1, 1, 0).</p>
+      <div class="fact"><span class="label">Lemma 6 · CNOT ladders (citing Remaud and Vandaele)</span>
+        <p>The forward and inverse CNOT ladders on s data wires admit circuits with O(s) CNOT gates, O(log(s + 1)) depth, and no ancillas.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">How can prefix parities be computed in logarithmic depth, in place?</span></summary><div class="pfbody">
+        <p>The paper cites this lemma; here is one construction, ours, which we checked by simulation for every s up to 40. It is the classical parallel-prefix idea, done with CNOTs on the wires themselves.</p>
+        <p>Step 1, one layer: CNOT from wire 2i to wire 2i + 1 for every pair. Now each odd wire holds the parity of its pair. Step 2: recursively compute prefix parities on the odd wires alone, which are half as many. Now odd wire 2i + 1 holds z<sub>0</sub> ⊕ ⋯ ⊕ z<sub>2i+1</sub>. Step 3, one layer: CNOT from wire 2i − 1 to wire 2i for every i ≥ 1. Each even wire 2i still held z<sub>2i</sub> and now receives the prefix up to 2i − 1, giving the prefix up to 2i.</p>
+        <p>Each level of recursion halves the problem and adds two layers, so the depth is about 2 log<sub>2</sub> s; the gate counts form a geometric series below 2s. For s = 8 this uses 11 CNOTs in 5 layers, and for s = 16, 26 CNOTs in 7 layers, against 7 and 15 layers for the plain staircase. The gates are CNOTs on data wires only, so no ancilla is needed, and reversing the circuit gives the inverse ladder.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <h3>Toffoli ladders</h3>
+      <p>Now give each step its own control bit. With a separate control register v = (v<sub>0</sub>, …, v<sub>s−2</sub>), gate G<sub>j</sub> is a Toffoli that flips data wire j + 1 when data wire j and v<sub>j</sub> are both 1. The forward ladder 𝒯<sub>v</sub> applies G<sub>0</sub>, G<sub>1</sub>, … in increasing order, and its inverse L<sub>v</sub> = 𝒯<sub>v</sub><sup>−1</sup> applies them in decreasing order. Because G<sub>j</sub> reads the updated wire j, the output y = 𝒯<sub>v</sub>z obeys</p>
+      <div class="math" data-tex="y_{0}=z_{0},\qquad y_{j+1}=z_{j+1}\oplus v_{j}\,y_{j}\quad(0\leq j<s-1)."></div>
+      <p class="eqn">(3)</p>
+      <p>In the inverse ladder the reverse order means that when G<sub>j</sub> acts, wires j and j + 1 still hold y<sub>j</sub> and y<sub>j+1</sub>, so</p>
+      <div class="math" data-tex="(L_{v}y)_{0}=y_{0},\qquad(L_{v}y)_{j+1}=y_{j+1}\oplus v_{j}\,y_{j}\quad(0\leq j<s-1)."></div>
+      <p class="eqn">(4)</p>
+      <p>In words: the forward ladder passes a running value up the register, letting it through at step j only when v<sub>j</sub> = 1, while the inverse ladder applies the same rule to the original neighbour values, all independently. That second form is a recurrence that looks exactly like a carry chain with switches, and this is why ladders will compute carries. When every v<sub>j</sub> = 1 both reduce to the CNOT ladder. On z = (1, 0, 1): with v = (1, 1), y = (1, 1, 0); with v = (0, 1), the first step is blocked, y<sub>1</sub> = 0, and y<sub>2</sub> = 1 ⊕ 1 · 0 = 1, so y = (1, 0, 1). Applying (4) to (1, 0, 1) with v = (0, 1) returns (1, 0, 1 ⊕ 0) = (1, 0, 1), as it must.</p>
+      <div class="fact"><span class="label">Lemma 7 · Toffoli ladders (citing Nie et al.)</span>
+        <p>If the controls v<sub>j</sub> are on distinct wires outside the s-bit data register, 𝒯<sub>v</sub> and L<sub>v</sub> admit circuits with O(s) NCT gates, O(log(s + 1)) depth and no ancillas, and they preserve all control wires.</p>
+      </div>
+      <h3>Product-controlled ladders</h3>
+      <p>Equation (9) makes each q<sub>j</sub> a product of several qubits, so the paper needs ladders whose step j is controlled by the AND of d<sub>j</sub> bits: step j flips wire j + 1 if wire j and all d<sub>j</sub> control bits are 1, a (d<sub>j</sub> + 1)-controlled NOT. With d<sub>j</sub> = 0 the step is a plain CNOT.</p>
+      <div class="fact"><span class="label">Lemma 8 · product-controlled ladders</span>
+        <p>Let s ≥ 1 be the number of data bits and, for 0 ≤ j &lt; s − 1, let v<sub>j</sub> be a product of d<sub>j</sub> ≥ 0 control bits, with all factors on distinct wires outside the data register. Write N = s + Σ<sub>j</sub> d<sub>j</sub>. Both 𝒯<sub>v</sub> and L<sub>v</sub> have NCT implementations of size O(N) and depth O(log(N + 1)) that preserve all control wires and borrow and restore at most</p>
+        <div class="math" data-tex="\sum_{j=0}^{s-2}\max(d_{j}-1,0)"></div>
+        <p>dirty ancillas.</p>
+        <p>In words: a ladder with many-fold controls costs about as much as the total number of wires involved, and needs one borrowed qubit for each control beyond the first in each step.</p>
+      </div>
+      <p>The interesting part is how a step with d ≥ 2 controls γ<sub>1</sub>, …, γ<sub>d</sub> is turned into ordinary one-control steps using dirty qubits. Write P = γ<sub>1</sub>⋯γ<sub>d</sub>, let a′ be the value on the step's left wire after the earlier steps, and z the original bit on its right wire; the step must perform z ← z ⊕ Pa′. Insert d − 1 dirty qubits, holding unknown values h<sub>1</sub>, …, h<sub>d−1</sub>, between the two wires, giving a chain with one control per link:</p>
+      <div class="math" data-tex="a^{\prime}\xrightarrow{\gamma_{1}}h_{1}\xrightarrow{\gamma_{2}}\cdots\xrightarrow{\gamma_{d-1}}h_{d-1}\xrightarrow{\gamma_{d}}z."></div>
+      <p>A forward pass along this chain delivers Pa′ to z, since a′ passes through all d switches, but the junk passes along too: each h<sub>i</sub> reaches z through the switches γ<sub>i+1</sub>, …, γ<sub>d</sub>. The total junk arriving at z is</p>
+      <div class="math" data-tex="\eta=\bigoplus_{i=1}^{d-1}\left(h_{i}\prod_{k=i+1}^{d}\gamma_{k}\right)."></div>
+      <p class="eqn">(5)</p>
+      <p>The term η does not depend on a′, only on the junk and the controls, so it can be computed and XORed into z beforehand. Then the forward pass XORs Pa′ ⊕ η, and the two copies of η cancel. The paper organizes the whole ladder into three rounds:</p>
+      <ul>
+        <li><b>Round 1, insert the junk.</b> For each expanded step, run the forward ladder on its dirty qubits alone, XOR the last one into the right endpoint under γ<sub>d</sub>, and undo the local ladder. The right endpoint now holds z ⊕ η and the dirty qubits are back to h<sub>1</sub>, …, h<sub>d−1</sub>.</li>
+        <li><b>Round 2, run the expanded ladder.</b> One forward ladder over the whole expanded chain. Each expanded step XORs Pa′ ⊕ η into its right endpoint, leaving (z ⊕ η) ⊕ (Pa′ ⊕ η) = z ⊕ Pa′.</li>
+        <li><b>Round 3, restore the dirty qubits.</b> For each expanded step, apply the inverse of its local ladder on the left endpoint and the dirty qubits, stopping before the right endpoint.</li>
+      </ul>
+      <p>The animation runs the smallest case, the paper's Figure 4: one step with d = 2 controls and one dirty qubit h<sub>1</sub>, so η = γ<sub>2</sub>h<sub>1</sub>. It uses four Toffolis, and the chips change the junk and the controls.</p>
+      <div class="player" id="pCaLadder">
+        <div class="ptitle"><span class="label">Animation · a two-control step with a dirty qubit</span><div class="scen"><button class="chip" data-scen="0" aria-pressed="true">h₁ = 0</button><button class="chip" data-scen="1" aria-pressed="false">h₁ = 1</button><button class="chip" data-scen="2" aria-pressed="false">γ₁ = 0</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="Five wires a-prime, h1, z, gamma1 and gamma2 with four Toffoli gates in three rounds; the current values are shown at the right of each wire."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>gate being applied</span><span><i class="sw" style="background:var(--deep)"></i>dirty qubit</span><span><i class="sw" style="background:var(--ok)"></i>value as required</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the whole construction stay at O(N) gates and O(log N) depth?</span></summary><div class="pfbody">
+        <p>The paper first handles ladders in which every step has zero or one control. Cut the data positions into blocks, placing a boundary wherever a step has a control wire, so inside a block every step is an unconditional CNOT. Compute prefix parities inside all blocks in parallel with Lemma 6. Then run a Toffoli ladder (Lemma 7) on the block ends only, with the block-boundary controls w<sub>i</sub>, producing e<sub>0</sub> = z<sub>0</sub><sup>end</sup> and e<sub>i</sub> = z<sub>i</sub><sup>end</sup> ⊕ w<sub>i</sub>e<sub>i−1</sub>; by (3) these are the correct final values at the block ends.</p>
+        <p>Every other position of block i still lacks the same incoming term w<sub>i</sub>e<sub>i−1</sub>. To add it to all of them at once without clean space, pick one non-end position of the block as a temporary target, fan its bit out into the other non-end positions (Lemma 2), XOR w<sub>i</sub>e<sub>i−1</sub> into it with one Toffoli, and fan out again. Each recipient has received the old value and then the new one, and these differ by exactly w<sub>i</sub>e<sub>i−1</sub>. The blocks are corrected in parallel. Every stage is a ladder or a fanout of total length O(s), so the whole uses O(s) gates and O(log(s + 1)) depth.</p>
+        <p>For steps with more controls, the expanded chain has at most N wires and round 2 is a single such ladder on it. Rounds 1 and 3 are local ladders of total length O(N), on disjoint wire sets for different steps, so they run in parallel. Each step with d controls uses d − 1 dirty qubits, which gives the stated count. Reversing the circuit gives L<sub>v</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p class="short"><b>In short:</b> a ladder passes a value up a register through switches, computing (3) forward and (4) backward; CNOT and Toffoli ladders run in logarithmic depth without ancillas, and steps controlled by products of d bits are expanded through d − 1 dirty qubits whose junk η of (5) is inserted first so that it cancels.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Segmented addition">
+      <span class="num">7 · SEGMENTED ADDITION IN SEVEN STEPS</span>
+      <h2>How do four ladders add one register into another, segment by segment?</h2>
+      <p>Segmented addition acts on two s-bit registers: A holds the addend a and is preserved, B holds the target value y and receives the sum. A control q<sub>j</sub> = 1 joins positions j and j + 1 into the same segment; within each segment S, a<sub>S</sub> is added to y<sub>S</sub> modulo 2<sup>|S|</sup>, with an extra carry-in k into the lowest segment. Write ρ<sub>j</sub> for the carry into position j and p<sub>j</sub> = a<sub>j</sub> ⊕ y<sub>j</sub>. The sum bit is p<sub>j</sub> ⊕ ρ<sub>j</sub>, the ordinary carry out of position j is a<sub>j</sub>y<sub>j</sub> ⊕ p<sub>j</sub>ρ<sub>j</sub>, and q<sub>j</sub> decides whether it enters position j + 1:</p>
+      <div class="math" data-tex="\rho_{0}=k,\qquad\rho_{j+1}=q_{j}\bigl(a_{j}y_{j}\oplus p_{j}\rho_{j}\bigr)."></div>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Why is the carry out a<sub>j</sub>y<sub>j</sub> ⊕ p<sub>j</sub>ρ<sub>j</sub>?</span></summary><div class="pfbody">
+        <p>Our check of a step the paper states directly. The carry out is 1 when at least two of a<sub>j</sub>, y<sub>j</sub>, ρ<sub>j</sub> are 1. If a<sub>j</sub> = y<sub>j</sub>, then p<sub>j</sub> = 0 and the carry is 1 exactly when both are 1, which is a<sub>j</sub>y<sub>j</sub>. If a<sub>j</sub> ≠ y<sub>j</sub>, then a<sub>j</sub>y<sub>j</sub> = 0 and p<sub>j</sub> = 1, and exactly one of the two is 1, so the carry is 1 exactly when ρ<sub>j</sub> = 1. The two cases never overlap, so the XOR of the two terms is their OR.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The trick, which the paper adapts from the ancilla-free adder of Nie et al., is to store the carry inside A, encoded as u<sub>j</sub> = a<sub>j</sub> ⊕ ρ<sub>j</sub>. Using a<sub>j</sub>y<sub>j</sub> = (1 ⊕ p<sub>j</sub>)a<sub>j</sub>, the carry recurrence becomes ρ<sub>j+1</sub> = q<sub>j</sub>(a<sub>j</sub> ⊕ p<sub>j</sub>u<sub>j</sub>), and XORing with a<sub>j+1</sub> gives a recurrence for u alone:</p>
+      <div class="math" data-tex="u_{0}=a_{0}\oplus k,\qquad u_{j+1}=a_{j+1}\oplus q_{j}a_{j}\oplus q_{j}p_{j}u_{j}."></div>
+      <p class="eqn">(10)</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where do a<sub>j</sub>y<sub>j</sub> = (1 ⊕ p<sub>j</sub>)a<sub>j</sub> and (10) come from?</span></summary><div class="pfbody">
+        <p>If p<sub>j</sub> = 0 then y<sub>j</sub> = a<sub>j</sub> and a<sub>j</sub>y<sub>j</sub> = a<sub>j</sub>; if p<sub>j</sub> = 1 one of them is 0 and both sides are 0. Substituting, a<sub>j</sub>y<sub>j</sub> ⊕ p<sub>j</sub>ρ<sub>j</sub> = a<sub>j</sub> ⊕ p<sub>j</sub>a<sub>j</sub> ⊕ p<sub>j</sub>ρ<sub>j</sub> = a<sub>j</sub> ⊕ p<sub>j</sub>(a<sub>j</sub> ⊕ ρ<sub>j</sub>) = a<sub>j</sub> ⊕ p<sub>j</sub>u<sub>j</sub>. Multiply by q<sub>j</sub> to get ρ<sub>j+1</sub>, then XOR a<sub>j+1</sub> onto both sides of u<sub>j+1</sub> = a<sub>j+1</sub> ⊕ ρ<sub>j+1</sub>. (Expansion ours.)</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Equation (10) is a ladder in disguise. Its "input terms" a<sub>j+1</sub> ⊕ q<sub>j</sub>a<sub>j</sub> are exactly what the inverse ladder (4) produces from a with controls q, and the remaining term q<sub>j</sub>p<sub>j</sub>u<sub>j</sub> is a forward ladder (3) with controls q<sub>j</sub>p<sub>j</sub>. So, with e<sub>0</sub> = (1, 0, …, 0) and</p>
+      <div class="math" data-tex="d_{A}=L_{q}\,a\oplus k\,e_{0},\qquad u=\mathcal{T}_{qp}\,d_{A}."></div>
+      <p>Products in ladder subscripts are entrywise, so qB means the controls q<sub>j</sub>B<sub>j</sub>. This gives the seven updates of the paper's Table 3. Each uses the register values at the start of its step.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Step</th><th>Update</th><th>A after</th><th>B after</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="n">B ← B ⊕ A</td><td class="n">a</td><td class="n">p</td></tr>
+          <tr><td>2</td><td class="n">A ← L<sub>q</sub>A ⊕ ke<sub>0</sub></td><td class="n">d<sub>A</sub></td><td class="n">p</td></tr>
+          <tr><td>3</td><td class="n">A ← 𝒯<sub>qB</sub>A</td><td class="n">u</td><td class="n">p</td></tr>
+          <tr><td>4</td><td class="n">B ← B ⊕ A</td><td class="n">u</td><td class="n">w = p ⊕ u</td></tr>
+          <tr><td>5</td><td class="n">A ← L<sub>qB̅</sub>A</td><td class="n">d<sub>A</sub></td><td class="n">w</td></tr>
+          <tr><td>6</td><td class="n">A ← 𝒯<sub>q</sub>(A ⊕ ke<sub>0</sub>)</td><td class="n">a</td><td class="n">w</td></tr>
+          <tr><td>7</td><td class="n">B ← B ⊕ A</td><td class="n">a</td><td class="n">p ⊕ ρ</td></tr>
+        </tbody>
+      </table></div>
+      <p>Steps 1 to 3 compute the carries into A. Step 4 copies them out into B. Steps 5 and 6 must then clean A back to a, and the subtle point is step 5. Undoing step 3 would need the controls q<sub>j</sub>p<sub>j</sub>, but B no longer holds p; it holds w = p ⊕ u. The paper notices that the complemented contents do the same job on u:</p>
+      <div class="math" data-tex="(1\oplus w_{j})u_{j}=(1\oplus p_{j}\oplus u_{j})u_{j}=p_{j}u_{j},"></div>
+      <p>because u<sub>j</sub>u<sub>j</sub> = u<sub>j</sub>, so the two u<sub>j</sub> terms cancel. Hence, by (4),</p>
+      <div class="math" data-tex="(L_{q\overline{w}}u)_{j+1}=u_{j+1}\oplus q_{j}(1\oplus w_{j})u_{j}=u_{j+1}\oplus q_{j}p_{j}u_{j}=(d_{A})_{j+1},"></div>
+      <p>and the lowest bit u<sub>0</sub> = (d<sub>A</sub>)<sub>0</sub> is untouched, so step 5 restores d<sub>A</sub>. Step 6 removes ke<sub>0</sub>, leaving L<sub>q</sub>a, and the forward ladder 𝒯<sub>q</sub> undoes L<sub>q</sub>, recovering a. Step 7 XORs a into B and leaves w ⊕ a = p ⊕ u ⊕ a = p ⊕ ρ, the sum bits. Complemented controls cost one layer of X gates before and after.</p>
+      <div class="fact"><span class="label">Lemma 9 · segmented addition</span>
+        <p>Suppose q<sub>j</sub> is a product of f<sub>j</sub> factors, each a control bit or its complement, and k is a constant bit or a product of d such factors (d = 0 for a constant). With all factors on distinct wires outside A and B, K = Σ<sub>j</sub> f<sub>j</sub> and M = s + K + d, segmented addition and its inverse have NCT circuits of size O(M) and depth O(log(M + 1)). They preserve every control wire and use at most K dirty wires besides the registers and the controls.</p>
+        <p>In words: segmented addition costs about as much as the number of wires it touches, and its workspace is one borrowed qubit per gap bit.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where do the counts M and K come from?</span></summary><div class="pfbody">
+        <p>The four ladders all act on A. The ladders L<sub>q</sub> and 𝒯<sub>q</sub> have f<sub>j</sub> factors at step j; the other two, 𝒯<sub>qB</sub> and L<sub>qB̅</sub>, have f<sub>j</sub> + 1, the extra factor being B<sub>j</sub>, and different steps use different wires of B. Lemma 8 then asks for at most max(f<sub>j</sub> − 1, 0) borrowed wires at step j in the first two ladders and f<sub>j</sub> in the other two, so a pool of K = Σ f<sub>j</sub> dirty wires serves all four calls, since each call restores it. The ladders have N = s + K or N = 2s + K − 1, so each costs O(s + K) gates and O(log(s + K + 1)) depth. The carry-in XORs of steps 2 and 6 target A<sub>0</sub>; with k a product of d factors, Lemma 3 does each with O(d) gates and O(log(d + 1)) depth, borrowing B<sub>0</sub>. Steps 1, 4 and 7 are each one layer of s parallel CNOTs. Every step permutes basis states exactly, so linearity gives the quantum statement.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The animation runs the second pass of Example A as the paper does it: the targets are positions 1, 3 and 5 holding y = (0, 1, 0), with q<sub>0</sub> = 0, q<sub>1</sub> = 1 and k = 0. It performs the seven steps of Table 3 on actual bits, complements A, repeats the addition, and complements again. The chips change the junk a in the borrowed register; the final contents of B are the same each time, and A always comes back as it was.</p>
+      <div class="player" id="pCaSeg">
+        <div class="ptitle"><span class="label">Animation · Table 3 on the second pass of Example A</span><div class="scen"><button class="chip" data-scen="3" aria-pressed="true">a = 3</button><button class="chip" data-scen="5" aria-pressed="false">a = 5</button><button class="chip" data-scen="0" aria-pressed="false">a = 0</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="Two three-bit registers A and B, shown bit by bit after each step of segmented addition."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--deep)"></i>A (borrowed)</span><span><i class="sw" style="background:var(--cool)"></i>B (targets)</span><span><i class="sw" style="background:var(--accent)"></i>changed this step</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> storing the carry as u = a ⊕ ρ turns the carry recurrence (10) into ladders; Table 3 computes u with two ladders, copies it into B, and undoes the ladders using the fact that (1 ⊕ w)u = pu; the cost is linear in the number of wires and logarithmic in depth (Lemma 9).</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · One dirty qubit">
+      <span class="num">8 · FROM n BORROWED QUBITS TO ONE</span>
+      <h2>Where does the workspace come from when only one spare qubit exists?</h2>
+      <p>Putting Sections 4, 5 and 7 together already gives a constant adder, but it borrows a lot.</p>
+      <div class="fact"><span class="label">Lemma 10 · two-pass constant addition</span>
+        <p>For every n ≥ 1 and every c, the two passes give an exact NCT circuit for U<sub>c</sub> with O(n) gates, O(log(n + 1)) depth, and at most n dirty ancillas.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why at most n borrowed qubits?</span></summary><div class="pfbody">
+        <p>In a pass with s targets, the borrowed addend A needs s dirty qubits. If gap j holds f<sub>j</sub> bits, (9) makes q<sub>j</sub> a product of f<sub>j</sub> factors. The gaps are disjoint and avoid the targets, so K = Σ f<sub>j</sub> ≤ n − s, and Lemma 9 needs K more dirty qubits for its ladders. The carry-in k is a product over the d positions below the first target, which lie outside the targets and the gaps, so M = s + K + d ≤ n, and its XOR borrows B<sub>0</sub>. In total s + K ≤ n dirty qubits, and both passes reuse the same ones because each restores them. Each pass is two segmented additions plus two layers of X gates on A, so the whole is O(n) gates and O(log(n + 1)) depth.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The final step, following Häner, Roetteler and Svore, is to notice that a register can lend itself workspace: while the low half is being updated, the high half is idle, and vice versa. Split n into ℓ = ⌊n/2⌋ low bits and h = n − ℓ high bits, and write</p>
+      <div class="math" data-tex="x=L+2^{\ell}H,\qquad c=c_{L}+2^{\ell}c_{H},\qquad 0\leq L,c_{L}<2^{\ell},\quad 0\leq H,c_{H}<2^{h}."></div>
+      <p>Let r = [L ≥ 2<sup>ℓ</sup> − c<sub>L</sub>] be the carry out of L + c<sub>L</sub>, the only information that must cross from the low half to the high half. The circuit performs, in order, with low updates modulo 2<sup>ℓ</sup> and high updates modulo 2<sup>h</sup>,</p>
+      <div class="math" data-tex="H\leftarrow H+r,\qquad L\leftarrow L+c_{L},\qquad H\leftarrow H+c_{H}."></div>
+      <p class="eqn">(11)</p>
+      <p>In words: first push the carry into the high half while L is still unchanged and the carry can be computed from it, then add each half of the constant to its half of the register. The additions of c<sub>L</sub> and c<sub>H</sub> use Lemma 10. Adding c<sub>L</sub> to L needs at most ℓ dirty qubits, and H together with the external qubit f supplies h + 1 ≥ ℓ of them; adding c<sub>H</sub> to H needs at most h, and L with f supplies ℓ + 1 ≥ h, since h is at most ℓ + 1. Each borrows, uses and restores before the next begins.</p>
+      <p>The carry step H ← H + r is where the one extra qubit f is spent. It uses three tools the paper imports as lemmas, each with O(m) gates, O(log(m + 1)) depth and at most one dirty ancilla on m wires: fanout of one bit into many by CNOTs (Lemma 2, no ancilla), comparison of a register with a constant, (x, t) ↦ (x, t ⊕ [x ≥ τ]) (Lemma 4), and increment or decrement controlled by a single bit (Lemma 5). The paper's Figure 8 uses two CARRY boxes, each XORing r into f by comparing L with 2<sup>ℓ</sup> − c<sub>L</sub> while borrowing a wire of H, two controlled +1s, each borrowing a wire of L, and two fanouts from f into H, which complement H when f = 1. When c<sub>L</sub> = 0 the carry is always 0 and the correction is omitted.</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">How can those six pieces add r to H with f in an unknown state?</span></summary><div class="pfbody">
+        <p>The figure is not reproduced in the paper's text, so here is one ordering of those six pieces that works, found and checked by us on all values of H, f and r for small h; the paper's figure may order them differently. Write Inc<sub>f</sub> for "add f to H", Cmp<sub>f</sub> for "complement every bit of H if f = 1" (a fanout from f), and Car for "f ← f ⊕ r". The sequence is</p>
+        <div class="math" data-tex="\mathrm{Inc}_{f}\;\to\;\mathrm{Cmp}_{f}\;\to\;\mathrm{Car}\;\to\;\mathrm{Inc}_{f}\;\to\;\mathrm{Car}\;\to\;\mathrm{Cmp}_{f}."></div>
+        <p>The key fact is that complementing a number modulo 2<sup>h</sup> negates it and subtracts one: H̅ = −H − 1. If f = 0, the first two pieces do nothing, f becomes r, the second increment adds r, f returns to 0, and the last piece does nothing: H + r. If f = 1 and r = 0, f stays 1 throughout: H → H + 1 → −H − 2 → −H − 1 → H, no change, as required. If f = 1 and r = 1: H → H + 1 → −H − 2, then f becomes 0 so nothing is added, then f returns to 1 and the final complement gives H + 1. In every case H gains r and f ends as it began. The pieces never touch L, so r is the same both times it is computed.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Run (11) on Example A, where n = 6 and ℓ = h = 3. The low half is L = 29 mod 8 = 5 and the high half H = 3, while c<sub>L</sub> = 42 mod 8 = 2 and c<sub>H</sub> = 5. The carry is r = [5 ≥ 8 − 2] = 0. So H stays 3, L becomes 7, and H becomes 3 + 5 = 8 ≡ 0, giving 7 + 8 · 0 = 7. In Example B, n = 3, ℓ = 1, h = 2, with L = 1, H = 1, c<sub>L</sub> = 1, c<sub>H</sub> = 0. The carry is r = [1 ≥ 2 − 1] = 1, so H becomes 2, L becomes 0, and H stays 2, giving 0 + 2 · 2 = 4.</p>
+      <div class="fact"><span class="label">Theorem 1 · how the pieces combine</span>
+        <p>The carry correction and the two half-additions use O(n) gates and depth O(log(n + 1)); the outputs are (L + c<sub>L</sub>) mod 2<sup>ℓ</sup> and (H + c<sub>H</sub> + r) mod 2<sup>h</sup>, which together are (x + c) mod 2<sup>n</sup>, with f restored. For n = 1, addition is X or the identity.</p>
+      </div>
+      <p class="short"><b>In short:</b> Lemma 10 borrows up to n qubits; splitting the register in halves, pushing the carry r across first with the help of one external dirty qubit f, and letting each half borrow the other while it is idle brings the workspace down to that single f, without changing the O(n) gate count or O(log n) depth.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper's results are asymptotic resource bounds with constructive proofs; it reports no gate counts for specific n and no experiments. The table collects them, with the running-example values marked as ours.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Quantity</th><th>Value</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>Gates, constant adder</td><td class="n">O(n)</td><td>Theorem 1</td></tr>
+          <tr><td>Depth, constant adder</td><td class="n">O(log(n + 1))</td><td>Theorem 1</td></tr>
+          <tr><td>Extra qubits</td><td class="n">1 dirty</td><td>Theorem 1</td></tr>
+          <tr><td>Lower bounds (c = 1)</td><td class="n">3<sup>D</sup> ≥ n, 1 + 2G ≥ n</td><td>Section 1</td></tr>
+          <tr><td>Extra qubit needed</td><td class="n">for n ≥ 4</td><td>Section 1</td></tr>
+          <tr><td>Without halving</td><td class="n">O(n), O(log n), n dirty</td><td>Lemma 10</td></tr>
+          <tr><td>Segmented addition</td><td class="n">O(M), O(log M), K dirty</td><td>Lemma 9</td></tr>
+          <tr><td>Product-controlled ladder</td><td class="n">O(N), O(log N), Σ max(d<sub>j</sub> − 1, 0) dirty</td><td>Lemma 8</td></tr>
+          <tr><td>Best earlier, one dirty qubit</td><td class="n">O(n log n), O(log² n)</td><td>Table 1 (Vandaele)</td></tr>
+          <tr><td>Example A</td><td class="n">segments (0,2)|(4), then (1)|(3,5); 29 + 42 ≡ 7</td><td>Table 2</td></tr>
+          <tr><td>Example B</td><td class="n">segments (1,2), α = 1, then (0); 3 + 1 = 4</td><td>ours</td></tr>
+          <tr><td>Our prefix-XOR circuit, s = 16</td><td class="n">26 CNOTs, 7 layers</td><td>ours</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Shown in the paper.</b> The new content, the two-pass reduction of Section 3.1, the product-controlled ladder of Lemma 8, the seven-step segmented adder of Lemma 9, and the assembly in Lemma 10 and Theorem 1, is proved in full, and each step is an exact identity on bits that can be checked line by line. The lower bounds in Section 1 are short and complete, with the parity fact credited to Shende, Prasad, Markov and Hayes.</p>
+      <p><b>Imported, not reproved.</b> The logarithmic depth rests on cited lemmas: fanout, comparison with a constant, and controlled increment from Vandaele (Lemmas 2, 4, 5), the multi-controlled NOT from Nie, Zi and Sun (Lemma 3), CNOT ladders from Remaud and Vandaele (Lemma 6), and above all the O(log s)-depth Toffoli ladder without ancillas from Nie, Tang, Sun and Zi (Lemma 7). Several of these sources are themselves recent preprints. Theorem 1 is only as solid as Lemma 7 in particular, since every ladder in the construction reduces to it. The carry correction of Section 3.3 is described through Figure 8 and a sentence of text rather than an explicit gate list.</p>
+      <p><b>What is not claimed.</b> All bounds are asymptotic, with no constants. The paper gives no gate counts for, say, n = 2048, no comparison of actual Toffoli counts or T-counts with Gidney's or Häner's circuits, and no simulation. The depth assumes all-to-all connectivity, which few hardware layouts provide, and counts each Toffoli as one gate, though a fault-tolerant Toffoli is itself an expensive gadget. "Optimal" means optimal up to constant factors in the worst case over c; some constants are much cheaper, and c = 0 needs nothing.</p>
+      <p><b>A note on authorship.</b> The paper ends with a statement that the authors used GPT-6.2 to discuss and verify the ideas and to assist in drafting, and that they take full responsibility for correctness. That is a reason for a reader to check the proofs, which are checkable.</p>
+      <p><b>What we checked.</b> We simulated, on classical bits, the two-pass rule of Section 3.1 for every n ≤ 8, every constant and every input; the seven steps of Table 3 for every s ≤ 5, every a, y, set of boundaries and carry-in; the junk-plus-complement decrement of Section 3.1; the three rounds of Lemma 8 for d = 2; the halving (11) for every n ≤ 8; and the formula for the top bit of x + 1. All agreed with the paper. These checks confirm the logic of the construction, not its depth claims, which depend on the cited circuits.</p>
+      <p><b>Why it is worth knowing.</b> The construction is a model of turning a sequential process into a parallel one by finding which information actually has to travel. The two passes show that a carry only needs to cross the gaps, and that the gaps can be read before the pass begins. The borrowed-register identity a + a̅ = −1 is a reusable trick for getting a fixed operation out of unknown workspace. A connection of ours: the segment boundaries play the same role as the "generate, propagate, kill" signals of classical carry-lookahead adders, specialized to a constant addend, where every position with c<sub>i</sub> = 1 can only propagate or generate and every position with c<sub>i</sub> = 0 can only propagate or kill.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>J. Luo and L. Li, <a href="https://arxiv.org/abs/2612.03014" target="_blank" rel="noopener">A linear-size, logarithmic-depth quantum constant adder with one dirty ancilla</a>, arXiv:2612.03014 (2026). The paper itself; lemma, theorem, table and equation numbers in this chapter follow its <a href="https://arxiv.org/html/2612.03014" target="_blank" rel="noopener">HTML version</a>.</p>
+        <p>T. Häner, M. Roetteler and K. M. Svore, <a href="https://arxiv.org/abs/1611.07995" target="_blank" rel="noopener">Factoring using 2n+2 qubits with Toffoli based modular multiplication</a>, arXiv:1611.07995, Quantum Information and Computation 17 (2017). The source of the halving trick of Section 8 and of the earlier one-dirty-qubit constant adder in Table 1, built for a Shor circuit on 2n + 2 qubits.</p>
+        <p>J. Nie, J. Tang, X. Sun and W. Zi, <a href="https://arxiv.org/abs/2610.34446" target="_blank" rel="noopener">Ancilla-free optimal quantum adder</a>, arXiv:2610.34446 (2026). The logarithmic-depth Toffoli ladder of Lemma 7 and the ladder-to-adder reduction that Table 3 extends.</p>
+        <p>V. V. Shende, A. K. Prasad, I. L. Markov and J. P. Hayes, <a href="https://arxiv.org/abs/quant-ph/0207001" target="_blank" rel="noopener">Reversible logic circuit synthesis</a>, arXiv:quant-ph/0207001. Background for Section 3: which permutations NOT, CNOT and Toffoli gates can build without extra wires, namely the even ones.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.03014v1. Lemma, theorem, table and equation numbers match the paper; the section numbers of this chapter are our own (paper Section 1 is our Sections 1 to 3, paper Section 3.1 our Sections 4 and 5, paper Section 2 our Section 6, paper Section 3.2 our Section 7 and paper Section 3.3 our Section 8). Example A is the paper's; Example B and all numbers computed for both are ours. The parity background, the logarithmic-depth prefix-XOR circuit, the expansions of the carry identities and the explicit ordering of the carry correction are written out by us and labeled as such. The first animation runs both passes on either example, the second runs the four Toffolis of Lemma 8's Figure 4 on actual bits, and the third runs Table 3 on the second pass of Example A.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-03014',date:'2026-12-03',title:'A Linear-Size, Logarithmic-Depth Quantum Constant Adder with One Dirty Ancilla',authors:'Luo, Li',field:'quant-ph',tags:['reversible arithmetic','dirty ancillas','circuit depth'],mins:40,
+     dek:'Adding a known number to an n-qubit register, the inner loop of Shor\u2019s algorithm, takes O(n) gates in O(log n) layers while borrowing just one qubit in an unknown state, and none of the three costs can be lowered. The trick splits the sum into increments on the zeros of the constant and decrements on its ones, and gets each decrement for free because borrowed junk plus its complement always equals \u22121.'},
     {id:'2612-00992',date:'2026-12-02',title:'The Distance via the Nearest Defibrillator',authors:'Keeler',field:'math.PR',tags:['Poisson point processes','first-hit searches','stochastic geometry'],mins:40,
      dek:'A volunteer must pick up a defibrillator on the way to a cardiac arrest, and with volunteers and defibrillators scattered at random, sending the nearest volunteer first gives the shorter average trip exactly when there are fewer than about 0.47 volunteers per defibrillator. Every route length reduces to two independent unit exponentials, the amounts of space a growing disk or ellipse sweeps before it hits a point, and the thin ellipse explains why the nearest volunteer\u2019s detour shrinks like the defibrillator density to the power \u22123/2.'},
     {id:'2611-39372',date:'2026-12-01',title:'Optimal Transport and Risk Measurement for Order Statistics',authors:'Lin, Sun, Wang',field:'q-fin.MF',tags:['dependence uncertainty','order statistics','Value-at-Risk'],mins:40,
@@ -13259,6 +13674,157 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       el('circle',{cx:gx(fr.e),cy:gy(mY(fr.e)),r:4,fill:'var(--bad)'});el('circle',{cx:gx(fr.e),cy:gy(mX(fr.e)),r:4,fill:'var(--deep)'});
       el('text',{x:170,y:250,class:'lab'}).textContent='η = √(λX/λY), with λX = 1 · mean route length';
     });
+  })();
+
+
+  // ================= 2612.03014: the two passes =================
+  (function(){
+    const root=document.getElementById('pCaPass');if(!root)return;const P=Player(root);
+    const EX={A:{n:6,c:42,x:29,name:'Example A'},B:{n:3,c:1,x:3,name:'Example B'}};
+    const bits=(v,n)=>Array.from({length:n},(_,i)=>(v>>i)&1),val=b=>b.reduce((s,x,i)=>s+(x<<i),0);
+    const bin=(b)=>'('+b.slice().reverse().join('')+')<sub>2</sub>';
+    function pass(z,cb,tv,first){
+      const n=z.length,tg=[];for(let i=0;i<n;i++)if(cb[i]===tv)tg.push(i);
+      const gaps=[],segs=tg.length?[[tg[0]]]:[];
+      for(let j=0;j+1<tg.length;j++){const pos=[];for(let i=tg[j]+1;i<tg[j+1];i++)pos.push(i);
+        const cut=pos.some(i=>z[i]===1);gaps.push({pos,cut});if(cut)segs.push([tg[j+1]]);else segs[segs.length-1].push(tg[j+1]);}
+      const below=[];if(tg.length)for(let i=0;i<tg[0];i++)below.push(i);
+      const alpha=below.some(i=>z[i]===1)?1:0;
+      const nz=z.slice(),det=[];
+      segs.forEach((S,si)=>{const v=val(S.map(i=>z[i])),t=S.length,add=first?(si===0?alpha:1):-1,nv=((v+add)%(1<<t)+(1<<t))%(1<<t);
+        S.forEach((i,k)=>nz[i]=(nv>>k)&1);det.push({S,v,nv,t,add});});
+      return{tg,gaps,segs,alpha,below,nz,det};
+    }
+    const posList=a=>(a.length>1?'positions ':'position ')+a.join(', ');
+    const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+    function build(key){
+      const E=EX[key],n=E.n,cb=bits(E.c,n),xb=bits(E.x,n);
+      const p1=pass(xb,cb,0,true),z1=p1.nz,p2=pass(z1,cb,1,false),z2=p2.nz,sum=(E.x+E.c)%(1<<n);
+      const segTxt=p=>p.segs.map(S=>'('+S.join(', ')+')').join(' | ');
+      const gapTxt=(p,row)=>p.gaps.length?p.gaps.map(g=>g.pos.length?`gap {${g.pos.join(', ')}} holds ${g.pos.map(i=>row[i]).join(', ')}, so it ${g.cut?'<b>cuts</b>':'passes the carry'}`:'an empty gap passes the carry').join('; ')+'.':'There is only one target, so there are no gaps.';
+      const bstr=(v,t)=>Array.from({length:t},(_,k)=>(v>>(t-1-k))&1).join('');
+      const detTxt=(p,first)=>p.det.map((d,si)=>`segment (${d.S.join(', ')}) holds ${d.t>1?'('+bstr(d.v,d.t)+')<sub>2</sub> = ':''}${d.v}; ${first?(si===0?'adding α = '+p.alpha:'incrementing'):'decrementing'} modulo ${1<<d.t} gives ${d.nv}`).join('; ')+'.';
+      const F=[
+        {k:0,t:'The addition',c:`${E.name}: n = ${n}, c = ${E.c} = ${bin(cb)}, x = ${E.x} = ${bin(xb)}. Positions are numbered from 0 at the right. The target answer is (${E.x} + ${E.c}) mod ${1<<n} = ${sum}.`},
+        {k:1,t:'Pass 1: targets and gaps',c:`The first pass updates the zeros of c: ${posList(p1.tg)}. ${cap(gapTxt(p1,xb))} The gaps still hold input bits, and an input 1 in a gap forces carry 1 into the next target.`},
+        {k:2,t:'Pass 1: segments',c:`Segments: ${segTxt(p1)}. ${p1.below.length?'Below the lowest target lies '+posList(p1.below)+', holding '+p1.below.map(i=>xb[i]).join(', ')+', so α = '+p1.alpha+' by (7).':'Nothing lies below the lowest target, so α = 0 by (7), the empty OR.'} Every segment except the lowest will be incremented.`},
+        {k:3,t:'Pass 1: update',c:`${cap(detTxt(p1,true))} The register now reads ${bin(z1)}: the zero positions of c hold their final sum bits.`},
+        {k:4,t:'Pass 2: targets and segments',c:`The second pass updates the ones of c: ${posList(p2.tg)}. ${cap(gapTxt(p2,z1))} The gaps now hold sum bits; by (8) a sum bit 1 kills the carry. Segments: ${segTxt(p2)}.`},
+        {k:5,t:'Pass 2: update',c:`${cap(detTxt(p2,false))} Each segment's constant bits are all ones, worth −1 modulo 2<sup>t</sup>.`},
+        {k:6,t:'Done',c:`The register reads ${bin(z2)} = ${val(z2)}, and (${E.x} + ${E.c}) mod ${1<<n} = ${sum}. ${val(z2)===sum?'They agree.':'Mismatch.'} Neither pass needed a carry to travel across a segment boundary.`}
+      ];
+      F.delay=5600;
+      const W=40,X0=330-n*W,cx=i=>X0+(n-1-i)*W+W/2,RY=[52,98,146,194],RN=['c','x','pass 1','pass 2'];
+      P.load(F,(fr,el)=>{
+        for(let i=0;i<n;i++)el('text',{x:cx(i),y:22,class:'lab'}).textContent=i;
+        el('text',{x:X0-14,y:22,class:'lab','text-anchor':'end'}).textContent='position';
+        const rows=[cb,xb,fr.k>=3?z1:null,fr.k>=5?z2:null];
+        const hiRow={1:1,2:1,3:2,4:2,5:3}[fr.k],hiTv=fr.k<=3?0:1,brRow={2:1,3:1,4:2,5:2}[fr.k],bp=fr.k<=3?p1:p2,gapRow={2:1,4:2}[fr.k];
+        rows.forEach((r,ri)=>{el('text',{x:X0-14,y:RY[ri]+4,class:'lab','text-anchor':'end'}).textContent=RN[ri];
+          for(let i=0;i<n;i++){let fill='var(--raise)',stroke='var(--line)';
+            if(r&&ri===hiRow&&cb[i]===hiTv){fill='var(--accent)';stroke='var(--accent)'}
+            if(r&&ri===gapRow){const g=bp.gaps.find(g=>g.pos.includes(i));if(g)stroke=g.cut?'var(--bad)':'var(--cool)'}
+            el('rect',{x:cx(i)-14,y:RY[ri]-14,width:28,height:28,rx:6,fill:r?fill:'none',stroke:r?stroke:'var(--line)','stroke-width':2,'stroke-dasharray':r?'':'3 3'});
+            if(r){const t=el('text',{x:cx(i),y:RY[ri]+5,class:'msg'});t.textContent=r[i];t.setAttribute('fill',fill==='var(--accent)'?'var(--accent-ink)':'var(--fg)')}}
+        });
+        if(brRow){const yb=RY[brRow]+19;
+          bp.segs.forEach((S,si)=>{const xs=S.map(cx),x1=Math.min(...xs)-12,x2=Math.max(...xs)+12;
+            el('path',{d:`M${x1} ${yb-3} L${x1} ${yb} L${x2} ${yb} L${x2} ${yb-3}`,fill:'none',stroke:'var(--accent)','stroke-width':1.6});
+            const lab=fr.k<=3?(si===0?'+α':'+1'):'−1';el('text',{x:(x1+x2)/2,y:yb+10,class:'lab'}).textContent=lab});}
+        if(fr.k===6){el('text',{x:170,y:230,class:'lab'}).textContent=`result ${val(z2)} = (${E.x} + ${E.c}) mod ${1<<n}`}
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+    build('A');
+  })();
+
+  // ================= 2612.03014: Lemma 8, two controls and one dirty qubit =================
+  (function(){
+    const root=document.getElementById('pCaLadder');if(!root)return;const P=Player(root);
+    const SC=[{a:1,h:0,z:0,g1:1,g2:1},{a:1,h:1,z:0,g1:1,g2:1},{a:1,h:1,z:0,g1:0,g2:1}];
+    const G=[{r:1,c:['g2','h'],t:'z',x:110},{r:2,c:['g1','a'],t:'h',x:178},{r:2,c:['g2','h'],t:'z',x:222},{r:3,c:['g1','a'],t:'h',x:286}];
+    const WY={a:42,h:78,z:114,g1:156,g2:192},WN={a:'a′',h:'h₁',z:'z',g1:'γ₁',g2:'γ₂'};
+    function build(si){
+      const s0=SC[si],st=[Object.assign({},s0)];
+      G.forEach(g=>{const s=Object.assign({},st[st.length-1]);s[g.t]^=(s[g.c[0]]&s[g.c[1]]);st.push(s)});
+      const eta=s0.g2&s0.h,P1=s0.g1&s0.g2,want=s0.z^(P1&s0.a);
+      const F=[
+        {k:0,t:'Start',c:`Required: z ← z ⊕ γ₁γ₂a′. Here a′ = ${s0.a}, γ₁ = ${s0.g1}, γ₂ = ${s0.g2}, z = ${s0.z}, so z must end as ${s0.z} ⊕ ${P1}·${s0.a} = ${want}. The dirty qubit h₁ happens to hold ${s0.h}; the circuit never learns this. Its junk contribution is η = γ₂h₁ = ${eta} by (5).`},
+        {k:1,t:'Round 1: insert the junk',c:`Toffoli with controls γ₂ and h₁ on z: z ← z ⊕ γ₂h₁ = ${s0.z} ⊕ ${eta} = ${st[1].z}. With d = 2 the local ladder on the dirty qubits alone is empty, so this one gate is round 1. z now holds z ⊕ η.`},
+        {k:2,t:'Round 2: first link',c:`Toffoli with controls γ₁ and a′ on h₁: h₁ ← h₁ ⊕ γ₁a′ = ${st[1].h} ⊕ ${s0.g1&s0.a} = ${st[2].h}. The signal a′ passes the first switch γ₁ and lands on top of the junk.`},
+        {k:3,t:'Round 2: second link',c:`Toffoli with controls γ₂ and h₁ on z: z ← ${st[2].z} ⊕ ${s0.g2}·${st[2].h} = ${st[3].z}. This XORs γ₂(h₁ ⊕ γ₁a′) = Pa′ ⊕ η, and the η from round 1 cancels: z = z ⊕ Pa′ = ${st[3].z}${st[3].z===want?', as required.':'.'}`},
+        {k:4,t:'Round 3: restore',c:`Toffoli with controls γ₁ and a′ on h₁ again: h₁ ← ${st[3].h} ⊕ ${s0.g1&s0.a} = ${st[4].h}, its original value ${s0.h}. Four Toffolis implement a three-control NOT with one borrowed qubit.`},
+        {k:5,t:'Check',c:`Final: a′ = ${st[4].a}, h₁ = ${st[4].h} (was ${s0.h}), z = ${st[4].z} (required ${want}), controls unchanged. ${si===0?'Try h₁ = 1: the junk changes z in round 1 and is cancelled in round 2.':si===1?'Same output as with h₁ = 0, so the circuit works without knowing h₁.':'With γ₁ = 0 the signal never enters h₁, η still enters and leaves, and z is unchanged, as it should be.'}`}
+      ];
+      F.delay=5200;
+      P.load(F,(fr,el)=>{
+        const s=st[Math.min(fr.k,4)];
+        [[80,'R1'],[200,'R2'],[286,'R3']].forEach(([x,l])=>el('text',{x,y:20,class:'lab'}).textContent=l);
+        [146,256].forEach(x=>el('line',{x1:x,y1:26,x2:x,y2:206,stroke:'var(--line)','stroke-dasharray':'3 4'}));
+        Object.keys(WY).forEach(w=>{el('line',{x1:44,y1:WY[w],x2:302,y2:WY[w],stroke:w==='h'?'var(--deep)':'var(--muted)','stroke-width':w==='h'?2:1.2});
+          el('text',{x:30,y:WY[w]+4,class:'lab'}).textContent=WN[w];
+          const v=s[w],ok=(w==='z'&&fr.k>=3&&v===want)||(w==='h'&&fr.k>=4);
+          el('rect',{x:308,y:WY[w]-11,width:24,height:22,rx:5,fill:ok?'var(--ok)':'var(--raise)',stroke:'var(--line)'});
+          const t=el('text',{x:320,y:WY[w]+4,class:'msg'});t.textContent=v;t.setAttribute('fill',ok?'var(--accent-ink)':'var(--fg)');});
+        G.forEach((g,gi)=>{const col=gi+1===fr.k?'var(--accent)':gi+1<fr.k?'var(--fg)':'var(--line)';
+          const ys=[...g.c.map(c=>WY[c]),WY[g.t]];el('line',{x1:g.x,y1:Math.min(...ys),x2:g.x,y2:Math.max(...ys),stroke:col,'stroke-width':1.6});
+          g.c.forEach(c=>el('circle',{cx:g.x,cy:WY[c],r:4.5,fill:col}));
+          el('circle',{cx:g.x,cy:WY[g.t],r:9,fill:'var(--surface)',stroke:col,'stroke-width':1.6});
+          el('line',{x1:g.x-9,y1:WY[g.t],x2:g.x+9,y2:WY[g.t],stroke:col,'stroke-width':1.6});el('line',{x1:g.x,y1:WY[g.t]-9,x2:g.x,y2:WY[g.t]+9,stroke:col,'stroke-width':1.6});});
+        el('text',{x:170,y:228,class:'lab'}).textContent=`η = γ₂h₁ = ${eta} · required z = ${want}`;
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
+    build(0);
+  })();
+
+  // ================= 2612.03014: Table 3 on the second pass of Example A =================
+  (function(){
+    const root=document.getElementById('pCaSeg');if(!root)return;const P=Player(root);
+    const s=3,Y=[0,1,0],q=[0,1],k=0,POS=[1,3,5];
+    const T=(v,z)=>{const y=z.slice();for(let j=0;j<y.length-1;j++)y[j+1]^=v[j]&y[j];return y};
+    const Li=(v,y)=>{const z=y.slice();for(let j=y.length-2;j>=0;j--)z[j+1]^=v[j]&z[j];return z};
+    const xr=(a,b)=>a.map((x,i)=>x^b[i]),tup=b=>'('+b.join(', ')+')',val=b=>b.reduce((s,x,i)=>s+(x<<i),0);
+    function seven(a,y){const L=[];let A=a.slice(),B=y.slice();
+      B=xr(B,A);L.push({A,B});
+      A=Li(q,A);A[0]^=k;L.push({A,B});
+      const v3=q.map((x,j)=>x&B[j]);A=T(v3,A);L.push({A,B,v:v3});
+      B=xr(B,A);L.push({A,B});
+      const v5=q.map((x,j)=>x&(1^B[j]));A=Li(v5,A);L.push({A,B,v:v5});
+      A=A.slice();A[0]^=k;A=T(q,A);L.push({A,B});
+      B=xr(B,A);L.push({A,B});return L;}
+    function build(av){
+      const a=[0,1,2].map(j=>(av>>j)&1),p=xr(a,Y),L1=seven(a,Y),u=L1[2].A,rho=xr(u,a),abar=a.map(x=>1^x),L2=seven(abar,L1[6].B);
+      const F=[{k:'s',A:a,B:Y,t:'Start',c:`B holds the three targets of the second pass, positions 1, 3, 5: y = ${tup(Y)}, listed from j = 0. A is borrowed and holds unknown junk a = ${tup(a)}. The controls are q₀ = 1 ⊕ σ₂ = 0 and q₁ = 1 ⊕ σ₄ = 1, so the segments are {0} and {1, 2}; carry-in k = 0.`}];
+      const C=[
+        `Step 1, B ← B ⊕ A: B holds p = a ⊕ y = ${tup(p)}.`,
+        `Step 2, A ← L<sub>q</sub>A ⊕ ke₀: by (4), (d<sub>A</sub>)<sub>j+1</sub> = a<sub>j+1</sub> ⊕ q<sub>j</sub>a<sub>j</sub>, so d<sub>A</sub> = ${tup(L1[1].A)}. Only q₁ = 1, so only bit 2 picks up a₁.`,
+        `Step 3, A ← 𝒯<sub>qB</sub>A: the controls q<sub>j</sub>p<sub>j</sub> are ${tup(L1[2].v)}, and the forward ladder gives u = ${tup(u)}. The carries are ρ = u ⊕ a = ${tup(rho)}${rho[1]===0?'; ρ₁ = 0 because q₀ = 0 resets the carry at the boundary':''}.`,
+        `Step 4, B ← B ⊕ A: B holds w = p ⊕ u = ${tup(L1[3].B)}. The carries are now copied out of A.`,
+        `Step 5, A ← L<sub>qw̅</sub>A: the controls q<sub>j</sub>(1 ⊕ w<sub>j</sub>) are ${tup(L1[4].v)}, which act on u exactly as q<sub>j</sub>p<sub>j</sub> did, since (1 ⊕ w<sub>j</sub>)u<sub>j</sub> = p<sub>j</sub>u<sub>j</sub>. A returns to d<sub>A</sub> = ${tup(L1[4].A)}.`,
+        `Step 6, A ← 𝒯<sub>q</sub>(A ⊕ ke₀): with k = 0 only the ladder acts, undoing step 2. A is back to a = ${tup(L1[5].A)}.`,
+        `Step 7, B ← B ⊕ A: B holds w ⊕ a = p ⊕ ρ = ${tup(L1[6].B)}: the segmented sum. Segment {0}: ${Y[0]} + ${a[0]} ≡ ${L1[6].B[0]} mod 2. Segment {1, 2}: ${val(Y.slice(1))} + ${val(a.slice(1))} ≡ ${val(L1[6].B.slice(1))} mod 4.`
+      ];
+      L1.forEach((st,i)=>F.push({k:i+1,A:st.A,B:st.B,pa:i?L1[i-1].A:a,pb:i?L1[i-1].B:Y,t:'Addition 1, step '+(i+1),c:C[i]}));
+      F.push({k:'c1',A:abar,B:L1[6].B,pa:a,pb:L1[6].B,t:'Complement A',c:`A layer of X gates turns A into a̅ = ${tup(abar)}. In each segment a + a̅ is all ones, which is −1 modulo the segment's size.`});
+      F.push({k:'a2',A:L2[6].A,B:L2[6].B,pa:abar,pb:L1[6].B,t:'Addition 2, all seven steps',c:`The same seven steps with a̅ as addend and k = 0 give B = ${tup(L2[6].B)} and leave A = ${tup(L2[6].A)}. Segment {0}: ${L1[6].B[0]} + ${abar[0]} ≡ ${L2[6].B[0]} mod 2. Segment {1, 2}: ${val(L1[6].B.slice(1))} + ${val(abar.slice(1))} ≡ ${val(L2[6].B.slice(1))} mod 4.`});
+      F.push({k:'end',A:a,B:L2[6].B,pa:L2[6].A,pb:L2[6].B,t:'Complement A again',c:`A is restored to a = ${tup(a)}. B = ${tup(L2[6].B)}: segment {0} went from 0 to 1 and segment {1, 2} from 1 to 0, both decremented, so positions 1, 3, 5 hold 1, 0, 0 and the register reads (000111)<sub>2</sub> = 7. ${av===3?'Try other junk: the result is the same.':'The same output as for every other value of a.'}`});
+      F.delay=5600;
+      const cx=j=>130+j*62,RA=82,RB=160;
+      P.load(F,(fr,el)=>{
+        [0,1,2].forEach(j=>{el('text',{x:cx(j),y:24,class:'lab'}).textContent='j = '+j;el('text',{x:cx(j),y:38,class:'lab'}).textContent='pos '+POS[j]});
+        el('text',{x:50,y:RA+4,class:'lab'}).textContent='A';el('text',{x:50,y:RB+4,class:'lab'}).textContent='B';
+        [['A',RA,'var(--deep)'],['B',RB,'var(--cool)']].forEach(([r,y,c])=>{[0,1,2].forEach(j=>{const v=fr[r][j],prev=fr['p'+r.toLowerCase()],ch=prev&&prev[j]!==v;
+          el('rect',{x:cx(j)-20,y:y-20,width:40,height:40,rx:8,fill:'var(--raise)',stroke:ch?'var(--accent)':c,'stroke-width':ch?3:1.6});
+          const t=el('text',{x:cx(j),y:y+6,class:'msg'});t.textContent=v;t.setAttribute('fill','var(--fg)');t.setAttribute('font-size','15')})});
+        el('path',{d:`M${cx(0)-24} ${RB+28} L${cx(0)-24} ${RB+32} L${cx(0)+24} ${RB+32} L${cx(0)+24} ${RB+28}`,fill:'none',stroke:'var(--accent)','stroke-width':1.6});
+        el('path',{d:`M${cx(1)-24} ${RB+28} L${cx(1)-24} ${RB+32} L${cx(2)+24} ${RB+32} L${cx(2)+24} ${RB+28}`,fill:'none',stroke:'var(--accent)','stroke-width':1.6});
+        el('text',{x:(cx(0)+cx(1))/2,y:RB+46,class:'lab'}).textContent='q₀ = 0';el('text',{x:(cx(1)+cx(2))/2,y:RB+46,class:'lab'}).textContent='q₁ = 1';
+        el('text',{x:170,y:122,class:'lab'}).textContent=typeof fr.k==='number'&&fr.k>=1?['','B ⊕= A','A ← L_q A ⊕ k e₀','A ← T_qB A','B ⊕= A','A ← L_qw̄ A','A ← T_q(A ⊕ k e₀)','B ⊕= A'][fr.k]:fr.k==='c1'||fr.k==='end'?'A ← NOT A':fr.k==='a2'?'segmented addition of a̅':'low → high';
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
+    build(3);
   })();
 
   route();
