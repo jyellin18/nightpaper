@@ -10474,10 +10474,327 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-05526" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Fri, Dec 4</span></div>
+  <div class="paperhead">
+    <h1>Tight Bounds for Online TSP on the Half-Line</h1>
+    <p class="meta">Tianhang Lu, Runtian Ren, Shengcai Liu · submitted Dec 3, 2026 · cs.DS · <a href="https://arxiv.org/abs/2612.05526" target="_blank" rel="noopener">arXiv 2612.05526</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">A server on a one-way street that learns about each job only when the job appears can always finish within 1.6588 times the time of a server that knew everything in advance, and no strategy can promise better. The number is the positive root c of the quartic 4c<sup>4</sup> + 3c<sup>2</sup> − 16c − 12 = 0. The street is the half-line of nonnegative numbers, the server starts at 0 and moves at speed at most one, and the goal is to make the last visit as early as possible. Earlier work had squeezed the best possible ratio between a lower bound of 1.6463 and an upper bound of 7/4. This paper closes the gap from both sides: an adversary that needs at most four requests forces any deterministic server to ratio c, and an explicit algorithm achieves c on every input. The striking part is why the same number comes out of both arguments: the time at which the adversary switches from treating the server's arrival as early to treating it as late, and the latest arrival the algorithm can afford on its most delicate trip, turn out to be one and the same number, and the condition that makes them agree is the quartic.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>the model: requests with release times and sites, the online and offline servers, the completion time, and the competitive ratio, plus the effective release time s<sub>i</sub> = max(a<sub>i</sub>, x<sub>i</sub>) and the pair bound (4);</li>
+        <li>why a server must already hedge before any request arrives, and why that alone forces a ratio of at least 3/2;</li>
+        <li>the two clocks t + p and t − p of a time-space diagram, and the midpoint trap that charges 3/2 times a gap;</li>
+        <li>the four-request adversary of Section 3: its constants (2) and (5), the stopping rules of Lemmas 2 and 3, the early and late branches, and how the quartic (1) appears as R<sub>0</sub> = 1;</li>
+        <li>the algorithm of Section 4: the half-speed idle rule, the initial sweep (11), the invariant cp(t) ≤ t of (18), and the extra wait that controls a right-first trip (15);</li>
+        <li>how the upper bound is paid for by short chains of linear inequalities, including the 49T ≤ 81O step of Lemma 6, the identity (3), and the exact certificates of Appendix A.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>t, p(t)</dt><dd>time, and the online server's position at time t; p(0) = 0 and p moves at speed at most 1</dd>
+        <dt>(a<sub>i</sub>, x<sub>i</sub>)</dt><dd>request i: release time a<sub>i</sub> and site x<sub>i</sub> ≥ 0</dd>
+        <dt>s<sub>i</sub></dt><dd>the effective release time max(a<sub>i</sub>, x<sub>i</sub>), the earliest time any server can be at x<sub>i</sub> after the release</dd>
+        <dt>T, O, OPT</dt><dd>the online completion time; the completion time of a fixed offline path; the best offline completion time</dd>
+        <dt>ρ, c</dt><dd>a competitive ratio in general; the paper's optimal ratio, the positive root of 𝒫(c) = 4c<sup>4</sup> + 3c<sup>2</sup> − 16c − 12, about 1.6588</dd>
+        <dt>γ</dt><dd>c − 1, about 0.6588</dd>
+        <dt>b, w, q = λ</dt><dd>the constants of (2) at u = c: b = 3/(2γ) ≈ 2.2768, w = (b + 1/2)/c ≈ 1.6740, and q = λ = 2 − w ≈ 0.3260</dd>
+        <dt>f</dt><dd>the dividing time (1 − (3 − c)q)/(2c − 3) ≈ 1.7719 between the adversary's early and late branches, and the cap on the algorithm's delayed arrival</dd>
+        <dt>R, ℓ</dt><dd>a right endpoint (the farthest pending site) and a pending left site, in the algorithm</dd>
+        <dt>K</dt><dd>the sum t + p(t), constant while the server moves left at full speed</dd>
+        <dt>β, α, κ</dt><dd>2 − c, 2c − 3 and 3 − c, abbreviations used in the algorithm</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: one far request.</b> A single request at site 1 released at time 0. No server can be at 1 before time 1, so the offline optimum is 1. The paper uses this input at the very end of its proof to show the algorithm's ratio is exactly c.</li>
+        <li><b>Example B: the midpoint trap.</b> A request at site 1 is pending, and the online server is at 1/2 at some time m without having been to 1. The adversary releases a request at site 0. Both pending sites are now 1/2 away. This is the case d = 0 of Lemma 2, and the whole lower bound is built out of variations on it.</li>
+      </ul>
+      <p class="note">The inputs are the paper's. Every number computed on them below, such as the arrival times in Example A and the window for m in Example B, is ours, checked against the paper's formulas.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The problem">
+      <span class="num">1 · THE PROBLEM</span>
+      <h2>What does it mean to be good at a routing problem whose input arrives over time?</h2>
+      <p>If every request on a half-line were known at time zero, the best route would be trivial: walk out to the farthest site and stop. Release times are what make the problem interesting. A request can appear at a site the server passed a moment ago. Turning back delays everything farther out, while pressing on makes the eventual return longer. The question is how much an online server, which sees each request only when it is released, must lose against an offline server that sees the whole input in advance.</p>
+      <p>Formally, an input is a finite list of requests (a<sub>i</sub>, x<sub>i</sub>) with release time a<sub>i</sub> ≥ 0 and site x<sub>i</sub> ≥ 0. A path p, a function from times to positions, starts at p(0) = 0 and is 1-Lipschitz, which means |p(t) − p(t′)| ≤ |t − t′|: speed at most one, with waiting, slowing down and turning around all allowed. Request i is served at the first time t ≥ a<sub>i</sub> with p(t) = x<sub>i</sub>. The completion time is the time of the last service. The offline optimum OPT is the smallest completion time over all paths, computed with full knowledge of the input. The server may finish anywhere; this is the open version of the problem.</p>
+      <div class="def"><span class="label">Definition · competitive ratio (Section 2)</span>
+        <p>A deterministic online algorithm 𝒜 is ρ-competitive if its completion time satisfies T<sub>𝒜</sub>(σ) ≤ ρ · OPT(σ) for every finite input σ. Its competitive ratio is the least such ρ, and the optimal ratio of the problem is the infimum of that over all algorithms.</p>
+        <p>In words: a ratio of ρ is a promise never to take more than ρ times as long as a clairvoyant opponent, whatever the input. To show that no algorithm can promise less, one plays the adversary: watch what the algorithm does and pick the next request to hurt it.</p>
+      </div>
+      <p>The paper first simplifies the input. No path from the origin can be at x<sub>i</sub> before time x<sub>i</sub>, so a request released earlier than that cannot be served earlier than that either. Define the effective release time</p>
+      <div class="math" data-tex="s_{i}=\max(a_{i},x_{i})."></div>
+      <p>Replacing a<sub>i</sub> by s<sub>i</sub> changes nothing for any path, so an algorithm may simply hold each request until s<sub>i</sub>, and one can assume a<sub>i</sub> ≥ x<sub>i</sub> throughout. In Example A, the request (0, 1) has effective release s = 1, and OPT = 1: walk right at full speed and arrive exactly when the request becomes servable.</p>
+      <p>The single most used fact in the paper is a two-request lower bound on any offline path. Take a path that finishes at time O and serves (s, x) and (t, y) with s ≤ t. Then</p>
+      <div class="math" data-tex="O\geq t,\qquad O\geq s+|y-x|."></div>
+      <p class="eqn">(4)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do both inequalities hold whichever request is served first?</span></summary><div class="pfbody">
+        <p>The first is immediate: the request released at t cannot be served before t, and the path finishes after its last service. For the second, both services happen at or after time s, since both releases are at or after s. Between the two services the path travels from one site to the other, which takes at least |y − x|. So the later of the two services is at or after s + |y − x|, and the path finishes no earlier.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="fact"><span class="label">Fact · the pair bound (4)</span>
+        <p>Any two requests give a lower bound on the offline cost: the later release time, and the earlier release time plus the distance between the sites.</p>
+        <p>In words: whatever route the clairvoyant server takes, it pays at least for being around when the last request appears, and for crossing between any two sites after both exist.</p>
+      </div>
+      <p class="short"><b>In short:</b> requests are (release time, site) pairs, the server has speed at most one and may stop anywhere, the score is the ratio of online to offline completion time in the worst case, and two requests already give the offline lower bound (4) that all later accounting is built on.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Before any request">
+      <span class="num">2 · THE FIRST DECISION</span>
+      <h2>What should a server do while nothing has happened yet?</h2>
+      <p>It seems there is nothing to decide before the first request, but the server's position at the moment of that first release already matters. Suppose the first request arrives at time t &gt; 0 and the online server is at x. The adversary has two natural threats. A request at the origin costs the online server at least t + x, since it must walk back x. A request at site t costs at least t + (t − x) = 2t − x, since it must walk out to t. The offline server, which knew which threat was coming, finishes at t in either case: it waits at 0 for the first, and walks right at full speed for the second. A ρ-competitive server therefore needs t + x ≤ ρt and 2t − x ≤ ρt, which the paper states as</p>
+      <div class="math" data-tex="(2-\rho)\,t\leq x\leq(\rho-1)\,t."></div>
+      <p>In words: at every time t before the first request, the server must already be inside a cone around the line x = t/2, not too close to the origin and not too far out. The paper notes that travelling at half speed balances the two inputs.</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">What does this say about the best possible ratio?</span></summary><div class="pfbody">
+        <p>This step is ours; the paper states the cone but does not draw this conclusion. The cone is nonempty only if 2 − ρ ≤ ρ − 1, that is, ρ ≥ 3/2. So no deterministic server can beat 3/2, from nothing more than a single request placed after watching where the server stands. A server at x = t/2 meets both threats with ratio exactly 3/2. The real answer c ≈ 1.6588 is larger, and the rest of the lower bound is about how an adversary can exploit a server that has already been committed by earlier requests.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The adversary in Section 4 below starts exactly this way, at t = 1 with ρ = c. If the server is at or beyond γ = c − 1 at time 1, the adversary releases a request at the origin and stops: the offline cost is 1 and the online cost is at least 1 + γ = c. So any server that hopes to beat c must be left of γ ≈ 0.6588 at time 1. The paper's algorithm moves at speed 1/2 while idle and is at 1/2.</p>
+      <p>The animation tries three idle policies, standing still, half speed and full speed, against both threats at t = 1, and draws the cone for ρ = c.</p>
+      <div class="player" id="pTspFirst">
+        <div class="ptitle"><span class="label">Animation · the first decision</span><div class="scen"><button class="chip" data-scen="0" aria-pressed="false">stand still</button><button class="chip" data-scen="0.5" aria-pressed="true">half speed</button><button class="chip" data-scen="1" aria-pressed="false">full speed</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="Time-space diagram with time to the right and position upward, showing the online path, the offline path, and the requests at the origin or at site 1."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>online server</span><span><i class="sw" style="background:var(--cool)"></i>offline server</span><span><i class="sw" style="background:var(--bad)"></i>request</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> before any request, the server must keep (2 − ρ)t ≤ p(t) ≤ (ρ − 1)t, which already forces ρ ≥ 3/2 (our deduction), and half speed is the balanced choice; the adversary's first move tests whether p(1) ≥ γ.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Two clocks and a trap">
+      <span class="num">3 · TWO CLOCKS AND THE MIDPOINT TRAP</span>
+      <h2>How can one see at a glance what a server can still reach in time?</h2>
+      <p>Every argument in the paper runs on a time-space diagram, and two quantities make it easy to read. When the server moves left at full speed, p falls by exactly as much as t grows, so t + p(t) stays constant. When it moves right at full speed, t − p(t) stays constant. At any slower motion t − p(t) grows, so t − p(t) never decreases on any feasible path (Section 5 of the paper). These two sums act like clocks. The paper writes K = t + p for the first.</p>
+      <div class="fact"><span class="label">Fact · the two clocks (Section 5)</span>
+        <p>On every feasible path, t − p(t) is nondecreasing and is constant exactly on stretches of full-speed rightward travel; t + p(t) is constant on stretches of full-speed leftward travel. The earliest arrival at a site y &lt; p from (t, p) is at time K − y with K = t + p; at a site y &gt; p it is (t − p) + y.</p>
+        <p>In words: to know when you could reach a point on the left, add your time and position; for a point on the right, subtract them.</p>
+      </div>
+      <p>The basic trap of the lower bound is Example B. Suppose a request at site 1 is pending and the online server stands at 1/2 at time m. The adversary releases a request at 0. Now two sites are pending, each 1/2 away. Whichever the server visits first, it must then cross the whole interval to the other, so it needs at least 1/2 + 1 = 3/2 more time and finishes no earlier than m + 3/2. Meanwhile there is an offline path that went straight to 1, arriving at time 1, and then walked back to 0, arriving at time 2; if m &gt; 2 it simply waits at 0 for the new request. Its cost is max{m, 2}.</p>
+      <p>More generally, if the server crosses the midpoint (1 + d)/2 of a pending site d and the pending site 1 at time m, a request at d makes the online cost at least m + 3(1 − d)/2, and the offline path through 1 and back to d finishes by max{m, 2 − d}. The ratio is then at least c whenever m lies between the two curves of Lemma 2,</p>
+      <div class="math" data-tex="L_{*}(y)=c(2-y)-\tfrac{3}{2}(1-y),\qquad U_{*}(y)=\frac{3(1-y)}{2\gamma}."></div>
+      <p>In words: L<sub>*</sub> is the earliest crossing time at which the online cost m + 3(1 − y)/2 reaches c times the offline 2 − y, and U<sub>*</sub> is the latest at which it still reaches c times m. Crossing too early is safe for the server; crossing too late is safe too, because then the offline server also has to wait for the trap. The two curves meet at y = Y = (3/2 − 2γ)/(3/2 − γ), about 0.2168 by our computation.</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where exactly do the two curves come from, in Example B?</span></summary><div class="pfbody">
+        <p>Take d = 0. The ratio is at least (m + 3/2)/max{m, 2}. If m ≤ 2 the denominator is 2, and the ratio reaches c exactly when m ≥ 2c − 3/2 = L<sub>*</sub>(0). If m ≥ 2 the denominator is m, and m + 3/2 ≥ cm exactly when m ≤ 3/(2γ) = U<sub>*</sub>(0). Numerically, by our computation, L<sub>*</sub>(0) ≈ 1.8176 and U<sub>*</sub>(0) ≈ 2.2768, and the latter is exactly the constant b of (2). For general d, replace 3/2 by 3(1 − d)/2 and 2 by 2 − d. The two inequalities L<sub>*</sub>(y) ≤ U<sub>*</sub>(y) and γ(2 − y) ≤ (3/2)(1 − y) are equivalent, with equality at Y.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The animation runs Example B for four crossing times m and computes the ratio each time.</p>
+      <div class="player" id="pTspTrap">
+        <div class="ptitle"><span class="label">Animation · the midpoint trap</span><div class="scen"><button class="chip" data-scen="1.6" aria-pressed="false">m = 1.6</button><button class="chip" data-scen="1.9" aria-pressed="true">m = 1.9</button><button class="chip" data-scen="2.2" aria-pressed="false">m = 2.2</button><button class="chip" data-scen="2.5" aria-pressed="false">m = 2.5</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="Time-space diagram of the midpoint trap: the online server reaches position one half at time m, a request is released at the origin, and online and offline routes are drawn."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>online server</span><span><i class="sw" style="background:var(--cool)"></i>offline server</span><span><i class="sw" style="background:var(--bad)"></i>request</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>A single trap is not enough, since the server can cross the midpoint at a safe time. The point of Lemma 2 is that, under its hypotheses, the server cannot avoid every trap. The full statement: with a request at B pending, the server at ℓ &lt; B/2 at time s with s − ℓ ≥ (2γ − γy)B, a cheap offline prefix (cost at most (1 + k)B, where k = w − 1) and a second offline path that goes straight to B and returns, then stopping or adding one request gives ratio at least c.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can the server not slip between the traps?</span></summary><div class="pfbody">
+        <p>Use units with B = 1. If stopping already gives ratio c, the adversary stops. Otherwise the server finishes before c(1 + k), and from a crossing of 1/2 it still needs at least 1/2 to reach 1, so every such crossing before the far request is served happens before c(1 + k) − 1/2, which equals U<sub>*</sub>(0). On the other hand, starting from ℓ at time s, the first crossing of (1 + y)/2 happens no earlier than s − ℓ + (1 + y)/2 ≥ L<sub>*</sub>(y), by the right-moving clock. Look back from that crossing to the last crossing of 1/2. If it was at or after L<sub>*</sub>(0), the trap with d = 0 fires there. If it was earlier, the function t − L<sub>*</sub>(2p(t) − 1) is negative at that crossing and nonnegative at the later one, so by continuity it is zero somewhere in between, at a moment when d = 2p(t) − 1 lies in [0, y]. At that moment the server crosses (1 + d)/2 at exactly time L<sub>*</sub>(d), inside the window, and the trap with that d fires.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Lemma 3 is the same trap with a moving target. If an offline path leaves a left site ℓ at time h heading right, and the online server is still to the right of ℓ, then at some time v the server lies exactly on the line p = ℓ + (v − h)/2, halfway between ℓ and the offline server's position ℓ + v − h. The adversary releases a request there. The offline server is already there at time v. The online server faces two pending sites at equal distance (v − h)/2 and needs 3(v − h)/2 more, so the ratio is at least c exactly when 3(v − h)/2 ≥ γv.</p>
+      <div class="fact"><span class="label">Fact · the midpoint trap (Lemmas 2 and 3)</span>
+        <p>A server standing halfway between two pending sites a distance g apart needs 3g/2 more time. An adversary that releases the second site at the right moment can force ratio c whenever the clock of the crossing falls in a computable window.</p>
+        <p>In words: the factor 3/2 in b = 3/(2γ) and throughout the paper is "half a gap plus a full gap".</p>
+      </div>
+      <p class="short"><b>In short:</b> t + p and t − p tell you when the server can reach a point on the left or right; a server caught at the midpoint of two pending sites pays 3/2 of their distance, and Lemmas 2 and 3 turn this into stopping rules with explicit time windows.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · The adversary">
+      <span class="num">4 · FOUR REQUESTS ARE ENOUGH</span>
+      <h2>How does an adversary force ratio c on every deterministic server?</h2>
+      <p>The adversary fixes a handful of constants derived from c and then plays against the server's path, releasing requests at moments defined by the clocks of Section 3. For a trial ratio u the paper defines</p>
+      <div class="math" data-tex="b(u)=\frac{3}{2(u-1)},\qquad w(u)=\frac{b(u)+1/2}{u},\qquad\lambda(u)=2-w(u)."></div>
+      <p class="eqn">(2)</p>
+      <p>At u = c these are b ≈ 2.2768, w ≈ 1.6740 and λ ≈ 0.3260 (our evaluations; the paper gives λ ≈ 0.3260). The adversary's left site is q = λ(c), and with u = 2 − q it sets</p>
+      <div class="math" data-tex="M_{0}=2q+\gamma u,\quad h_{-}=\frac{M_{0}+1-\gamma}{2},\quad h_{+}=\frac{M_{0}+\gamma}{2},\quad f=\frac{1-(2-\gamma)q}{2\gamma-1},\quad\delta_{0}=\frac{1}{10}."></div>
+      <p class="eqn">(5)</p>
+      <p>Numerically h<sub>−</sub> ≈ 1.0480, h<sub>+</sub> ≈ 1.2068 and f ≈ 1.7719 (the paper's values). Throughout, the adversary assumes for contradiction that every input of at most four requests gives the server ratio strictly below c, and derives a contradiction.</p>
+      <p><b>Step 1: the opening.</b> At time 1, if p(1) ≥ γ, release (1, 0) and stop, as in Section 2. Otherwise release (1, 1), a request at site 1 at time 1. On this prefix alone the offline cost is 1, so the server must reach 1 before time c.</p>
+      <p><b>Step 2: the left request.</b> Watch the clock t + p(t). At time 1 it is below 1 + γ, and when the server reaches 1 it is at least 2. Since 1 + γ &lt; M<sub>0</sub> &lt; 2 (M<sub>0</sub> ≈ 1.7548 by our computation), the clock crosses M<sub>0</sub> before the server serves 1. At the first such time h, with the server at x = p(h), release (h, q). From the speed limit, x ≤ p(1) + h − 1, and the deadline, h + 1 − x &lt; c, the paper derives</p>
+      <div class="math" data-tex="h_{-}\leq h<h_{+},\qquad x=M_{0}-h."></div>
+      <p class="eqn">(6)</p>
+      <p>The offline path 0 → 1 → q finishes at 1 + (1 − q) = u, since h<sub>+</sub> &lt; u. The meaning of M<sub>0</sub> is that it fixes the earliest time at which the server could get to q by turning left: K − q = M<sub>0</sub> − q.</p>
+      <p><b>Step 3a: the server goes to q first.</b> Then it served q at some time s with s − q ≥ h + x − 2q = γu. If s &lt; u, the adversary releases a second request at q at time u, which the server must serve again before going to 1, because visiting 1 first would already cost at least cu. Either way the server serves a request at q at some time s′ ≥ u with 1 still pending, and s′ − q ≥ 2 − 2q ≥ 2γ − γY. That is exactly the hypothesis of Lemma 2 with B = 1, ℓ = q, y = Y, so a midpoint trap finishes the job.</p>
+      <p><b>Step 3b: the server goes to 1 first,</b> arriving at time ζ ≥ 2 − γ. Now the adversary branches on whether this arrival is early or late, and f is the dividing line.</p>
+      <p><i>Early, ζ ≤ f.</i> Release (ζ, ζ), a new far request at B = ζ exactly where the server is. An offline path that waits at q until h, then runs right, reaches B at h + B − q. The three inequalities in (7) of the paper, h − q ≤ kB, x ≤ (B + q)/2 and (3/2)(B − q) ≥ γ(h + B − q), check out with positive margins (0.1819, 0.1267 and 0.1635 at the extreme case, Appendix A.4), so Lemma 3 forces the server to serve q before B. Then Lemma 2 applies with y = min(q/ζ, Y), and its time condition reduces to 1 − (2 − γ)q − (2γ − 1)ζ ≥ 0, which is exactly ζ ≤ f. This is where f comes from.</p>
+      <p><i>Late, ζ &gt; f.</i> At t = ζ + δ<sub>0</sub>, observe the server's position X and release (t, R) with</p>
+      <div class="math" data-tex="R=\frac{t+X-(2-c)q-ch}{\gamma}."></div>
+      <p class="eqn">(8)</p>
+      <p>The offline path from q at time h reaches R at O = h + R − q. The site R is chosen so that serving q first costs the online server exactly c times that.</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Why does serving q first cost exactly cO?</span></summary><div class="pfbody">
+        <p>Going from X at time t to q and then to R takes at least (X − q) + (R − q), so the online cost is at least t + X + R − 2q. Rearranging (8) gives t + X = γR + (2 − c)q + ch. Substituting,</p>
+        <div class="math" data-tex="t+X+R-2q=(\gamma+1)R+(2-c)q-2q+ch=c(h+R-q)=cO."></div>
+        <p>This algebra is ours, but it is a direct check of the paper's claim that serving q first "now costs at least t + X + R − 2q = cO by (8)".</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>If instead the server goes to R first, it must serve R before time cO − (R − q), since otherwise the adversary just stops. The paper shows this is at most h + 2(R − q), so at that service the server is above the line q + (v − h)/2, and at its later visit to q it is below. At a crossing time v in between, the adversary releases (v, q + v − h). The offline path, extended right past R, arrives there exactly at v, while the online server is halfway between q and the new site and needs 3(v − h)/2 more: a Lemma 3 trap. The margins this needs, O − t, 2t − 2h + R − 2X + q and the inequality (9), are all positive; the paper reports slacks above 0.0089, 0.7597 and 0.0119.</p>
+      <p>Here is where the quartic enters. The late branch needs R ≥ 1, so that the new request is genuinely to the right of the old one and the offline path serves both. The value of R is smallest at the seam between the branches, ζ = f, with h = h<sub>+</sub> and X = 1 − δ<sub>0</sub>, and there the paper computes</p>
+      <div class="math" data-tex="R_{0}-1=-\frac{\mathcal{P}(c)}{4c(c-1)(2c-3)}=0."></div>
+      <p>In words: at the boundary between an early and a late arrival, the late branch places its new request exactly on the old one, so the two branches join with no gap and no overlap. The paper records this equality and moves on; our reading is that this seam is where the quartic is forced, since the same polynomial 𝒫 reappears on the algorithm's side in (3) below.</p>
+      <div class="fact"><span class="label">Theorem 1, lower half</span>
+        <p>For every deterministic online algorithm there is an input of at most four requests with positive optimum on which its completion time is at least c · OPT. The same holds with any additive constant, by running the adversary at a large scale B<sub>0</sub>.</p>
+        <p>In words: no cleverness, waiting rule or computation helps; the adversary needs only the opening request, the left request q, one repeated or new right request, and one final trap.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">detail</span><span class="q">How are all the numerical comparisons in this section made rigorous?</span></summary><div class="pfbody">
+        <p>Descartes' rule of signs shows 𝒫 has exactly one positive root. The certificate isolates c between consecutive multiples of 10<sup>−20</sup>, l and h, with 𝒫(l) &lt; 0 &lt; 𝒫(h). Every comparison in the adversary is a rational function of c. For each numerator and denominator Q, expanding Q(l + z) = Σ q<sub>i</sub>z<sup>i</sup> and checking q<sub>0</sub> − Σ<sub>i≥1</sub>|q<sub>i</sub>|(h − l)<sup>i</sup> &gt; 0 proves Q is positive on the whole interval. The supplement lists 34 such strict margins (Appendix A.4). The equality R<sub>0</sub> = 1 uses 𝒫(c) = 0 exactly.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p class="short"><b>In short:</b> the adversary releases (1, 1), then a left request at q ≈ 0.3260 when t + p reaches M<sub>0</sub>, then branches on whether the server's arrival at 1 is before or after f ≈ 1.7719, and finishes with a midpoint trap; the quartic is the condition R<sub>0</sub> = 1 that makes the two branches meet.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · The algorithm">
+      <span class="num">5 · AN ALGORITHM THAT MATCHES IT</span>
+      <h2>What does a server that never does worse than c actually do?</h2>
+      <p>The lower bound shows what the server must fear: being too far right when a left request appears, and committing to the right too early when a left request is pending. The algorithm of Section 4 is a set of rules, each answering one of those fears, and the hard part of the paper is proving that the rules never contradict one another. The rules are stated for a right endpoint R, the farthest pending site, born at time v = R + Δ, so Δ ≥ 0 measures how late R was released compared with the earliest possible moment.</p>
+      <p><b>Idle rule.</b> With nothing pending, a server below the line p = t/2 moves right at full speed until it meets the line, a server above it waits, and on the line it moves at speed 1/2. This is the half-speed hedge of Section 2.</p>
+      <p><b>Initial sweep.</b> At the birth of a new right endpoint R, the server first moves left at full speed while t − p(t) &lt; γR. Moving left raises t − p at rate 2, so the sweep ends at</p>
+      <div class="math" data-tex="\tau=\max\Bigl\{v,\ \frac{v+P+\gamma R}{2}\Bigr\},\qquad P=p(v)."></div>
+      <p class="eqn">(11)</p>
+      <p>In words: before heading out to a new far request, the server makes sure that its right-moving clock t − p is at least γR. That guarantees it will not reach R before time cR, which sounds wasteful, but it keeps the server close enough to the origin to answer any request on the left. From that moment on, the right-moving clock never decreases.</p>
+      <p>Run Example A. The request (0, 1) becomes effective at time 1, when the idle server is at P = 1/2. Then t − p = 1/2 &lt; γ ≈ 0.6588, so the server sweeps left. By (11) the sweep ends at τ = (1 + 1/2 + γ)/2 = c/2 + 1/4 ≈ 1.0794, at position 3/2 − τ ≈ 0.4206, because the left-moving clock stays at 3/2. Then it goes right at full speed and arrives at 1 at time τ + (1 − 0.4206) = c exactly. The offline server arrived at time 1, so the ratio on Example A is exactly c. This is the paper's own closing remark, and it shows the algorithm's guarantee cannot be improved.</p>
+      <p>The sweep is the engine behind a global invariant. Independently of everything else, the server always satisfies</p>
+      <div class="math" data-tex="c\,p(t)\leq t."></div>
+      <p class="eqn">(18)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the server never get farther out than t/c?</span></summary><div class="pfbody">
+        <p>Follow an active right endpoint R from its birth. During a sweep p decreases and t − p ≤ γR, and at its end t − p = γR. If the sweep is skipped, t − p ≥ γR already. Since t − p never decreases, t − p ≥ γR persists while R is active, and since the server never goes beyond R, p ≤ R ≤ (t − p)/γ, which rearranges to (1 + γ)p ≤ t, that is cp ≤ t. With no active endpoint, a busy server travels left and the idle rule keeps p ≤ t/2 or waits, which preserves (18). (The algebraic rearrangement is ours; the case split is the paper's.)</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>A consequence worth noting (ours): a request at the origin released at time t costs the server at most t + p ≤ (1 + 1/c)t ≈ 1.603t, below ct, so the origin threat of Section 2 is always under control.</p>
+      <p>The animation runs Example A, and a variant in which the request at site 1 is released at time 1.5 instead. In the variant the idle server is at 0.75 at time 1.5, its clock t − p = 0.75 is already above γ, the sweep is skipped, and it arrives at 1.75 against an offline 1.5 (our numbers).</p>
+      <div class="player" id="pTspAlg">
+        <div class="ptitle"><span class="label">Animation · the algorithm on one request</span><div class="scen"><button class="chip" data-scen="0" aria-pressed="true">release at 0</button><button class="chip" data-scen="1.5" aria-pressed="false">release at 1.5</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="Time-space diagram of the paper's algorithm serving one request at site 1: idle half-speed motion, a leftward sweep, and the trip to the request, with the line p equals t over c."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>online server</span><span><i class="sw" style="background:var(--cool)"></i>offline server</span><span><i class="sw" style="background:var(--muted)"></i>p = t/c</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p><b>A new left endpoint.</b> When a request at ℓ arrives to the left of everything while R is pending, the server must choose an order: left first, with free route length T<sub>L</sub> = t + p + R − 2ℓ, or right first, with T<sub>R</sub> = t + 2R − p − ℓ (both from (33)). The choice is made by a decision table (Section 4.2) that compares the clock K = t + p with thresholds such as S = (2c − 1)R + cΔ. For instance, for a near request ℓ ≤ λR before the window opens, the server goes right first exactly when K ≥ S.</p>
+      <p><b>Windows.</b> If R was released early enough, Δ &lt; (b − 2)R, a window is created. It opens at a time A (A = aR + zΔ in the plain case, with a = (2c − 1)/(3 − c) and z = (1 + c)/(3 − c)), at which the server selects a side, left if p(A) is below a dividing curve V(A) and right otherwise. Until time bR the selected side confines the path between explicit affine walls: after a left selection p(t) ≤ S − t up to M = 2R + Δ and then p(t) ≤ γt − R; after a right selection p(t) ≥ V(t) and then p(t) ≥ 2R − γt. The window shifts when an old request, a "witness" (12), proves that the offline server must also have spent time far left.</p>
+      <p><b>The extra wait.</b> This is the rule that makes the bound tight. If the server decides to go right first while a left request sits in the band λR &lt; ℓ &lt; θR, with θ = λ + f − c ≈ 0.4391, it may not cross its decision position x to the right before time E = x + (f − 1 + λ)R − ℓ. Combined with the sweep, any such crossing happens at or after x + H(R, ℓ), where</p>
+      <div class="math" data-tex="H(R,\ell)=\gamma R+(\theta R-\ell)_{+}=\max\{\gamma R,(f-1+\lambda)R-\ell\}."></div>
+      <p class="eqn">(15)</p>
+      <p>In words: when the left request is in the band where the adversary's trap is most dangerous, the server delays its outward trip a little, by an amount that shrinks as ℓ moves out. The resulting arrival at R is at most fR, with the same f that divided the adversary's branches.</p>
+      <div class="fact"><span class="label">Fact · cost of the algorithm (Section 4)</span>
+        <p>The algorithm can be run at event times, with O(n) events for n requests, O(n<sup>2</sup>) arithmetic operations and O(n) storage; on rational inputs it runs in polynomial bit time, computing in the field spanned by 1, c, c<sup>2</sup>, c<sup>3</sup>.</p>
+        <p>In words: it is a practical rule, not just an existence proof.</p>
+      </div>
+      <p class="short"><b>In short:</b> the server idles at half speed, sweeps left at each new far request until t − p ≥ γR (which gives cp(t) ≤ t), chooses an order for each new left request by comparing t + p with thresholds, obeys walls during a window, and in one band of left sites waits before heading right; on Example A it arrives at exactly c.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Why it wins">
+      <span class="num">6 · PAYING FOR EVERY ROUTE</span>
+      <h2>How does one prove T ≤ cO for inputs of any length?</h2>
+      <p>The upper bound is proved by looking at the last exterior request, the last one that lands outside everything pending, and showing that the remaining route is paid for. Later interior requests lie on the route anyway. Every payment has the same shape: a few inequalities about the online path (from the rules), a few about any offline path (from the pair bound (4) applied to two or three requests visited in some order), and a linear combination of them that gives T ≤ cO.</p>
+      <p>The simplest case shows the pattern. Suppose the last exterior request is a new right endpoint R born at time v with nothing on the left. The server finishes by v + R − p(v). Lemma 5 gives a lower bound on position, p(t) + L(t) ≥ βt with β = 2 − c, where L(t) is the largest s<sub>i</sub> − x<sub>i</sub> over requests processed by time t. The pair bound gives O ≥ v and O ≥ R + L(v), the latter from the request achieving L and the request at R. Then</p>
+      <div class="math" data-tex="v+R-p\leq v+R-\beta v+L(v)=\gamma v+R+L(v)\leq\gamma O+O=cO."></div>
+      <p>In words: the server is never so far behind that it cannot reach a new far site within c times the offline time, because any lag is matched by a request that delayed the offline server by the same amount.</p>
+      <p>A less trivial example is Lemma 6. A right endpoint r arrives at time v while a left request (s, ℓ) is pending and the server is at p. Put i = p − ℓ and j′ = r − ℓ, so 0 ≤ i ≤ j′. In the cases covered by (24), the paper has</p>
+      <div class="math" data-tex="T\leq O+i+j',\qquad T\leq 2O-j'-i/16."></div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do these two give 49T ≤ 81O?</span></summary><div class="pfbody">
+        <p>Since i ≤ j′, we have j′ + i/16 ≥ 17(i + j′)/32, because the difference is 15(j′ − i)/32 ≥ 0. So the second inequality gives T ≤ 2O − 17(i + j′)/32, that is, i + j′ ≤ (32/17)(2O − T). Substituting into the first,</p>
+        <div class="math" data-tex="T\leq O+\tfrac{32}{17}(2O-T)\quad\Longrightarrow\quad 17T+32T\leq 17O+64O\quad\Longrightarrow\quad 49T\leq 81O."></div>
+        <p>And 81/49 ≈ 1.6531 &lt; c. The arithmetic between the steps is ours; the steps are the paper's.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The tight case is a special right-first detour with a left request in the band, where the extra wait was used. If the offline path visits ℓ before the old right endpoint U, the paper shows T − cO ≤ (2 + f − c)U − cs − βℓ ≤ 0, and the last step is an identity that ties f back to the adversary:</p>
+      <div class="math" data-tex="f=\frac{c\,(3\gamma+\kappa\lambda)}{2}+\beta\lambda+c-2."></div>
+      <p>The paper derives that identity from its equation (3), which compares the reserve the algorithm needs for a new far request with the longest wait a three-visit offline comparison allows:</p>
+      <div class="math" data-tex="u\frac{3(u-1)+(3-u)\lambda(u)}{2}+(2-u)\lambda(u)+u-2-\frac{1-(3-u)\lambda(u)}{2u-3}=\frac{\mathcal{P}(u)}{4u(2u-3)}."></div>
+      <p class="eqn">(3)</p>
+      <p>In words: the left side is the longest affordable wait minus the least wait needed. For trial ratios u above 3/2 the denominator is positive, so by our sign analysis the difference is positive for u &gt; c, negative for 3/2 &lt; u &lt; c, and zero exactly at the root of the quartic. We confirmed (3) symbolically as an identity in u.</p>
+      <div class="fact"><span class="label">Fact · the coincidence behind the theorem (Sections 1.4 and 7)</span>
+        <p>The time f that separates the adversary's two continuations is also the maximum arrival time the algorithm can afford on a critical rightward trip. Both equal (1 − (3 − c)λ)/(2c − 3) ≈ 1.7719 at the root of 𝒫.</p>
+        <p>In words: the lower and upper bound meet because the adversary's best splitting point and the algorithm's largest affordable delay are the same number.</p>
+      </div>
+      <p>The full proof has many cases (Lemmas 5 to 9), and the paper makes them checkable by reducing each to an implication between linear inequalities with coefficients in ℚ(c). Such an implication is proved by a certificate, a list of nonnegative weights μ<sub>i</sub> on the premises, with the negated conclusion added as a strict premise, such that</p>
+      <div class="math" data-tex="\mu_{i}\geq 0,\qquad\sum_{i}\mu_{i}a_{i}=0,\qquad\sum_{i\in I_{+}}\mu_{i}=1."></div>
+      <p>In words: a weighted sum of the premises would be both zero and strictly positive, which is impossible, so the conclusion must hold. This is the easy direction of Farkas' lemma from linear programming, and a certificate can be checked by multiplication and addition alone.</p>
+      <details class="pf"><summary><span class="tagd">example</span><span class="q">What does one certificate look like?</span></summary><div class="pfbody">
+        <p>The paper writes out the "direct" row of Table 2. Its premises have nonnegative slacks a<sub>1</sub> = O − s − R + ℓ, a<sub>2</sub> = K − 2ℓ − D, a<sub>3</sub> = s + x − K, a<sub>4</sub> = s − cx and a<sub>5</sub> = D − dR − gΔ, and the claim is O ≥ wR. The certificate is the identity</p>
+        <div class="math" data-tex="O-wR=a_{1}+\frac{c(a_{2}+a_{3}+a_{5})+a_{4}}{c+1}+\frac{c-1}{c+1}\ell+\frac{cg}{c+1}\Delta+\Bigl(1+\frac{cd}{c+1}-w\Bigr)R."></div>
+        <p>Every term on the right is nonnegative, so O − wR ≥ 0. We expanded both sides with d = γa, g = 1 + γz and the values of a, z, w above and found the identity holds exactly; the coefficient of R evaluates to about 0.0363, positive but small, which shows how little room this case has.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Appendix A.5 reports 240 claims in total: 46 position checks, 98 window and new-right-endpoint checks, and 96 cost and protection checks. Of these, 191 carry weighted certificates and 49 are scalar signs or identities, and all can be verified without solving a linear program or searching for a trajectory.</p>
+      <p class="short"><b>In short:</b> each final route is paid for by a nonnegative combination of rule inequalities and offline pair bounds, as in 49T ≤ 81O; the tight case uses the identity (3), where the affordable wait and the needed reserve coincide at the root of 𝒫, and 240 machine-checkable certificates cover the rest.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is entirely theoretical; there are no experiments. The table collects the bounds it proves and the earlier ones it cites, with our running-example values marked.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Quantity</th><th>Value</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>Optimal deterministic ratio, open half-line</td><td class="n">c ≈ 1.6588, root of 4c⁴ + 3c² − 16c − 12</td><td>Theorem 1</td></tr>
+          <tr><td>Requests the adversary needs</td><td class="n">at most 4</td><td>Theorem 1</td></tr>
+          <tr><td>Algorithm cost</td><td class="n">O(n²) operations, O(n) storage</td><td>Section 4</td></tr>
+          <tr><td>Previous lower bounds</td><td class="n">≈ 1.6272 (Lipmann), 1.6463 (Baligács, Disser, Thelen)</td><td>Section 1.1</td></tr>
+          <tr><td>Previous upper bounds</td><td class="n">2.06, ≈ 2.0346 (line algorithms), 2 (LeftFirst), 7/4 (LeftGuard)</td><td>Section 1.1</td></tr>
+          <tr><td>Closed version (return to origin)</td><td class="n">3/2</td><td>Section 1.1 (Blom et al.)</td></tr>
+          <tr><td>Locations known in advance</td><td class="n">lower 4/3, upper 13/9</td><td>Section 1.3 (Bampis et al.)</td></tr>
+          <tr><td>Constants</td><td class="n">q = λ ≈ 0.3260, f ≈ 1.7719, θ ≈ 0.4391, h<sub>−</sub> ≈ 1.0480, h<sub>+</sub> ≈ 1.2068</td><td>Sections 1.4, 3.2, 4.2</td></tr>
+          <tr><td>Adversary margins (7)</td><td class="n">0.1819, 0.1267, 0.1635</td><td>Appendix A.4</td></tr>
+          <tr><td>Certificates</td><td class="n">34 strict margins; 240 claims, 191 weighted</td><td>Appendix A.4, A.5</td></tr>
+          <tr><td>Lemma 6 easy case</td><td class="n">49T ≤ 81O, 81/49 &lt; c</td><td>Lemma 6</td></tr>
+          <tr><td>Example A, release at 0</td><td class="n">sweep ends 1.0794, arrival c, ratio c</td><td>Section 6.4; numbers ours</td></tr>
+          <tr><td>Example A, release at 1.5</td><td class="n">no sweep, arrival 1.75, ratio 1.1667</td><td>ours</td></tr>
+          <tr><td>Example B window for m</td><td class="n">[1.8176, 2.2768]</td><td>ours, from Lemma 2</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Shown in the paper.</b> The lower bound of Section 3 is written out in full and is the most readable part: two stopping lemmas, an opening, and two branches, with every numerical comparison reduced to a sign of a rational function of c. The pieces we checked by hand or symbolically, the cone of Section 2, the window of Lemma 2, the cost identity behind (8), equation (3), the identity for f, the inequality 49T ≤ 81O and the direct certificate of Table 2, are all correct. The tightness example, Example A, is stated in the paper and checks out.</p>
+      <p><b>Claimed with a supplement.</b> The upper bound is far more intricate. The algorithm has a sweep, windows with witnesses, protection, a decision table and an extra wait, and its analysis runs through an induction over events (Lemma 5) and case tables whose individual rows are proved by 240 certificates in an accompanying archive. The main text gives the premise systems and one full certificate; the rest must be taken from the verifier. The approach is sound in principle, since checking a Farkas certificate is mechanical, but whether the case split itself is exhaustive is argued in compressed prose, and that is where a reader should look hardest.</p>
+      <p><b>What is not claimed.</b> The result is for deterministic algorithms on the half-line with an open endpoint. The optimal ratio for randomized algorithms against an oblivious adversary, and the minimum number of requests needed to force c, are named as open questions in Section 7. The paper does not claim that four requests are necessary, only sufficient.</p>
+      <p><b>Status.</b> This is version 1 of a preprint, not yet refereed. The previous best bounds it improves on appeared on arXiv only weeks earlier, in November 2026.</p>
+      <p><b>Why it is worth knowing.</b> It is a complete answer to a clean question, and a model of how competitive analysis works: the adversary and the algorithm are designed together, each exposing the other's critical parameter, until both stop at the same algebraic number. The proof techniques are tools anyone who has seen linear algebra can use: time-space clocks, midpoint traps and certificates of infeasibility.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>T. Lu, R. Ren and S. Liu, <a href="https://arxiv.org/abs/2612.05526" target="_blank" rel="noopener">Tight bounds for online TSP on the half-line</a>, arXiv:2612.05526 (2026). The paper itself; lemma, theorem, table and equation numbers in this chapter follow it.</p>
+        <p>J. Baligács, Y. Disser and L. Thelen, <a href="https://arxiv.org/abs/2611.24385" target="_blank" rel="noopener">Improved bounds for online TSP on the half-line</a>, arXiv:2611.24385 (2026). The immediate predecessor: the 2-competitive LeftFirst, the 7/4-competitive LeftGuard, the observation that a server must sometimes move slower than unit speed to beat 2, and the 1.646 lower bound.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.05526v1. Lemma, theorem, table and equation numbers match the paper; the section numbers of this chapter are our own (paper Sections 1 and 2 are our Sections 1 and 2, paper Section 3 our Sections 3 and 4, paper Sections 4 and 5 our Section 5, paper Section 6 and Appendix A our Section 6).</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-05526',date:'2026-12-04',title:'Tight Bounds for Online TSP on the Half-Line',authors:'Lu, Ren, Liu',field:'cs.DS',tags:['online algorithms','competitive analysis','adversary arguments'],mins:40,
+     dek:'A server on a half-line that learns of each stop only when it appears can always finish within c \u2248 1.6588 times the clairvoyant optimum, where 4c<sup>4</sup> + 3c<sup>2</sup> \u2212 16c \u2212 12 = 0, and an adversary with four requests shows no deterministic server can do better. The bound is tight because the moment that splits the adversary\u2019s two lines of attack equals the longest delay the algorithm can afford on its riskiest trip.'},
     {id:'2612-03014',date:'2026-12-03',title:'A Linear-Size, Logarithmic-Depth Quantum Constant Adder with One Dirty Ancilla',authors:'Luo, Li',field:'quant-ph',tags:['reversible arithmetic','dirty ancillas','circuit depth'],mins:40,
      dek:'Adding a known number to an n-qubit register, the inner loop of Shor\u2019s algorithm, takes O(n) gates in O(log n) layers while borrowing just one qubit in an unknown state, and none of the three costs can be lowered. The trick splits the sum into increments on the zeros of the constant and decrements on its ones, and gets each decrement for free because borrowed junk plus its complement always equals \u22121.'},
     {id:'2612-00992',date:'2026-12-02',title:'The Distance via the Nearest Defibrillator',authors:'Keeler',field:'math.PR',tags:['Poisson point processes','first-hit searches','stochastic geometry'],mins:40,
@@ -13825,6 +14142,105 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
     }
     root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
     build(3);
+  })();
+
+  // ================= 2612.05526: shared time-space diagram =================
+  const TSP_C=(function(){let lo=1.5,hi=2;const P=u=>4*u**4+3*u*u-16*u-12;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(P(m)<0)lo=m;else hi=m}return(lo+hi)/2})();
+  const TSP_G=TSP_C-1;
+  function tspAxes(el,Tmax,Pmax){
+    const X0=34,X1=326,Y0=196,Y1=22,tx=t=>X0+t*(X1-X0)/Tmax,py=p=>Y0-p*(Y0-Y1)/Pmax;
+    for(let t=0;t<=Tmax+1e-9;t+=(Tmax>3?1:0.5)){el('line',{x1:tx(t),y1:py(0),x2:tx(t),y2:py(Pmax),stroke:'var(--line)','stroke-width':.5,opacity:.6});el('text',{x:tx(t),y:Y0+13,class:'lab'}).textContent=(+t.toFixed(1)).toString();}
+    [0,0.5,1].forEach(p=>{if(p<=Pmax){el('line',{x1:tx(0),y1:py(p),x2:tx(Tmax),y2:py(p),stroke:'var(--line)','stroke-width':.5,opacity:.6});el('text',{x:X0-12,y:py(p)+3,class:'lab'}).textContent=p.toString();}});
+    el('line',{x1:tx(0),y1:py(0),x2:tx(Tmax),y2:py(0),stroke:'var(--muted)','stroke-width':1});
+    el('line',{x1:tx(0),y1:py(0),x2:tx(0),y2:py(Pmax),stroke:'var(--muted)','stroke-width':1});
+    el('text',{x:X1-18,y:Y0+26,class:'lab'}).textContent='time t →';
+    const yl=el('text',{x:12,y:py(Pmax/2),class:'lab',transform:`rotate(-90 12 ${py(Pmax/2)})`});yl.textContent='position p →';
+    const path=(pts,col,w,dash)=>el('path',{d:'M'+pts.map(q=>tx(q[0]).toFixed(1)+' '+py(q[1]).toFixed(1)).join(' L'),fill:'none',stroke:col,'stroke-width':w,'stroke-dasharray':dash||'none','stroke-linejoin':'round'});
+    const req=(t,p,lab)=>{el('circle',{cx:tx(t),cy:py(p),r:5,fill:'var(--bad)'});if(lab)el('text',{x:tx(t)+(t>Tmax*0.75?-30:24),y:py(p)-8,class:'lab'}).textContent=lab;};
+    const dot=(t,p,col)=>el('circle',{cx:tx(t),cy:py(p),r:3.5,fill:col});
+    return{tx,py,path,req,dot};
+  }
+  const tf=x=>(+x.toFixed(4)).toString(),t3=x=>x.toFixed(3);
+
+  // ================= 2612.05526: the first decision =================
+  (function(){
+    const root=document.getElementById('pTspFirst');if(!root)return;const P=Player(root);
+    function build(s){
+      const r1=1+s,r2=2-s,worst=Math.max(r1,r2),pol=s===0?'stands still':s===1?'walks right at full speed':'walks right at half speed';
+      const F=[
+        {k:0,t:'Before any request',c:`The server ${pol}, so at time 1 it is at x = ${s}. Nothing has been released, and yet the adversary is already watching this position.`},
+        {k:1,t:'Threat 1: a request at the origin',c:`The adversary releases (1, 0). The offline server waited at 0 and serves it at time 1. The online server must walk back ${s}, finishing at t + x = ${tf(r1)}. Ratio ${tf(r1)}.`},
+        {k:2,t:'Threat 2: a request at site 1',c:`Instead the adversary releases (1, 1). The offline server walked right at full speed and arrives at time 1. The online server still has ${tf(1-s)} to go and finishes at 2t − x = ${tf(r2)}. Ratio ${tf(r2)}.`},
+        {k:3,t:'The cone for ratio c',c:`A c-competitive server must stay in the shaded cone (2 − c)t ≤ p ≤ (c − 1)t, here ${t3(2-TSP_C)}t ≤ p ≤ ${t3(TSP_G)}t. This policy's worst threat gives ratio ${tf(worst)}${worst>TSP_C?', above c ≈ 1.659, so it is beaten already.':', the best possible against these two threats; the cone stays open because 3/2 &lt; c.'}`}];
+      F.delay=4200;
+      P.load(F,(fr,el)=>{const A=tspAxes(el,2.2,1.15);
+        if(fr.k===3){el('path',{d:`M${A.tx(0)} ${A.py(0)} L${A.tx(1.15/TSP_G)} ${A.py(1.15)} L${A.tx(2.2)} ${A.py(1.15)} L${A.tx(2.2)} ${A.py((2-TSP_C)*2.2)} Z`,fill:'var(--accent)','fill-opacity':.12,stroke:'none'});
+          A.path([[0,0],[1.15/TSP_G,1.15]],'var(--accent)',1,'4 3');A.path([[0,0],[2.2,(2-TSP_C)*2.2]],'var(--accent)',1,'4 3');}
+        A.path([[0,0],[1,s]],'var(--accent)',3);A.dot(1,s,'var(--accent)');
+        if(fr.k===1){A.path([[0,0],[1,0]],'var(--cool)',2.5,'6 4');A.path([[1,s],[1+s,0]],'var(--accent)',3);A.req(1,0,'(1, 0)');
+          el('text',{x:A.tx(1+s)+4,y:A.py(0)-10,class:'lab'}).textContent='T = '+tf(r1);}
+        if(fr.k===2){A.path([[0,0],[1,1]],'var(--cool)',2.5,'6 4');A.path([[1,s],[2-s,1]],'var(--accent)',3);A.req(1,1,'(1, 1)');
+          el('text',{x:A.tx(2-s)+22,y:A.py(1)+16,class:'lab'}).textContent='T = '+tf(r2);}
+        el('text',{x:180,y:12,class:'lab'}).textContent=fr.k===0?`x = p(1) = ${s}`:fr.k===3?`worst ratio ${tf(worst)} · c ≈ ${t3(TSP_C)}`:'OPT = 1';
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
+    build(0.5);
+  })();
+
+  // ================= 2612.05526: the midpoint trap (Example B) =================
+  (function(){
+    const root=document.getElementById('pTspTrap');if(!root)return;const P=Player(root);
+    const Ls=2*TSP_C-1.5,Us=1.5/TSP_G;
+    function build(m){
+      const T=m+1.5,O=Math.max(m,2),ratio=T/O,inW=m>=Ls&&m<=Us;
+      const F=[
+        {k:0,t:'A far request is pending',c:`A request at site 1 was released at time 1. This server walked at half speed, reached 1/2 at time 1, and then hesitated there until time m = ${m}, without having served 1.`},
+        {k:1,t:'The adversary strikes',c:`At time ${m} the adversary releases a request at site 0. The server stands at the midpoint: both pending sites are 1/2 away.`},
+        {k:2,t:'The online route',c:`Whichever site it visits first, it must then cross the whole interval to the other: 1/2 + 1 = 3/2 more. The drawing goes to 0 first and finishes at m + 3/2 = ${tf(T)}. Going to 1 first gives the same total.`},
+        {k:3,t:'The offline route',c:`The clairvoyant server walked straight to 1, arriving at time 1, and back to 0, arriving at time 2${m>2?`, then waited there until the release at ${m}`:''}. It finishes at max{m, 2} = ${tf(O)}.`},
+        {k:4,t:inW?'Trapped':'Escaped',c:`Ratio ${tf(T)} / ${tf(O)} = ${t3(ratio)}${ratio>=TSP_C?' ≥ ':' &lt; '}c ≈ ${t3(TSP_C)}. The trap works exactly when L<sub>*</sub>(0) = 2c − 3/2 ≈ ${t3(Ls)} ≤ m ≤ U<sub>*</sub>(0) = 3/(2γ) ≈ ${t3(Us)}. ${m<Ls?'Here m is too early: the offline route is still slower than the trap.':m>Us?'Here m is too late: the offline server also has to wait for the trap, which dilutes it.':'Here m is inside the window.'}`}];
+      F.delay=4400;
+      P.load(F,(fr,el)=>{const A=tspAxes(el,4.2,1.15);
+        A.req(1,1,'(1, 1)');
+        A.path([[0,0],[1,0.5],[m,0.5]],'var(--accent)',3);A.dot(m,0.5,'var(--accent)');
+        if(fr.k>=1){A.req(m,0);el('line',{x1:A.tx(m),y1:A.py(0),x2:A.tx(m),y2:A.py(1),stroke:'var(--muted)','stroke-width':1,'stroke-dasharray':'2 3'});}
+        if(fr.k>=2)A.path([[m,0.5],[m+0.5,0],[T,1]],'var(--accent)',3);
+        if(fr.k>=3)A.path(m>2?[[0,0],[1,1],[2,0],[m,0]]:[[0,0],[1,1],[2,0]],'var(--cool)',2.5,'6 4');
+        if(fr.k>=2)el('text',{x:Math.min(A.tx(T),300),y:A.py(1)-10,class:'lab'}).textContent='online '+tf(T);
+        if(fr.k>=3)el('text',{x:A.tx(O),y:A.py(0)-24,class:'lab',fill:'var(--cool)'}).textContent='offline '+tf(O);
+        el('text',{x:180,y:12,class:'lab',fill:fr.k===4?(inW?'var(--bad)':'var(--ok)'):'var(--muted)'}).textContent=fr.k===4?`ratio ${t3(ratio)} vs c ≈ ${t3(TSP_C)}`:`m = ${m}`;
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
+    build(1.9);
+  })();
+
+  // ================= 2612.05526: the algorithm on one request (Example A) =================
+  (function(){
+    const root=document.getElementById('pTspAlg');if(!root)return;const P=Player(root);
+    function build(a){
+      const R=1,s=Math.max(a,R),Pv=s/2,clk=s-Pv,sweep=clk<TSP_G*R;
+      const tau=sweep?Math.max(s,(s+Pv+TSP_G*R)/2):s,pt=Pv-(tau-s),T=tau+(R-pt),O=s;
+      const F=[
+        {k:0,t:'Idle at half speed',c:`With nothing pending the server rides the line p = t/2. The request (${a}, 1) is released at time ${a}, but no server can be at 1 before time 1, so its effective release is s = max(${a}, 1) = ${s}.`},
+        {k:1,t:'A new right endpoint',c:`At time v = ${s} the endpoint R = 1 is born, with the server at P = ${tf(Pv)}. Its right-moving clock is t − p = ${tf(clk)}, ${sweep?'below':'already at least'} γR ≈ ${t3(TSP_G)}.`},
+        {k:2,t:sweep?'The initial sweep':'No sweep needed',c:sweep?`The server moves left at full speed while t − p &lt; γR. By (11) the sweep ends at τ = (v + P + γR)/2 = ${t3(tau)}, at position ${t3(pt)}; the left-moving clock t + p stays at ${tf(s+Pv)} throughout.`:`By (11), τ = max{v, (v + P + γR)/2} = v = ${s}: the server can head out at once.`},
+        {k:3,t:'The trip out',c:`Full speed to the right keeps t − p fixed at ${t3(tau-pt)}, so the server arrives at 1 at time ${t3(T)}${sweep?' = c':''}. The dashed grey line is p = t/c: the path never crosses above it, as invariant (18) promises.`},
+        {k:4,t:'The verdict',c:`The offline server walks right at full speed${a>1?' and waits for the release':''}, serving at ${tf(O)}. Ratio ${t3(T)} / ${tf(O)} = ${t3(T/O)}.${sweep?' Exactly c: this single request shows the algorithm cannot do better than its guarantee.':' Well inside the guarantee.'}`}];
+      F.delay=4400;
+      P.load(F,(fr,el)=>{const Tm=2.2,A=tspAxes(el,Tm,1.15);
+        A.path([[0,0],[1.15*TSP_C,1.15]].map(q=>[Math.min(q[0],Tm),Math.min(q[0],Tm)/TSP_C]),'var(--muted)',1.2,'5 4');
+        A.req(a,1,`(${a}, 1)`);if(a<1){el('line',{x1:A.tx(a),y1:A.py(1),x2:A.tx(1),y2:A.py(1),stroke:'var(--bad)','stroke-width':1,'stroke-dasharray':'2 3'});}
+        const pts=[[0,0],[s,Pv]];if(fr.k>=2&&sweep)pts.push([tau,pt]);if(fr.k>=3)pts.push([T,1]);if(fr.k>=4)pts.push([Tm,1]);
+        A.path(pts,'var(--accent)',3);const last=pts[pts.length-1];if(fr.k<4)A.dot(last[0],last[1],'var(--accent)');
+        if(fr.k>=4)A.path(a>1?[[0,0],[1,1],[a,1]]:[[0,0],[1,1]],'var(--cool)',2.5,'6 4');
+        if(fr.k>=3)el('text',{x:A.tx(T)-4,y:A.py(1)-10,class:'lab'}).textContent='T = '+t3(T);
+        el('text',{x:180,y:12,class:'lab'}).textContent=fr.k===0?'idle rule':fr.k===4?`ratio ${t3(T/O)}`:`t − p = ${t3(fr.k>=2&&sweep?tau-pt:clk)} · γ ≈ ${t3(TSP_G)}`;
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
+    build(0);
   })();
 
   route();
