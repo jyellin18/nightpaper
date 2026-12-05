@@ -10789,10 +10789,376 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-04757" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Sat, Dec 5</span></div>
+  <div class="paperhead">
+    <h1>Projection Compensates for an Overestimated Polyak Target</h1>
+    <p class="meta">Jon Lee · submitted Dec 3, 2026 · math.OC · <a href="https://arxiv.org/abs/2612.04757" target="_blank" rel="noopener">arXiv 2612.04757</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">When a subgradient method aims at a target that is too optimistic, the humble step that clips negative multipliers back to zero quietly cancels much of the damage, and can even make the method land exactly on an optimal point and stop. The setting is Lagrangian relaxation, the standard way to get bounds for mixed-integer programs: hard constraints are moved into the objective with prices y, and the best prices are found by maximizing a concave, piecewise-linear dual function. The workhorse for that maximization is the subgradient method with the Polyak step, which needs the optimal dual value v<sup>*</sup>. Nobody knows v<sup>*</sup> in practice, so it is replaced by a target T, usually the cost of the best feasible solution found so far, which is too high. The textbook guarantee for such an overestimate is weak: the dual values come within δ = T − v<sup>*</sup> of the optimum, and no closer. This paper shows, using nothing deeper than the Pythagorean theorem, that when the multipliers are kept nonnegative by projection, the effective overestimate shrinks from δ to δ(1 − θ<sup>2</sup>)/(1 + θ<sup>2</sup>), where θ measures how much the projection corrected the step. It then shows when the iterates reach a maximizer exactly, turns that into an early-stopping test that certifies an optimal solution of the integer program, and finds in experiments that an overestimate can beat the exact value v<sup>*</sup>.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>Lagrangian relaxation: the problems (Q<sub>X</sub>) and (Q), the dual function v(y), why v(y) is a lower bound, and why its maximum v<sup>*</sup> equals z;</li>
+        <li>subgradients of a concave piecewise-linear function, the Polyak step λ<sub>k</sub> = (T − v<sub>k</sub>)/‖γ<sup>k</sup>‖<sup>2</sup>, and projection onto the nonnegative orthant;</li>
+        <li>the classical guarantee lim sup v<sub>k</sub> ≥ v<sup>*</sup> − δ for an overestimated target, and why without projection the iterates cannot converge;</li>
+        <li>the Pythagorean inequality for projections (Lemma 3.1), the exact distance inequality (Lemma 3.2), the correction ratio θ<sub>k</sub>, and the improved guarantee of Theorem 3.3;</li>
+        <li>capture, the normal cone, and why capture certifies an optimal integer solution and no duality gap (Proposition 4.1, Lemma 4.2, Proposition 4.3);</li>
+        <li>the projection arc, the sets R and B, the iteration bound of Theorem 5.1, the early-stopping test of Corollary 6.1, and the experiments in which it saved thousands of iterations;</li>
+        <li>why a larger overestimate helps locally and hurts globally, and why the exact target T = v<sup>*</sup> can stall.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>x, c, X</dt><dd>decision vector in ℝ<sup>n</sup>, cost vector, and the set of "easy" feasible points (for example integer points satisfying Ax = b, x ≥ 0)</dd>
+        <dt>X<sub>0</sub>, R<sub>0</sub></dt><dd>finite sets with conv X = conv X<sub>0</sub> + cone R<sub>0</sub>: the candidate points and rays the subproblem oracle can return</dd>
+        <dt>Ex ≥ h</dt><dd>the d relaxed constraints (the paper also treats Ex = h)</dd>
+        <dt>z<sub>X</sub>, z</dt><dd>optimal values of (Q<sub>X</sub>) and of its convexification (Q); z ≤ z<sub>X</sub></dd>
+        <dt>y, C</dt><dd>multipliers on the relaxed constraints; C = ℝ<sup>d</sup><sub>+</sub> in the inequality case, ℝ<sup>d</sup> in the equality case</dd>
+        <dt>v(y), v<sup>*</sup>, Y<sup>*</sup></dt><dd>the dual function, its maximum over C, and the set of maximizers</dd>
+        <dt>x̄<sup>k</sup>, γ<sup>k</sup></dt><dd>the subproblem's answer at y<sup>k</sup>, and the subgradient h − Ex̄<sup>k</sup></dd>
+        <dt>T, δ</dt><dd>the target and the overestimate δ = T − v<sup>*</sup> &gt; 0</dd>
+        <dt>λ<sub>k</sub>, w<sup>k+1</sup></dt><dd>the Polyak step length (T − v<sub>k</sub>)/‖γ<sup>k</sup>‖<sup>2</sup> and the unprojected point y<sup>k</sup> + λ<sub>k</sub>γ<sup>k</sup></dd>
+        <dt>Proj<sub>C</sub></dt><dd>nearest point of C; on ℝ<sup>d</sup><sub>+</sub> it is max{w, 0} componentwise</dd>
+        <dt>θ<sub>k</sub></dt><dd>correction ratio ‖w<sup>k+1</sup> − y<sup>k+1</sup>‖ / ‖w<sup>k+1</sup> − y<sup>k</sup>‖, between 0 and 1</dd>
+        <dt>δ<sub>eff</sub>(θ)</dt><dd>effective overestimate δ(1 − θ<sup>2</sup>)/(1 + θ<sup>2</sup>)</dd>
+        <dt>S, μ</dt><dd>slack constraints {i : γ<sub>i</sub> &lt; 0} at a feasible x̄, and μ = min<sub>i∈S</sub> |γ<sub>i</sub>| / ‖γ‖<sup>2</sup></dd>
+        <dt>R, B</dt><dd>where x̄ is the unique subproblem answer, and the part of R from which the whole projection arc stays in R</dd>
+        <dt>Γ</dt><dd>max ‖h − Ex‖ over x ∈ X<sub>0</sub>, a bound on every subgradient's length</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: the five-point dual (paper, Section 8.1).</b> X consists of the five unit vectors e<sub>1</sub>, …, e<sub>5</sub> of ℝ<sup>5</sup> (the vertices of the simplex x<sub>1</sub> + ⋯ + x<sub>5</sub> = 1, x ≥ 0). There are d = 2 relaxed constraints Ex ≥ 0, with the matrix E and costs c given in Section 1. Choosing e<sub>j</sub> means picking column j, so every quantity in the chapter can be computed with a pencil, and the multiplier space is a plane that can be drawn.</li>
+        <li><b>Example B: one trajectory, three targets.</b> The projected Polyak method on Example A started from y<sup>1</sup> = (0.3, 1.6), the starting point of the paper's Figure 2, with targets T = z + 0.5 and T = z + 2 (both in the paper) and the exact target T = z (our addition).</li>
+      </ul>
+      <p class="note">The examples are the paper's. Every iterate, distance and θ computed on them below is ours, done in exact fractions and checked against the paper's description of Figure 2, unless a sentence says the paper reports it.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Lagrangian relaxation">
+      <span class="num">1 · LAGRANGIAN RELAXATION</span>
+      <h2>How can an integer program that is hard to solve still give a cheap, certified lower bound?</h2>
+      <p>Many integer programs are hard only because of a few constraints that tie otherwise independent pieces together. A shipping network is easy if every commodity can ignore the others, and becomes hard once arcs have shared capacities. Lagrangian relaxation removes the coupling constraints and charges a price for violating them. For any nonnegative prices the relaxed problem is easy and its optimal value is a lower bound on the true optimum. The best bound comes from choosing the prices well.</p>
+      <p>The paper writes the problem with a set X that is easy to optimize over, d relaxed constraints Ex □ h, where □ is either ≥ or =, and its convexification:</p>
+      <div class="math" data-tex="z_{X}:=\min\{c^{\prime}x:\ Ex\ \square\ h,\ x\in X\},"></div>
+      <p class="eqn">(Q<sub>X</sub>)</p>
+      <div class="math" data-tex="z:=\min\{c^{\prime}x:\ Ex\ \square\ h,\ x\in\operatorname{conv}X\}."></div>
+      <p class="eqn">(Q)</p>
+      <p>The main case is a mixed-integer set X = {x : Ax = b, x ≥ 0, x<sub>j</sub> ∈ ℤ for j ∈ 𝓘} with rational data; then (Q<sub>X</sub>) is a mixed-integer linear program. Because conv X contains X, the convexified problem has the smaller optimum, z ≤ z<sub>X</sub>. The paper assumes finite sets X<sub>0</sub> ⊆ X and R<sub>0</sub> with conv X = conv X<sub>0</sub> + cone R<sub>0</sub>, which is what makes the problem amenable to an oracle that returns points of X<sub>0</sub> or rays of R<sub>0</sub>. When X is bounded, R<sub>0</sub> is empty, and that is the case to keep in mind on a first reading.</p>
+      <div class="def"><span class="label">Definition · Lagrangian dual function (Section 2)</span>
+        <div class="math" data-tex="v(y):=y^{\prime}h+\inf\{(c^{\prime}-y^{\prime}E)x:\ x\in X\}."></div>
+        <p>In words: put a price y<sub>i</sub> on constraint i, reward each unit by which E<sub>i</sub>x exceeds h<sub>i</sub>, and minimize the resulting priced cost over the easy set alone. The minimization is the <span class="term">Lagrangian subproblem</span> at y. The <span class="term">Lagrangian dual</span> is v<sup>*</sup> := max{v(y) : y ∈ C}, with C = ℝ<sup>d</sup><sub>+</sub> for inequality constraints and C = ℝ<sup>d</sup> for equations.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is every v(y) with y in C a lower bound on z<sub>X</sub>?</span></summary><div class="pfbody">
+        <p>This is standard weak duality, written out by us. Take any x feasible for (Q<sub>X</sub>), so x ∈ X and Ex ≥ h. For y ≥ 0 the number y′(h − Ex) is at most zero. Hence</p>
+        <div class="math" data-tex="v(y)\leq y^{\prime}h+(c^{\prime}-y^{\prime}E)x=c^{\prime}x+y^{\prime}(h-Ex)\leq c^{\prime}x."></div>
+        <p>Minimizing over feasible x gives v(y) ≤ z<sub>X</sub>. For equations, h − Ex = 0, so no sign condition on y is needed, which is why C = ℝ<sup>d</sup> there. The same argument with x ∈ conv X works because a linear function has the same minimum over X as over conv X, which gives v(y) ≤ z.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper cites the classical fact (Geoffrion, 1974) that the dual bound is exactly the convexified value, v<sup>*</sup> = z, and that the set Y<sup>*</sup> of maximizers is nonempty. So the dual bounds z<sub>X</sub> from below by z, and there is <span class="term">no duality gap</span> when z<sub>X</sub> = z.</p>
+      <p>Each evaluation of v returns more than a number. The subproblem's minimizer x̄ ∈ X<sub>0</sub> makes v(y) = y′h + (c′ − y′E)x̄ = c′x̄ + y′(h − Ex̄), an affine function of y that touches v at y. Since v is the minimum of finitely many such affine functions (one per point of X<sub>0</sub>, when X is bounded), it is concave and piecewise linear.</p>
+      <p>Example A makes all of this concrete. The relaxed constraints are Ex ≥ 0 with h = 0 and</p>
+      <div class="math" data-tex="E=\begin{pmatrix}0&-1&1&0&2\\1&-1&-1&3&2\end{pmatrix},\qquad c^{\prime}=\begin{pmatrix}1&0.4&2.4&2.2&5.4\end{pmatrix}."></div>
+      <p>Choosing x = e<sub>j</sub> means choosing column j, so the subproblem picks the column with the smallest priced cost and</p>
+      <div class="math" data-tex="v(y)=\min_{j}\,(c_{j}-y^{\prime}E_{\cdot j})=\min\{1-y_{2},\ 0.4+y_{1}+y_{2},\ 2.4-y_{1}+y_{2},\ 2.2-3y_{2},\ 5.4-2y_{1}-2y_{2}\}."></div>
+      <p>At y = (0, 0) the cheapest column is e<sub>2</sub>, so v(0) = 0.4, a valid but weak lower bound. At y = (1, 0) the five values are 1, 1.4, 1.4, 2.2 and 3.4 (our arithmetic), so v(1, 0) = 1. The paper reports that z = 1 with unique optimal solution x̄ = e<sub>1</sub>, so y = (1, 0) already gives the best possible bound. Of the five columns, only e<sub>1</sub> satisfies Ex ≥ 0: its column of E is (0, 1).</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where do the maximizers of Example A lie?</span></summary><div class="pfbody">
+        <p>The paper states Y<sup>*</sup> = [0.6, 1.4] × {0}. Here is a check by us. Since v(y) ≤ 1 − y<sub>2</sub> and v<sup>*</sup> = 1, a maximizer must have y<sub>2</sub> = 0. On the axis the five pieces are 1, 0.4 + y<sub>1</sub>, 2.4 − y<sub>1</sub>, 2.2 and 5.4 − 2y<sub>1</sub>. The minimum equals 1 exactly when 0.4 + y<sub>1</sub> ≥ 1 and 2.4 − y<sub>1</sub> ≥ 1 (the last piece is then at least 2.6), that is, when 0.6 ≤ y<sub>1</sub> ≤ 1.4.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="aside"><span class="label">A connection (ours, not the paper's)</span>Quantum annealers and QUBO solvers handle constraints by adding a penalty such as P(Ex − h)<sup>2</sup> to the objective, with P chosen by hand. Lagrangian relaxation is the linear, tunable version of the same idea: the price y<sub>i</sub> of each constraint is itself optimized, and the dual function certifies how good the resulting bound is.</div>
+      <p class="short"><b>In short:</b> relaxing the coupling constraints with prices y ≥ 0 gives an easy subproblem whose value v(y) is a lower bound; the best bound v<sup>*</sup> equals the convexified optimum z, and in Example A it is 1, attained on the segment [0.6, 1.4] × {0}.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · The Polyak step">
+      <span class="num">2 · SUBGRADIENTS AND THE POLYAK STEP</span>
+      <h2>How do you climb a function that has corners everywhere?</h2>
+      <p>The dual function is concave but not differentiable: at the corners where two columns tie, it has no gradient. What it does have at every point is a supporting affine function, and the slope of that function plays the role of a gradient. Following such slopes uphill, with carefully chosen step lengths, is the subgradient method.</p>
+      <div class="def"><span class="label">Definition · subgradient of a concave function</span>
+        <p>A vector γ is a subgradient of the concave function v at y if v(u) ≤ v(y) + γ′(u − y) for every u. When the oracle returns x̄<sup>k</sup> at y<sup>k</sup>, the paper uses γ<sup>k</sup> := h − Ex̄<sup>k</sup>.</p>
+        <p>In words: the affine function through (y, v(y)) with slope γ lies on or above the graph of v everywhere. Moving along γ increases this upper model, and for a small enough step, it increases v as well unless y is already optimal.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is h − Ex̄<sup>k</sup> a subgradient?</span></summary><div class="pfbody">
+        <p>A standard argument, written out by us. For any u, the point x̄<sup>k</sup> is one candidate in the subproblem at u, so v(u) ≤ u′h + (c′ − u′E)x̄<sup>k</sup> = c′x̄<sup>k</sup> + u′γ<sup>k</sup>. At y<sup>k</sup> itself, x̄<sup>k</sup> is the minimizer, so v(y<sup>k</sup>) = c′x̄<sup>k</sup> + y<sup>k</sup>′γ<sup>k</sup>. Subtracting, v(u) − v(y<sup>k</sup>) ≤ γ<sup>k</sup>′(u − y<sup>k</sup>).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The method of the paper (Section 2) is the projected subgradient method. From y<sup>k</sup> it computes the unprojected point and then projects it back onto C:</p>
+      <div class="math" data-tex="w^{k+1}:=y^{k}+\lambda_{k}\gamma^{k},\qquad y^{k+1}:=\operatorname{Proj}_{C_{k}}(w^{k+1}),"></div>
+      <p>where C<sub>k</sub> is C intersected with any feasibility cuts found so far; when X is bounded there are no cuts and C<sub>k</sub> = C. On C = ℝ<sup>d</sup><sub>+</sub> the projection simply replaces negative coordinates by zero, Proj<sub>C</sub>(w) = max{w, 0}. The step length is Polyak's:</p>
+      <div class="math" data-tex="\lambda_{k}:=\frac{T-v_{k}}{\|\gamma^{k}\|^{2}}."></div>
+      <p>In words: step until the local affine model c′x̄<sup>k</sup> + y′γ<sup>k</sup>, which rises at rate ‖γ<sup>k</sup>‖<sup>2</sup> per unit of λ along γ<sup>k</sup>, reaches the target T. The paper makes this exact in Proposition 7.3(a): when x̄ is the unique answer near y, the unprojected point is the orthogonal projection of y onto the hyperplane {w : w′γ = T − c′x̄} on which that affine model equals T. If T were v<sup>*</sup>, this would be the ideal step for the model.</p>
+      <p>On Example B with T = z + 0.5 = 1.5, the start y<sup>1</sup> = (0.3, 1.6) has priced costs −0.6, 2.3, 3.7, −2.6 and 1.6 (our arithmetic), so the oracle returns e<sub>4</sub>, v<sub>1</sub> = −2.6, and γ<sup>1</sup> = −E<sub>·4</sub> = (0, −3). The step is λ<sub>1</sub> = (1.5 + 2.6)/9 = 41/90, so w<sup>2</sup> = (0.3, 1.6 − 41/30) = (0.3, 7/30). It is already nonnegative, so the projection does nothing and y<sup>2</sup> = (0.3, 7/30). At y<sup>2</sup> the oracle returns e<sub>1</sub> with v<sub>2</sub> = 1 − 7/30 = 23/30.</p>
+      <p class="short"><b>In short:</b> the oracle's answer x̄<sup>k</sup> supplies the subgradient γ<sup>k</sup> = h − Ex̄<sup>k</sup>; the Polyak step moves along it until the affine model hits T, and projection clips negative multipliers to zero.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Choosing a target">
+      <span class="num">3 · THE TARGET PROBLEM</span>
+      <h2>What goes wrong when the target is set too high?</h2>
+      <p>The Polyak step needs v<sup>*</sup>, which is the very number being computed. The paper recalls the two regimes. If T ≤ v<sup>*</sup>, the standard argument shows that either v<sub>k</sub> ≥ T for some k or sup<sub>k</sub> v<sub>k</sub> = T, so an underestimate is safe but the method levels off at T. In practice T is set to the value of the best known feasible solution of (Q<sub>X</sub>), which is at least z<sub>X</sub> ≥ z = v<sup>*</sup>. So the usual situation is an overestimate,</p>
+      <div class="math" data-tex="T=v^{*}+\delta,\qquad\delta>0."></div>
+      <p>Then T − v<sub>k</sub> ≥ δ &gt; 0 at every iteration, every step is strictly positive, and the classical guarantee, going back to Polyak, is only</p>
+      <div class="math" data-tex="\limsup_{k\to\infty}v_{k}\geq v^{*}-\delta."></div>
+      <p>The paper's Remark 3.4 adds that without projection (the equality case with X bounded) every step has length λ<sub>k</sub>‖γ<sup>k</sup>‖ = (T − v<sub>k</sub>)/‖γ<sup>k</sup>‖ ≥ δ/Γ, so the iterates cannot converge at all: they keep jumping by at least a fixed amount.</p>
+      <p>The paper's motivating experiment (Figure 1) shows the gap between this theory and practice. On two random linear programs with n = 100 variables, m = 50 equations and d = 20 relaxed constraints, started at y<sup>1</sup> = 0 for 200 iterations, a target T = z − 0.02|z| made both runs level off about 2% short of z. With T = z + 0.1|z|, the run with inequalities Ex ≥ h, and hence projection, came within 10<sup>−3</sup>|z| of z by iteration 52 and within 3·10<sup>−5</sup>|z| by iteration 131. The run with equations Ex = h, and no projection, oscillated between about 7% and 15% below z, as the classical bound allows. So with projection the overestimate did better than the underestimate, and without it, it did not.</p>
+      <div class="fact"><span class="label">Fact · the puzzle (Section 1)</span>
+        <p>An overestimated Polyak target is classically guaranteed only to come within δ of v<sup>*</sup>, and without projection the iterates never converge; yet with projection onto ℝ<sup>d</sup><sub>+</sub>, runs with a 10% overestimate came within 3·10<sup>−5</sup>|z| of the optimum.</p>
+        <p>In words: something in the projection is doing work that the classical analysis throws away.</p>
+      </div>
+      <p class="short"><b>In short:</b> real targets overshoot v<sup>*</sup> by δ; the classical theory promises only v<sup>*</sup> − δ, but projected runs do far better, and the rest of the paper explains why.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Pythagoras for projections">
+      <span class="num">4 · WHAT THE PROJECTION BUYS</span>
+      <h2>How much closer to the optimum does clipping a step bring you?</h2>
+      <p>The classical proof uses only that projecting onto a convex set containing y<sup>*</sup> does not increase the distance to y<sup>*</sup>. That throws information away. When the projection moves w a long way, it moves it a long way <i>toward</i> every point of the set, and that gain can be measured.</p>
+      <div class="fact"><span class="label">Fact · Lemma 3.1 (Pythagorean inequality for projections)</span>
+        <p>Let K ⊆ ℝ<sup>d</sup> be closed and convex, w ∈ ℝ<sup>d</sup> and u ∈ K. Then</p>
+        <div class="math" data-tex="\|\operatorname{Proj}_{K}(w)-u\|^{2}\leq\|w-u\|^{2}-\|w-\operatorname{Proj}_{K}(w)\|^{2}."></div>
+        <p>In words: the angle at the projected point between the way back to w and the way to any u in K is at least a right angle, so the squared distances behave at least as well as the legs and hypotenuse of a right triangle.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is the angle at the projection never acute?</span></summary><div class="pfbody">
+        <p>Let p := Proj<sub>K</sub>(w). The paper uses the variational inequality (w − p)′(u − p) ≤ 0, which holds because otherwise moving from p a little toward u, which stays in K by convexity, would get closer to w. Expanding,</p>
+        <div class="math" data-tex="\|w-u\|^{2}=\|w-p\|^{2}+\|p-u\|^{2}-2(w-p)^{\prime}(u-p)\geq\|w-p\|^{2}+\|p-u\|^{2}."></div>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>To use it, the paper measures how much of each step the projection undid. The <span class="term">correction ratio</span> is</p>
+      <div class="math" data-tex="\theta_{k}:=\frac{\|w^{k+1}-y^{k+1}\|}{\|w^{k+1}-y^{k}\|},"></div>
+      <p>the length of the correction relative to the length λ<sub>k</sub>‖γ<sup>k</sup>‖ of the unprojected step. It lies in [0, 1], because y<sup>k</sup> is itself a point of C<sub>k</sub>, so the nearest point y<sup>k+1</sup> is at most as far from w<sup>k+1</sup> as y<sup>k</sup> is. With no projection, θ<sub>k</sub> = 0. Combining Lemma 3.1 with the subgradient inequality gives the paper's main inequality.</p>
+      <div class="math" data-tex="\|y^{k+1}-y^{*}\|^{2}\ \leq\ \|y^{k}-y^{*}\|^{2}-\frac{T-v_{k}}{\|\gamma^{k}\|^{2}}\Big[(1+\theta_{k}^{2})(v^{*}-v_{k})-(1-\theta_{k}^{2})\,\delta\Big]."></div>
+      <p class="eqn">Lemma 3.2, for every y<sup>*</sup> ∈ Y<sup>*</sup> and every k</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where do the factors 1 + θ<sup>2</sup> and 1 − θ<sup>2</sup> come from?</span></summary><div class="pfbody">
+        <p>Apply Lemma 3.1 with K = C<sub>k</sub>, w = w<sup>k+1</sup> and u = y<sup>*</sup>, which lies in C<sub>k</sub>. Expand ‖w<sup>k+1</sup> − y<sup>*</sup>‖<sup>2</sup> = ‖y<sup>k</sup> − y<sup>*</sup>‖<sup>2</sup> − 2λ<sub>k</sub>(y<sup>*</sup> − y<sup>k</sup>)′γ<sup>k</sup> + λ<sub>k</sub><sup>2</sup>‖γ<sup>k</sup>‖<sup>2</sup>, and use ‖w<sup>k+1</sup> − y<sup>k+1</sup>‖ = θ<sub>k</sub>λ<sub>k</sub>‖γ<sup>k</sup>‖. This gives</p>
+        <div class="math" data-tex="\|y^{k+1}-y^{*}\|^{2}\leq\|y^{k}-y^{*}\|^{2}-2\lambda_{k}(y^{*}-y^{k})^{\prime}\gamma^{k}+(1-\theta_{k}^{2})\lambda_{k}^{2}\|\gamma^{k}\|^{2}."></div>
+        <p>The subgradient inequality gives (y<sup>*</sup> − y<sup>k</sup>)′γ<sup>k</sup> ≥ v<sup>*</sup> − v<sub>k</sub>. Substituting λ<sub>k</sub>‖γ<sup>k</sup>‖<sup>2</sup> = T − v<sub>k</sub> = (v<sup>*</sup> − v<sub>k</sub>) + δ into one factor of the last term,</p>
+        <div class="math" data-tex="-2\lambda_{k}(v^{*}-v_{k})+(1-\theta_{k}^{2})\lambda_{k}^{2}\|\gamma^{k}\|^{2}=\lambda_{k}\Big[-(1+\theta_{k}^{2})(v^{*}-v_{k})+(1-\theta_{k}^{2})\delta\Big],"></div>
+        <p>which is the claim, because λ<sub>k</sub> = (T − v<sub>k</sub>)/‖γ<sup>k</sup>‖<sup>2</sup>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>So the distance to every maximizer strictly decreases whenever the current gap exceeds the <span class="term">effective overestimate</span></p>
+      <div class="math" data-tex="v^{*}-v_{k}\ >\ \delta_{\mathrm{eff}}(\theta_{k}):=\delta\,\frac{1-\theta_{k}^{2}}{1+\theta_{k}^{2}}."></div>
+      <p>With no projection the threshold is δ, the classical one. Each unit of correction lowers it. The paper notes it has not seen Lemma 3.2 in this form in the literature.</p>
+      <p>Take the second step of Example B with T = 1.5 (our computation throughout this paragraph). At y<sup>2</sup> = (0.3, 7/30), v<sub>2</sub> = 23/30, γ<sup>2</sup> = (0, −1), and λ<sub>2</sub> = 1.5 − 23/30 = 11/15. The unprojected point is w<sup>3</sup> = (0.3, 7/30 − 22/30) = (0.3, −0.5), below the axis, and the projection lifts it to y<sup>3</sup> = (0.3, 0). The correction has length 0.5 against a step of 11/15, so θ<sub>2</sub> = 15/22 ≈ 0.682. With δ = 0.5, the effective overestimate is 0.5 · (259/484)/(709/484) = 259/1418 ≈ 0.183, below the actual gap v<sup>*</sup> − v<sub>2</sub> = 7/30 ≈ 0.233. So Lemma 3.2 guarantees that this step gets closer to every maximizer, even though the classical threshold δ = 0.5 would have guaranteed nothing. The animation computes both sides for three choices of y<sup>*</sup>.</p>
+      <div class="player" id="pLeePyth">
+        <div class="ptitle"><span class="label">Animation · one projected step, measured</span><div class="scen"><button class="chip" data-scen="0.6" aria-pressed="false">y* = (0.6, 0)</button><button class="chip" data-scen="1" aria-pressed="true">y* = (1, 0)</button><button class="chip" data-scen="1.4" aria-pressed="false">y* = (1.4, 0)</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="The multiplier plane near the axis, showing the iterate, the unprojected point below the axis, its projection onto the axis, a chosen maximizer, and the distances between them."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>iterate and step</span><span><i class="sw" style="background:var(--bad)"></i>unprojected point w</span><span><i class="sw" style="background:var(--ok)"></i>maximizers Y*</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>In this step Lemma 3.2 holds with equality for each choice, because the subgradient inequality is an equality along the axis and the projection is exactly orthogonal. Summing the per-step decrease over many iterations gives the paper's first theorem.</p>
+      <div class="fact"><span class="label">Fact · Theorem 3.3</span>
+        <p>Let θ̂ ∈ [0, 1]. If θ<sub>k</sub> ≥ θ̂ for all sufficiently large k, then</p>
+        <div class="math" data-tex="\limsup_{k\to\infty}v_{k}\ \geq\ v^{*}-\delta_{\mathrm{eff}}(\hat{\theta})=v^{*}-\delta\,\frac{1-\hat{\theta}^{2}}{1+\hat{\theta}^{2}}."></div>
+        <p>In words: if the projection keeps undoing at least a fraction θ̂ of each step, the method gets within the shrunken overestimate δ<sub>eff</sub>(θ̂) of the optimum, not merely within δ.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can the values not stay below that level forever?</span></summary><div class="pfbody">
+        <p>Suppose not. Then there are ε &gt; 0 and k<sub>0</sub> such that for all k ≥ k<sub>0</sub>, both θ<sub>k</sub> ≥ θ̂ and v<sup>*</sup> − v<sub>k</sub> ≥ δ<sub>eff</sub>(θ̂) + ε. The map θ ↦ (1 − θ<sup>2</sup>)/(1 + θ<sup>2</sup>) is decreasing on [0, 1], so (1 + θ<sub>k</sub><sup>2</sup>)δ<sub>eff</sub>(θ̂) ≥ (1 − θ<sub>k</sub><sup>2</sup>)δ, and the bracket in Lemma 3.2 is at least (1 + θ<sub>k</sub><sup>2</sup>)ε ≥ ε. Also (T − v<sub>k</sub>)/‖γ<sup>k</sup>‖<sup>2</sup> ≥ δ/Γ<sup>2</sup>. Therefore ‖y<sup>k+1</sup> − y<sup>*</sup>‖<sup>2</sup> ≤ ‖y<sup>k</sup> − y<sup>*</sup>‖<sup>2</sup> − δε/Γ<sup>2</sup> for all k ≥ k<sub>0</sub>, and a nonnegative quantity cannot drop by a fixed amount forever.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper checks this against Figure 1(a). There θ<sub>k</sub> ≥ 0.997 for 51 ≤ k ≤ 200; if that persisted, Theorem 3.3 with θ̂ = 0.997 would guarantee v<sup>*</sup> − lim sup v<sub>k</sub> ≤ 3·10<sup>−4</sup>|z|, and the observed v<sup>*</sup> − max v<sub>k</sub> was 3·10<sup>−5</sup>|z|. Remark 3.5 explains when θ<sub>k</sub> can be large: the correction lives only in coordinates that the projection sets to zero, so θ<sub>k</sub> ≤ ‖γ<sup>k</sup><sub>Z<sub>k</sub></sub>‖/‖γ<sup>k</sup>‖, where Z<sub>k</sub> is the set of zero coordinates of y<sup>k+1</sup>. Near the optimum these are typically relaxed constraints that are slack and have zero multipliers. The proofs of Lemmas 3.1, 3.2 and Theorem 3.3 use only that each projection is onto a closed convex set containing Y<sup>*</sup> and the current iterate, so they also hold with feasibility cuts.</p>
+      <p class="short"><b>In short:</b> the Pythagorean inequality charges each projection's correction against the distance to every maximizer, which lowers the effective overestimate to δ(1 − θ<sup>2</sup>)/(1 + θ<sup>2</sup>) (Lemma 3.2) and improves the guarantee accordingly (Theorem 3.3).</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Capture">
+      <span class="num">5 · CAPTURE</span>
+      <h2>Can the method with a wrong target ever stop exactly at the right answer?</h2>
+      <p>Theorem 3.3 says the values come close when θ<sub>k</sub> stays near 1. The extreme case θ<sub>k</sub> = 1 means the projection cancels the step entirely: y<sup>k+1</sup> = y<sup>k</sup>. If that happens at a maximizer, the method sits there forever, even though T &gt; v<sup>*</sup> keeps telling it to move.</p>
+      <div class="def"><span class="label">Definition · normal cone and capture (Section 4)</span>
+        <p>For y ∈ C, the normal cone is N<sub>C</sub>(y) := {g : g′(u − y) ≤ 0 for all u ∈ C}. For C = ℝ<sup>d</sup><sub>+</sub>, g ∈ N<sub>C</sub>(y) exactly when g ≤ 0 and g<sub>i</sub> = 0 whenever y<sub>i</sub> &gt; 0. <span class="term">Capture</span> occurs at iteration k + 1 if y<sup>k+1</sup> is a fixed point of the iteration and v(y<sup>k+1</sup>) = v<sup>*</sup>. A number ρ &gt; 0 is a <span class="term">capture radius</span> at y<sup>*</sup> ∈ Y<sup>*</sup> if every iterate within distance ρ of y<sup>*</sup> is followed by capture at the next iteration.</p>
+        <p>In words: the normal cone holds the directions that point straight out of C, so pushing along them and projecting back returns you to where you were; for λ &gt; 0, Proj<sub>C</sub>(y + λg) = y exactly when g ∈ N<sub>C</sub>(y). Capture means the method has reached a maximizer and the projection pins it there.</p>
+      </div>
+      <p>In Example A at y = (0.7, 0), the oracle returns e<sub>1</sub> and γ = (0, −1) (our computation). The first coordinate of γ is zero and the second is negative where y<sub>2</sub> = 0, so γ ∈ N<sub>C</sub>(0.7, 0): the step points straight down out of the orthant and is clipped back to the same point. Since v(0.7, 0) = 1 = v<sup>*</sup>, this point is a capture point.</p>
+      <p>Capture with T &gt; v<sup>*</sup> is in fact the only way the projected method can converge. Proposition 4.1, in the inequality case with y<sup>k+1</sup> = Proj<sub>C</sub>(w<sup>k+1</sup>) for all large k, lets γ<sub>min</sub> be the smallest nonzero |γ<sub>i</sub>| over the vectors h − Ex with x ∈ X<sub>0</sub>, and sets</p>
+      <div class="math" data-tex="\bar{\theta}:=(1-\gamma_{\min}^{2}/\Gamma^{2})^{1/2}."></div>
+      <p>It proves: (a) if θ<sub>k</sub> &gt; θ̄ for all large k, in particular if θ<sub>k</sub> → 1, capture occurs, and after capture θ<sub>k</sub> = 1; (b) if the iterates converge, capture occurs. So with T &gt; v<sup>*</sup> the iterates never creep up on a maximizer: they reach it exactly or keep moving. For Example A, the vectors −E<sub>·j</sub> have entries of size 0, 1, 2 and 3, so γ<sub>min</sub> = 1, while the longest is (0, −3), so Γ = 3 and θ̄ = √8/3 ≈ 0.943 (our computation).</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does a correction ratio above θ̄ force the iterates to freeze?</span></summary><div class="pfbody">
+        <p>(a) Write κ<sub>i</sub> := y<sup>k+1</sup><sub>i</sub> − w<sup>k+1</sup><sub>i</sub> = max{0, −(y<sup>k</sup><sub>i</sub> + λγ<sub>i</sub>)}. Because y<sup>k</sup> ≥ 0, κ<sub>i</sub> = 0 if γ<sub>i</sub> ≥ 0 and κ<sub>i</sub> ≤ λ|γ<sub>i</sub>| otherwise, and κ<sub>i</sub> &gt; 0 forces y<sup>k+1</sup><sub>i</sub> = 0. So 1 − θ<sub>k</sub><sup>2</sup> = Σ<sub>i</sub>(λ<sup>2</sup>γ<sub>i</sub><sup>2</sup> − κ<sub>i</sub><sup>2</sup>)/(λ<sup>2</sup>‖γ‖<sup>2</sup>) is a sum of nonnegative terms, and a term with γ<sub>i</sub> ≠ 0 and κ<sub>i</sub> = 0 is at least γ<sub>min</sub><sup>2</sup>/Γ<sup>2</sup>. Hence θ<sub>k</sub> &gt; θ̄ forces γ ≤ 0 with every nonzero coordinate fully clipped: y<sup>k+1</sup> is y<sup>k</sup> with the coordinates in the support of γ set to 0. From some k on, each change sets a positive coordinate to 0, where it stays, so after at most d changes the iterates equal some ȳ. Then γ<sup>k</sup> ∈ N<sub>C</sub>(ȳ), so v(u) ≤ v(ȳ) + γ<sup>k</sup>′(u − ȳ) ≤ v(ȳ) for every u ∈ C, and ȳ ∈ Y<sup>*</sup>.</p>
+        <p>(b) By the triangle inequality, ‖y<sup>k+1</sup> − y<sup>k</sup>‖ ≥ (1 − θ<sub>k</sub>)λ<sub>k</sub>‖γ<sup>k</sup>‖ ≥ (1 − θ<sub>k</sub>)δ/Γ. If the iterates converge, the left side tends to 0, so θ<sub>k</sub> → 1, and (a) applies.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Capture is not just numerically pleasant; it is a certificate. The following lemma gives the primal meaning of a subgradient in the normal cone.</p>
+      <div class="fact"><span class="label">Fact · Lemma 4.2 (bounded case)</span>
+        <p>Let y<sup>*</sup> ∈ Y<sup>*</sup> and let x̂ ∈ X solve the Lagrangian subproblem at y<sup>*</sup>. Then h − Ex̂ ∈ N<sub>C</sub>(y<sup>*</sup>) if and only if x̂ is optimal for (Q), and in that case x̂ is also optimal for (Q<sub>X</sub>) and there is no duality gap.</p>
+        <p>In words: if the method is frozen at a maximizer, the point the oracle returned there is an optimal solution of the original integer program. (The paper's general statement allows rays from tight feasibility cuts, and then certifies only an optimal solution of (Q).)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does a frozen step certify optimality?</span></summary><div class="pfbody">
+        <p>The case without cuts, from the paper's proof. Let g := h − Ex̂. Then v<sup>*</sup> = v(y<sup>*</sup>) = y<sup>*</sup>′h + (c′ − y<sup>*</sup>′E)x̂ = c′x̂ + y<sup>*</sup>′g. For C = ℝ<sup>d</sup><sub>+</sub>, g ∈ N<sub>C</sub>(y<sup>*</sup>) means g ≤ 0 and y<sup>*</sup>′g = 0. The first says Ex̂ ≥ h, so x̂ is feasible; the second gives c′x̂ = v<sup>*</sup> = z, so x̂ is optimal for (Q). Conversely, if x̂ is optimal for (Q), then g ≤ 0 and y<sup>*</sup>′g = v<sup>*</sup> − z = 0. Since x̂ ∈ X is feasible for (Q<sub>X</sub>), z ≤ z<sub>X</sub> ≤ c′x̂ = z. For C = ℝ<sup>d</sup>, N<sub>C</sub>(y<sup>*</sup>) = {0} and the same argument runs with g = 0.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>This shows that capture needs more than the absence of a duality gap: (Q) must have an optimal solution in X<sub>0</sub>. In the linear-programming case X<sub>0</sub> is the set of vertices of {Ax = b, x ≥ 0}, and on the instance of Figure 1(a) the paper shows capture is impossible: the unique optimal solution of (Q) has 54 positive components, and a vertex has at most m = 50. Accordingly, over 10,000 iterations θ<sub>k</sub> stayed in [0.997, 0.9999], below the threshold θ̄ ≥ 1 − 1.5·10<sup>−8</sup> computed from two returned vertices. That instance lives in the regime of Theorem 3.3, not of capture.</p>
+      <p>When capture is possible, it happens from a whole ball. Proposition 4.3 assumes x̄ ∈ X<sub>0</sub> is the unique minimizer of (c′ − y<sup>*</sup>′E)x over conv X for some y<sup>*</sup> ∈ Y<sup>*</sup>, and γ := h − Ex̄ ≠ 0. Let r<sub>0</sub> &gt; 0 be such that x̄ stays the unique minimizer at every y ∈ C within r<sub>0</sub> of y<sup>*</sup>, let S := {i : γ<sub>i</sub> &lt; 0} be the relaxed constraints strictly slack at x̄, and let μ := min<sub>i∈S</sub> |γ<sub>i</sub>|/‖γ‖<sup>2</sup>. Then x̄ is optimal for (Q) and (Q<sub>X</sub>), there is no duality gap, and</p>
+      <div class="math" data-tex="\rho(\delta):=\min\{r_{0}\,,\ \mu\delta\}"></div>
+      <p>is a capture radius at y<sup>*</sup>. The reason is that near y<sup>*</sup> each slack multiplier is smaller than μδ ≤ λ<sub>k</sub>|γ<sub>i</sub>|, so a single step drives it below zero and the projection sets it to exactly zero, while the tight multipliers do not move. Remark 4.4 points out that ρ(δ) grows with δ until it reaches r<sub>0</sub>: near the optimum, a larger overestimate helps. In Example A with x̄ = e<sub>1</sub>, γ = (0, −1), S = {2} and μ = 1, as the paper notes.</p>
+      <p class="short"><b>In short:</b> with T &gt; v<sup>*</sup>, the projected method converges only by capture, a fixed point at a maximizer (Proposition 4.1); capture certifies an optimal integer solution and no duality gap (Lemma 4.2), and it happens from a ball of radius min{r<sub>0</sub>, μδ} (Proposition 4.3).</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · The projection arc">
+      <span class="num">6 · CAPTURE ALONG A PROJECTION ARC</span>
+      <h2>From how far away will the method walk to capture, and how fast?</h2>
+      <p>A small ball is not much use if the iterates never enter it. The main result, Theorem 5.1, describes a much larger polyhedral set of starting points from which the method provably walks to capture, and the walk follows a specific path. Fix a feasible point x̄ ∈ X<sub>0</sub>, so γ := h − Ex̄ ≤ 0, and split the relaxed constraints into slack ones (γ<sub>i</sub> &lt; 0) and tight ones (γ<sub>i</sub> = 0).</p>
+      <div class="def"><span class="label">Definition · R, the projection arc, and B (Section 5)</span>
+        <p>Let Δ be the directions x − x̄ for x ∈ X<sub>0</sub> \ {x̄} and r ∈ R<sub>0</sub>. Then R := {y ∈ C : (c′ − y′E)p &gt; 0 for every p ∈ Δ} is the set where x̄ is the unique subproblem minimizer. For y ∈ C, the <span class="term">projection arc</span> is α<sub>y</sub>(t) := max{y + tγ, 0}, t ≥ 0, with endpoint û(y), the point obtained from y by setting the slack multipliers to 0. Finally, L(y) is the box of points obtained from y by lowering slack multipliers toward 0, and B := {y ∈ C : L(y) ⊆ R}.</p>
+        <p>In words: R is the region where the oracle keeps answering x̄; along the arc, tight multipliers stay put and each slack multiplier slides linearly down to 0 and then stays there; and B collects the points whose whole sliding box, and hence whole arc, stays inside R.</p>
+      </div>
+      <p>Inside R the oracle always returns γ, and because γ ≤ 0, one projected step from a point on the arc lands further along the same arc: max{α<sub>y</sub>(s) + tγ, 0} = α<sub>y</sub>(s + t). On R the dual value v(α<sub>y</sub>(t)) = c′x̄ + α<sub>y</sub>(t)′γ is nondecreasing in t, so the method climbs the arc toward its endpoint, and since T − v<sub>k</sub> ≥ δ, each step lowers every positive slack multiplier by at least min{y<sub>i</sub><sup>k</sup>, μδ}. The set B is a polyhedron, cut out by one linear inequality per direction p, and it does not depend on T.</p>
+      <div class="fact"><span class="label">Fact · Theorem 5.1 (inequality case)</span>
+        <p>(a) Let y ∈ C and u := û(y). If x̄ minimizes the subproblem at u, equivalently v(u) = c′x̄, then x̄ is optimal for (Q) and (Q<sub>X</sub>), there is no duality gap, and u ∈ Y<sup>*</sup>; if moreover u ∈ R, x̄ uniquely solves (Q).</p>
+        <p>(b) If γ ≠ 0, T = v<sup>*</sup> + δ with δ &gt; 0, and the arc α<sub>y<sup>k</sup></sub> lies in R (for example because y<sup>k</sup> ∈ B), then the iterates move along the arc and reach û(y<sup>k</sup>), where capture occurs, within</p>
+        <div class="math" data-tex="\left\lceil\max_{i\in S}y^{k}_{i}/(\mu\delta)\right\rceil\ \text{iterations.}"></div>
+        <p>(c) If some y<sup>*</sup> ∈ Y<sup>*</sup> lies in R, every y ∈ C close enough to y<sup>*</sup> is in B.</p>
+        <p>In words: zeroing the slack multipliers and making one oracle call either certifies optimality or does not; and from anywhere in B, the method itself walks down the arc and gets captured, faster when the overestimate is larger.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does one oracle call at û(y) certify everything in part (a)?</span></summary><div class="pfbody">
+        <p>Because u<sub>i</sub> = 0 for i ∈ S and γ<sub>i</sub> = 0 for i ∉ S, u′γ = 0, so v(u) ≤ u′h + (c′ − u′E)x̄ = c′x̄ + u′γ = c′x̄, with equality exactly when x̄ is a minimizer at u. Then c′x̄ = v(u) ≤ v<sup>*</sup> = z ≤ z<sub>X</sub> ≤ c′x̄, the last because x̄ is feasible for (Q<sub>X</sub>). Equality holds throughout: u ∈ Y<sup>*</sup>, z<sub>X</sub> = z, and x̄ is optimal for both problems. For uniqueness when u ∈ R, take any optimal x of (Q); then c′x = z = v(u) ≤ c′x + u′(h − Ex) ≤ c′x, so x also minimizes (c′ − u′E)x over conv X, and u ∈ R makes x̄ the only such minimizer.</p>
+        <p>Part (b) follows from the arc discussion above: after the stated number of steps every slack multiplier is 0, the iterate is û(y<sup>k</sup>) ∈ R, part (a) gives v = v<sup>*</sup> there, and the next step is along γ, which is 0 off S, so the projection returns the same point.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>When does a maximizer lie in R at all? Proposition 5.2 answers: for a vertex x̄ of conv X, some y<sup>*</sup> ∈ Y<sup>*</sup> lies in R exactly when x̄ is the unique optimal solution of (Q). The proof of the hard direction uses the strict complementarity theorem of Goldman and Tucker. Remark 5.4 explains that the mechanism has no counterpart without projection: in the equality case every feasible x̄ has γ = 0, there are no slack constraints, and nothing holds a coordinate in place.</p>
+      <p>In Example A, the paper describes R as the region of e<sub>1</sub>, a polygon that widens upward from Y<sup>*</sup>. Writing out when e<sub>1</sub> beats each other column (our computation) gives y<sub>1</sub> + 2y<sub>2</sub> &gt; 0.6, y<sub>1</sub> − 2y<sub>2</sub> &lt; 1.4, y<sub>2</sub> &lt; 0.6 and 2y<sub>1</sub> + y<sub>2</sub> &lt; 4.4. Here L(y) is the vertical segment from (y<sub>1</sub>, 0) to y, so the paper gets</p>
+      <div class="math" data-tex="B=\{y\in R:\ (y_{1}\,,0)\in R\}=\{y\in R:\ 0.6<y_{1}<1.4\},"></div>
+      <p>the rectangle above the relative interior of Y<sup>*</sup>. The rest of R consists of two "wings". Inside R, γ<sup>k</sup> = (0, −1) and λ<sub>k</sub> = T − v<sub>k</sub> = δ + y<sup>k</sup><sub>2</sub> &gt; y<sup>k</sup><sub>2</sub>, so each step goes straight down and the projection stops it on the axis. From B capture happens at the next iteration, and the bound ⌈y<sup>k</sup><sub>2</sub>/δ⌉ of Theorem 5.1(b) is conservative. From a wing, the next iterate lands on the axis outside Y<sup>*</sup>, in the region of e<sub>2</sub> or e<sub>3</sub>, and the method continues.</p>
+      <p>The animation runs the projected Polyak method of Section 2 on Example A from y<sup>1</sup> = (0.3, 1.6), computing every oracle call, step and projection live. With T = z + 0.5 the paper reports that y<sup>2</sup> lies in a wing, y<sup>3</sup> on the axis outside Y<sup>*</sup>, y<sup>4</sup> in B, and capture at iteration 5. With T = z + 2 it reports that the iterates jump across B without entering it and approach a 4-cycle. The third scenario, T = z exactly, is our addition.</p>
+      <div class="player" id="pLeeRun">
+        <div class="ptitle"><span class="label">Animation · the projected Polyak method on Example A</span><div class="scen"><button class="chip" data-scen="1.5" aria-pressed="true">T = z + 0.5</button><button class="chip" data-scen="3" aria-pressed="false">T = z + 2</button><button class="chip" data-scen="1" aria-pressed="false">T = z</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="The multiplier plane of Example A divided into the regions where each column is the subproblem answer, with the set B, the maximizer segment on the axis, and the iterates of the method."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>iterates</span><span><i class="sw" style="background:var(--bad)"></i>unprojected point</span><span><i class="sw" style="background:var(--ok)"></i>Y*</span><span><i class="sw" style="background:none;border:1.5px dashed var(--cool)"></i>B</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The T = z + 2 run makes the paper's 4-cycle visible:</p>
+      <div class="math" data-tex="(7/15,\,0)\ \to\ (23/15,\,16/15)\ \to\ (23/15,\,0)\ \to\ (7/15,\,16/15)\ \to\ (7/15,\,0)."></div>
+      <p>The paper finds the mechanism by hand. From (a, 0) with 0.2 &lt; a &lt; 0.6, the region of e<sub>2</sub> sends the iterate to ((2.6 + a)/2, (2.6 − a)/2), whose first coordinate lies in (1.4, 1.6); it drops onto the axis, the region of e<sub>3</sub> sends it back, and after four iterations it is at ((1.4 + a)/4, 0). That map contracts by the factor 1/4 toward a = 7/15, and capture never occurs. In the exact-target run, by our computation, the first coordinates on the axis go 0.3, 0.45, 0.525, 0.5625, …, halving the distance to 0.6 every two iterations: the values converge to v<sup>*</sup> = 1 but never reach it, and the limit (0.6, 0) is the endpoint of Y<sup>*</sup> where e<sub>1</sub> and e<sub>2</sub> tie.</p>
+      <p class="short"><b>In short:</b> inside R the oracle keeps returning x̄, each projected step slides further along the arc that zeroes the slack multipliers, and from anywhere in B capture comes within ⌈max y<sub>i</sub>/(μδ)⌉ iterations (Theorem 5.1); in Example A, B is the rectangle 0.6 &lt; y<sub>1</sub> &lt; 1.4 under R.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Early stopping">
+      <span class="num">7 · AN EARLY-STOPPING TEST</span>
+      <h2>Can you tell you are done before the bounds meet?</h2>
+      <p>The usual stopping rule waits until the best feasible value UB<sub>k</sub> and the best dual value LB<sub>k</sub> = max<sub>j≤k</sub> v<sub>j</sub> meet. Theorem 5.1(a) suggests a shortcut: instead of walking down the arc, jump to its end and check.</p>
+      <div class="def"><span class="label">Definition · the test (Section 6)</span>
+        <p>At y<sup>k</sup> the oracle returns x̄<sup>k</sup>. If Ex̄<sup>k</sup> ≥ h, set the multipliers of the constraints that x̄<sup>k</sup> satisfies with slack to 0, giving u := û(y<sup>k</sup>), call the oracle at u, and check whether v(u) = c′x̄<sup>k</sup>. If so, the test succeeds.</p>
+        <p>In words: whenever the oracle hands back a feasible point, try the prices it would eventually lead to, and ask the oracle once more whether that point is still its answer there. The test costs one extra oracle call and does not need to know z.</p>
+      </div>
+      <p>On Example B with T = 1.5 (our computation), at y<sup>2</sup> = (0.3, 7/30) the oracle returns e<sub>1</sub>, which is feasible, with slack in constraint 2. Zeroing that multiplier gives u = (0.3, 0), where v(u) = min{1, 0.7, 2.1, 2.2, 4.8} = 0.7 ≠ 1, so the test fails: y<sup>2</sup> is in a wing, and the end of its arc is outside R. At y<sup>4</sup> = (0.7, 0.4) the oracle again returns e<sub>1</sub>, u = (0.7, 0), and v(u) = 1 = c′e<sub>1</sub>, so the test succeeds. It certifies e<sub>1</sub> as optimal for the integer problem one iteration before capture.</p>
+      <div class="fact"><span class="label">Fact · Corollary 6.1 (inequality case)</span>
+        <p>If the test succeeds at y<sup>k</sup>: (a) x̄<sup>k</sup> is optimal for (Q) and (Q<sub>X</sub>), there is no duality gap, UB<sub>k</sub> = z, and u ∈ Y<sup>*</sup>; (b) if δ &gt; 0 and the arc α<sub>y<sup>k</sup></sub> lies in R, the bounds meet within ⌈max<sub>i∈S</sub> y<sup>k</sup><sub>i</sub>/(μδ)⌉ further iterations; (c) if δ = 0, the arc lies in R, exactly one i ∈ S has y<sup>k</sup><sub>i</sub> &gt; 0 and |S| ≥ 2, then v<sub>j</sub> &lt; z for all j, so the bounds never meet exactly.</p>
+        <p>In words: success certifies the integer optimum at once, and with the exact target the usual stopping rule can wait forever after the problem is already solved.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can the exact target fail to finish in part (c)?</span></summary><div class="pfbody">
+        <p>From the paper's proof. On R, v(y) = z + y′γ by part (a). While the iterates lie on the arc, the multipliers outside S do not change and those in S that are 0 stay 0. With only y<sup>j</sup><sub>i</sub> &gt; 0 in S, T − v<sub>j</sub> = y<sup>j</sup><sub>i</sub>|γ<sub>i</sub>|, so the step replaces y<sup>j</sup><sub>i</sub> by y<sup>j</sup><sub>i</sub>(1 − γ<sub>i</sub><sup>2</sup>/‖γ‖<sup>2</sup>), which is positive because some other γ<sub>l</sub> with l ∈ S is nonzero. The multiplier shrinks geometrically and never reaches 0, so v<sub>j</sub> = z − y<sup>j</sup><sub>i</sub>|γ<sub>i</sub>| &lt; z forever.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Remark 6.2 says how long the wait can be. Each step lowers a slack multiplier y<sub>i</sub> by (δ + Σ<sub>j∈S</sub> y<sup>k</sup><sub>j</sub>|γ<sub>j</sub>|)|γ<sub>i</sub>|/‖γ‖<sup>2</sup>, so the wait is long when a barely slack constraint still has a positive multiplier while other constraints, slack by a lot, make ‖γ‖ large. That is typical of a warm start from a related problem, and it grows as δ shrinks. The paper is explicit about what the test does not give: the whole set Y<sup>*</sup>, a maximizer at y<sup>k</sup> itself, or anything at all when it fails. It can succeed only if (Q) has an optimal solution in X<sub>0</sub>; on the generic instance of Figure 1(a) it never succeeded.</p>
+      <p>For the case where no optimal solution of (Q) lies in X<sub>0</sub>, Proposition 6.3 gives a certificate from Dantzig–Wolfe decomposition. The hull problem ẑ<sub>k</sub> := min{c′x : x ∈ conv{x̄<sup>1</sup>, …, x̄<sup>k</sup>}, Ex □ h} has an optimal dual solution u for its relaxed constraints with v(u) ≤ ẑ<sub>k</sub>, and if v(u) ≥ ẑ<sub>k</sub> then ẑ<sub>k</sub> = z, u ∈ Y<sup>*</sup>, and every optimal solution of the hull problem is optimal for (Q). This certifies z but not z<sub>X</sub>.</p>
+      <p class="short"><b>In short:</b> zeroing the slack multipliers of a feasible oracle answer and making one more oracle call either certifies an optimal integer solution, no duality gap and a maximizer at once (Corollary 6.1), or says nothing; with T = v<sup>*</sup> the ordinary bounds may never meet.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Too high, too low">
+      <span class="num">8 · THE GLOBAL PICTURE</span>
+      <h2>So how big should the overestimate be?</h2>
+      <p>The overestimate pulls in two directions, and the paper is careful to say so (Remark 7.2). Locally it helps: the capture radius ρ(δ) grows up to r<sub>0</sub>, and the iteration bound of Theorem 5.1(b) shrinks. Globally it hurts: the iterates are only guaranteed to come within δ<sub>eff</sub>(θ̂) of v<sup>*</sup>, so the near-optimal set they wander in is larger and may lie mostly outside B. The paper suggests that capture from typical starting points is most likely when B is large, μ is large (strongly slack constraints), and δ is moderate.</p>
+      <p>Example A shows this tradeoff with numbers. Over 1000 random starting points in [0, 3]<sup>2</sup>, the paper reports:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>δ</th><th>Runs with capture</th><th>Most steps to capture</th></tr></thead>
+        <tbody>
+          <tr><td class="n">0.1</td><td class="n">1000</td><td class="n">10</td></tr>
+          <tr><td class="n">0.25</td><td class="n">1000</td><td class="n">9</td></tr>
+          <tr><td class="n">0.5</td><td class="n">1000</td><td class="n">7</td></tr>
+          <tr><td class="n">1</td><td class="n">1000</td><td class="n">6</td></tr>
+          <tr><td class="n">1.5</td><td class="n">1000</td><td class="n">5</td></tr>
+          <tr><td class="n">2</td><td class="n">655</td><td class="n">3</td></tr>
+          <tr><td class="n">3</td><td class="n">435</td><td class="n">3</td></tr>
+        </tbody>
+      </table></div>
+      <p>Up to δ = 1.5 a larger overestimate only shortens the longest time to capture; beyond that it prevents capture in many runs. On a 331 × 171 grid over the window of the paper's Figure 2, the fraction of captured starting points is 1.00, 0.85, 0.61, 0.46, 0.44, 0.46, 0.50, 0.52 and 0.47 for δ = 1.5, 1.75, 2, 2.25, 2.5, 3, 3.5, 4 and 5, and from each value to the next, starting with 1.75 to 2, some points become captured and others stop being captured. The true capture region K, the set of all starting points that lead to capture, is a countable union of polyhedra (Proposition 7.3(c)), but in this example it need not be connected, its complement can have interior, and it is not monotone in δ (Remark 7.4). Remark 7.1 adds that the endpoints of Y<sup>*</sup> lie on the boundary of R, so there is no uniform guarantee of capture from far away.</p>
+      <p>The exact target has its own trap. With T = v<sup>*</sup> the iterates are Fejér monotone and converge to some y<sup>∞</sup> ∈ Y<sup>*</sup>. But Proposition 7.5(a) shows that a step that reaches a maximizer without being changed by the projection stops at a point where the subproblem has several optimal solutions, so the one returned need not be optimal for (Q), and the method stays there because λ<sub>k</sub> = 0. With T &gt; v<sup>*</sup>, the step can overshoot into the region where an optimal vertex is returned.</p>
+      <div class="fact"><span class="label">Fact · when to overestimate (Sections 8.2 to 8.4)</span>
+        <p>When some relaxed constraints are slack at the optimum, the projection acts and an overestimate can pay even if v<sup>*</sup> is known; when all relaxed constraints are tight at the optimum, the projection rarely acts and a smaller overestimate, or T = v<sup>*</sup>, does better.</p>
+        <p>In words: overshooting is only forgiven when there are multipliers for the projection to pin at zero.</p>
+      </div>
+      <p class="short"><b>In short:</b> a larger δ speeds capture once the iterates are near the optimum but makes it less likely that they ever get there; the exact target converges but can stop on a tie and certify nothing.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper tests its theory on four structured families, solved in double precision with Gurobi. Multicommodity flow: 54 instances with 10 nodes, 40 arcs and 12 unit-demand commodities (n = 480, m = 108), no duality gap in any, and in 21 a maximizer at which the integer optimum is the unique subproblem minimizer. Fixed-charge network design: 92 feasible instances, sorted into 44 with a duality gap, 28 with no gap but every optimum splitting flow, and 20 with an optimum in X<sub>0</sub>. Capacitated facility location: 100 instances with 10 facilities and 30 customers, sorted 30, 33 and 37 the same way. Network loading, with unbounded subproblems and feasibility cuts: 100 instances at each of two module-cost scales.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Experiment</th><th>Target</th><th>Result</th><th>Section</th></tr></thead>
+        <tbody>
+          <tr><td>Figure 1(a), projected LP</td><td class="n">z + 0.1|z|</td><td class="n">within 10⁻³|z| by it. 52, 3·10⁻⁵|z| by it. 131</td><td>1</td></tr>
+          <tr><td>Figure 1(b), unprojected LP</td><td class="n">z + 0.1|z|</td><td class="n">oscillates 7% to 15% below z</td><td>1</td></tr>
+          <tr><td>Multicommodity flow, cold start, 21 unique-minimizer instances captured</td><td class="n">z + 0.02z / 0.05z / 0.1z / 0.2z</td><td class="n">18 / 15 / 14 / 12</td><td>8.2</td></tr>
+          <tr><td>Same, capture iteration (median, max)</td><td class="n">z + 0.02z / 0.05z / 0.1z / 0.2z</td><td class="n">(10, 93) / (8, 90) / (9, 39) / (10, 47)</td><td>8.2</td></tr>
+          <tr><td>Same, other 33 instances captured</td><td class="n">any T &gt; z</td><td class="n">0</td><td>8.2</td></tr>
+          <tr><td>Same, step vanished; returned vertex optimal</td><td class="n">z</td><td class="n">52 of 54; optimal in 1 of 20 unique-minimizer runs</td><td>8.2</td></tr>
+          <tr><td>Multicommodity flow, warm start: test succeeded</td><td class="n">z + 0.001z, 0.01z, 0.05z</td><td class="n">489 of 756 runs; bounds met same iteration in 449</td><td>8.2</td></tr>
+          <tr><td>Warm start case 1: test, bounds meet</td><td class="n">z + 0.001z / z</td><td class="n">2, 5881 / 2, 50,153</td><td>8.2</td></tr>
+          <tr><td>Warm start case 2: test, bounds meet</td><td class="n">z + 0.001z / z</td><td class="n">401, 12,151 / 414, 59,896</td><td>8.2</td></tr>
+          <tr><td>Warm start case 3: test, bounds meet</td><td class="n">z + 0.001z / z</td><td class="n">44, 2328 / 38, 42,079</td><td>8.2</td></tr>
+          <tr><td>Network design, captured (gap / splits / optimum in X₀)</td><td class="n">each of z + 0.02z, 0.05z, 0.1z</td><td class="n">0 of 44 / 0 of 28 / 18 of 20</td><td>8.3</td></tr>
+          <tr><td>Network design, step vanished</td><td class="n">z</td><td class="n">3 of 20; test succeeded in 1</td><td>8.3</td></tr>
+          <tr><td>Facility location, captured (optimum in X₀)</td><td class="n">z + 0.02z / 0.05z / 0.1z</td><td class="n">6 / 6 / 1 of 37; median θ<sub>k</sub> = 0 in 97% of runs</td><td>8.4</td></tr>
+          <tr><td>Facility location, bounds met</td><td class="n">z</td><td class="n">15 of 37</td><td>8.4</td></tr>
+          <tr><td>Network loading φ = 1, captured (gap / splits / optimum in X₀)</td><td class="n">each of z + 0.02z, 0.05z, 0.1z</td><td class="n">27 of 61 / 2 of 25 / 13 of 14</td><td>8.5</td></tr>
+          <tr><td>Network loading φ = 0.3, captured</td><td class="n">each of z + 0.02z, 0.05z, 0.1z</td><td class="n">58 of 78 / 5 of 11 / 11 of 11</td><td>8.5</td></tr>
+        </tbody>
+      </table></div>
+      <p>In the multicommodity runs the paper reports that with T = z the gap fell below 10<sup>−6</sup> only after 27,727, 35,971 and 21,269 iterations in the three warm-start cases, while the test succeeded at iterations 2, 414 and 38. In case 1, Theorem 5.1(b) bounded the wait at T = z + 0.05z by 332 iterations, and it was 316. In network design, capture occurred only in the regime that Lemma 4.2 allows, and almost always there; in network loading it also occurred in the other regimes, at tight feasibility cuts, where it certifies an optimal solution of (Q) that installs a fractional number of modules.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Proved in the paper.</b> Lemma 3.2, Theorem 3.3, Proposition 4.1, Lemma 4.2, Proposition 4.3, Theorem 5.1, Proposition 5.2, Corollary 6.1, Proposition 6.3 and Propositions 7.3 and 7.5 come with complete, short proofs that use only convexity, the subgradient inequality, linear programming duality and, once, strict complementarity. The key step is elementary, and the paper's own observation is that the classical analysis discards the Pythagorean term. We checked the arithmetic of Lemma 3.2 on Example A and reproduced the Figure 2 trajectories, including capture at iteration 5 for δ = 0.5 and the 4-cycle for δ = 2.</p>
+      <p><b>Shown by experiment.</b> That overestimates help in practice, that the test saves thousands of iterations after a warm start, and that capture appears exactly in the regimes the theory predicts, are computational findings on randomly generated families of modest size (tens of nodes, at most 480 variables). The experiments were run once per instance with fixed tolerances (10<sup>−7</sup> feasibility, 10<sup>−9</sup> gap), and the paper states that its equality statements are up to those tolerances.</p>
+      <p><b>Limits the paper states.</b> Theorem 3.3 is informative only for θ̂ below the capture threshold θ̄, and on generic linear programs capture is impossible. Theorem 5.1 is local to B, and Remark 7.1 shows there is no uniform guarantee from far away because ties occur at the edges of Y<sup>*</sup>. The test needs an optimal solution of (Q) in X<sub>0</sub>, which in the mixed-integer case asks for more than no duality gap, and it says nothing when it fails. When all relaxed constraints are tight at the optimum, as in facility location, the projection rarely acts and the advantage disappears.</p>
+      <p><b>Status.</b> This is version 1 of a single-author preprint, not yet refereed. The author is a long-established researcher in mixed-integer optimization, and the paper states that Claude was used to assist in developing and presenting the work, with the author taking full responsibility for the content.</p>
+      <p><b>Why it is worth knowing.</b> It takes a method taught in every integer programming course and shows that a detail usually treated as bookkeeping, keeping multipliers nonnegative, changes what the method can do. The tools are the Pythagorean theorem, a supporting hyperplane and a normal cone, and the payoff is a test that can certify an integer optimum early.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>J. Lee, <a href="https://arxiv.org/abs/2612.04757" target="_blank" rel="noopener">Projection compensates for an overestimated Polyak target</a>, arXiv:2612.04757 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.04757" target="_blank" rel="noopener">HTML version</a> has the figures of the two-dimensional example, which are worth looking at alongside the animation. Lemma, theorem, remark and equation numbers in this chapter follow it.</p>
+        <p class="note">The paper's background references (Polyak 1969 on the step size, Geoffrion 1974 and Fisher 1981 on Lagrangian relaxation, and Lee's textbook A First Course in Linear Optimization) are the natural next reads; we did not open them for this chapter, and the prerequisite explanations above that are marked as ours are standard derivations.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.04757v1. Lemma, theorem, proposition, remark and equation numbers match the paper; the section numbers of this chapter are our own (paper Sections 1 and 2 are our Sections 1 to 3, paper Section 3 our Section 4, paper Section 4 our Section 5, paper Section 5 our Section 6, paper Section 6 our Section 7, and paper Sections 7 and 8 our Section 8 and Results).</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-04757',date:'2026-12-05',title:'Projection Compensates for an Overestimated Polyak Target',authors:'Lee',field:'math.OC',tags:['Lagrangian relaxation','subgradient methods','integer programming'],mins:40,
+     dek:'The subgradient method for Lagrangian duals is usually run with a target that overshoots the optimum by \u03b4, which classically guarantees only that dual values come within \u03b4, but the step that clips negative multipliers to zero shrinks that to \u03b4(1 \u2212 \u03b8<sup>2</sup>)/(1 + \u03b8<sup>2</sup>), by nothing more than the Pythagorean theorem. When the integer program has a suitable optimal vertex, the iterates walk down a projection arc and stop exactly at a maximizer, which yields a one-call test that certified optimal routings, after a warm start, thousands of iterations before the usual bounds met.'},
     {id:'2612-05526',date:'2026-12-04',title:'Tight Bounds for Online TSP on the Half-Line',authors:'Lu, Ren, Liu',field:'cs.DS',tags:['online algorithms','competitive analysis','adversary arguments'],mins:40,
      dek:'A server on a half-line that learns of each stop only when it appears can always finish within c \u2248 1.6588 times the clairvoyant optimum, where 4c<sup>4</sup> + 3c<sup>2</sup> \u2212 16c \u2212 12 = 0, and an adversary with four requests shows no deterministic server can do better. The bound is tight because the moment that splits the adversary\u2019s two lines of attack equals the longest delay the algorithm can afford on its riskiest trip.'},
     {id:'2612-03014',date:'2026-12-03',title:'A Linear-Size, Logarithmic-Depth Quantum Constant Adder with One Dirty Ancilla',authors:'Luo, Li',field:'quant-ph',tags:['reversible arithmetic','dirty ancillas','circuit depth'],mins:40,
@@ -14241,6 +14607,114 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
     }
     root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
     build(0);
+  })();
+
+  // ================= 2612.04757: Polyak step on the five-point dual (Example A) =================
+  const LEE_E=[[0,1],[-1,-1],[1,-1],[0,3],[2,2]],LEE_C=[1,0.4,2.4,2.2,5.4];
+  const leeF=x=>{if(Math.abs(x)<5e-10)x=0;const s=Math.abs(x).toFixed(3).replace(/\.?0+$/,'');return (x<0?'−':'')+(s===''?'0':s)};
+  const leeP=(a)=>'('+leeF(a[0])+', '+leeF(a[1])+')';
+  function leeOracle(y){const vals=LEE_E.map((e,j)=>LEE_C[j]-y[0]*e[0]-y[1]*e[1]);let j=0;for(let i=1;i<5;i++)if(vals[i]<vals[j]-1e-12)j=i;
+    const ties=vals.filter(v=>Math.abs(v-vals[j])<1e-12).length;return{j,v:vals[j],g:[-LEE_E[j][0],-LEE_E[j][1]],unique:ties===1}}
+  function leeStep(y,T){const o=leeOracle(y),gg=o.g[0]**2+o.g[1]**2,lam=(T-o.v)/gg,w=[y[0]+lam*o.g[0],y[1]+lam*o.g[1]],yn=[Math.max(w[0],0),Math.max(w[1],0)];
+    const step=Math.hypot(w[0]-y[0],w[1]-y[1]),corr=Math.hypot(w[0]-yn[0],w[1]-yn[1]);return{...o,lam,w,yn,theta:step>0?corr/step:0}}
+  // clip polygon by half-plane a.y <= b
+  function leeClip(poly,a,b){const out=[];for(let i=0;i<poly.length;i++){const P=poly[i],Q=poly[(i+1)%poly.length],fp=a[0]*P[0]+a[1]*P[1]-b,fq=a[0]*Q[0]+a[1]*Q[1]-b;
+    if(fp<=1e-12)out.push(P);if((fp<-1e-12&&fq>1e-12)||(fp>1e-12&&fq<-1e-12)){const t=fp/(fp-fq);out.push([P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])])}}return out}
+  function leeRegion(j,box){let poly=box;for(let k=0;k<5;k++){if(k===j)continue;poly=leeClip(poly,[LEE_E[k][0]-LEE_E[j][0],LEE_E[k][1]-LEE_E[j][1]],LEE_C[k]-LEE_C[j]);if(!poly.length)break}return poly}
+  function leeArrow(el,x1,y1,x2,y2,col,dash){const L=Math.hypot(x2-x1,y2-y1);if(L<1)return;el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':2,'stroke-dasharray':dash||'none'});
+    const ux=(x2-x1)/L,uy=(y2-y1)/L;el('path',{d:`M${x2} ${y2} L${x2-7*ux+3.5*uy} ${y2-7*uy-3.5*ux} L${x2-7*ux-3.5*uy} ${y2-7*uy+3.5*ux} Z`,fill:col})}
+
+  // ---- one projected step, measured (Lemma 3.1 and 3.2) ----
+  (function(){
+    const root=document.getElementById('pLeePyth');if(!root)return;const P=Player(root);
+    const px=a=>28+a*185,py=b=>40+(0.45-b)*150;
+    const T=1.5,vs=1,y=[0.3,7/30];
+    function build(s){
+      const st=leeStep(y,T),w=st.w,p=st.yn,ys=[s,0],d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
+      const dy=d2(y,ys),dw=d2(w,ys),dc=d2(w,p),dp=d2(p,ys),th=st.theta,del=T-vs,deff=del*(1-th*th)/(1+th*th),gap=vs-st.v;
+      const bracket=(1+th*th)*gap-(1-th*th)*del,rhs=dy-(T-st.v)/(st.g[0]**2+st.g[1]**2)*bracket;
+      const F=[
+        {k:0,t:'The iterate',c:`Example B with T = z + 0.5 = 1.5, at its second iterate y² = ${leeP(y)}. The oracle returns e${st.j+1}, so v₂ = ${leeF(st.v)} and γ² = ${leeP(st.g)}. The gap to the optimum is v* − v₂ = ${leeF(gap)}, and the chosen maximizer is y* = ${leeP(ys)}, at squared distance ${leeF(dy)}.`},
+        {k:1,t:'The Polyak step',c:`λ₂ = (T − v₂)/‖γ²‖² = ${leeF(st.lam)}. The unprojected point is w³ = y² + λ₂γ² = ${leeP(w)}. Because the target overshoots v* = 1 by δ = ${leeF(del)}, the step overshoots too: w³ is below the axis, outside C. Its squared distance to y* is ${leeF(dw)}, larger than before.`},
+        {k:2,t:'The projection',c:`Clipping the negative coordinate gives y³ = max{w³, 0} = ${leeP(p)}. The correction has length ${leeF(Math.sqrt(dc))} and the step had length ${leeF(st.lam)}, so θ₂ = ${leeF(th)}.`},
+        {k:3,t:'Pythagoras (Lemma 3.1)',c:`‖y³ − y*‖² = ${leeF(dp)} ≤ ‖w³ − y*‖² − ‖w³ − y³‖² = ${leeF(dw)} − ${leeF(dc)} = ${leeF(dw-dc)}. The classical argument keeps only ‖y³ − y*‖² ≤ ${leeF(dw)} and throws the correction away.`},
+        {k:4,t:'Lemma 3.2',c:`δ<sub>eff</sub>(θ₂) = ${leeF(del)} · (1 − θ²)/(1 + θ²) = ${leeF(deff)}, below the gap ${leeF(gap)}, so the bracket is ${leeF(bracket)} &gt; 0 and the lemma's right side is ${leeF(dy)} − ${leeF(T-st.v)} · ${leeF(bracket)} = ${leeF(rhs)}. The actual value ${leeF(dp)} matches it: the step moved closer to y*, from ${leeF(dy)} to ${leeF(dp)}, although δ = 0.5 exceeds the gap.`}];
+      F.delay=5600;
+      P.load(F,(fr,el)=>{
+        el('rect',{x:px(0),y:py(0.45),width:px(1.6)-px(0),height:py(0)-py(0.45),fill:'var(--accent)','fill-opacity':.06});
+        el('rect',{x:px(0),y:py(0),width:px(1.6)-px(0),height:py(-0.65)-py(0),fill:'var(--raise)','fill-opacity':.5});
+        el('line',{x1:px(0),y1:py(0),x2:px(1.6),y2:py(0),stroke:'var(--muted)','stroke-width':1});
+        el('line',{x1:px(0),y1:py(-0.65),x2:px(0),y2:py(0.45),stroke:'var(--muted)','stroke-width':1});
+        el('text',{x:px(1.45),y:py(-0.55),class:'lab'}).textContent='outside C';
+        el('text',{x:px(1.5),y:py(0.38),class:'lab'}).textContent='C';
+        [0,0.5,1,1.5].forEach(t=>el('text',{x:px(t),y:py(0)+12,class:'lab'}).textContent=t);
+        el('line',{x1:px(0.6),y1:py(0),x2:px(1.4),y2:py(0),stroke:'var(--ok)','stroke-width':4});
+        el('circle',{cx:px(ys[0]),cy:py(0),r:5,fill:'var(--ok)'});el('text',{x:px(ys[0]),y:py(0)-9,class:'lab',fill:'var(--ok)'}).textContent='y*';
+        if(fr.k>=3){el('line',{x1:px(w[0]),y1:py(w[1]),x2:px(ys[0]),y2:py(0),stroke:'var(--bad)','stroke-width':1.2,'stroke-dasharray':'3 3'});
+          el('line',{x1:px(p[0]),y1:py(p[1]),x2:px(ys[0]),y2:py(0),stroke:'var(--accent)','stroke-width':1.2,'stroke-dasharray':'3 3'});
+          el('path',{d:`M${px(p[0])+8} ${py(0)} L${px(p[0])+8} ${py(0)+8} L${px(p[0])} ${py(0)+8}`,fill:'none',stroke:'var(--muted)','stroke-width':1});}
+        if(fr.k===0)el('line',{x1:px(y[0]),y1:py(y[1]),x2:px(ys[0]),y2:py(0),stroke:'var(--accent)','stroke-width':1.2,'stroke-dasharray':'3 3'});
+        el('circle',{cx:px(y[0]),cy:py(y[1]),r:5,fill:'var(--accent)'});el('text',{x:px(y[0])-16,y:py(y[1])-4,class:'lab'}).textContent='y²';
+        if(fr.k>=1){leeArrow(el,px(y[0]),py(y[1]),px(w[0]),py(w[1])-6,'var(--accent)','5 3');el('circle',{cx:px(w[0]),cy:py(w[1]),r:5,fill:'var(--bad)'});el('text',{x:px(w[0])-16,y:py(w[1])+4,class:'lab',fill:'var(--bad)'}).textContent='w³';}
+        if(fr.k>=2){leeArrow(el,px(w[0])+10,py(w[1]),px(p[0])+10,py(p[1])+7,'var(--cool)');el('circle',{cx:px(p[0]),cy:py(p[1]),r:5,fill:'var(--accent)',stroke:'var(--fg)','stroke-width':1.5});el('text',{x:px(p[0])-14,y:py(0)+14,class:'lab'}).textContent='y³';}
+        const top=fr.k===0?`‖y² − y*‖² = ${leeF(dy)}`:fr.k===1?`‖w³ − y*‖² = ${leeF(dw)}`:fr.k===2?`θ₂ = ${leeF(th)}`:fr.k===3?`${leeF(dp)} ≤ ${leeF(dw)} − ${leeF(dc)}`:`δ_eff = ${leeF(deff)} < gap ${leeF(gap)}`;
+        el('text',{x:200,y:16,class:'lab'}).textContent=top;
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
+    build(1);
+  })();
+
+  // ---- the full projected Polyak run (Theorem 5.1, Figure 2) ----
+  (function(){
+    const root=document.getElementById('pLeeRun');if(!root)return;const P=Player(root);
+    const X1=3.1,Y2=1.75,Y0=-0.75,px=a=>24+a*96,py=b=>20+(Y2-b)*84;
+    const box=[[0,0],[X1,0],[X1,Y2],[0,Y2]],regions=[0,1,2,3,4].map(j=>leeRegion(j,box));
+    const Bpoly=leeClip(leeClip(regions[0],[-1,0],-0.6),[1,0],1.4);
+    const where=(y,o)=>{if(o.j===0&&o.unique){if(y[0]>0.6+1e-9&&y[0]<1.4-1e-9)return y[1]<1e-12?'on Y*, inside R':'inside B';return 'in a wing of R'}
+      return (o.unique?'in the region of e'+(o.j+1):'on a boundary, tie broken to e'+(o.j+1))+(y[1]<1e-12?', on the axis':'')};
+    function build(T){
+      const del=T-1;let y=[0.3,1.6];const pts=[y.slice()],F=[];
+      F.push({k:-1,pts:[y],t:'The start',c:`Start at y¹ = (0.3, 1.6) with target T = ${leeF(T)}, so δ = ${leeF(del)}${del===0?', the exact optimal value':''}. The shaded regions show which column e<sub>j</sub> the oracle returns; R is the region of e₁, B the dashed rectangle inside it, and Y* the green segment.`});
+      const N=T===1.5?7:T===3?10:8;let captured=false;
+      for(let k=1;k<=N&&!captured;k++){
+        const st=leeStep(y,T),moved=Math.hypot(st.yn[0]-y[0],st.yn[1]-y[1])>1e-12;
+        let c=`y<sup>${k}</sup> = ${leeP(y)} is ${where(y,st)}. Oracle: e<sub>${st.j+1}</sub>, v<sub>${k}</sub> = ${leeF(st.v)}, γ = ${leeP(st.g)}, λ = ${leeF(st.lam)}. Unprojected w = ${leeP(st.w)}`;
+        if(!moved&&Math.abs(st.v-1)<1e-9){captured=true;c+=`, straight out of C, and the projection returns the same point (θ = 1). Captured at iteration ${k}: y stays at ${leeP(y)} with v = v* = 1, and e₁, feasible and optimal, is certified by Lemma 4.2.`;}
+        else c+=st.w[0]<-1e-12||st.w[1]<-1e-12?`, outside C, so the projection clips it to ${leeP(st.yn)} (θ = ${leeF(st.theta)}).`:`, already in C (θ = 0).`;
+        F.push({k,pts:pts.slice(),y:y.slice(),w:st.w,yn:st.yn,cap:captured,t:captured?'Capture':'Iteration '+k,c});
+        if(!captured){y=st.yn;pts.push(y.slice());}
+      }
+      if(T===3)F.push({k:99,pts:pts.slice(),cyc:true,t:'The 4-cycle',c:'The iterates keep jumping across B without entering it. Their axis points 0.3, 1.45, 0.425, 1.5125, 0.456, … close in on the paper\'s 4-cycle through (7/15, 0) ≈ (0.467, 0) and (23/15, 0) ≈ (1.533, 0), just outside both ends of Y*, and capture never occurs.'});
+      if(T===1)F.push({k:99,pts:pts.slice(),t:'Converging, never arriving',c:`With the exact target (our run), steps shrink: the axis points 0.3, 0.45, 0.525, 0.5625, … halve their distance to 0.6 every two iterations, and v<sub>k</sub> → 1 without reaching it. The limit (0.6, 0) is the end of Y* where e₁ and e₂ tie.`});
+      if(T===1.5)F[F.length-1].c+=' The paper reports the same: y² in a wing, y³ on the axis outside Y*, y⁴ in B, capture at iteration 5.';
+      F.delay=5200;
+      P.load(F,(fr,el)=>{
+        const fills=['var(--accent)','var(--cool)','var(--deep)','var(--raise)','var(--muted)'],ops=[.16,.10,.10,.55,.10];
+        regions.forEach((poly,j)=>{if(poly.length<3)return;el('path',{d:'M'+poly.map(q=>px(q[0])+' '+py(q[1])).join(' L')+' Z',fill:fills[j],'fill-opacity':ops[j],stroke:j===0?'var(--accent)':'var(--line)','stroke-width':j===0?1.6:1});
+          const cx=poly.reduce((s,q)=>s+q[0],0)/poly.length,cy=poly.reduce((s,q)=>s+q[1],0)/poly.length;
+          el('text',{x:px(j===0?1:cx),y:py(j===0?0.42:cy),class:'lab'}).textContent='e'+(j+1)+(j===0?' (R)':'');});
+        el('path',{d:'M'+Bpoly.map(q=>px(q[0])+' '+py(q[1])).join(' L')+' Z',fill:'none',stroke:'var(--cool)','stroke-width':1.4,'stroke-dasharray':'5 3'});
+        el('rect',{x:px(0),y:py(0),width:px(X1)-px(0),height:py(Y0)-py(0),fill:'var(--bg)','fill-opacity':.9});
+        el('text',{x:px(2.6),y:py(-0.6),class:'lab'}).textContent='outside C';
+        el('line',{x1:px(0),y1:py(0),x2:px(X1),y2:py(0),stroke:'var(--muted)','stroke-width':1});
+        el('line',{x1:px(0),y1:py(Y0),x2:px(0),y2:py(Y2),stroke:'var(--muted)','stroke-width':1});
+        [1,2,3].forEach(t=>el('text',{x:px(t),y:py(0)+12,class:'lab'}).textContent=t);
+        el('line',{x1:px(0.6),y1:py(0),x2:px(1.4),y2:py(0),stroke:'var(--ok)','stroke-width':4});
+        if(fr.cyc){[[7/15,0],[23/15,16/15],[23/15,0],[7/15,16/15]].forEach((q,i,a)=>{const r=a[(i+1)%4];el('line',{x1:px(q[0]),y1:py(q[1]),x2:px(r[0]),y2:py(r[1]),stroke:'var(--bad)','stroke-width':1.5,'stroke-dasharray':'2 3'});el('circle',{cx:px(q[0]),cy:py(q[1]),r:4,fill:'none',stroke:'var(--bad)','stroke-width':1.5})});}
+        const pts=fr.pts;for(let i=1;i<pts.length;i++)el('line',{x1:px(pts[i-1][0]),y1:py(pts[i-1][1]),x2:px(pts[i][0]),y2:py(pts[i][1]),stroke:'var(--accent)','stroke-width':1.2,opacity:.5});
+        pts.forEach((q,i)=>el('circle',{cx:px(q[0]),cy:py(q[1]),r:2.6,fill:'var(--accent)',opacity:.6}));
+        if(fr.y){const y=fr.y,w=fr.w,yn=fr.yn;
+          el('circle',{cx:px(y[0]),cy:py(y[1]),r:5,fill:'var(--accent)'});
+          leeArrow(el,px(y[0]),py(y[1]),px(w[0]),py(w[1]),'var(--bad)','4 3');el('circle',{cx:px(w[0]),cy:py(w[1]),r:3.5,fill:'var(--bad)'});
+          if(!fr.cap&&Math.hypot(w[0]-yn[0],w[1]-yn[1])>1e-9)leeArrow(el,px(w[0]),py(w[1]),px(yn[0]),py(yn[1]),'var(--cool)');
+          el('circle',{cx:px(yn[0]),cy:py(yn[1]),r:5,fill:fr.cap?'var(--ok)':'var(--accent)',stroke:'var(--fg)','stroke-width':1.5});
+          el('text',{x:170,y:12,class:'lab'}).textContent=fr.cap?'captured: fixed point with v = v*':`k = ${fr.k} · next iterate ${leeP(yn)}`;}
+        else el('text',{x:170,y:12,class:'lab'}).textContent=fr.k===-1?'y¹ = (0.3, 1.6)':fr.cyc?'4-cycle: 7/15 and 23/15':'limit (0.6, 0)';
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
+    build(1.5);
   })();
 
   route();
