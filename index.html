@@ -11153,10 +11153,391 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-04666" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Sun, Dec 6</span></div>
+  <div class="paperhead">
+    <h1>Monotonicity of Multiple-Cover Times under Uniform Speed-Up</h1>
+    <p class="meta">Mark Holmes, Yuval Peres · submitted Dec 2, 2026 · math.PR · <a href="https://arxiv.org/abs/2612.04666" target="_blank" rel="noopener">arXiv 2612.04666</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">A random walker that must visit every room of a house several times can collect visits cheaply by standing still, since each moment spent in a room counts as another visit there, and yet this paper proves that a walker who stands still more often always needs longer on average. The setting is a finite Markov chain made lazy: at each tick it follows its transition matrix P with probability q and stays put with probability 1 − q. When each state only has to be visited once, laziness simply slows the clock by a factor 1/q. When states must be visited several times, a hold is itself a visit, so slowing down also makes each step more productive, and it is not obvious which effect wins. Holmes and Peres show that the expected time to meet all the visit requirements is strictly decreasing in q, for every chain, every starting state and every list of requirements, and that the same holds in continuous time when all jump rates are multiplied by a common factor. The proof is short and uses only three ideas: a clever change of clock that turns the lazy chain into the original chain with random requirements, differentiation of a binomial expectation, and an averaging argument over the order in which a chain makes its trips away from a state.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a transition matrix, an irreducible chain and the lazy chain P<sub>q</sub> = (1 − q)I + qP are, and what the multiple-cover time τ<sub><b>L</b></sub>(q) measures;</li>
+        <li>why the ordinary cover time of the lazy chain is exactly 1/q times that of the original chain, and why requirements larger than one break this argument;</li>
+        <li>the holding-time construction Y<sub>t</sub> = X<sub>N<sub>t</sub></sub>, why the number K<sub>v</sub> of original visits that are needed has K<sub>v</sub> − 1 ~ Bin(L<sub>v</sub> − 1, q), and the identity q E<sub>x</sub>[τ<sub><b>L</b></sub>(q)] = E[f<sub>x</sub>(<b>K</b>)] of Proposition 2.1;</li>
+        <li>how differentiating a binomial expectation produces the derivative formula (4.4), and why everything reduces to the inequality of Lemma 3.1;</li>
+        <li>the proof of Lemma 3.1 by exchangeability of excursions, and why it is true only on average and not path by path;</li>
+        <li>the continuous-time version (Theorem 1.2) with Poisson variables, and the four two-state examples that show the theorem cannot be strengthened.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>V, P</dt><dd>a finite set of states with |V| ≥ 2, and an irreducible transition matrix on V</dd>
+        <dt>P<sub>q</sub></dt><dd>the lazy chain (1 − q)I + qP, for 0 &lt; q ≤ 1</dd>
+        <dt>X = (X<sub>n</sub>)</dt><dd>the chain with matrix P (the "fast" chain), started at x</dd>
+        <dt>Y = (Y<sub>t</sub>)</dt><dd>the chain with matrix P<sub>q</sub> (the lazy chain)</dd>
+        <dt>ℓ<sub>t</sub>(v)</dt><dd>number of times s with 0 ≤ s ≤ t and Y<sub>s</sub> = v; time 0 and every hold count</dd>
+        <dt><b>L</b> = (L<sub>v</sub>)</dt><dd>visit requirements, positive integers</dd>
+        <dt>τ<sub><b>L</b></sub>(q)</dt><dd>first time t with ℓ<sub>t</sub>(v) ≥ L<sub>v</sub> for every v</dd>
+        <dt>S<sub>v</sub>(j)</dt><dd>time of the j-th visit of X to v (a visit at time 0 counts)</dd>
+        <dt>σ(<b>k</b>), f<sub>x</sub>(<b>k</b>)</dt><dd>max<sub>v</sub> S<sub>v</sub>(k<sub>v</sub>), the time X needs to meet requirements <b>k</b>; and its expectation from x</dd>
+        <dt>H<sub>n</sub>, N<sub>t</sub></dt><dd>number of time units Y spends at X<sub>n</sub>; number of P-steps taken by time t</dd>
+        <dt><b>K</b> = (K<sub>v</sub>)</dt><dd>number of visits of X to v needed before Y has made L<sub>v</sub> visits there</dd>
+        <dt>Δ<sub>v</sub>f<sub>x</sub>(<b>k</b>)</dt><dd>f<sub>x</sub>(<b>k</b>) − f<sub>x</sub>(<b>k</b> − <b>e</b><sub>v</sub>) if k<sub>v</sub> ≥ 2, and 0 if k<sub>v</sub> = 1: the expected time saved by lowering one requirement</dd>
+        <dt>g<sub>x</sub>(<b>k</b>)</dt><dd>f<sub>x</sub>(<b>k</b>) − Σ<sub>v</sub>(k<sub>v</sub> − 1)Δ<sub>v</sub>f<sub>x</sub>(<b>k</b>), shown to be ≥ 0</dd>
+        <dt>W, R<sub>i</sub></dt><dd>the state whose requirement is met last; the length of the i-th excursion of X from v</dd>
+        <dt>Q, c, θ<sub><b>a</b></sub>(c)</dt><dd>generator of a continuous-time chain, speed factor, and time until each v has occupation time a<sub>v</sub></dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: the flip-flop.</b> Two states A and B, and P always switches: P(A, B) = P(B, A) = 1. Started at A, the fast chain X reads A, B, A, B, …, so S<sub>A</sub>(j) = 2(j − 1) and S<sub>B</sub>(j) = 2j − 1. The paper uses this chain for its Figure 1 and Section 5.1 with requirements (L<sub>A</sub>, L<sub>B</sub>) = (3, 1). We also use (2, 2).</li>
+        <li><b>Example B: the three-vertex path.</b> Simple random walk on the path 1 – 2 – 3, started at the endpoint 1: from an endpoint it moves to 2, from 2 it moves to 1 or 3 with probability 1/2 each. Requirements are (2, 2, 2) unless stated. The paper mentions this walk in Section 5.1.</li>
+      </ul>
+      <p class="note">The chains and the facts the paper states about them are the paper's. Every other number computed on them below (values of f, of Δ<sub>v</sub>f, of g, and the curves of expected times) is ours, computed in exact fractions and cross-checked by solving the lazy chain directly.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Lazy chains">
+      <span class="num">1 · MARKOV CHAINS, LAZINESS AND COVERING</span>
+      <h2>What exactly is being sped up, and what is being timed?</h2>
+      <p>Before the theorem can be stated, three objects are needed: a Markov chain, its lazy version, and the time it takes to visit every state a prescribed number of times. All three are elementary, and the example chains make them concrete.</p>
+      <div class="def"><span class="label">Definition · Markov chain, irreducible</span>
+        <p>A transition matrix on a finite set V is a matrix P with nonnegative entries P(u, w), u, w ∈ V, whose rows sum to 1. A Markov chain with matrix P is a random sequence X<sub>0</sub>, X<sub>1</sub>, … in V such that, given the whole history up to time n, the next state is w with probability P(X<sub>n</sub>, w). The matrix is irreducible if every state can reach every other state with positive probability in some number of steps.</p>
+        <p>In words: the chain forgets everything except where it is now, and no part of the state space is cut off from any other part. Irreducibility on a finite set guarantees that the chain visits every state infinitely often.</p>
+      </div>
+      <p>The paper speeds a chain up or slows it down in the simplest possible way. At every tick a coin with heads probability q is tossed; on heads the chain moves according to P, on tails it stays where it is. In matrix form the transition matrix becomes</p>
+      <div class="math" data-tex="P_{q}=(1-q)I+qP,\qquad 0<q\leq 1."></div>
+      <p>The value q = 1 recovers P itself, and smaller q gives a lazier chain. Write Y = (Y<sub>t</sub>)<sub>t≥0</sub> for a chain with matrix P<sub>q</sub>. The quantity to be timed counts visits, where a <span class="term">visit</span> to v is any time unit spent at v:</p>
+      <div class="math" data-tex="\ell_{t}(v)=\#\{0\leq s\leq t:\ Y_{s}=v\}."></div>
+      <p>The starting state receives a visit at time 0, and a hold at v is another visit to v. This convention is the whole point of the paper: holding is a way of earning visits.</p>
+      <div class="def"><span class="label">Definition · multiple-cover time (Section 1)</span>
+        <div class="math" data-tex="\tau_{\boldsymbol{L}}(q)=\min\{t\geq 0:\ \ell_{t}(v)\geq L_{v}\ \text{ for all }v\in V\}."></div>
+        <p>In words: given a positive integer requirement L<sub>v</sub> for each state, τ<sub><b>L</b></sub>(q) is the first time by which every state has been visited at least its required number of times. With all L<sub>v</sub> = L it is the L-cover time, and L = 1 gives the usual cover time.</p>
+      </div>
+      <p>On Example A with q = 1 and (L<sub>A</sub>, L<sub>B</sub>) = (3, 1), the chain follows A, B, A, B, A. Its third visit to A is at time 4, so τ<sub><b>L</b></sub>(1) = 4. With requirements (2, 2) the path A, B, A, B finishes at time 3.</p>
+      <p>For the plain cover time the dependence on q is easy, and the reason is worth seeing because it is exactly what fails later. A hold never brings the chain to a new state, so if only first visits matter, the lazy chain is the P-chain watched on a slower clock. The paper records</p>
+      <div class="math" data-tex="\mathbb{E}_{x}[\tau_{\boldsymbol{1}}(q)]=\frac{1}{q}\,\mathbb{E}_{x}[\tau_{\boldsymbol{1}}(1)],"></div>
+      <p>where <b>1</b> is the vector with all entries 1, and E<sub>x</sub> denotes expectation for the chain started at x.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the cover time scale by exactly 1/q?</span></summary><div class="pfbody">
+        <p>Our short argument; the general version is Proposition 2.1 below. Between two consecutive P-steps the lazy chain holds a number of ticks that is geometric with mean 1/q, independently of everything else. The cover time of Y ends during the holding period at the state X reaches at step σ = τ<sub><b>1</b></sub>(1); in fact it ends at the first tick of that period, because the first tick there is already the needed visit. So τ<sub><b>1</b></sub>(q) is the total length of the first σ holding periods, which is a sum of σ independent geometric variables with mean 1/q, with σ independent of them. Its mean is E[σ]/q by Wald's identity, or simply by conditioning on σ.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>When some L<sub>v</sub> is bigger than 1 the argument breaks. If v still needs visits, holding at v earns them at one per tick, while a step of P might start a long excursion before the chain comes back. Lowering q slows the chain down but also makes every visit of the underlying P-chain worth several visits, and a priori either effect could dominate.</p>
+      <p class="short"><b>In short:</b> the lazy chain P<sub>q</sub> moves with probability q and holds otherwise; τ<sub><b>L</b></sub>(q) is the first time each state v has been visited L<sub>v</sub> times, holds included; for single visits the answer is just 1/q times the fast answer, and the question is what happens beyond that.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · The theorem">
+      <span class="num">2 · THE THEOREM AND A FIRST CHECK</span>
+      <h2>Does slowing down ever pay off on average?</h2>
+      <p>The answer is no, for every finite irreducible chain. This is the main result.</p>
+      <div class="fact"><span class="label">Fact · Theorem 1.1</span>
+        <p>Let P be an irreducible transition matrix on a finite set V with |V| ≥ 2, and let <b>L</b> ∈ ℕ<sup>V</sup>. Then for every x ∈ V the function q ↦ E<sub>x</sub>[τ<sub><b>L</b></sub>(q)] is strictly decreasing on (0, 1]. The same holds for max<sub>x∈V</sub> E<sub>x</sub>[τ<sub><b>L</b></sub>(q)].</p>
+      </div>
+      <p>Reversibility is not assumed, so the theorem covers chains with a preferred direction. With a single state nothing depends on q, since τ<sub><b>L</b></sub>(q) = L<sub>x</sub> − 1, which is why |V| ≥ 2 is required. The paper notes that for the graph with a single edge, Staite had found an explicit formula for the expected L-cover time of the lazy walk and proved monotonicity for every L; Theorem 1.1 is the statement for all chains.</p>
+      <p>Example A already shows the competing effects at work. With (L<sub>A</sub>, L<sub>B</sub>) = (3, 1) from A, the paper computes</p>
+      <div class="math" data-tex="\mathbb{E}_{A}[\tau_{\boldsymbol{L}}(q)]=\frac{(1-q)^{2}+4q(1-q)+4q^{2}}{q}=q+2+\frac{1}{q}."></div>
+      <p>At q = 1 this is 4, matching the path A, B, A, B, A. At q = 1/2 it is 4.5, and as q → 0 it grows like 1/q. The derivative 1 − 1/q<sup>2</sup> is negative on (0, 1), as the theorem says. Where the numerator comes from is the subject of Section 3; for now it is enough that the formula exists and is decreasing.</p>
+      <p>The good news for the lazy chain is real, though: it can beat the fast chain on individual runs. On Example A with requirements (3, 1), the lazy chain follows A, A, A, B with probability (1 − q)<sup>2</sup>q and finishes at time 3, while the fast chain always needs 4. On Example B with all requirements 2, the paper observes that the fast walk is at the middle vertex at every odd time, so it needs the even times 0, 2, 4, 6 to visit each endpoint twice, and its 2-cover time is at least 6; the lazy walk can finish at time 5 by holding once at each vertex. Theorem 1.1 says that these lucky runs never make up for the slower clock on average.</p>
+      <p>Example B also gives a less trivial check (our computation). From vertex 1 with requirements (2, 2, 2), solving the lazy chain exactly gives</p>
+      <div class="math" data-tex="\mathbb{E}_{1}[\tau_{(2,2,2)}(q)]=\frac{4}{q}+\frac{13}{2}-2q+\frac{q^{2}}{2},"></div>
+      <p>which equals 9 at q = 1, 109/8 = 13.625 at q = 1/2 and 705/32 ≈ 22.03 at q = 1/4. The derivative −4/q<sup>2</sup> − 2 + q is negative for 0 &lt; q ≤ 1. Section 3 shows where such a formula comes from without ever solving the lazy chain.</p>
+      <p class="short"><b>In short:</b> Theorem 1.1 says the expected multiple-cover time strictly decreases as q increases; the lazy chain can win individual races (A, A, A, B in Example A finishes at 3 against 4), but on average it always loses, as the formulas q + 2 + 1/q and 4/q + 13/2 − 2q + q<sup>2</sup>/2 show in the two examples.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Holding times">
+      <span class="num">3 · HOLDING TIMES AND RANDOM REQUIREMENTS</span>
+      <h2>How can a question about the lazy chain be turned into a question about the fast chain?</h2>
+      <p>The lazy chain is the fast chain with pauses inserted. If the pauses are recorded separately, the lazy chain's task (visit v at least L<sub>v</sub> times) becomes a task for the fast chain (visit v at least K<sub>v</sub> times) with random requirements K<sub>v</sub> that do not depend on the path. This is the heart of the paper, its Section 2.</p>
+      <p>Two background facts about distributions are used. A random variable H is <span class="term">geometric</span> with parameter q if P(H = h) = (1 − q)<sup>h−1</sup>q for h = 1, 2, …: it counts the tosses of a q-coin up to and including the first head. A random variable is <span class="term">binomial</span> Bin(m, q) if it counts the heads in m independent tosses of a q-coin.</p>
+      <p>The construction runs as follows. Let X be the fast chain, let ξ<sub>1</sub>, ξ<sub>2</sub>, … be independent Bernoulli(q) coins independent of X, and set</p>
+      <div class="math" data-tex="N_{t}=\xi_{1}+\dots+\xi_{t},\qquad Y_{t}=X_{N_{t}}."></div>
+      <p>N<sub>t</sub> counts the P-steps taken by time t, and Y is a chain with matrix P<sub>q</sub>: at each tick it advances X by one step with probability q. Let H<sub>n</sub> be the number of ticks Y spends at X<sub>n</sub> before X takes its next step. Then H<sub>0</sub>, H<sub>1</sub>, … are independent geometric(q) variables, independent of X.</p>
+      <div class="def"><span class="label">Definition · the time f<sub>x</sub>(<b>k</b>) for the fast chain, (2.1)</span>
+        <div class="math" data-tex="\sigma(\boldsymbol{k})=\max_{v\in V}S_{v}(k_{v})\qquad\text{and}\qquad f_{x}(\boldsymbol{k})=\mathbb{E}_{x}[\sigma(\boldsymbol{k})]."></div>
+        <p class="eqn">(2.1)</p>
+        <p>In words: S<sub>v</sub>(j) is the time of the j-th visit of X to v, so σ(<b>k</b>) is the first time the fast chain has visited every v at least k<sub>v</sub> times, and f<sub>x</sub>(<b>k</b>) is its mean from x. In particular σ(<b>L</b>) = τ<sub><b>L</b></sub>(1).</p>
+      </div>
+      <p>In Example A from A, S<sub>A</sub>(j) = 2(j − 1) and S<sub>B</sub>(j) = 2j − 1 are deterministic, so f<sub>A</sub>(<b>k</b>) = max{2(k<sub>A</sub> − 1), 2k<sub>B</sub> − 1}. In particular f<sub>A</sub>(<b>1</b>) = 1 and, as the paper notes, f<sub>A</sub>(k<sub>A</sub>, 1) = 2(k<sub>A</sub> − 1) when k<sub>A</sub> ≥ 2.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is f<sub>x</sub>(<b>k</b>) finite?</span></summary><div class="pfbody">
+        <p>The paper's argument. Let T<sub>v</sub><sup>+</sup> = min{n ≥ 1 : X<sub>n</sub> = v} and κ = max<sub>u,v</sub> E<sub>u</sub>[T<sub>v</sub><sup>+</sup>], which is finite because V is finite and P irreducible. The strong Markov property (the chain restarts afresh at each visit time, which is a random time determined by the past) gives E<sub>x</sub>[S<sub>v</sub>(j)] ≤ jκ, and since σ(<b>k</b>) ≤ Σ<sub>v</sub>S<sub>v</sub>(k<sub>v</sub>),</p>
+        <div class="math" data-tex="f_{x}(\boldsymbol{k})\leq\kappa\sum_{v\in V}k_{v}."></div>
+        <p class="eqn">(2.2)</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Now define the number of fast visits that Y needs at v. During the j-th visit of X to v, the lazy chain spends H<sub>S<sub>v</sub>(j)</sub> ticks at v. So</p>
+      <div class="math" data-tex="K_{v}=\min\bigl\{k\geq 1:\ H_{S_{v}(1)}+\dots+H_{S_{v}(k)}\geq L_{v}\bigr\}"></div>
+      <p>is the number of visits X must make to v before Y has made L<sub>v</sub> visits there. The L<sub>v</sub>-th visit of Y to v happens while X sits at its K<sub>v</sub>-th visit, which is X-step S<sub>v</sub>(K<sub>v</sub>). Taking the latest of these over v gives the paper's key identity</p>
+      <div class="math" data-tex="N_{\tau}=\max_{v\in V}S_{v}(K_{v})=\sigma(\boldsymbol{K}),"></div>
+      <p class="eqn">(2.5)</p>
+      <p>where τ = τ<sub><b>L</b></sub>(q): when the lazy chain finishes, the fast chain has taken exactly σ(<b>K</b>) steps.</p>
+      <p>The paper's Figure 1 is Example A with requirements (L<sub>A</sub>, L<sub>B</sub>) = (4, 2) and first four holding times 2, 1, 3, 2. The lazy path is A, A, B, A, A, A, B, B. A gets visits at times 0, 1 (the first fast visit) and 3, 4, 5 (the second), so its fourth visit comes during the second fast visit and K<sub>A</sub> = 2. B gets one visit at time 2 and its second at time 6, during its second fast visit, so K<sub>B</sub> = 2. Then τ<sub><b>L</b></sub>(q) = 6, and at time 6 the fast chain has made three steps, matching σ(<b>K</b>) = max{S<sub>A</sub>(2), S<sub>B</sub>(2)} = max{2, 3} = 3.</p>
+      <p>The animation replays this construction. The first scenario is the paper's Figure 1. The other two draw fresh geometric holding times with q = 1/2 or q = 1/5 on every press, run the lazy chain until both requirements are met, and then compute K<sub>A</sub>, K<sub>B</sub> and σ(<b>K</b>) from the fast path to confirm (2.5).</p>
+      <div class="player" id="pHpHold">
+        <div class="ptitle"><span class="label">Animation · the lazy chain as the fast chain plus holds</span><div class="scen"><button class="chip" data-scen="fig" aria-pressed="true">Figure 1</button><button class="chip" data-scen="0.5" aria-pressed="false">draw, q = 1/2</button><button class="chip" data-scen="0.2" aria-pressed="false">draw, q = 1/5</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 214" role="img" aria-label="A tape of the lazy chain's states over time, grouped into holding blocks, with the fast chain's states underneath and visit counters for A and B."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>state A</span><span><i class="sw" style="background:var(--cool)"></i>state B</span><span><i class="sw" style="background:var(--ok)"></i>requirement met</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The next step is to identify the law of <b>K</b>. The surprise is that it is simple and does not depend on the path of X at all.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why are the K<sub>v</sub> independent of X and of each other, with K<sub>v</sub> − 1 ~ Bin(L<sub>v</sub> − 1, q)?</span></summary><div class="pfbody">
+        <p>The paper's argument, slightly expanded. The indices S<sub>v</sub>(j), for v ∈ V and j ≥ 1, are distinct numbers determined by X. Since the holding times are i.i.d. and independent of X, conditionally on X the variables H<sub>S<sub>v</sub>(j)</sub> are still i.i.d. geometric(q). So the whole array (H<sub>S<sub>v</sub>(j)</sub>) is independent of X with i.i.d. entries, and the rows for different v give independent K<sub>v</sub>.</p>
+        <p>For the law of K<sub>v</sub>, line up all the ticks Y spends at v, numbered 1, 2, 3, …, and mark a tick if it is the last tick of a fast visit, that is, if X leaves (or re-enters v by a fresh step) right after it. Geometric gaps mean each tick ends its block with probability q, independently of all other ticks; equivalently, the marks form a sequence of independent q-coins. The L<sub>v</sub>-th tick at v belongs to fast visit number 1 + (number of marks among ticks 1, …, L<sub>v</sub> − 1). Hence K<sub>v</sub> − 1 counts heads in L<sub>v</sub> − 1 independent q-coins.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>One more identity converts the fast chain's step count into the lazy chain's clock. Each tick contributes a step with probability q, and whether the chain is still running at tick t is decided before coin ξ<sub>t</sub> is tossed. The paper writes</p>
+      <div class="math" data-tex="\mathbb{E}_{x}[N_{\tau}]=\sum_{t\geq 1}\mathbb{E}_{x}\bigl[\xi_{t}\mathbf{1}_{\{\tau\geq t\}}\bigr]=q\sum_{t\geq 1}\mathbb{P}_{x}(\tau\geq t)=q\,\mathbb{E}_{x}[\tau]."></div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can the expectation of the product be split?</span></summary><div class="pfbody">
+        <p>Let 𝓕<sub>t</sub> be the information generated by X and ξ<sub>1</sub>, …, ξ<sub>t</sub>. Whether τ has already happened by time t − 1 is known from 𝓕<sub>t−1</sub>, so τ is a <span class="term">stopping time</span>: the event {τ ≥ t} lies in 𝓕<sub>t−1</sub>. The coin ξ<sub>t</sub> is independent of 𝓕<sub>t−1</sub>, so E[ξ<sub>t</sub>1<sub>{τ≥t}</sub>] = q P(τ ≥ t). The last equality is the tail-sum formula E[τ] = Σ<sub>t≥1</sub>P(τ ≥ t) for a nonnegative integer variable.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Combining this with (2.5) and the independence of <b>K</b> from X gives the bridge between the two chains.</p>
+      <div class="fact"><span class="label">Fact · Proposition 2.1(i)</span>
+        <p>Let 0 &lt; q ≤ 1 and <b>L</b> ∈ ℕ<sup>V</sup>. Let <b>K</b> have independent coordinates with K<sub>v</sub> − 1 ~ Bin(L<sub>v</sub> − 1, q). Then</p>
+        <div class="math" data-tex="q\,\mathbb{E}_{x}[\tau_{\boldsymbol{L}}(q)]=\mathbb{E}[f_{x}(\boldsymbol{K})]."></div>
+        <p class="eqn">(2.3)</p>
+      </div>
+      <p>The right side is an average of fast-chain quantities f<sub>x</sub>(<b>k</b>) with binomial weights, so q E<sub>x</sub>[τ<sub><b>L</b></sub>(q)] is a polynomial in q. In Example A with (3, 1), K<sub>B</sub> = 1 and K<sub>A</sub> − 1 ~ Bin(2, q), so K<sub>A</sub> is 1, 2 or 3 with probabilities (1 − q)<sup>2</sup>, 2q(1 − q) and q<sup>2</sup>. The values f<sub>A</sub> are 1, 2 and 4, which is the numerator (1 − q)<sup>2</sup> + 4q(1 − q) + 4q<sup>2</sup> quoted in Section 2. With requirements (2, 2) (our computation), f<sub>A</sub>(1, 1) = 1, f<sub>A</sub>(2, 1) = 2, f<sub>A</sub>(1, 2) = 3 and f<sub>A</sub>(2, 2) = 3, so</p>
+      <div class="math" data-tex="q\,\mathbb{E}_{A}[\tau_{(2,2)}(q)]=(1-q)^{2}+2q(1-q)+3q(1-q)+3q^{2}=1+3q-q^{2},"></div>
+      <p>and E<sub>A</sub>[τ<sub>(2,2)</sub>(q)] = 1/q + 3 − q. This agrees with the paper's formula (5.1) below at α = β = q, a check by us. In Example B the eight values f<sub>1</sub>(<b>k</b>) for <b>k</b> ∈ {1, 2}<sup>3</sup> are 4, 8, 9/2, 8, 6, 9, 6, 9 (in the order (1,1,1), (1,1,2), (1,2,1), (1,2,2), (2,1,1), (2,1,2), (2,2,1), (2,2,2); our computation), and the binomial average is 4 + 13q/2 − 2q<sup>2</sup> + q<sup>3</sup>/2, which gives the formula of Section 2.</p>
+      <p class="short"><b>In short:</b> writing Y<sub>t</sub> = X<sub>N<sub>t</sub></sub> turns the lazy chain's requirements L<sub>v</sub> into random requirements K<sub>v</sub> for the fast chain, independent of its path, with K<sub>v</sub> − 1 ~ Bin(L<sub>v</sub> − 1, q); together with E[N<sub>τ</sub>] = q E[τ] this gives q E<sub>x</sub>[τ<sub><b>L</b></sub>(q)] = E[f<sub>x</sub>(<b>K</b>)] (2.3).</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Differentiating">
+      <span class="num">4 · DIFFERENTIATING IN q</span>
+      <h2>What has to be true for E[f<sub>x</sub>(<b>K</b>)]/q to decrease?</h2>
+      <p>By (2.3), E<sub>x</sub>[τ<sub><b>L</b></sub>(q)] = F(q)/q with F(q) = E[f<sub>x</sub>(<b>K</b>(q))]. The quotient rule gives (F/q)′ = (qF′ − F)/q<sup>2</sup>, so the theorem follows if F(q) − qF′(q) &gt; 0. The derivative F′ only involves how binomial probabilities change with q, and that change has a neat form.</p>
+      <p>Write p<sub>v</sub>(j; s) = P(K<sub>v</sub>(s) = j) for j ≥ 1. The paper states that for both binomial and Poisson families a direct computation gives</p>
+      <div class="math" data-tex="s\,\frac{\partial}{\partial s}\,p_{v}(j;s)=(j-1)\,p_{v}(j;s)-j\,p_{v}(j+1;s),\qquad j\geq 1."></div>
+      <p class="eqn">(4.3)</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">How does the direct computation go?</span></summary><div class="pfbody">
+        <p>Our computation of the step the paper leaves to the reader. In the binomial case, K<sub>v</sub> − 1 ~ Bin(m, s), so</p>
+        <div class="math" data-tex="p(j;s)=\binom{m}{j-1}s^{j-1}(1-s)^{m-j+1}."></div>
+        <p>Taking the logarithmic derivative, s ∂p/∂s = (j − 1)p − (m − j + 1) s p/(1 − s). On the other hand, using the identity C(m, j) = C(m, j − 1)(m − j + 1)/j,</p>
+        <div class="math" data-tex="j\,p(j+1;s)=j\binom{m}{j}s^{j}(1-s)^{m-j}=(m-j+1)\frac{s}{1-s}\,p(j;s),"></div>
+        <p>which is exactly the second term. In the Poisson case p(j; s) = e<sup>−sλ</sup>(sλ)<sup>j−1</sup>/(j − 1)!, so s ∂p/∂s = (j − 1)p − sλp, and j p(j + 1; s) = j e<sup>−sλ</sup>(sλ)<sup>j</sup>/j! = sλ p(j; s).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Now F(s) = Σ<sub><b>k</b></sub> f<sub>x</sub>(<b>k</b>) Π<sub>u</sub> p<sub>u</sub>(k<sub>u</sub>; s), a sum over all requirement vectors. Differentiating the product one factor at a time with (4.3), and shifting the index <b>k</b> ↦ <b>k</b> − <b>e</b><sub>v</sub> in the terms containing p<sub>v</sub>(k<sub>v</sub> + 1; s), the f-values pair up into differences.</p>
+      <div class="fact"><span class="label">Fact · Lemma 4.1</span>
+        <p>Suppose the coordinates of <b>K</b>(s) are independent and either (a) K<sub>v</sub>(s) − 1 ~ Bin(m<sub>v</sub>, s) with 0 &lt; s &lt; 1, or (b) K<sub>v</sub>(s) − 1 is Poisson with mean sλ<sub>v</sub>, s &gt; 0. Let F(s) = E[f<sub>x</sub>(<b>K</b>(s))]. Then</p>
+        <div class="math" data-tex="sF^{\prime}(s)=\mathbb{E}\Bigl[\,\sum_{v\in V}\bigl(K_{v}(s)-1\bigr)\,\Delta_{v}f_{x}(\boldsymbol{K}(s))\Bigr],"></div>
+        <p class="eqn">(4.1)</p>
+        <div class="math" data-tex="F(s)-sF^{\prime}(s)=\mathbb{E}[g_{x}(\boldsymbol{K}(s))]\ \geq\ 0."></div>
+        <p class="eqn">(4.2)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the terms pair up?</span></summary><div class="pfbody">
+        <p>The paper's computation. Using (4.3) on factor v,</p>
+        <div class="math" data-tex="sF^{\prime}(s)=\sum_{v\in V}\ \sum_{\boldsymbol{k}\in\mathbb{N}^{V}}f_{x}(\boldsymbol{k})\bigl[(k_{v}-1)\,p_{v}(k_{v};s)-k_{v}\,p_{v}(k_{v}+1;s)\bigr]\prod_{u\neq v}p_{u}(k_{u};s)."></div>
+        <p>In the terms with p<sub>v</sub>(k<sub>v</sub> + 1; s) replace <b>k</b> by <b>k</b> − <b>e</b><sub>v</sub>. Such a term becomes −(k<sub>v</sub> − 1) f<sub>x</sub>(<b>k</b> − <b>e</b><sub>v</sub>) p<sub>v</sub>(k<sub>v</sub>; s), for k<sub>v</sub> ≥ 2, and combines with the first kind:</p>
+        <div class="math" data-tex="sF^{\prime}(s)=\sum_{v\in V}\ \sum_{\boldsymbol{k}:\,k_{v}\geq 2}(k_{v}-1)\bigl[f_{x}(\boldsymbol{k})-f_{x}(\boldsymbol{k}-\mathbf{e}_{v})\bigr]\prod_{u\in V}p_{u}(k_{u};s),"></div>
+        <p>which is (4.1). Terms with k<sub>v</sub> = 1 vanish because of the factor k<sub>v</sub> − 1, which is why Δ<sub>v</sub>f<sub>x</sub> is defined to be 0 there. In case (a) all sums are finite; in case (b) the paper justifies differentiating under the sum by the bound (2.2) and the rapid decay of the Poisson weights. Then (4.2) is (4.1) subtracted from F(s) = E[f<sub>x</sub>(<b>K</b>)], with g<sub>x</sub> as in (3.3) below, and its sign is Lemma 3.1.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>So the whole theorem rests on one deterministic-looking inequality about the fast chain, stated with the function</p>
+      <div class="math" data-tex="g_{x}(\boldsymbol{k})=f_{x}(\boldsymbol{k})-\sum_{v\in V}(k_{v}-1)\,\Delta_{v}f_{x}(\boldsymbol{k}),"></div>
+      <p class="eqn">(3.3)</p>
+      <p>namely g<sub>x</sub> ≥ 0. Recall that Δ<sub>v</sub>f<sub>x</sub>(<b>k</b>) is the expected time saved by asking for one fewer visit to v. The inequality says: the savings from lowering each requirement by one, weighted by the number of visits beyond the first, add up to no more than the whole time.</p>
+      <p>Example A with (3, 1) shows the bookkeeping (our computation). From f<sub>A</sub> = 1, 2, 4 at k<sub>A</sub> = 1, 2, 3: g<sub>A</sub>(1, 1) = 1; g<sub>A</sub>(2, 1) = 2 − 1·(2 − 1) = 1; g<sub>A</sub>(3, 1) = 4 − 2·(4 − 2) = 0. The inequality can be tight. Then E[g<sub>A</sub>(<b>K</b>)] = (1 − q)<sup>2</sup> + 2q(1 − q) = 1 − q<sup>2</sup>, and −E[g]/q<sup>2</sup> = 1 − 1/q<sup>2</sup>, which is the derivative of q + 2 + 1/q found directly.</p>
+      <p class="short"><b>In short:</b> binomial and Poisson weights satisfy s ∂p(j)/∂s = (j − 1)p(j) − j p(j + 1) (4.3), which turns sF′ into an average of Σ(K<sub>v</sub> − 1)Δ<sub>v</sub>f<sub>x</sub>(<b>K</b>) (4.1); monotonicity is then equivalent, on average, to g<sub>x</sub> = f<sub>x</sub> − Σ(k<sub>v</sub> − 1)Δ<sub>v</sub>f<sub>x</sub> ≥ 0.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · The key inequality">
+      <span class="num">5 · THE KEY INEQUALITY</span>
+      <h2>Why can't lowering the requirements save more than the whole time?</h2>
+      <p>Lowering the requirement at v by one can only matter if v is the state whose requirement is met last; otherwise the chain still has to wait for some other state. And if v is last, the saving is at most the last trip the chain made away from v before its final visit there. The trips away from v are statistically interchangeable, so the last trip is, on average, just one of k<sub>v</sub> − 1 equal shares of the time spent between the first and the last visit to v. Multiplying by k<sub>v</sub> − 1 then gives back at most the whole time. This is the paper's Section 3.</p>
+      <div class="def"><span class="label">Definition · excursions and exchangeability</span>
+        <p>The i-th <span class="term">excursion</span> of X from v is the stretch of path between its i-th and (i + 1)-th visits to v, of length R<sub>i</sub> = S<sub>v</sub>(i + 1) − S<sub>v</sub>(i). By the strong Markov property the excursions are i.i.d. and independent of the path up to the first visit to v. A finite list of random objects is <span class="term">exchangeable</span> if every reordering of the list has the same joint distribution; i.i.d. lists are exchangeable.</p>
+        <p>In words: every time the chain sits at v it starts over, so the trips it takes from v are independent copies of one random trip, and shuffling their order does not change the probability of anything.</p>
+      </div>
+      <div class="fact"><span class="label">Fact · Lemma 3.1</span>
+        <p>For every <b>k</b> ∈ ℕ<sup>V</sup>,</p>
+        <div class="math" data-tex="\sum_{v\in V}(k_{v}-1)\,\Delta_{v}f_{x}(\boldsymbol{k})\ \leq\ f_{x}(\boldsymbol{k})."></div>
+        <p class="eqn">(3.1)</p>
+      </div>
+      <p>The proof follows the plain-language argument closely. Write σ = σ(<b>k</b>) and W = X<sub>σ</sub>. The times S<sub>u</sub>(k<sub>u</sub>) are distinct because X is at u at time S<sub>u</sub>(k<sub>u</sub>), so W is the unique state whose requirement is met last. Fix v with k<sub>v</sub> ≥ 2 and put r = k<sub>v</sub> − 1. If W ≠ v, lowering k<sub>v</sub> changes nothing; if W = v, then σ = S<sub>v</sub>(r + 1) and σ(<b>k</b> − <b>e</b><sub>v</sub>) ≥ S<sub>v</sub>(r), so the saving is at most the last excursion R<sub>r</sub>. In both cases</p>
+      <div class="math" data-tex="\sigma(\boldsymbol{k})-\sigma(\boldsymbol{k}-\mathbf{e}_{v})\ \leq\ R_{r}\mathbf{1}_{\{W=v\}}."></div>
+      <p class="eqn">(3.2)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does exchangeability turn (3.2) into (3.1)?</span></summary><div class="pfbody">
+        <p>The paper's argument. For u ≠ v let C<sub>i</sub>(u) be the number of visits to u during the i-th excursion from v, and b<sub>u</sub> the number before time S<sub>v</sub>(1). Then v is last exactly when every other state has met its requirement before the (r + 1)-th visit to v:</p>
+        <div class="math" data-tex="\{W=v\}=\Bigl\{\,b_{u}+\sum_{i=1}^{r}C_{i}(u)\geq k_{u}\ \text{ for all }u\neq v\Bigr\}."></div>
+        <p>This event depends on the first r excursions only through sums over them, so it is unchanged when those excursions are permuted. By exchangeability, E<sub>x</sub>[R<sub>i</sub>; W = v] is the same for all i ∈ {1, …, r}. Since R<sub>1</sub> + ⋯ + R<sub>r</sub> = S<sub>v</sub>(k<sub>v</sub>) − S<sub>v</sub>(1), and S<sub>v</sub>(k<sub>v</sub>) = σ on {W = v},</p>
+        <div class="math" data-tex="r\,\mathbb{E}_{x}[R_{r};\,W=v]=\mathbb{E}_{x}\bigl[S_{v}(k_{v})-S_{v}(1);\,W=v\bigr]\ \leq\ \mathbb{E}_{x}[\sigma;\,W=v]."></div>
+        <p>Taking expectations in (3.2) and multiplying by r = k<sub>v</sub> − 1 gives (k<sub>v</sub> − 1)Δ<sub>v</sub>f<sub>x</sub>(<b>k</b>) ≤ E<sub>x</sub>[σ; W = v]. The events {W = v} are disjoint, so summing over v gives at most E<sub>x</sub>[σ] = f<sub>x</sub>(<b>k</b>). Here E[ζ; G] means E[ζ1<sub>G</sub>].</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The proof actually gives more than (3.1): it bounds each term separately, (k<sub>v</sub> − 1)Δ<sub>v</sub>f<sub>x</sub>(<b>k</b>) ≤ E<sub>x</sub>[σ; W = v], the share of the expected time coming from runs in which v finishes last. The animation checks this term by term on Example B, and on a second chain of our choosing that is not reversible: a walk on a triangle that steps clockwise with probability 2/3 and counterclockwise with probability 1/3. For each requirement vector it solves the fast chain exactly (a linear system over states recording position and visit counts) to get f, the three savings Δ<sub>v</sub>f, and the three shares E[σ; W = v].</p>
+      <div class="player" id="pHpKey">
+        <div class="ptitle"><span class="label">Animation · Lemma 3.1, term by term</span><div class="scen"><button class="chip" data-scen="path" aria-pressed="true">path 1–2–3</button><button class="chip" data-scen="tri" aria-pressed="false">biased triangle</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 226" role="img" aria-label="Bar chart comparing, for each state, the weighted saving with the expected time on runs where that state finishes last, and the total of the savings with the expected time."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>(k<sub>v</sub> − 1)Δ<sub>v</sub>f</span><span><i class="sw" style="background:none;border:1.5px solid var(--cool)"></i>E[σ; W = v]</span><span><i class="sw" style="background:var(--ok)"></i>g ≥ 0</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Two features stand out in the path example (our computations). From <b>k</b> = (2, 2, 2) on, vertex 2 is never last, so its share is 0, and its saving Δ<sub>2</sub>f is 0 as well: the walk passes through the middle on its way between the ends anyway. And at <b>k</b> = (2, 2, 2) the endpoint 3 is last with probability 3/4, which is why almost all of the slack sits in its column.</p>
+      <p>The paper stresses that (3.1) is a statement about expectations only. Its Figure 2 shows two paths that differ only in the order of the first two excursions from A, with (k<sub>A</sub>, k<sub>B</sub>) = (3, 1). In path (a), A, A, B, B, B, A, the excursions have lengths R<sub>1</sub> = 1 and R<sub>2</sub> = 4; in path (b), A, B, B, B, A, A, they are 4 and 1. Both finish at time 5 with A last. Lowering k<sub>A</sub> to 2 gives σ(2, 1) = 2 in (a) and 4 in (b), saving 3 and 1 steps. For path (a), (k<sub>A</sub> − 1)[σ(3, 1) − σ(2, 1)] = 6 &gt; 5 = σ(3, 1), so the pathwise version fails. Averaging over the two orders, which exchangeability makes equally likely, the saving is 2 and the weighted saving 4 ≤ 5 (our arithmetic). That averaging is exactly what the proof does.</p>
+      <p class="short"><b>In short:</b> lowering a requirement only helps if that state finishes last, and then saves at most the last excursion from it, which by exchangeability is on average a 1/(k<sub>v</sub> − 1) share of time already counted in σ; so (k<sub>v</sub> − 1)Δ<sub>v</sub>f<sub>x</sub>(<b>k</b>) ≤ E<sub>x</sub>[σ; W = v], and summing gives Lemma 3.1, which holds on average but not path by path.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Proof of Theorem 1.1">
+      <span class="num">6 · FINISHING THE PROOF</span>
+      <h2>Where does strictness come from, and what does the curve look like?</h2>
+      <p>Lemma 3.1 and Lemma 4.1 together give a derivative that is at most zero. To get a strict decrease the paper finds one requirement vector where g<sub>x</sub> is certainly positive: at <b>k</b> = <b>1</b> no requirement can be lowered, so g<sub>x</sub>(<b>1</b>) = f<sub>x</sub>(<b>1</b>), the expected cover time of X, which is at least |V| − 1 ≥ 1 since the chain needs at least one step per new state.</p>
+      <div class="fact"><span class="label">Fact · the derivative, (4.4)</span>
+        <div class="math" data-tex="\frac{d}{dq}\,\mathbb{E}_{x}[\tau_{\boldsymbol{L}}(q)]=\frac{qF^{\prime}(q)-F(q)}{q^{2}}=-\frac{\mathbb{E}[g_{x}(\boldsymbol{K}(q))]}{q^{2}}\ \leq\ 0,\qquad 0<q<1."></div>
+        <p class="eqn">(4.4)</p>
+        <p>Since g<sub>x</sub> ≥ 0 everywhere and P(<b>K</b>(q) = <b>1</b>) = (1 − q)<sup>m</sup> with m = Σ<sub>v</sub>(L<sub>v</sub> − 1), the paper concludes</p>
+        <div class="math" data-tex="\frac{d}{dq}\,\mathbb{E}_{x}[\tau_{\boldsymbol{L}}(q)]\ \leq\ -\frac{(1-q)^{m}f_{x}(\boldsymbol{1})}{q^{2}}\ <\ 0,\qquad 0<q<1."></div>
+      </div>
+      <p>The interval (0, 1) is open, but q E<sub>x</sub>[τ<sub><b>L</b></sub>(q)] is a polynomial by (2.3), so E<sub>x</sub>[τ<sub><b>L</b></sub>(q)] is continuous up to q = 1, and strict decrease extends to (0, 1]. For the maximum over starting states, fix q′ &lt; q and let x<sup>*</sup> maximize E<sub>x</sub>[τ<sub><b>L</b></sub>(q)]; then max<sub>x</sub>E<sub>x</sub>[τ<sub><b>L</b></sub>(q′)] ≥ E<sub>x<sup>*</sup></sub>[τ<sub><b>L</b></sub>(q′)] &gt; E<sub>x<sup>*</sup></sub>[τ<sub><b>L</b></sub>(q)] = max<sub>x</sub>E<sub>x</sub>[τ<sub><b>L</b></sub>(q)]. That completes Theorem 1.1.</p>
+      <p>The bound (4.4) is also a quantitative statement. In Example B with requirements (2, 2, 2), the values of g<sub>1</sub> on {1, 2}<sup>3</sup> are 4, 4, 4, 9/2, 4, 5, 9/2, 5 in the order used above (our computation), so E[g<sub>1</sub>(<b>K</b>)] = 4 + 2q<sup>2</sup> − q<sup>3</sup>, and the slope is −(4 + 2q<sup>2</sup> − q<sup>3</sup>)/q<sup>2</sup>, which matches differentiating 4/q + 13/2 − 2q + q<sup>2</sup>/2.</p>
+      <p>The animation computes the whole curve for Example B from Proposition 2.1 alone. For each q it takes the fast-chain values f<sub>1</sub>(<b>k</b>), weights them with independent binomial probabilities, divides by q, and draws the tangent with slope −E[g<sub>1</sub>(<b>K</b>)]/q<sup>2</sup>. As an independent check it also solves the lazy chain P<sub>q</sub> directly and reports both numbers. The dashed curve f<sub>1</sub>(<b>L</b>)/q is what the lazy chain would need if holds earned no visits, the pure slow-clock cost; since K<sub>v</sub> ≤ L<sub>v</sub> and f<sub>x</sub> is nondecreasing in each requirement, F(q) ≤ f<sub>x</sub>(<b>L</b>), so the true curve always lies below it (an observation of ours). Holds help, just never enough to beat a faster clock.</p>
+      <div class="player" id="pHpCurve">
+        <div class="ptitle"><span class="label">Animation · E[τ(q)] from Proposition 2.1</span><div class="scen"><button class="chip" data-scen="2" aria-pressed="true">L = (2, 2, 2)</button><button class="chip" data-scen="3" aria-pressed="false">L = (3, 3, 3)</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 230" role="img" aria-label="Plot of the expected multiple-cover time of the lazy walk on a three-vertex path against q, with tangent lines and the slow-clock comparison curve."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>E₁[τ(q)] with tangent</span><span><i class="sw" style="background:none;border:1.5px dashed var(--muted)"></i>slow clock f₁(L)/q</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> the derivative is −E[g<sub>x</sub>(<b>K</b>)]/q<sup>2</sup> (4.4); it is strictly negative because g<sub>x</sub>(<b>1</b>) equals the cover time f<sub>x</sub>(<b>1</b>) ≥ 1 and <b>K</b> = <b>1</b> has probability (1 − q)<sup>m</sup> &gt; 0; continuity at q = 1 and a one-line argument for the maximum over x finish Theorem 1.1.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Continuous time">
+      <span class="num">7 · CONTINUOUS TIME</span>
+      <h2>What if time flows continuously and the requirement is time spent rather than visits?</h2>
+      <p>The same idea works for chains that jump at random real times. There, "visits" are replaced by occupation time, the total amount of time spent in a state, and laziness is replaced by a uniform change of speed.</p>
+      <div class="def"><span class="label">Definition · generator, occupation time, θ<sub><b>a</b></sub>(c)</span>
+        <p>A continuous-time chain on V is described by a generator Q: for u ≠ w, Q(u, w) ≥ 0 is the rate of jumps from u to w, and Q(u, u) = −Σ<sub>w≠u</sub>Q(u, w). The chain stays at u for an exponential time with rate |Q(u, u)| and then jumps. For c &gt; 0 let Z<sup>(c)</sup> have generator cQ, so every rate is multiplied by c, and let</p>
+        <div class="math" data-tex="\ell^{(c)}_{t}(v)=\int_{0}^{t}\mathbf{1}_{\{Z^{(c)}_{s}=v\}}\,ds,\qquad\theta_{\boldsymbol{a}}(c)=\inf\{t\geq 0:\ \ell^{(c)}_{t}(v)\geq a_{v}\ \text{ for all }v\in V\}."></div>
+        <p>In words: θ<sub><b>a</b></sub>(c) is the first time by which the chain, run at speed c, has spent at least a<sub>v</sub> units of time at every state v.</p>
+      </div>
+      <div class="fact"><span class="label">Fact · Theorem 1.2</span>
+        <p>Let Q be the generator of an irreducible Markov chain on a finite set V with |V| ≥ 2, and let <b>a</b> ∈ (0, ∞)<sup>V</sup>. Then for every x ∈ V the function c ↦ E<sub>x</sub>[θ<sub><b>a</b></sub>(c)] is strictly decreasing on (0, ∞). The same holds for max<sub>x</sub>E<sub>x</sub>[θ<sub><b>a</b></sub>(c)].</p>
+      </div>
+      <p>The tool that reduces this to the discrete case is <span class="term">uniformization</span> (Jensen, 1953, cited by the paper). Let γ = max<sub>v</sub>|Q(v, v)| and P = I + Q/γ, an irreducible transition matrix. Run X with matrix P at the times of a Poisson process of rate cγ: Z<sub>t</sub> = X<sub>N<sub>t</sub></sub>. This Z has generator cγ(P − I) = cQ. Some of X's steps are self-loops, which is how states with slower rates are accommodated. The holding times H<sub>n</sub> are now i.i.d. exponential with rate cγ, and K<sub>v</sub> − 1 is the number of Poisson points in [0, a<sub>v</sub>], a Poisson variable with mean cγa<sub>v</sub>.</p>
+      <div class="fact"><span class="label">Fact · Proposition 2.1(ii)</span>
+        <p>With <b>K</b> having independent coordinates and K<sub>v</sub> − 1 Poisson with mean cγa<sub>v</sub>,</p>
+        <div class="math" data-tex="c\gamma\,\mathbb{E}_{x}[\theta_{\boldsymbol{a}}(c)]=\mathbb{E}[f_{x}(\boldsymbol{K})]."></div>
+        <p class="eqn">(2.4)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">What replaces E[N<sub>τ</sub>] = qE[τ] in continuous time?</span></summary><div class="pfbody">
+        <p>The paper's argument. N<sub>t</sub> − cγt is a martingale (a process whose expected future increments are zero given the past), and θ is a stopping time. Optional stopping at the bounded time θ ∧ t gives E<sub>x</sub>[N<sub>θ∧t</sub>] = cγE<sub>x</sub>[θ ∧ t], and letting t → ∞ with monotone convergence gives E<sub>x</sub>[N<sub>θ</sub>] = cγE<sub>x</sub>[θ]. Almost surely no partial sum of holding times at v equals a<sub>v</sub> exactly, so the occupation time reaches a<sub>v</sub> strictly inside the interval where N<sub>t</sub> = S<sub>v</sub>(K<sub>v</sub>), and as before N<sub>θ</sub> = σ(<b>K</b>).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Lemma 4.1(b) now applies with s = c and λ<sub>v</sub> = γa<sub>v</sub>, and the same argument gives</p>
+      <div class="math" data-tex="\frac{d}{dc}\,\mathbb{E}_{x}[\theta_{\boldsymbol{a}}(c)]=-\frac{\mathbb{E}[g_{x}(\boldsymbol{K}(c))]}{c^{2}\gamma}\ \leq\ -\frac{f_{x}(\boldsymbol{1})}{c^{2}\gamma}\exp\Bigl(-c\gamma\sum_{v\in V}a_{v}\Bigr)\ <\ 0,"></div>
+      <p>using P(<b>K</b>(c) = <b>1</b>) = exp(−cγΣ<sub>v</sub>a<sub>v</sub>).</p>
+      <p class="short"><b>In short:</b> uniformization writes the continuous chain as a discrete chain run at Poisson times; the random requirements become 1 + Poisson(cγa<sub>v</sub>), Proposition 2.1(ii) gives cγE<sub>x</sub>[θ<sub><b>a</b></sub>(c)] = E[f<sub>x</sub>(<b>K</b>)] (2.4), and Lemmas 4.1(b) and 3.1 give a strictly negative derivative.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Sharpness">
+      <span class="num">8 · WHAT CANNOT BE STRENGTHENED</span>
+      <h2>Is the expectation essential, and does the speed-up have to be uniform?</h2>
+      <p>Both, and the paper shows it with two-state chains small enough to work by hand (its Section 5). Each example breaks one hypothesis while keeping the others.</p>
+      <h3>No stochastic monotonicity (Section 5.1)</h3>
+      <p>A random variable T stochastically dominates T′ if P(T ≤ s) ≤ P(T′ ≤ s) for every s; equivalently, the two can be built on one probability space with T ≥ T′ always. In Example A with (L<sub>A</sub>, L<sub>B</sub>) = (3, 1), the lazy run A, A, A, B gives</p>
+      <div class="math" data-tex="\mathbb{P}_{A}\bigl(\tau_{\boldsymbol{L}}(q)\leq 3\bigr)>0=\mathbb{P}_{A}\bigl(\tau_{\boldsymbol{L}}(1)\leq 3\bigr),"></div>
+      <p>so τ<sub><b>L</b></sub>(q) does not stochastically dominate τ<sub><b>L</b></sub>(1). In particular no coupling of the two chains can make the faster one always finish first, which is why the proof had to work with expectations. The path on three vertices with all requirements 2 shows the same with equal requirements (Section 2 above).</p>
+      <h3>Holding probabilities that depend on the state (Section 5.2)</h3>
+      <p>Take the chain on {A, B} that jumps from A to B with probability α and from B to A with probability β, holding otherwise, and let τ be the first time both states have two visits. By a first-step analysis the paper finds</p>
+      <div class="math" data-tex="\mathbb{E}_{A}[\tau]=1-\alpha+\frac{1+\beta}{\alpha}+\frac{\alpha}{\beta},"></div>
+      <p class="eqn">(5.1)</p>
+      <p>with E<sub>B</sub>[τ] obtained by exchanging α and β.</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where does (5.1) come from?</span></summary><div class="pfbody">
+        <p>The paper's first-step analysis. With probability 1 − α the chain holds at A (which gives A its second visit). It then takes 1/α steps on average to reach B, and one step later it either holds at B (second visit, done) or returns to A with probability β and needs another 1/α steps on average. The expected remaining time after the first step is 1 + (1 + β)/α. With probability α the chain jumps to B at once. One step later one state has two visits, and the other needs 1/β more steps on average if the chain held at B, or 1/α if it jumped back to A; the expected remaining time is 1 + (1 − β)/β + β/α. Hence</p>
+        <div class="math" data-tex="\mathbb{E}_{A}[\tau]=1+(1-\alpha)\Bigl(1+\frac{1+\beta}{\alpha}\Bigr)+\alpha\Bigl(\frac{1}{\beta}+\frac{\beta}{\alpha}\Bigr),"></div>
+        <p>which simplifies to (5.1). With α = β = q this is 1/q + 3 − q, the value found for Example A with requirements (2, 2) in Section 3 (our check).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>At (α, β) = (1/4, 1/2) the paper gets E<sub>A</sub>[τ] = 29/4 and E<sub>B</sub>[τ] = 5. Raising β to 3/4 changes these to 97/12 and 59/12, so the expected time from A, also the larger of the two, goes up. That is not too surprising, since leaving B faster makes visits at B harder to collect. More striking, both states can be sped up and the worst case still gets worse: at (α, β) = (3/10, 1), E<sub>A</sub>[τ] = 23/3 &gt; 29/4 and E<sub>B</sub>[τ] = 139/30. We recomputed all six values by solving the chains exactly.</p>
+      <h3>Holding probabilities that depend on time (Section 5.3)</h3>
+      <p>Same two states, requirements (2, 2), but the jump probability at step t is q<sub>1</sub> = 1/4, q<sub>2</sub> = 3/4, q<sub>3</sub> = d and q<sub>t</sub> = 1/2 for t ≥ 4. Conditioning on the first two steps (paths AAA, AAB, ABB, ABA with probabilities 3/16, 9/16, 1/16, 3/16, and conditional expectations of τ − 3 equal to 4 − 2d, 2d, 2 − 2d, 2 − 2d) the paper finds</p>
+      <div class="math" data-tex="\mathbb{E}_{A}[\tau]=3+\frac{3(4-2d)+9\cdot 2d+(2-2d)+3(2-2d)}{16}=\frac{17+d}{4},"></div>
+      <p>which increases with d. Our reading of why speeding up a single step makes things worse: after AAB, the most likely start, only one more visit to B is needed, and a hold supplies it.</p>
+      <h3>Rates increased by different factors (Section 5.4)</h3>
+      <p>In continuous time, let the chain jump A → B at rate r<sub>A</sub> and B → A at rate r<sub>B</sub>, start at A, and let θ be the first time it has spent at least one unit in each state. With J<sub>A</sub>, J<sub>B</sub> the numbers of jumps out of A and B before θ, optional stopping gives</p>
+      <div class="math" data-tex="\mathbb{E}_{A}[\theta]=\frac{\mathbb{E}_{A}[J_{A}]}{r_{A}}+\frac{\mathbb{E}_{A}[J_{B}]}{r_{B}}."></div>
+      <p class="eqn">(5.2)</p>
+      <p>If M<sub>A</sub> and M<sub>B</sub> count the sojourns at A and B that end before the time spent there reaches 1, they are independent Poisson variables with means r<sub>A</sub> and r<sub>B</sub>, and J<sub>A</sub> = max{M<sub>A</sub>, M<sub>B</sub> + 1}, J<sub>B</sub> = max{M<sub>A</sub>, M<sub>B</sub>}. At (r<sub>A</sub>, r<sub>B</sub>) = (1, 1) this gives E<sub>A</sub>[θ] ≤ 5, and at (2, 10) it gives E<sub>A</sub>[θ] ≥ 13/2; numerically the paper reports about 3.70 and 6.50 (we got 3.7018 and 6.5017 by summing the Poisson series). Both rates went up, yet the expected time went up too. The common factor c in Theorem 1.2 cannot be replaced by factors that depend on the state.</p>
+      <p class="short"><b>In short:</b> the lazy chain can finish early on individual runs, so only expectations are ordered; and speeding up some states (29/4 → 23/3), some times ((17 + d)/4) or some rates (3.70 → 6.50) can all increase the expected time, so the speed-up must be uniform in space and time.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is purely theoretical: two theorems with complete proofs and four counterexamples worked exactly. The table collects every quantitative statement in it.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Statement</th><th>Setting</th><th>Value</th><th>Section</th></tr></thead>
+        <tbody>
+          <tr><td>E<sub>x</sub>[τ<sub><b>L</b></sub>(q)] strictly decreasing</td><td>finite irreducible P, |V| ≥ 2, any <b>L</b>, x</td><td class="n">on (0, 1]</td><td>Thm 1.1</td></tr>
+          <tr><td>E<sub>x</sub>[θ<sub><b>a</b></sub>(c)] strictly decreasing</td><td>finite irreducible Q, any <b>a</b> &gt; 0</td><td class="n">on (0, ∞)</td><td>Thm 1.2</td></tr>
+          <tr><td>Cover time of lazy chain</td><td><b>L</b> = <b>1</b></td><td class="n">E[τ(1)]/q</td><td>1</td></tr>
+          <tr><td>Slope bound</td><td>discrete time</td><td class="n">≤ −(1 − q)<sup>m</sup>f<sub>x</sub>(<b>1</b>)/q²</td><td>4</td></tr>
+          <tr><td>Flip-flop, (L<sub>A</sub>, L<sub>B</sub>) = (3, 1)</td><td>from A</td><td class="n">q + 2 + 1/q</td><td>5.1</td></tr>
+          <tr><td>Path 1–2–3, all L<sub>v</sub> = 2</td><td>fast vs lazy best case</td><td class="n">≥ 6 vs 5</td><td>5.1</td></tr>
+          <tr><td>E<sub>A</sub>[τ], E<sub>B</sub>[τ], (α, β) = (1/4, 1/2)</td><td>state-dependent holds</td><td class="n">29/4, 5</td><td>5.2</td></tr>
+          <tr><td>Same, (1/4, 3/4)</td><td>B sped up</td><td class="n">97/12, 59/12</td><td>5.2</td></tr>
+          <tr><td>Same, (3/10, 1)</td><td>both sped up</td><td class="n">23/3, 139/30</td><td>5.2</td></tr>
+          <tr><td>E<sub>A</sub>[τ], q<sub>3</sub> = d</td><td>time-dependent holds</td><td class="n">(17 + d)/4</td><td>5.3</td></tr>
+          <tr><td>E<sub>A</sub>[θ], rates (1, 1) vs (2, 10)</td><td>non-uniform rates</td><td class="n">≈ 3.70 vs ≈ 6.50</td><td>5.4</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">All entries are the paper's. We independently recomputed the five rows of Sections 5.2 to 5.4 and the flip-flop formula, and they agree.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Proved in the paper.</b> Theorems 1.1 and 1.2, with Proposition 2.1, Lemma 3.1 and Lemma 4.1, are given complete proofs. The arguments are short and self-contained, using the strong Markov property, exchangeability of i.i.d. excursions, the binomial and Poisson identities (4.3), and, in continuous time, uniformization and optional stopping. The step from (4.1) to the interchange of differentiation and summation in the Poisson case is justified in a sentence by (2.2) and the decay of Poisson weights, which is standard. Every example in Section 5 is an exact calculation that we were able to reproduce.</p>
+      <p><b>What the result does not say.</b> It concerns expected times only; Section 5.1 proves that the distribution of τ<sub><b>L</b></sub>(q) is not monotone. It applies to a speed-up by the same factor at every state and at every time; Sections 5.2 to 5.4 prove that each of these restrictions is needed. It gives a qualitative ordering and a slope bound, not estimates of how large multiple-cover times are; for that the paper points to the literature on blanket times and k-cover times.</p>
+      <p><b>Context the paper gives.</b> Uniform speed-up is shown to always help, in contrast with other natural modifications: the paper cites Barlow, Ding, Nachmias and Peres for the fact that adding an edge to a graph can increase its cover time, though by a factor of at most 4. Multiple visits matter in practice; the paper cites Chan, Ding and Li, who used the k-cover time to bound how long a single trajectory must be to learn or test a Markov chain.</p>
+      <p><b>Status.</b> This is version 1 of a preprint, not yet refereed. Yuval Peres is a leading probabilist and coauthor of the standard textbook on Markov chain mixing. The acknowledgments state that the proofs are due to the authors, and that AI tools were used to explore prior work, generate examples and polish the exposition.</p>
+      <p><b>Why it is worth knowing.</b> The proof is a model of how to make an awkward comparison tractable: change the clock so the two processes share a path, push all the randomness of the clock into independent random requirements, and differentiate. The exchangeability step, where an inequality that is false path by path becomes true after averaging over orderings of i.i.d. pieces, is a tool that reappears across probability.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>M. Holmes and Y. Peres, <a href="https://arxiv.org/abs/2612.04666" target="_blank" rel="noopener">Monotonicity of multiple-cover times under uniform speed-up</a>, arXiv:2612.04666 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.04666" target="_blank" rel="noopener">HTML version</a> has Figures 1 and 2.</p>
+        <p class="note">The natural next read is D. A. Levin and Y. Peres, Markov Chains and Mixing Times (2nd ed., AMS, 2017), cited by the paper, whose Chapter 11 covers cover times and Matthews' method. We did not open it for this chapter; the prerequisite material above (transition matrices, the strong Markov property, exchangeability, uniformization) is standard and is written from the paper's own usage.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.04666v1. Theorem, proposition, lemma and equation numbers match the paper; the section numbers of this chapter are our own (paper Section 1 is our Sections 1 and 2, paper Section 2 our Section 3, paper Section 4 our Sections 4 and 6, paper Section 3 our Section 5, and paper Section 5 our Section 8, with Theorem 1.2 in our Section 7).</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-04666',date:'2026-12-06',title:'Monotonicity of Multiple-Cover Times under Uniform Speed-Up',authors:'Holmes, Peres',field:'math.PR',tags:['Markov chains','cover times','exchangeability'],mins:40,
+     dek:'A lazy Markov chain that must visit every state several times can earn visits cheaply by holding, since each tick spent at a state counts, yet its expected time to meet all requirements is strictly decreasing in the probability q of moving, for every finite chain. The proof turns the lazy chain into the fast chain with independent binomial requirements, differentiates in q, and closes with an averaging argument over the order of excursions that is false path by path but true on average.'},
     {id:'2612-04757',date:'2026-12-05',title:'Projection Compensates for an Overestimated Polyak Target',authors:'Lee',field:'math.OC',tags:['Lagrangian relaxation','subgradient methods','integer programming'],mins:40,
      dek:'The subgradient method for Lagrangian duals is usually run with a target that overshoots the optimum by \u03b4, which classically guarantees only that dual values come within \u03b4, but the step that clips negative multipliers to zero shrinks that to \u03b4(1 \u2212 \u03b8<sup>2</sup>)/(1 + \u03b8<sup>2</sup>), by nothing more than the Pythagorean theorem. When the integer program has a suitable optimal vertex, the iterates walk down a projection arc and stop exactly at a maximizer, which yields a one-call test that certified optimal routings, after a warm start, thousands of iterations before the usual bounds met.'},
     {id:'2612-05526',date:'2026-12-04',title:'Tight Bounds for Online TSP on the Half-Line',authors:'Lu, Ren, Liu',field:'cs.DS',tags:['online algorithms','competitive analysis','adversary arguments'],mins:40,
@@ -14715,6 +15096,165 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
     }
     root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
     build(1.5);
+  })();
+
+
+  // ================= Holmes–Peres: multiple-cover times =================
+  function hpSolve(A,b){const n=b.length,M=A.map((r,i)=>r.concat([b[i]]));
+    for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;const t=M[c];M[c]=M[p];M[p]=t;
+      const pv=M[c][c];for(let j=c;j<=n;j++)M[c][j]/=pv;
+      for(let r=0;r<n;r++)if(r!==c&&M[r][c]!==0){const f=M[r][c];for(let j=c;j<=n;j++)M[r][j]-=f*M[c][j];}}
+    return M.map(r=>r[n]);}
+  // expected time for the chain P (array of rows) started at x to visit each v at least k[v] times (time 0 counts);
+  // with withLast, also P(W = v) and E[sigma; W = v] where W is the state whose requirement is met last
+  function hpCover(P,x,k,withLast){
+    const n=P.length,key=s=>s.join(','),idx=new Map(),S=[],done=s=>s.every((c,i)=>i===0||c>=k[i-1]);
+    const start=[x].concat(k.map((_,i)=>i===x?Math.min(1,k[i]):0)),stack=[start];
+    const nxt=(s,w)=>{const c=s.slice();c[w+1]=Math.min(k[w],c[w+1]+1);c[0]=w;return c};
+    while(stack.length){const s=stack.pop(),kk=key(s);if(idx.has(kk))continue;idx.set(kk,S.length);S.push(s);if(done(s))continue;
+      for(let w=0;w<n;w++)if(P[s[0]][w]>0)stack.push(nxt(s,w));}
+    const m=S.length,A=S.map(()=>new Array(m).fill(0)),term=S.map(done);
+    S.forEach((s,i)=>{A[i][i]=1;if(term[i])return;for(let w=0;w<n;w++)if(P[s[0]][w]>0)A[i][idx.get(key(nxt(s,w)))]-=P[s[0]][w];});
+    const f=hpSolve(A,S.map((s,i)=>term[i]?0:1))[0];if(!withLast)return{f};
+    const last=[],lastP=[];
+    for(let v=0;v<n;v++){const h=hpSolve(A,S.map((s,i)=>term[i]?(s[0]===v?1:0):0));const mm=hpSolve(A,S.map((s,i)=>term[i]?0:h[i]));lastP.push(h[0]);last.push(mm[0]);}
+    return{f,last,lastP};}
+  function hpFr(x){if(Math.abs(x)<1e-10)return '0';for(let d=1;d<=512;d++){const n=Math.round(x*d);if(Math.abs(x*d-n)<1e-8*d)return d===1?String(n):(n<0?'−':'')+Math.abs(n)+'/'+d}return x.toFixed(3)}
+  const hpNum=x=>{const s=hpFr(x);return s.length>8?x.toFixed(3):s};
+  const HP_PATH=[[0,1,0],[0.5,0,0.5],[0,1,0]],HP_TRI=[[0,2/3,1/3],[1/3,0,2/3],[2/3,1/3,0]];
+
+  // ---- the lazy chain as the fast chain plus holding times (Proposition 2.1, Figure 1) ----
+  (function(){
+    const root=document.getElementById('pHpHold');if(!root)return;const P=Player(root);
+    let seed=20261206;const rng=()=>{seed=(seed+0x6D2B79F5)|0;let t=seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
+    const LA=4,LB=2,col=s=>s==='A'?'var(--accent)':'var(--cool)';
+    function build(sc){
+      let H;const q=sc==='fig'?null:+sc;
+      if(sc==='fig')H=[2,1,3,2];
+      else{H=[];let cA=0,cB=0,n=0;while(cA<LA||cB<LB){let h=1;while(rng()>=q&&h<40)h++;H.push(h);if(n%2===0)cA+=h;else cB+=h;n++;}}
+      const nb=H.length,st=n=>n%2===0?'A':'B',T0=[];let tt=0;H.forEach(h=>{T0.push(tt);tt+=h});const total=tt;
+      const cells=[];H.forEach((h,n)=>{for(let i=0;i<h;i++)cells.push({t:T0[n]+i,s:st(n),n})});
+      let cA=0,cB=0,tau=-1,metA=-1,metB=-1;const cnt=[];
+      cells.forEach(c=>{if(c.s==='A')cA++;else cB++;if(metA<0&&cA>=LA)metA=c.t;if(metB<0&&cB>=LB)metB=c.t;cnt.push([cA,cB]);if(tau<0&&cA>=LA&&cB>=LB)tau=c.t;});
+      const Kof=(par,L)=>{let s=0,k=0;for(let n=par;n<nb;n+=2){s+=H[n];k++;if(s>=L)return k}return k};
+      const KA=Kof(0,LA),KB=Kof(1,LB),SA=2*(KA-1),SB=2*KB-1,sig=Math.max(SA,SB),Ntau=cells[tau].n;
+      const F=[];
+      F.push({upto:-1,t:'The fast chain and the coins',c:`The fast chain X of Example A flips A, B, A, B, … (bottom row, one circle per step n). The lazy chain holds at each X<sub>n</sub> for H<sub>n</sub> ticks, ${q?`geometric with q = ${q===0.5?'1/2':'1/5'}, drawn afresh on each press of the chip`:'here the paper\'s 2, 1, 3, 2'}. Requirements: L<sub>A</sub> = 4, L<sub>B</sub> = 2.`});
+      for(let n=0;n<nb;n++){const a=T0[n],b=T0[n]+H[n]-1,endT=Math.min(b,tau),c=cnt[endT];
+        let msg=`X<sub>${n}</sub> = ${st(n)}, and Y holds there for H<sub>${n}</sub> = ${H[n]} tick${H[n]>1?'s':''} (time${H[n]>1?'s '+a+' to '+b:' '+a}), each one a visit to ${st(n)}. `;
+        if(metA>=a&&metA<=b)msg+=`A reaches its 4th visit at time ${metA}, during its ${KA===1?'1st':KA===2?'2nd':KA===3?'3rd':KA+'th'} fast visit, so K<sub>A</sub> = ${KA}. `;
+        if(metB>=a&&metB<=b)msg+=`B reaches its 2nd visit at time ${metB}, during its ${KB===1?'1st':KB===2?'2nd':KB===3?'3rd':KB+'th'} fast visit, so K<sub>B</sub> = ${KB}. `;
+        if(tau>=a&&tau<=b)msg+=`Both requirements are now met: τ = ${tau}.${b>tau?' The faded ticks come after τ and do not matter.':''}`;
+        else msg+=`Visits so far: A ${Math.min(c[0],LA)} of 4${c[0]>=LA?' (met)':''}, B ${Math.min(c[1],LB)} of 2${c[1]>=LB?' (met)':''}.`;
+        F.push({upto:n,t:'Block '+n,c:msg});
+        if(tau<=b)break;}
+      F.push({upto:nb-1,fin:true,t:'Check (2.5)',c:`From the fast path alone: S<sub>A</sub>(${KA}) = ${SA} and S<sub>B</sub>(${KB}) = ${SB}, so σ(<b>K</b>) = max{${SA}, ${SB}} = ${sig}. At τ = ${tau} the lazy chain sits in block ${Ntau}, so N<sub>τ</sub> = ${Ntau} fast steps have been taken. ${Ntau===sig?'They agree, as (2.5) says they must.':'MISMATCH'}`});
+      F.delay=4800;
+      const cw=Math.min(30,320/total),x0=10+(320-cw*total)/2,cx=t=>x0+t*cw;
+      const ns=Math.min(40,300/Math.max(nb,1)),nx=n=>170-ns*(nb-1)/2+n*ns;
+      P.load(F,(fr,el)=>{
+        el('text',{x:10,y:16,class:'lab',style:'text-anchor:start'}).textContent='lazy chain Y, one cell per tick';
+        const shown=fr.upto<0?-1:T0[fr.upto]+H[fr.upto]-1;
+        cells.forEach(c=>{const vis=c.t<=shown,after=c.t>tau;
+          el('rect',{x:cx(c.t)+0.5,y:24,width:Math.max(cw-1,1),height:28,rx:Math.min(4,cw/4),fill:vis?col(c.s):'var(--raise)','fill-opacity':vis?(after?0.25:0.85):0.5});
+          if(vis&&cw>=12)el('text',{x:cx(c.t)+cw/2,y:42,class:'lab',fill:'var(--accent-ink)',style:'fill:var(--accent-ink);font-weight:600'}).textContent=c.s;
+          if(cw>=14||c.t%5===0)el('text',{x:cx(c.t)+cw/2,y:64,class:'lab'}).textContent=c.t;});
+        if(shown>=tau&&tau>=0){el('line',{x1:cx(tau)+cw,y1:18,x2:cx(tau)+cw,y2:56,stroke:'var(--ok)','stroke-width':2});el('text',{x:Math.min(cx(tau)+cw+4,318),y:16,class:'lab',fill:'var(--ok)',style:'fill:var(--ok)'}).textContent='τ = '+tau;}
+        for(let n=0;n<nb;n++){const a=cx(T0[n])+1,b=cx(T0[n]+H[n])-1,vis=n<=fr.upto;
+          el('path',{d:`M${a} 70 L${a} 75 L${b} 75 L${b} 70`,fill:'none',stroke:vis?'var(--muted)':'var(--line)','stroke-width':1.2});
+          if(vis&&(b-a)>=10)el('text',{x:(a+b)/2,y:86,class:'lab'}).textContent='H'+n+'='+H[n];
+          if(vis)el('line',{x1:(a+b)/2,y1:89,x2:nx(n),y2:108,stroke:'var(--line)','stroke-width':1,'stroke-dasharray':'2 2'});}
+        el('text',{x:10,y:104,class:'lab',style:'text-anchor:start'}).textContent='fast chain X';
+        for(let n=0;n<nb;n++){const on=n<=fr.upto||fr.upto<0;
+          el('circle',{cx:nx(n),cy:120,r:Math.min(11,ns/2-1),fill:on?col(st(n)):'var(--raise)','fill-opacity':on?0.85:0.5,stroke:fr.fin&&n===Ntau?'var(--ok)':'none','stroke-width':2.5});
+          if(ns>=16)el('text',{x:nx(n),y:124,class:'lab',style:'fill:var(--accent-ink);font-weight:600'}).textContent=st(n);
+          el('text',{x:nx(n),y:144,class:'lab'}).textContent='n='+n;}
+        const c=fr.upto<0?[0,0]:cnt[Math.min(shown,tau)];
+        [['A',LA,c[0],164],['B',LB,c[1],190]].forEach(([s,L,v,y])=>{
+          el('text',{x:10,y:y+4,class:'lab',style:'text-anchor:start'}).textContent='ℓ('+s+')';
+          for(let i=0;i<L;i++)el('rect',{x:46+i*22,y:y-8,width:18,height:16,rx:3,fill:i<v?(v>=L?'var(--ok)':col(s)):'var(--bg)',stroke:'var(--line)'});
+          el('text',{x:46+L*22+8,y:y+4,class:'lab',style:'text-anchor:start'}).textContent=Math.min(v,L)+' of '+L+(v>=L?' ✓':'');});
+        if(fr.fin){el('text',{x:330,y:164,class:'lab',style:'text-anchor:end'}).textContent='K = ('+KA+', '+KB+')';
+          el('text',{x:330,y:182,class:'lab',style:'text-anchor:end'}).textContent='σ(K) = '+sig;
+          el('text',{x:330,y:200,class:'lab',style:'text-anchor:end'}).textContent='N_τ = '+Ntau;}
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+    build('fig');
+  })();
+
+  // ---- Lemma 3.1 term by term ----
+  (function(){
+    const root=document.getElementById('pHpKey');if(!root)return;const P=Player(root);
+    const KS=[[1,1,1],[2,1,1],[3,1,1],[2,2,2],[2,2,3],[3,3,3]];
+    function build(sc){
+      const M=sc==='tri'?HP_TRI:HP_PATH,name=sc==='tri'?'the biased triangle':'the path';
+      const F=KS.map(k=>{const r=hpCover(M,0,k,true),D=k.map((kv,v)=>{if(kv<2)return 0;const k2=k.slice();k2[v]--;return r.f-hpCover(M,0,k2).f});
+        const term=D.map((d,v)=>(k[v]-1)*d),sum=term.reduce((a,b)=>a+b,0),g=r.f-sum;
+        const ks='('+k.join(', ')+')';let c;
+        if(sum===0)c=`<b>k</b> = ${ks} on ${name}, from vertex 1: f = ${hpNum(r.f)}, the expected cover time. No requirement can be lowered, so every saving is 0 and g = f = ${hpNum(r.f)}. Last to be covered: ${r.lastP.map((p,v)=>p>1e-9?'vertex '+(v+1)+' (probability '+hpNum(p)+')':null).filter(Boolean).join(', ')}.`;
+        else{const parts=[0,1,2].filter(v=>k[v]>=2).map(v=>`vertex ${v+1}: ${k[v]-1} × Δ = ${k[v]-1} × ${hpNum(D[v])} = ${hpNum(term[v])} ≤ ${hpNum(r.last[v])}${Math.abs(term[v]-r.last[v])<1e-9&&r.last[v]>1e-9?' (tight)':''}`);
+          c=`<b>k</b> = ${ks}: f = ${hpNum(r.f)}. Saving against share, ${parts.join('; ')}. The last state is ${r.lastP.map((p,v)=>p>1e-9?(v+1)+' with probability '+hpNum(p):null).filter(Boolean).join(', ')}. Total ${hpNum(sum)} ≤ ${hpNum(r.f)}, so g = ${hpNum(g)} ≥ 0.`;}
+        return{k,f:r.f,last:r.last,term,sum,g,t:'k = '+ks,c};});
+      F.delay=6000;
+      P.load(F,(fr,el)=>{
+        const top=Math.max(fr.f,1e-9),BASE=176,Hh=140,y=v=>BASE-v/top*Hh;
+        el('line',{x1:14,y1:BASE,x2:330,y2:BASE,stroke:'var(--line)'});
+        const groups=[[0,58],[1,128],[2,198],[3,284]];
+        groups.forEach(([v,x])=>{const isT=v===3,a=isT?fr.sum:fr.term[v],b=isT?fr.f:fr.last[v];
+          el('rect',{x:x-24,y:y(b),width:22,height:Math.max(BASE-y(b),0.5),fill:'none',stroke:'var(--cool)','stroke-width':1.6,rx:2});
+          el('rect',{x:x+2,y:y(a),width:22,height:Math.max(BASE-y(a),0.5),fill:'var(--accent)',rx:2});
+          if(isT&&fr.g>1e-9)el('rect',{x:x+2,y:y(fr.f),width:22,height:Math.max(y(a)-y(fr.f),0.5),fill:'var(--ok)','fill-opacity':0.35,stroke:'var(--ok)','stroke-dasharray':'3 2',rx:2});
+          el('text',{x:x-13,y:y(b)-5,class:'lab'}).textContent=hpNum(b);
+          const ya=isT?Math.min(y(a)-5,y(fr.f)-16):(Math.abs(y(a)-y(b))<14?Math.min(y(a),y(b))-18:y(a)-5);el('text',{x:x+13,y:ya,class:'lab',fill:'var(--accent)',style:'fill:var(--accent)'}).textContent=hpNum(a);
+          el('text',{x:x,y:BASE+16,class:'lab'}).textContent=isT?'Σ vs f':'v = '+(v+1);
+          if(!isT)el('text',{x:x,y:BASE+30,class:'lab'}).textContent='k = '+fr.k[v];});
+        el('line',{x1:240,y1:BASE+4,x2:240,y2:30,stroke:'var(--line)','stroke-dasharray':'2 3'});
+        el('text',{x:170,y:16,class:'lab'}).textContent='g = f − Σ(k_v − 1)Δ_v f = '+hpNum(fr.g);
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+    build('path');
+  })();
+
+  // ---- the whole curve E[tau(q)] from Proposition 2.1, with slopes from (4.4) ----
+  (function(){
+    const root=document.getElementById('pHpCurve');if(!root)return;const P=Player(root);
+    const binom=(n,r)=>{let c=1;for(let i=0;i<r;i++)c=c*(n-i)/(i+1);return c};
+    function build(L){
+      const ks=[];for(let a=1;a<=L;a++)for(let b=1;b<=L;b++)for(let c=1;c<=L;c++)ks.push([a,b,c]);
+      const fv=new Map();ks.forEach(k=>fv.set(k.join(),hpCover(HP_PATH,0,k).f));
+      const gv=new Map();ks.forEach(k=>{let g=fv.get(k.join());k.forEach((kv,v)=>{if(kv>=2){const k2=k.slice();k2[v]--;g-=(kv-1)*(fv.get(k.join())-fv.get(k2.join()))}});gv.set(k.join(),g)});
+      const w=(j,q)=>binom(L-1,j-1)*Math.pow(q,j-1)*Math.pow(1-q,L-j);
+      const avg=(map,q)=>ks.reduce((s,k)=>s+map.get(k.join())*w(k[0],q)*w(k[1],q)*w(k[2],q),0);
+      const E=q=>avg(fv,q)/q,slope=q=>-avg(gv,q)/(q*q),fL=fv.get([L,L,L].join());
+      const QS=[1,0.8,0.6,0.5,0.4,0.3,0.2],ymax=E(0.2)*1.12,qmin=0.15;
+      const px=q=>40+(q-qmin)/(1-qmin)*282,py=v=>196-v/ymax*176;
+      const curve=[];for(let i=0;i<=60;i++){const q=qmin+(1-qmin)*i/60;curve.push([q,E(q)])}
+      const F=[];
+      F.push({n:0,t:'The inputs',c:L===2?`Proposition 2.1 needs only the fast walk. Its eight values f<sub>1</sub>(<b>k</b>) for <b>k</b> ∈ {1, 2}³ are ${ks.map(k=>hpNum(fv.get(k.join()))).join(', ')}, each found by solving a linear system. Requirement vector <b>L</b> = (2, 2, 2), so K<sub>v</sub> − 1 ~ Bin(1, q).`:`With <b>L</b> = (3, 3, 3) there are 27 vectors <b>k</b> ∈ {1, 2, 3}³, with f<sub>1</sub> from ${hpNum(fv.get('1,1,1'))} at <b>k</b> = <b>1</b> to ${hpNum(fL)} at <b>k</b> = <b>L</b>; now K<sub>v</sub> − 1 ~ Bin(2, q).`});
+      QS.forEach((q,i)=>{const Fq=avg(fv,q),e=Fq/q,s=slope(q),Pq=HP_PATH.map((r,a)=>r.map((p,b)=>q*p+(a===b?1-q:0))),dir=hpCover(Pq,0,[L,L,L]).f;
+        F.push({n:i+1,q,t:'q = '+q,c:`F(q) = E[f<sub>1</sub>(<b>K</b>)] = ${Fq.toFixed(4)}, so E<sub>1</sub>[τ(q)] = F(q)/q = ${e.toFixed(4)}. Solving the lazy chain P<sub>q</sub> directly gives ${dir.toFixed(4)}${Math.abs(dir-e)<1e-6?', the same':', which DIFFERS'}. Slope −E[g(<b>K</b>)]/q² = ${s.toFixed(3).replace('-','−')}. Slow-clock cost f<sub>1</sub>(<b>L</b>)/q = ${(fL/q).toFixed(3)}${q===1?', equal at q = 1 since K = L there':''}.`});});
+      F.push({n:QS.length,fin:true,t:'The curve',c:`Every slope is negative, as (4.4) guarantees, and the curve stays below the slow-clock curve: the holds save ${(fL/0.2-E(0.2)).toFixed(2)} ticks at q = 0.2, yet the expected time still rises from ${E(1).toFixed(2)} at q = 1 to ${E(0.2).toFixed(2)} at q = 0.2.`});
+      F.delay=5200;
+      P.load(F,(fr,el)=>{
+        el('line',{x1:px(qmin),y1:py(0),x2:px(1)+6,y2:py(0),stroke:'var(--muted)'});el('line',{x1:px(qmin),y1:py(0),x2:px(qmin),y2:py(ymax),stroke:'var(--muted)'});
+        [0.2,0.4,0.6,0.8,1].forEach(q=>el('text',{x:px(q),y:py(0)+14,class:'lab'}).textContent=q);
+        const step=ymax>45?20:10;for(let v=step;v<ymax;v+=step){el('text',{x:px(qmin)-5,y:py(v)+3,class:'lab',style:'text-anchor:end'}).textContent=v;el('line',{x1:px(qmin),y1:py(v),x2:px(1),y2:py(v),stroke:'var(--line)','stroke-dasharray':'1 4'});}
+        el('text',{x:px(1),y:py(0)+28,class:'lab'}).textContent='q';
+        const sc=[];for(let i=0;i<=80;i++){const q=qmin+(1-qmin)*i/80,v=fL/q;if(v<=ymax)sc.push(px(q)+' '+py(v))}
+        if(sc.length>1)el('path',{d:'M'+sc.join(' L'),fill:'none',stroke:'var(--muted)','stroke-width':1.2,'stroke-dasharray':'4 3'});
+        el('path',{d:'M'+curve.filter(([q,v])=>v<=ymax).map(([q,v])=>px(q)+' '+py(v)).join(' L'),fill:'none',stroke:'var(--accent)','stroke-width':fr.fin?2:1,opacity:fr.fin?0.9:0.25});
+        QS.slice(0,fr.n).forEach((q,i)=>{const e=E(q),cur=i===fr.n-1&&!fr.fin;
+          el('circle',{cx:px(q),cy:py(e),r:cur?5:3.2,fill:'var(--accent)'});
+          if(cur){const s=slope(q),d=Math.min(0.09,0.3*ymax/Math.abs(s)),q1=Math.max(qmin,q-d),q2=Math.min(1,q+d);
+            el('line',{x1:px(q1),y1:py(e+s*(q1-q)),x2:px(q2),y2:py(e+s*(q2-q)),stroke:'var(--deep)','stroke-width':1.6});
+            el('text',{x:Math.min(px(q)+8,300),y:py(e)-10,class:'lab',style:'text-anchor:start'}).textContent=e.toFixed(2);}});
+        el('text',{x:330,y:14,class:'lab',style:'text-anchor:end'}).textContent='E₁[τ(q)], L = ('+L+', '+L+', '+L+')';
+      });
+    }
+    root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
+    build(2);
   })();
 
   route();
