@@ -11532,10 +11532,498 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-06404" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Mon, Dec 7</span></div>
+  <div class="paperhead">
+    <h1>Classical Local Algorithms Beat QAOA on the Ring of Disagrees</h1>
+    <p class="meta">V Vijendran, Dax Enshan Koh, Syed M Assad · submitted Dec 3, 2026 · quant-ph · <a href="https://arxiv.org/abs/2612.06404" target="_blank" rel="noopener">arXiv 2612.06404</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">On a ring of n vertices where every vertex sees only the random numbers within p steps of itself, the best that optimally tuned depth-p QAOA can do is cut a fraction (2p + 1)/(2p + 2) of the edges, and this paper shows that simple classical rules looking at exactly the same neighbourhoods do strictly better at every depth. The ring of disagrees is MaxCut on a cycle: colour the vertices with two spins so that as many neighbours as possible disagree. With the whole ring in view the problem is trivial, so the only difficulty is coordination: each vertex must pick one of the two alternating patterns from a local view, and its neighbours must pick the same pattern from views that overlap but differ. The paper first explains why QAOA's number is natural. Any classical rule with a built-in plus/minus symmetry, called spin-flip oddness, can do no better than (2p + 1)/(2p + 2), and a parity argument on a cleverly built auxiliary sequence of seeds proves it. Two classical rules hit this bound exactly. Then the paper breaks the symmetry. A rule that looks only at where the three largest random numbers sit in its window cuts 38/45 of the edges at p = 2 against QAOA's 5/6, and in general beats QAOA by an amount of order 1/p<sup>2</sup>. A second parity argument, this time on an odd cycle, shows that no local rule at all can exceed (2p + 2)/(2p + 3), and the paper's best rules come within O(p<sup>−4</sup>) of that ceiling.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what MaxCut on a cycle is, why the cut fraction of a local rule equals the probability that one fixed edge is cut, and why an edge's fate depends on exactly 2p + 2 independent seeds;</li>
+        <li>what a radius-p local rule is, what it means for it to be translation equivariant, reflection invariant and spin-flip odd, and why level-p QAOA is a local algorithm of the same radius;</li>
+        <li>the parity proof of Theorem 1, which builds an anti-periodic seed sequence ξ<sub>j+2p+2</sub> = −ξ<sub>j</sub> to show that every odd rule leaves one of 2p + 2 edges uncut;</li>
+        <li>why the largest-magnitude rule and the cosine-weighted rule attain (2p + 1)/(2p + 2) exactly, the second through a rotating complex number;</li>
+        <li>the odd-cycle bound (2p + 2)/(2p + 3) for every rule, and Proposition 6, which says how often a rule must break oddness to beat QAOA;</li>
+        <li>the top-three rule, how to count the 20 uncut cases out of 120 at p = 2, and why consulting the third-largest seed adds exactly 1/90;</li>
+        <li>the hierarchy of top-k rules, the sign correction, the finite-randomness results, and why the best possible gain over QAOA is 1/(4p<sup>2</sup>) − 5/(8p<sup>3</sup>) + O(p<sup>−4</sup>).</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>C<sub>n</sub></dt><dd>the cycle on vertices 0, …, n − 1, indices taken modulo n</dd>
+        <dt>x<sub>j</sub>, X<sub>j</sub></dt><dd>a spin in {−1, +1} at vertex j; X<sub>j</sub> is the random spin a rule outputs</dd>
+        <dt>Cut(x)</dt><dd>number of edges whose endpoints have opposite spins</dd>
+        <dt>p, m, M</dt><dd>the radius; m = 2p + 1 seeds in one window; M = 2p + 2 seeds seen by the two ends of an edge</dd>
+        <dt>σ<sub>j</sub></dt><dd>the private seed of vertex j, independent and uniform on [−1, 1]</dd>
+        <dt>f<sub>p</sub></dt><dd>a radius-p rule: a function from windows of m seeds to {−1, +1}, the same at every vertex</dd>
+        <dt>u = (u<sub>0</sub>, …, u<sub>2p</sub>)</dt><dd>a window, with positions numbered 0 (left) to 2p (right)</dd>
+        <dt>α<sub>p</sub>(f<sub>p</sub>)</dt><dd>probability that a fixed edge is cut; equals the expected cut fraction</dd>
+        <dt>α<sub>p</sub><sup>QAOA</sup></dt><dd>(2p + 1)/(2p + 2), the best expected cut fraction of level-p QAOA</dd>
+        <dt>α<sub>p</sub><sup>odd</sup>, α<sub>p</sub><sup>unr</sup></dt><dd>the best cut fraction over spin-flip-odd rules, and over all measurable rules</dd>
+        <dt>α<sub>p</sub><sup>ub</sup></dt><dd>(2p + 2)/(2p + 3), the odd-cycle upper bound</dd>
+        <dt>ξ<sub>j</sub>, Y<sub>j</sub></dt><dd>auxiliary seeds used only inside proofs, and the rule's outputs on them</dd>
+        <dt>e(r)</dt><dd>1 if position r is even and 0 if odd; a bit b becomes the spin 2b − 1</dd>
+        <dt>a, b, c; r<sub>t</sub></dt><dd>positions of the largest, second-largest and third-largest seed in a window; r<sub>t</sub> is the position of the t-th largest</dd>
+        <dt>f<sub>p</sub><sup>⋆</sup>, f<sub>p</sub><sup>lin</sup>, f<sub>p</sub><sup>(k)</sup>, f̂<sub>p</sub></dt><dd>the largest-magnitude rule, the cosine rule, the top-k rule, and the sign-corrected rule</dd>
+        <dt>ε<sub>f</sub></dt><dd>probability that negating a random window leaves the output unchanged</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: an eight-vertex ring at radius 2.</b> Vertices 0 to 7 of C<sub>8</sub> carry the seeds σ = (0.9, 0.8, 0.5, 0.2, 0.4, −0.3, 0.6, −0.7). Each vertex reads the five seeds from two steps left to two steps right, so vertex 3 reads (σ<sub>1</sub>, …, σ<sub>5</sub>) = (0.8, 0.5, 0.2, 0.4, −0.3), and vertex 0 wraps around and reads (σ<sub>6</sub>, σ<sub>7</sub>, σ<sub>0</sub>, σ<sub>1</sub>, σ<sub>2</sub>) = (0.6, −0.7, 0.9, 0.8, 0.5).</li>
+        <li><b>Example B: six auxiliary seeds at radius 2.</b> The six numbers ξ = (0.8, 0.4, −0.9, −0.5, 0.1, −0.2), used in Sections 5 and 7 to watch the two parity arguments happen on actual numbers.</li>
+      </ul>
+      <p class="note">Both examples are ours, chosen so that every case of the rules shows up; the paper's own pictures use a ten-vertex ring. All spins, cuts and counts computed on them below are ours, and the animations recompute them live from the rules as the paper defines them. Separately, we checked the paper's exact cut fractions 5/6, 38/45, 37/42, 31/35, 1117/1260 and 97/128 by enumerating every ordering of the seeds around an edge, and the values 3/4, 5/6 (cosine rule) and 2437/2880 by simulation; all agree.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The ring">
+      <span class="num">1 · MAXCUT ON A CYCLE</span>
+      <h2>What is being optimised, and why is it easy and hard at once?</h2>
+      <p>MaxCut is one of the standard test problems for quantum optimisation, the same problem that appears when a QUBO is solved on an annealer. Given a graph, split its vertices into two groups so that as many edges as possible run between the groups. Encoding the two groups by spins x<sub>v</sub> ∈ {−1, +1}, the paper writes the size of the cut as</p>
+      <div class="math" data-tex="\operatorname{Cut}_{G}(x)=\sum_{\{u,v\}\in E}\frac{1-x_{u}x_{v}}{2}."></div>
+      <p class="eqn">(4)</p>
+      <p>Each term is 1 when the two spins differ, since then x<sub>u</sub>x<sub>v</sub> = −1, and 0 when they agree. On general graphs finding a maximum cut is NP-hard, which is why approximation algorithms such as the semidefinite method of Goemans and Williamson exist. The paper studies the simplest graph where something interesting still happens, the cycle C<sub>n</sub>, where vertex j is joined to j + 1 and indices wrap around modulo n. In the QAOA literature this instance is called the <span class="term">ring of disagrees</span>, and the objective becomes</p>
+      <div class="math" data-tex="\operatorname{Cut}(x)=\sum_{j=0}^{n-1}\frac{1-x_{j}x_{j+1}}{2},\qquad x_{n}=x_{0}."></div>
+      <p class="eqn">(5)</p>
+      <p>Maximising the cut is the same as minimising the antiferromagnetic Ising energy Σ<sub>j</sub> x<sub>j</sub>x<sub>j+1</sub> = n − 2 Cut(x), which rewards neighbours for pointing in opposite directions.</p>
+      <p>With the whole ring in view the answer is immediate. On an even cycle the two alternating assignments +, −, +, −, … and −, +, −, +, … cut every edge. On an odd cycle alternation cannot close up: going once around flips the spin n times, an odd number, so the walk would come back to its start with the wrong sign. At least one edge must then be uncut, and n − 1 is achievable. The paper calls an uncut edge a <span class="term">defect</span>. This parity fact, that a closed walk around a cycle crosses an even number of cut edges, is the engine of both upper bounds in the paper.</p>
+      <div class="fact"><span class="label">Fact · parity around a cycle</span>
+        <p>For any spins on a cycle, the number of cut edges is even. Hence an odd cycle always has at least one uncut edge, and in fact an odd number of them.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why must the number of cut edges be even?</span></summary><div class="pfbody">
+        <p>Start at any vertex and walk once around. The spin changes sign exactly when the walk crosses a cut edge. If S edges are cut, the spin on returning is (−1)<sup>S</sup> times the starting spin. The walk returns to the same vertex, so (−1)<sup>S</sup> = 1 and S is even. On a cycle of odd length N the number of uncut edges is N − S, odd minus even, which is odd and therefore at least 1. The paper gives this argument in Appendix C.1 (Eq. 74) and in footnote 8.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Since the algorithms in this paper are random, they are compared by their <span class="term">expected cut fraction</span>, the average fraction of edges cut:</p>
+      <div class="math" data-tex="\frac{\mathbb{E}[\operatorname{Cut}(X)]}{n}=\frac{1}{n}\sum_{j=0}^{n-1}\mathbb{P}(X_{j}\neq X_{j+1})."></div>
+      <p class="eqn">(6)</p>
+      <p>The equality is linearity of expectation applied to the sum (5): the expected value of each term (1 − X<sub>j</sub>X<sub>j+1</sub>)/2 is the probability that the edge is cut.</p>
+      <p>In Example A, take the spins (+, −, +, +, +, −, +, −) on vertices 0 to 7 (these will come out of a rule in Section 6). Edges 0–1, 1–2, 4–5, 5–6, 6–7 and 7–0 join opposite spins, while 2–3 and 3–4 join two plus spins, so Cut = 6 of 8. Changing vertex 3 to −1 would cut all eight. The question of the paper is whether a vertex can know to do that from what it sees locally.</p>
+      <p class="short"><b>In short:</b> MaxCut on a cycle asks for spins that disagree across as many edges as possible; alternating spins solve it globally, a parity count shows an odd cycle always keeps an uncut edge, and a random algorithm is scored by the average fraction of edges it cuts.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Local rules">
+      <span class="num">2 · LOCAL ALGORITHMS</span>
+      <h2>What can a vertex know, and how is a rule scored?</h2>
+      <p>The comparison in this paper is fair only if the classical and quantum algorithms see the same information. The model comes from distributed computing. Each vertex is a small processor with its own random number generator. In each round, every processor sends what it knows to its two neighbours. After p rounds, a processor knows the random numbers of every vertex within distance p, and nothing else. There are no vertex names, no special starting vertex and no shared random coin.</p>
+      <div class="def"><span class="label">Definition · radius-p rule (Eq. 7)</span>
+        <p>Each vertex j draws a seed σ<sub>j</sub>, independently and uniformly from [−1, 1]. A radius-p rule is a single measurable function f<sub>p</sub> : [−1, 1]<sup>2p+1</sup> → {−1, +1}, used by every vertex:</p>
+        <div class="math" data-tex="X_{j}=f_{p}(\sigma_{j-p},\ldots,\sigma_{j+p})."></div>
+        <p>In words: every vertex reads the 2p + 1 seeds in its window, in order from left to right, and applies the same recipe to get its spin. The paper calls this a radius-p block factor of i.i.d. randomness.</p>
+      </div>
+      <p class="eqn">(7)</p>
+      <p>Two symmetry words recur. Because every vertex uses the same f<sub>p</sub>, shifting all the seeds one step around the ring shifts all the spins one step; this is <span class="term">translation equivariance</span>, and it holds automatically. The window is read in a fixed direction, so the model assumes the ring has a common orientation. A rule that gives the same answer when its window is read backwards is <span class="term">reflection invariant</span>, and such a rule does not need the orientation. The paper also requires n ≥ 2p + 2; for smaller rings a window covers the whole cycle, and the vertices could elect a leader and solve the problem exactly.</p>
+      <p>The key simplification is that every edge looks the same. The ends of the edge {j, j + 1} read windows that overlap in 2p seeds; together they use the 2p + 2 seeds σ<sub>j−p</sub>, …, σ<sub>j+p+1</sub>. When n ≥ 2p + 2 these belong to different vertices, so they are 2p + 2 independent uniform numbers, whatever the edge and whatever n. The left end reads the first 2p + 1 of them and the right end the last 2p + 1. So every edge has the same probability of being cut,</p>
+      <div class="math" data-tex="\alpha_{p}(f_{p}):=\mathbb{P}(X_{0}\neq X_{1}),\qquad \frac{\mathbb{E}[\operatorname{Cut}(X)]}{n}=\alpha_{p}(f_{p})."></div>
+      <p class="eqn">(8), (9)</p>
+      <p>and the cut fraction of a rule is the probability that one fixed edge is cut. Everything in the paper is a statement about one block of 2p + 2 independent seeds and the two overlapping windows inside it.</p>
+      <p>In Example A with p = 2, the edge {3, 4} is decided by the six seeds (σ<sub>1</sub>, …, σ<sub>6</sub>) = (0.8, 0.5, 0.2, 0.4, −0.3, 0.6). Vertex 3 reads the first five, (0.8, 0.5, 0.2, 0.4, −0.3), and vertex 4 reads the last five, (0.5, 0.2, 0.4, −0.3, 0.6). The seed 0.8 is visible only to vertex 3 and the seed 0.6 only to vertex 4. That asymmetry is the whole difficulty: a vertex that keys its decision on a seed its neighbour cannot see risks disagreeing with its neighbour about which alternating pattern to follow.</p>
+      <p class="short"><b>In short:</b> a radius-p rule is one function applied by every vertex to the 2p + 1 seeds it can see; an edge's two ends see 2p + 2 independent seeds between them, so the expected cut fraction is the probability α<sub>p</sub>(f<sub>p</sub>) that one edge is cut.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · QAOA">
+      <span class="num">3 · QAOA AS A LOCAL ALGORITHM</span>
+      <h2>Why is depth-p QAOA the right quantum opponent?</h2>
+      <p>The quantum approximate optimisation algorithm (QAOA), introduced by Farhi, Goldstone and Gutmann in 2014, prepares a quantum state by alternating two kinds of evolution and then measures every qubit to get a spin assignment. Some quantum notation is needed to say what it does. A register of n qubits has basis states |x⟩ labelled by spin strings. The Pauli operator Z<sub>j</sub> multiplies |x⟩ by the spin x<sub>j</sub>, so it is diagonal, while X<sub>j</sub> flips spin j. For MaxCut on the ring the paper uses</p>
+      <div class="math" data-tex="H_{C}=\frac{1}{2}\sum_{j=0}^{n-1}(I-Z_{j}Z_{j+1}),\qquad H_{M}=\sum_{j=0}^{n-1}X_{j}."></div>
+      <p class="eqn">(10)</p>
+      <p>The cost Hamiltonian H<sub>C</sub> is diagonal, and its value on |x⟩ is exactly Cut(x) from (5); the expected value ⟨H<sub>C</sub>⟩ in a state is therefore the expected cut size when that state is measured. The mixer H<sub>M</sub> moves amplitude between neighbouring spin strings. Starting from the uniform superposition |+⟩<sup>⊗n</sup>, level-p QAOA applies p rounds of each:</p>
+      <div class="math" data-tex="|\boldsymbol{\gamma},\boldsymbol{\beta}\rangle=e^{-i\beta_{p}H_{M}}e^{-i\gamma_{p}H_{C}}\cdots e^{-i\beta_{1}H_{M}}e^{-i\gamma_{1}H_{C}}|+\rangle^{\otimes n}."></div>
+      <p class="eqn">(11)</p>
+      <p>The 2p angles γ<sub>t</sub>, β<sub>t</sub> are tuned classically to make ⟨H<sub>C</sub>⟩ as large as possible.</p>
+      <p>The link to Section 2 is the light cone. The mixer acts on one qubit at a time, so it cannot spread information. Each cost step is a product of commuting two-qubit gates along edges, so it can spread information by at most one vertex in each direction. After p levels the measured spin at vertex j depends only on the qubits within distance p, exactly the window of a radius-p classical rule. Depth-p QAOA is a quantum local algorithm of radius p, which is why the paper compares it with classical rules of the same radius and not with classical algorithms that see the whole ring.</p>
+      <p>For the ring, the best value is known exactly. For n ≥ 2p + 2,</p>
+      <div class="math" data-tex="\alpha_{p}^{\mathrm{QAOA}}:=\max_{\boldsymbol{\gamma},\boldsymbol{\beta}}\frac{\langle H_{C}\rangle}{n}=\frac{2p+1}{2p+2}."></div>
+      <p class="eqn">(12)</p>
+      <p>This was conjectured in the original QAOA paper and proved for all p by Marwaha in 2026, with an independent proof for even cycles by Kol and coauthors, formally verified in Lean 4. The paper notes that the matching upper bound was already known from work of Mbeng, Fazio and Santoro, so what these proofs settled is that QAOA reaches it. This paper takes (12) as given and does not reprove it. At p = 1, 2, 3 the values are 3/4, 5/6 and 7/8: QAOA leaves on average one edge in 2p + 2 uncut.</p>
+      <p>One more property of QAOA matters later. The global flip P = Π<sub>j</sub> X<sub>j</sub>, which reverses every spin, commutes with both Hamiltonians, and |+⟩<sup>⊗n</sup> is unchanged by it. So the QAOA state is symmetric under flipping all spins, and every outcome x is measured with the same probability as its mirror −x. Section 4 introduces the classical counterpart of this symmetry.</p>
+      <p class="short"><b>In short:</b> level-p QAOA alternates a cut-measuring phase H<sub>C</sub> with a single-qubit mixer H<sub>M</sub>, its outputs have radius-p light cones, its best cut fraction on the ring is (2p + 1)/(2p + 2), proved in 2026, and its output law is symmetric under flipping every spin.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Oddness">
+      <span class="num">4 · SPIN-FLIP ODDNESS AND TWO ODD RULES</span>
+      <h2>What is the classical version of QAOA's plus/minus symmetry?</h2>
+      <p>Flipping every spin does not change a cut, so it is natural to ask a rule to treat + and − evenhandedly. The seed distribution is symmetric about zero, so the classical way to say this is to pair each window with its negative.</p>
+      <div class="def"><span class="label">Definition · spin-flip odd (Eq. 13)</span>
+        <div class="math" data-tex="f_{p}(-u)=-f_{p}(u)\quad\text{for almost every }u."></div>
+        <p>In words: negating every seed in the window reverses the output spin, except possibly on a set of windows of probability zero, such as windows with ties. Since negating all seeds does not change their joint law, an odd rule produces every spin configuration with the same probability as its global flip, just as QAOA does.</p>
+      </div>
+      <p class="eqn">(13)</p>
+      <p>The paper is careful that the converse fails: a rule can have a flip-symmetric output law without being odd, because oddness also says how the output responds to negating a particular input. Two odd rules play the lead roles.</p>
+      <p>The first is linear. Take the sign of a weighted sum whose weights alternate in sign, so that a seed counted positively by one vertex is counted negatively by its neighbour, where it sits one position over. With cosine-shaped magnitudes this is the <span class="term">cosine rule</span> f<sub>p</sub><sup>lin</sup>:</p>
+      <div class="math" data-tex="X_{j}^{\mathrm{lin}}=\operatorname{sgn}\!\left[\sum_{r=-p}^{p}(-1)^{r}\cos\!\left(\frac{r\pi}{2p+2}\right)\sigma_{j+r}\right]."></div>
+      <p class="eqn">(15)</p>
+      <p>The central weight is 1 and the weights shrink towards the window's ends. Negating all seeds negates the sum, so the rule is odd; equal weights at equal distances make it reflection invariant. At p = 1 the weights are −1/√2, 1, −1/√2.</p>
+      <p>The second rule is nonlinear and easier to picture. Each vertex picks a <em>reference</em> seed, the one of largest absolute value in its window. If both ends of an edge pick the same seed, it sits at position κ for the left end and κ − 1 for the right end, so its position has opposite parity in the two windows. Keeping its sign at even positions and reversing it at odd positions then gives the two ends opposite spins. Numbering positions 0 to 2p from the left, the <span class="term">largest-magnitude rule</span> is</p>
+      <div class="math" data-tex="f_{p}^{\star}(u_{0},\ldots,u_{2p})=(-1)^{\kappa}\operatorname{sgn}(u_{\kappa}),\qquad \kappa=\operatorname*{arg\,max}_{0\leq r\leq 2p}|u_{r}|."></div>
+      <p class="eqn">(17)</p>
+      <p>Reversing a window moves position κ to 2p − κ, which has the same parity, so the rule is reflection invariant. Negating every seed keeps κ in place and reverses the sign of u<sub>κ</sub>, so it is odd. Ties have probability zero, and the paper assigns +1 to them.</p>
+      <p>In Example A, vertex 0 reads (0.6, −0.7, 0.9, 0.8, 0.5). The largest magnitude is 0.9 at position 2, even, so the spin is sgn(0.9) = +1. Vertex 1 reads (−0.7, 0.9, 0.8, 0.5, 0.2). The same 0.9 is now at position 1, odd, so the spin is −1. The shared reference made the edge {0, 1} cut, exactly as designed.</p>
+      <p class="short"><b>In short:</b> a rule is spin-flip odd when negating its whole window reverses its output; the cosine rule (sign of an alternating cosine-weighted sum) and the largest-magnitude rule (sign of the biggest seed, reversed at odd positions) are both odd and reflection invariant.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · The odd bound">
+      <span class="num">5 · THE ODDNESS BOUND</span>
+      <h2>Why can no odd rule beat QAOA?</h2>
+      <p>Here is the first main result. It says that QAOA's number is exactly the ceiling for classical rules with the same flip symmetry.</p>
+      <div class="fact"><span class="label">Fact · Theorem 1</span>
+        <p>Let p ≥ 1 and n ≥ 2p + 2, and let f<sub>p</sub> be a spin-flip-odd radius-p rule. Then its expected cut fraction on C<sub>n</sub> satisfies</p>
+        <div class="math" data-tex="\alpha_{p}(f_{p})\leq\frac{2p+1}{2p+2}."></div>
+      </div>
+      <p class="eqn">(14)</p>
+      <p>The idea of the proof is to manufacture a situation where an odd rule is forced into an uncut edge, while each edge still looks, statistically, like an edge of the real ring. Write M = 2p + 2. Draw M independent seeds ξ<sub>0</sub>, …, ξ<sub>M−1</sub> with the same law as the real seeds, and extend them to an infinite sequence by the rule</p>
+      <div class="math" data-tex="\xi_{j+M}=-\xi_{j}."></div>
+      <p class="eqn">(50)</p>
+      <p>So the sequence continues with the negatives of the first M seeds, then the originals again, and so on. Slide a window of length 2p + 1 along it, indexing each window by its first seed, and let Y<sub>j</sub> = f<sub>p</sub>(ξ<sub>j</sub>, …, ξ<sub>j+M−2</sub>). Two facts now pull in opposite directions.</p>
+      <p>First, after M shifts the window has become the negative of the starting window, (ξ<sub>M</sub>, …, ξ<sub>2M−2</sub>) = −(ξ<sub>0</sub>, …, ξ<sub>M−2</sub>). An odd rule therefore gives Y<sub>M</sub> = −Y<sub>0</sub>. But if all M steps Y<sub>0</sub> → Y<sub>1</sub> → … → Y<sub>M</sub> flipped the spin, there would be M flips, an even number, and Y<sub>M</sub> would equal Y<sub>0</sub>. So at least one of the M auxiliary edges is uncut, on every draw:</p>
+      <div class="math" data-tex="S:=\sum_{j=0}^{M-1}\mathbf{1}\{Y_{j}\neq Y_{j+1}\},\qquad \mathbb{P}(S\leq M-1)=1."></div>
+      <p class="eqn">(51)</p>
+      <p>Second, each auxiliary edge is a faithful copy of a real edge. The pair (Y<sub>j</sub>, Y<sub>j+1</sub>) reads the M consecutive values ξ<sub>j</sub>, …, ξ<sub>j+M−1</sub>, which contain each of the M base seeds exactly once, some with a minus sign. A symmetric seed with its sign reversed has the same law, so these M values are independent uniform seeds, just like the block at a real edge. Hence P(Y<sub>j</sub> ≠ Y<sub>j+1</sub>) = α<sub>p</sub>(f<sub>p</sub>) for every j, and adding up,</p>
+      <div class="math" data-tex="M\alpha_{p}(f_{p})=\sum_{j=0}^{M-1}\mathbb{P}(Y_{j}\neq Y_{j+1})=\mathbb{E}S\leq M-1."></div>
+      <p class="eqn">(52)</p>
+      <p>Dividing by M = 2p + 2 gives (14).</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where exactly is oddness used, and what about windows where it fails?</span></summary><div class="pfbody">
+        <p>The paper's proof (Appendix A.1) assumes oddness only up to a set of windows of probability zero. The starting window (ξ<sub>0</sub>, …, ξ<sub>M−2</sub>) has the product law, so it lands in that exceptional set with probability zero, and P(Y<sub>M</sub> = −Y<sub>0</sub>) = 1. That is the only place oddness enters. The rest uses only that the seed law μ is symmetric with no atom at zero, so the same proof works for any such seed distribution.</p>
+        <p>For the claim about a single auxiliary edge: if j = 2, say, the block is (ξ<sub>2</sub>, …, ξ<sub>M−1</sub>, −ξ<sub>0</sub>, −ξ<sub>1</sub>). Its entries are functions of different independent base seeds, so they are independent, and each has law μ because μ is symmetric. That is exactly the law of the block (σ<sub>u−p</sub>, …, σ<sub>u+p+1</sub>) at a real edge when n ≥ M.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The animation runs this proof on Example B at p = 2, where M = 6. The six seeds (0.8, 0.4, −0.9, −0.5, 0.1, −0.2) are followed by their negatives, and a window of five slides along seven positions. With the largest-magnitude rule, the spins come out −1, +1, −1, +1, +1, −1, +1: the last is the negative of the first, as oddness demands, and the single uncut step is from Y<sub>3</sub> to Y<sub>4</sub>, so S = 5. The second chip applies the top-three rule of Section 9, which is not odd. On this draw it gives the same spin to the window and its negative, the parity obstruction disappears, and all six steps are cut. The third chip runs the odd-cycle version of Section 7.</p>
+      <div class="player" id="pRdAnti">
+        <div class="ptitle"><span class="label">Animation · the anti-periodic sequence</span><div class="scen"><button class="chip" data-scen="lm" aria-pressed="true">largest magnitude</button><button class="chip" data-scen="t3" aria-pressed="false">top-three</button><button class="chip" data-scen="c7" aria-pressed="false">7-cycle, top-three</button><button class="chip" data-scen="new" aria-pressed="false">new seeds</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="A row of auxiliary seeds with a sliding window of five, and below it the spins the rule outputs at each shift, joined by solid lines when cut and dashed lines when uncut."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--ok)"></i>spin +1</span><span><i class="sw" style="background:var(--bad)"></i>spin −1</span><span><i class="sw" style="background:var(--accent)"></i>window and reference seed</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> chaining 2p + 2 shifts that turn a window into its negative forces an odd rule to end with the opposite spin, which an even number of cut steps cannot do; every step looks like a real edge, so the cut probability is at most (2p + 1)/(2p + 2), the QAOA value.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Meeting the bound">
+      <span class="num">6 · TWO RULES THAT MATCH QAOA</span>
+      <h2>Is the oddness bound actually reached?</h2>
+      <p>Yes, by both rules of Section 4, with no parameter tuning at all. That establishes α<sub>p</sub><sup>odd</sup> = α<sub>p</sub><sup>QAOA</sup>: among odd classical rules, the best one does exactly as well as the best QAOA.</p>
+      <div class="fact"><span class="label">Fact · Propositions 2 and 3</span>
+        <p>For independent uniform seeds on [−1, 1], every p ≥ 1 and every n ≥ 2p + 2, the cosine rule (15) and the largest-magnitude rule (17) both have expected cut fraction exactly (2p + 1)/(2p + 2) = α<sub>p</sub><sup>QAOA</sup>.</p>
+      </div>
+      <p class="eqn">(16), (18)</p>
+      <p>The largest-magnitude rule has a one-paragraph proof. Look at one edge and its M = 2p + 2 seeds, and find the seed J of largest magnitude among all M. Each of the M positions is equally likely. If J is one of the 2p seeds both ends can see, both ends choose it, its positions in the two windows have opposite parity, and the edge is cut. If J is at the far left, only the left end sees it; the right end chooses something else. Given everything except the sign of σ<sub>J</sub>, flipping that sign flips the left spin and nothing else, so exactly one of the two equally likely signs leaves the edge uncut. The same holds at the far right. So</p>
+      <div class="math" data-tex="\alpha_{p}(f_{p}^{\star})=1-\frac{2}{M}\cdot\frac{1}{2}=\frac{M-1}{M}=\frac{2p+1}{2p+2}."></div>
+      <p class="eqn">(59)</p>
+      <p>At p = 2 that is 1 − 1/6 = 5/6. The animation below applies the rule to Example A one vertex at a time. Vertices 2 and 3 both pick 0.9 or 0.8 at the left end of their windows, which their right neighbours cannot see, and the edges 2–3 and 3–4 come out uncut: six of eight edges, in line with the average of 5/6 for a ring of this size. The second chip draws fresh seeds.</p>
+      <div class="player" id="pRdRingLM">
+        <div class="ptitle"><span class="label">Animation · the largest-magnitude rule on C<sub>8</sub>, p = 2</span><div class="scen"><button class="chip" data-scen="ex" aria-pressed="true">Example A</button><button class="chip" data-scen="new" aria-pressed="false">new seeds</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 262" role="img" aria-label="An eight-vertex ring with a seed beside each vertex. The current vertex's window of five seeds is highlighted, the chosen reference seed is ringed, and spins and cut edges fill in vertex by vertex."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--ok)"></i>spin +1</span><span><i class="sw" style="background:var(--bad)"></i>spin −1</span><span><i class="sw" style="background:var(--accent)"></i>window, reference</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the cosine rule leave exactly one of the 2p + 2 auxiliary edges uncut?</span></summary><div class="pfbody">
+        <p>The paper's proof (Appendix A.2), which needs only complex numbers. Put M = 2p + 2, ϑ<sub>0</sub> = π/M and ω = π − ϑ<sub>0</sub>. Since cos(rπ − rϑ<sub>0</sub>) = (−1)<sup>r</sup>cos(rϑ<sub>0</sub>), the weights in (15) are a<sub>r</sub> = cos(rω) (Eq. 53). Run the rule on the anti-periodic sequence of Section 5, with score L<sub>j</sub> = Σ<sub>r=−p</sub><sup>p</sup> a<sub>r</sub>ξ<sub>j+r</sub>, and form the complex sum</p>
+        <div class="math" data-tex="W_{j}=\sum_{r=-p}^{p+1}\xi_{j+r}e^{ir\omega}."></div>
+        <p class="eqn">(54)</p>
+        <p>The extra term r = p + 1 has real part zero, because (p + 1)ω = pπ + π/2. So Re W<sub>j</sub> = L<sub>j</sub>. Shifting by one, W<sub>j+1</sub> equals e<sup>−iω</sup> times W<sub>j</sub> with its first term ξ<sub>j−p</sub>e<sup>−ipω</sup> removed and a new last term ξ<sub>j+p+2</sub>e<sup>i(p+2)ω</sup> added. Anti-periodicity gives ξ<sub>j+p+2</sub> = −ξ<sub>j−p</sub>, and e<sup>iMω</sup> = −1 because Mω = (M − 1)π with M − 1 odd, so the new term equals the removed one and</p>
+        <div class="math" data-tex="W_{j+1}=e^{-i\omega}W_{j}."></div>
+        <p class="eqn">(55)</p>
+        <p>Writing W<sub>0</sub> = Re<sup>iφ</sup>, this gives L<sub>j</sub> = R cos(φ − jω) = R(−1)<sup>j</sup>cos(φ + jϑ<sub>0</sub>), and hence</p>
+        <div class="math" data-tex="Y_{j}=(-1)^{j}\,\operatorname{sgn}\!\left(\cos(\phi+j\vartheta_{0})\right)."></div>
+        <p class="eqn">(56)</p>
+        <p>As j runs from 0 to M, the angle runs from φ to φ + π. Zeros of cosine are π apart, so exactly one lies strictly between two consecutive samples (scores are nonzero with probability one, because the central weight is 1 and the central seed is continuous). At that step both factors reverse and the spin stays put; at every other step only (−1)<sup>j</sup> reverses. So exactly M − 1 of the M auxiliary edges are cut (Eq. 57), and the averaging of Section 5 turns this into α<sub>p</sub>(f<sub>p</sub><sup>lin</sup>) = (M − 1)/M.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper adds a link to an older family of classical algorithms. In Hastings's local updates each vertex starts from its seed and, round after round, subtracts θ<sub>t</sub> times the sum of its neighbours' current scores, taking a sign at the end. In matrix form p rounds apply the polynomial Π<sub>t</sub>(I − θ<sub>t</sub>A) of the cycle's adjacency matrix A (Eq. 60). Appendix B shows that the cosine score is also a polynomial in A, whose roots are λ<sub>t</sub> = 2cos((2t − 1)π/(2p + 2)) (Eq. 64), via Fourier modes of the cycle and Chebyshev polynomials. At odd depth, explicit parameters reproduce the cosine rule's cut exactly. At even depth the cut fraction only approaches α<sub>p</sub><sup>QAOA</sup> as one parameter grows, or is reproduced exactly if that round uses only the negative neighbour sum. (Our reading of why even depth is different: for even p one root, at t = (p + 2)/2, is 2cos(π/2) = 0, which no finite θ<sub>t</sub> = 1/λ<sub>t</sub> can produce.) At p = 1 a single update with θ<sub>1</sub> = 1/√2 already gives the cosine score σ<sub>j</sub> − (σ<sub>j−1</sub> + σ<sub>j+1</sub>)/√2.</p>
+      <p class="short"><b>In short:</b> the largest-magnitude rule loses an edge only when the biggest of the 2p + 2 seeds sits at one of the two ends of the block, and then only half the time, giving exactly (2p + 1)/(2p + 2); the cosine rule reaches the same value because its score along the anti-periodic sequence is a sampled cosine that crosses zero exactly once.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Any rule">
+      <span class="num">7 · WHAT ANY RULE CAN DO</span>
+      <h2>If oddness is dropped, how much room is there above QAOA?</h2>
+      <p>Theorem 1 used oddness only to close the anti-periodic loop with a sign change. Without oddness, the natural loop is an honest cycle. The second upper bound runs the rule on an auxiliary odd cycle just long enough that the two windows at each of its edges see 2p + 2 different seeds.</p>
+      <div class="fact"><span class="label">Fact · Theorem 4</span>
+        <p>For p ≥ 1 and n ≥ 2p + 2, the expected cut fraction of every radius-p rule on C<sub>n</sub> satisfies</p>
+        <div class="math" data-tex="\alpha_{p}(f_{p})\leq\alpha_{p}^{\mathrm{ub}}:=\frac{2p+2}{2p+3}."></div>
+      </div>
+      <p class="eqn">(19)</p>
+      <p>The argument mirrors Section 5. Take N = 2p + 3 independent seeds, repeat them periodically so that ξ<sub>j+N</sub> = ξ<sub>j</sub>, and apply f<sub>p</sub> around the cycle C<sub>N</sub>. Any M = N − 1 consecutive positions are distinct modulo N, so each edge of C<sub>N</sub> reads a block of 2p + 2 independent uniform seeds, and its cut probability is α<sub>p</sub>(f<sub>p</sub>) (Eq. 76). An odd cycle always has an uncut edge, so at most N − 1 edges are cut on every draw, and</p>
+      <div class="math" data-tex="N\alpha_{p}(f_{p})=\sum_{j=0}^{N-1}\mathbb{P}(Y_{j}\neq Y_{j+1})=\mathbb{E}[S]\leq N-1."></div>
+      <p class="eqn">(77)</p>
+      <p>At p = 2 the auxiliary cycle is C<sub>7</sub>, and the bound is 6/7 ≈ 0.857. The third chip of the animation in Section 5 runs this on the six seeds of Example B plus a seventh, 0.6: the window wraps around, the eighth spin equals the first, and at least one of the seven steps is uncut. The paper notes the bound applies even though the real ring may be even and perfectly cuttable; what matters is that one edge's view has the same law on both rings.</p>
+      <p>The bound is never reached. To attain it, a rule would have to leave exactly one edge of C<sub>2p+3</sub> uncut with probability one. The paper cites a sliding-window result of Alon and Feldheim: for any rule, the outputs of ℓ consecutive overlapping windows all agree with probability at least a constant c<sub>m,ℓ</sub> &gt; 0 that depends only on the window length and ℓ. Three consecutive equal spins make two uncut edges, and since the number of uncut edges on an odd cycle is odd, a third must exist. So every rule loses at least two more edges with probability bounded below uniformly over rules.</p>
+      <div class="fact"><span class="label">Fact · Corollary 5</span>
+        <p>For every fixed p ≥ 1, the best cut fraction over all measurable radius-p rules satisfies α<sub>p</sub><sup>unr</sup> &lt; (2p + 2)/(2p + 3). Subtracting the QAOA value, the gain any rule can have over QAOA is strictly less than</p>
+        <div class="math" data-tex="\alpha_{p}^{\mathrm{ub}}-\alpha_{p}^{\mathrm{QAOA}}=\frac{1}{(2p+2)(2p+3)}."></div>
+      </div>
+      <p class="eqn">(20)</p>
+      <p>At p = 1 this says α<sub>1</sub><sup>unr</sup> &lt; 4/5, and Flin and coauthors had already shown the sharper 0.75882 &lt; α<sub>1</sub><sup>unr</sup> ≤ 0.76121.</p>
+      <p>The two parity arguments combine into a quantitative statement about any single rule. Let V be a random window and</p>
+      <div class="math" data-tex="\varepsilon_{f}:=\mathbb{P}\bigl(f_{p}(-V)=f_{p}(V)\bigr)"></div>
+      <p class="eqn">(21)</p>
+      <p>be how often the rule fails oddness. In words: ε<sub>f</sub> is the probability that negating a random window does not reverse the output.</p>
+      <div class="fact"><span class="label">Fact · Proposition 6</span>
+        <div class="math" data-tex="\alpha_{p}(f_{p})\leq\min\left\{\alpha_{p}^{\mathrm{ub}},\ \alpha_{p}^{\mathrm{QAOA}}+\frac{\varepsilon_{f}}{2p+2}\right\}."></div>
+        <p>So a rule that beats QAOA by δ &gt; 0 must violate oddness with probability at least (2p + 2)δ.</p>
+      </div>
+      <p class="eqn">(22)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does the anti-periodic argument give a bound for a rule that is only sometimes odd?</span></summary><div class="pfbody">
+        <p>The paper's proof (Appendix C.3). Run the rule along the anti-periodic sequence of Section 5. The end spins are Y<sub>0</sub> = f<sub>p</sub>(V) and Y<sub>M</sub> = f<sub>p</sub>(−V), and each cut step flips the spin, so (−1)<sup>S</sup> = f<sub>p</sub>(V)f<sub>p</sub>(−V) (Eq. 79). When the end spins are opposite, which happens with probability 1 − ε<sub>f</sub>, the count S is odd and so at most M − 1. When they agree, S can be as large as M. Hence</p>
+        <div class="math" data-tex="\mathbb{E}[S]\leq(1-\varepsilon_{f})(M-1)+\varepsilon_{f}M=M-1+\varepsilon_{f}."></div>
+        <p class="eqn">(80)</p>
+        <p>Since E[S] = Mα<sub>p</sub>(f<sub>p</sub>) exactly as before, dividing by M = 2p + 2 gives the second term of (22). The first is Theorem 4.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The second chip of the Section 5 animation is a window of this kind: on Example B the top-three rule gives f(V) = f(−V) = +1, and that is exactly what lets it cut all six auxiliary steps. Breaking oddness is not enough on its own, though. A constant rule breaks it on every window and cuts nothing, so a good rule must break it in a useful way.</p>
+      <p class="short"><b>In short:</b> running any rule around the odd cycle C<sub>2p+3</sub> caps it at (2p + 2)/(2p + 3), a cap no rule reaches; beating QAOA by δ needs a rule that fails oddness on at least a (2p + 2)δ fraction of windows.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Radius one">
+      <span class="num">8 · BEATING 3/4 AT RADIUS ONE</span>
+      <h2>What does a rule that beats QAOA look like in the smallest case?</h2>
+      <p>At p = 1 QAOA cuts 3/4. The paper's witness that this can be beaten is a lookup table. Each vertex records only which quarter of [−1, 1] its seed falls in, labelled 0 for [−1, −1/2), 1 for [−1/2, 0), 2 for [0, 1/2) and 3 for [1/2, 1]. The labels are independent and uniform on {0, 1, 2, 3}. Vertex j sees the triple (C<sub>j−1</sub>, C<sub>j</sub>, C<sub>j+1</sub>) and reads its spin from one of four tables, chosen by the left label, with row given by its own label and column by the right label (rows and columns numbered 0 to 3):</p>
+      <div class="math" data-tex="X_{j}=G_{C_{j-1}}(C_{j},C_{j+1})."></div>
+      <p class="eqn">(23)</p>
+      <div class="math" data-tex="G_{0}=\begin{pmatrix}-&amp;+&amp;+&amp;-\\-&amp;-&amp;-&amp;-\\-&amp;-&amp;-&amp;-\\-&amp;+&amp;+&amp;-\end{pmatrix},\quad G_{1}=\begin{pmatrix}+&amp;+&amp;+&amp;+\\-&amp;+&amp;+&amp;-\\-&amp;-&amp;+&amp;-\\-&amp;+&amp;+&amp;+\end{pmatrix},"></div>
+      <div class="math" data-tex="G_{2}=\begin{pmatrix}+&amp;+&amp;+&amp;+\\-&amp;+&amp;+&amp;+\\-&amp;-&amp;+&amp;-\\+&amp;+&amp;+&amp;+\end{pmatrix},\quad G_{3}=\begin{pmatrix}+&amp;+&amp;+&amp;+\\-&amp;-&amp;-&amp;-\\-&amp;-&amp;-&amp;-\\-&amp;+&amp;+&amp;-\end{pmatrix}."></div>
+      <p class="eqn">(24)</p>
+      <p>The paper's worked example: four consecutive vertices with labels (0, 1, 2, 2). The vertex labelled 1 sees (0, 1, 2) and reads G<sub>0</sub>(1, 2) = −1. Its right neighbour sees (1, 2, 2) and reads G<sub>1</sub>(2, 2) = +1. The spins differ, so their edge is cut.</p>
+      <div class="fact"><span class="label">Fact · Proposition 7</span>
+        <p>For n ≥ 4, the four-symbol rule has expected cut fraction</p>
+        <div class="math" data-tex="\alpha_{1}(f_{1}^{\mathrm{four}})=\frac{194}{256}=\frac{97}{128}=\frac{3}{4}+\frac{1}{128}."></div>
+      </div>
+      <p class="eqn">(25)</p>
+      <p>The proof is a finite check: an edge is decided by four labels from four different vertices, all 4<sup>4</sup> = 256 quadruples are equally likely, and the two table lookups disagree on 194 of them (we repeated the count and got 194). The uncut fraction 31/128 = 0.2421875 matches the best four-symbol value reported by Flin and coauthors.</p>
+      <p>The rule is visibly not odd. Negating the seeds sends label c to 3 − c, so it swaps the triples (0, 0, 0) and (3, 3, 3); each occurs with probability 1/64, and both give spin −1. It also uses the ring's orientation, since the left label picks the table.</p>
+      <p class="short"><b>In short:</b> at radius one, quantising each seed to two bits and reading a 4 × 4 × 4 table cuts 97/128 &gt; 3/4 of the edges, an exact finite count, and the table breaks oddness on the all-0 and all-3 neighbourhoods.</p>
+    </section>
+
+    <!-- 9 -->
+    <section data-sec="9 · Top-three rule">
+      <span class="num">9 · THE TOP-THREE RULE</span>
+      <h2>How can a rule beat QAOA at every radius p ≥ 2?</h2>
+      <p>The largest-magnitude rule fails in one way only: when the chosen seed sits at an end of the window, the neighbour on the other side cannot see it. The top-three rule keeps the reference idea but repairs that case, and it uses the seeds' values, not their magnitudes, so it ranks them from largest to smallest and never looks at signs.</p>
+      <p>Write m = 2p + 1, number positions 0 to m − 1, and let a, b, c be the positions of the largest, second-largest and third-largest seeds. A chosen position r is converted to a bit by its parity,</p>
+      <div class="math" data-tex="e(r):=\mathbf{1}\{r\text{ is even}\},"></div>
+      <p class="eqn">(26)</p>
+      <p>and the bit to the spin 2e(r) − 1. As before, if two neighbours choose the same seed it is one position further left in the right-hand window, so the parities differ and the edge is cut.</p>
+      <div class="def"><span class="label">Definition · top-three rule (Eq. 27)</span>
+        <div class="math" data-tex="g_{m}^{(3)}(a,b,c)=\begin{cases}e(a), &amp; 1\leq a\leq m-2,\\ e(b), &amp; a\in\{0,m-1\},\ |a-b|&gt;1,\\ e(c), &amp; a\in\{0,m-1\},\ |a-b|=1.\end{cases}"></div>
+        <p>In words: if the largest seed is inside the window, both neighbours can see it, so use it. If it is at an end, the neighbour on the far side will lose it; that neighbour's leftmost seed will be the one at position 1 here, and all of positions 2 to m − 1 will be interior for it. So pick the largest seed among positions that the neighbour will also see as interior: the second-largest if it is not right beside the maximum, and otherwise the third-largest.</p>
+      </div>
+      <p>Ties have probability zero and get spin +1. The rule needs O(p) comparisons. Reversing a window sends r to 2p − r, which keeps parity and keeps |a − b|, so the rule is reflection invariant. It is not odd: if the largest seed is at position 1 and the smallest at position 3, negation makes position 3 the maximum, both are odd interior positions, and the spin is −1 both times.</p>
+      <p>The paper's Figure 3 shows the three cases at p = 2. In Example A, vertex 4 reads (0.5, 0.2, 0.4, −0.3, 0.6); the maximum 0.6 is at the right end, the second-largest 0.5 is at position 0, far from it, so the rule uses e(0) = 1 and spin +1. Vertex 3 reads (0.8, 0.5, 0.2, 0.4, −0.3); the maximum is at position 0 and the second-largest right beside it at position 1, so the rule goes to the third-largest, 0.4 at position 3, which is odd: bit 0, spin −1. That is the change Section 1 asked for, and with it all eight edges of Example A are cut.</p>
+      <p>The animation runs both the top-two rule (Section 10) and the top-three rule on Example A, one vertex at a time, with the reasoning for each choice in the caption.</p>
+      <div class="player" id="pRdRingTop">
+        <div class="ptitle"><span class="label">Animation · ranked-reference rules on C<sub>8</sub>, p = 2</span><div class="scen"><button class="chip" data-scen="t3" aria-pressed="true">top-three, Example A</button><button class="chip" data-scen="t2" aria-pressed="false">top-two, Example A</button><button class="chip" data-scen="new" aria-pressed="false">top-three, new seeds</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 262" role="img" aria-label="An eight-vertex ring with seeds. The current window is highlighted with the ranks of its three largest seeds, the reference seed is ringed, and spins and cut edges fill in."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--ok)"></i>spin +1</span><span><i class="sw" style="background:var(--bad)"></i>spin −1</span><span><i class="sw" style="background:var(--accent)"></i>window, reference</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <div class="fact"><span class="label">Fact · Theorem 8</span>
+        <p>For p ≥ 2 and n ≥ 2p + 2, the top-three rule is translation equivariant and reflection invariant, and its expected cut fraction is</p>
+        <div class="math" data-tex="\alpha_{p}(f_{p}^{(3)})=1-\frac{2p^{2}-p+1}{(p+1)(2p-1)(2p+1)},"></div>
+        <p class="eqn">(28)</p>
+        <p>which exceeds the optimal level-p QAOA value by</p>
+        <div class="math" data-tex="\alpha_{p}(f_{p}^{(3)})-\alpha_{p}^{\mathrm{QAOA}}=\frac{2p-3}{2(p+1)(4p^{2}-1)}&gt;0."></div>
+      </div>
+      <p class="eqn">(29)</p>
+      <p>At p = 2, (28) gives 1 − 7/45 = 38/45 ≈ 0.8444 against QAOA's 5/6 ≈ 0.8333, a gain of 1/90. At p = 3 it gives 1 − 16/140 = 31/35. The gain (29) behaves like 1/(4p<sup>2</sup>) for large p, matching the order of the ceiling (20).</p>
+      <p class="short"><b>In short:</b> the top-three rule uses the largest seed as its reference when it is interior, and otherwise the largest seed its far neighbour will also see as interior; it ignores signs, breaks oddness, and cuts 38/45 at p = 2 and in general (2p − 3)/(2(p + 1)(4p<sup>2</sup> − 1)) more than QAOA.</p>
+    </section>
+
+    <!-- 10 -->
+    <section data-sec="10 · The third seed">
+      <span class="num">10 · WHY THE THIRD SEED HELPS</span>
+      <h2>How much of the gain comes from looking one rank further?</h2>
+      <p>To isolate the third seed, the paper compares the top-three rule with a <span class="term">top-two rule</span> that differs in one case only: when the two largest seeds are adjacent at an end, it stops and uses the maximum itself, whose position is 0 or 2p, even, so it returns bit 1:</p>
+      <div class="math" data-tex="g_{m}^{(2)}(a,b)=\begin{cases}e(a), &amp; 1\leq a\leq m-2,\\ e(b), &amp; a\in\{0,m-1\},\ |a-b|&gt;1,\\ 1, &amp; a\in\{0,m-1\},\ |a-b|=1.\end{cases}"></div>
+      <p class="eqn">(30)</p>
+      <div class="fact"><span class="label">Fact · Proposition 9</span>
+        <p>For p ≥ 2 and n ≥ 2p + 2, the top-two rule has expected cut fraction</p>
+        <div class="math" data-tex="\alpha_{p}(f_{p}^{(2)})=1-\frac{p^{2}+1}{p(p+1)(2p+1)}."></div>
+        <p class="eqn">(31)</p>
+        <p>On every assignment of distinct seeds, the vertices where the two rules disagree are nonadjacent and the top-three rule cuts at least as many edges. Its expected gain is</p>
+        <div class="math" data-tex="\alpha_{p}(f_{p}^{(3)})-\alpha_{p}(f_{p}^{(2)})=\frac{p-1}{p(p+1)(4p^{2}-1)}."></div>
+      </div>
+      <p class="eqn">(32)</p>
+      <p>Subtracting the QAOA value from (31) gives (p − 2)/(2p(p + 1)(2p + 1)) (Eq. 33): the top-two rule exactly ties QAOA at p = 2 and beats it for p ≥ 3. So at radius two the entire gain over QAOA comes from the third seed.</p>
+      <p>Formula (31) comes from a count. The two ends of an edge see m + 1 seeds between them, and each window misses exactly one. If an end misses one of the two largest seeds of the block, the third-largest takes its place. So the positions s<sub>1</sub>, s<sub>2</sub>, s<sub>3</sub> of the three largest seeds in the block decide both ends' bits, and all (m + 1)m(m − 1) placements are equally likely.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Which placements leave the edge uncut under the top-two rule, and why are there m² − 2m + 5 of them?</span></summary><div class="pfbody">
+        <p>The paper's Lemma 22 (Appendix E.2). Number the block positions 0 to m. If 2 ≤ s<sub>1</sub> ≤ m − 2, both ends see the maximum in their interior at positions of opposite parity, and the edge is cut. By reflection it suffices to treat s<sub>1</sub> = 1 and s<sub>1</sub> = 0 and double.</p>
+        <p><b>s<sub>1</sub> = 1.</b> The left end sees the maximum at interior position 1 and returns 0. The right end sees it at its own position 0, so it returns 0 only if its second-largest seed sits at an odd local position other than 1, that is, at block position 4, 6, …, 2p. If that seed is the block's second-largest (s<sub>2</sub> ≠ 0), there are (m − 3)/2 choices for s<sub>2</sub> and m − 1 for s<sub>3</sub>, giving (m − 3)(m − 1)/2. If s<sub>2</sub> = 0, the right end's second-largest is the block's third, giving (m − 3)/2 more.</p>
+        <p><b>s<sub>1</sub> = 0.</b> Only the left end sees the maximum. If 2 ≤ s<sub>2</sub> ≤ m − 1, the left end uses s<sub>2</sub> and the right end sees it as an interior maximum one position over, so the bits differ. If s<sub>2</sub> = 1, the left end returns its default 1, and the right end returns 1 when s<sub>3</sub> = 2 (its own default) or s<sub>3</sub> is odd: (m + 1)/2 choices. If s<sub>2</sub> = m, the two maxima are at the outer ends, and the bits agree only when one end uses its default, at s<sub>3</sub> = 1 or s<sub>3</sub> = m − 1: two choices.</p>
+        <p>Doubling for reflection, the total is (m − 3)(m − 1) + (m − 3) + (m + 1) + 4 = m<sup>2</sup> − 2m + 5, and</p>
+        <div class="math" data-tex="\alpha_{p}(f_{p}^{(2)})=1-\frac{m^{2}-2m+5}{(m+1)m(m-1)}=1-\frac{p^{2}+1}{p(p+1)(2p+1)}."></div>
+        <p class="eqn">(88)</p>
+        <p>At p = 2 (m = 5) the four rows give 8 + 2 + 6 + 4 = 20 uncut placements out of 6 · 5 · 4 = 120, so the cut fraction is 100/120 = 5/6, the QAOA value.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The gain (32) has a clean local explanation. The two rules disagree at a vertex only when, from the end holding the maximum, the second-largest seed is right beside it and the third skips a position to land at an odd position (Eq. 34 gives a = 0, b = 1, c ∈ {3, 5, …, 2p − 1} and the reflected cases). Then the top-two rule says 1 and the top-three rule says 0. In that situation the right neighbour (for a = 0) always has bit 1, because its two largest visible seeds are among three seeds at the even positions 0, c − 1 and m − 1, so changing the centre to 0 always cuts the right edge. The left neighbour sees one new seed v. If v is smaller than the window maximum u<sub>0</sub>, the left neighbour has bit 0 and the cut simply moves from the left edge to the right. If v &gt; u<sub>0</sub>, the left neighbour sees its three largest at positions 0, 1, 2 and has bit 1, so the change cuts two previously uncut edges.</p>
+      <p>Example A is the second case. At vertex 3, (a, b, c) = (0, 1, 3), and the seed entering the left neighbour's window is v = σ<sub>0</sub> = 0.9 &gt; u<sub>0</sub> = 0.8. Vertex 2 has bit 1 under both rules, as does vertex 4, so the top-two rule leaves edges 2–3 and 3–4 uncut (6 of 8 cut) and the top-three rule cuts both (8 of 8). The animation in Section 9 shows the two runs side by side through its chips.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where does p − 1 over p(p + 1)(4p² − 1) come from?</span></summary><div class="pfbody">
+        <p>The paper's count (Section IV.3). The rules differ at a vertex when a = 0, b = 1 and c is one of the p − 1 odd positions 3, …, 2p − 1, or the reflection. The three largest seeds take each of the m(m − 1)(m − 2) ordered position triples equally often, so</p>
+        <div class="math" data-tex="\mathbb{P}(\text{the two bits differ})=\frac{2(p-1)}{m(m-1)(m-2)}."></div>
+        <p class="eqn">(35)</p>
+        <p>Given that, the outside seed v is equally likely to fall in any of the m + 1 places in the ranking of the window, so it exceeds the window maximum with probability 1/(m + 1). Each such vertex contributes two extra cut edges, and the changing vertices are nonadjacent, so their edge pairs do not overlap. Dividing by n edges, the gain is 2 · 2(p − 1)/(m(m − 1)(m − 2)) · 1/(m + 1), and with m = 2p + 1 this is (32). At p = 2: the bits differ with probability 2/60 = 1/30, the bonus case has probability 1/6, and the gain is 2 · (1/30) · (1/6) = 1/90, which takes 5/6 to 38/45.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p class="short"><b>In short:</b> the top-two rule ties QAOA at p = 2; the third seed changes a vertex's bit only when the two largest are adjacent at an end, and then it either moves a cut edge or, when the seed just outside exceeds the maximum, cuts two new edges, which happens often enough to add exactly 1/90 at p = 2.</p>
+    </section>
+
+    <!-- 11 -->
+    <section data-sec="11 · More ranks, signs, bits">
+      <span class="num">11 · MORE RANKS, SIGNS AND FEWER BITS</span>
+      <h2>Can the same trick be pushed further, and how much randomness does it need?</h2>
+      <p>The step from two ranks to three generalises. The <span class="term">top-k rule</span> consults the k largest seeds. If the maximum is interior it is used. If it is at an end, the rule walks inward through the ranks: as long as the t-th largest seed sits exactly t − 1 steps from the maximum, the ranks are filling consecutive positions and nothing is decided. The first rank t<sub>*</sub> that breaks this pattern,</p>
+      <div class="math" data-tex="t_{*}:=\min\bigl\{t\in\{2,\ldots,k\}:\lvert r_{t}-r_{1}\rvert\neq t-1\bigr\},"></div>
+      <p class="eqn">(36)</p>
+      <p>supplies the reference and the bit e(r<sub>t<sub>*</sub></sub>); if no rank up to k breaks the pattern, the bit is the default 1 (Eq. 37). The paper checks that k = 2 and k = 3 recover (30) and (27).</p>
+      <div class="fact"><span class="label">Fact · Lemma 10 and Theorem 11</span>
+        <p>For p ≥ 2 and 3 ≤ ℓ ≤ m, the vertices where the top-(ℓ − 1) and top-ℓ rules differ are nonadjacent; at each, the top-ℓ rule either moves a cut edge or cuts two new edges, the latter exactly when the seed just beyond the maximum's end exceeds it. The gain is</p>
+        <div class="math" data-tex="\alpha_{p}(f_{p}^{(\ell)})-\alpha_{p}(f_{p}^{(\ell-1)})=\frac{4(p-\lfloor\ell/2\rfloor)}{(m+1)_{\underline{\ell+1}}},"></div>
+        <p class="eqn">(38)</p>
+        <p>where (x)<sub>k</sub> with an underline is the falling factorial x(x − 1)⋯(x − k + 1). The cut size is nondecreasing in k on every seed assignment, the expected cut fraction rises strictly at each step up to k = 2p − 1, and the rules with k ≥ 2p − 1 agree on every window.</p>
+      </div>
+      <p>The common rule for k ≥ 2p − 1 is the <span class="term">full rule</span>; at p = 2 it is the top-three rule. The paper's radius-three example: the fourth seed matters only if the first three fill positions 0, 1, 2 from the maximum's end and the fourth skips to position 5. That happens on 2 of the (7)<sub>4</sub> = 840 equally likely placements, and the outside seed beats the maximum with probability 1/8, so the gain is (2/840)(1/8) · 2 = 1/1680. At p = 3 the top-two, top-three and full rules cut 37/42, 31/35 and 1117/1260.</p>
+      <p>All ranked rules ignore signs, and the paper uses that. In a strictly increasing run of seeds the full rule gives every centre +1, so edges inside the run are uncut. If the run crosses zero, the vertex whose window has exactly p + 1 negative seeds sits where the sign changes. Let 𝓜<sub>p</sub> be the strictly monotone windows with exactly p + 1 negative seeds; the <span class="term">sign-corrected rule</span> is</p>
+      <div class="math" data-tex="\widehat{f}_{p}(u)=\begin{cases}-1, &amp; u\in\mathcal{M}_{p},\\ f_{p}^{(2p-1)}(u), &amp; u\notin\mathcal{M}_{p}.\end{cases}"></div>
+      <p class="eqn">(40)</p>
+      <div class="fact"><span class="label">Fact · Proposition 12</span>
+        <p>The rule f̂<sub>p</sub> is translation equivariant and reflection invariant, cuts at least as many edges as the full rule almost surely, and gains</p>
+        <div class="math" data-tex="\alpha_{p}(\widehat{f}_{p})-\alpha_{p}(f_{p}^{(2p-1)})=\frac{1}{4^{p}((p+1)!)^{2}}."></div>
+      </div>
+      <p class="eqn">(41)</p>
+      <p>At p = 2 this is 1/576, taking 38/45 to 2437/2880 ≈ 0.8462 with the same five seeds.</p>
+      <p>Finally, continuous seeds are a convenience, not a necessity. With b fair bits per vertex, at p = 1 two bits are necessary and sufficient: one bit gives cut probabilities in multiples of 1/16, and the first one above 3/4 is 13/16, which already exceeds the odd-cycle ceiling 4/5. One bit per vertex suffices at p = 2 and p = 3, where the best one-bit rules cut exactly 27/32 and 113/128. For general p, replacing each seed by one of q equal intervals preserves the ranking unless two labels collide, and a union bound over the binomial coefficient C(2p + 2, 2) of seed pairs gives</p>
+      <div class="math" data-tex="\alpha_{p}\bigl(f_{p}^{(3,q)}\bigr)\geq\alpha_{p}\bigl(f_{p}^{(3)}\bigr)-\frac{1}{q}\binom{2p+2}{2}."></div>
+      <p class="eqn">(42)</p>
+      <p>This beats QAOA once q exceeds C(2p + 2, 2) · 2(p + 1)(4p<sup>2</sup> − 1)/(2p − 3) (Eq. 43), which grows like 8p<sup>4</sup>, so O(log p) bits per vertex suffice (Proposition 13). At p = 2 the condition is q &gt; 1350, met by 11 bits.</p>
+      <p class="short"><b>In short:</b> each further rank up to 2p − 1 adds a positive amount (38), a sign correction at zero-crossing monotone runs adds 1/(4<sup>p</sup>((p + 1)!)<sup>2</sup>), and the advantage survives with one bit per vertex at p = 2, 3 and O(log p) bits in general.</p>
+    </section>
+
+    <!-- 12 -->
+    <section data-sec="12 · How close to optimal">
+      <span class="num">12 · HOW CLOSE TO OPTIMAL</span>
+      <h2>How much better than these rules could any rule be?</h2>
+      <p>Putting the pieces together gives a chain of inequalities for every p ≥ 2:</p>
+      <div class="math" data-tex="\alpha_{p}^{\mathrm{odd}}=\alpha_{p}^{\mathrm{QAOA}}&lt;\alpha_{p}(f_{p}^{(3)})&lt;\alpha_{p}(\widehat{f}_{p})\leq\alpha_{p}^{\mathrm{unr}}&lt;\alpha_{p}^{\mathrm{ub}}."></div>
+      <p class="eqn">(3)</p>
+      <p>The window for the unknown optimum α<sub>p</sub><sup>unr</sup> is very narrow. From (28) and α<sub>p</sub><sup>ub</sup> = 1 − 1/(2p + 3), the distance from the top-three rule to the ceiling is</p>
+      <div class="math" data-tex="\alpha_{p}^{\mathrm{ub}}-\alpha_{p}(f_{p}^{(3)})=\frac{4}{(p+1)(4p^{2}-1)(2p+3)},"></div>
+      <p class="eqn">(46)</p>
+      <p>which is O(p<sup>−4</sup>), while the ceiling itself is 1/(2p + 3) below 1. Corollary 14 subtracts the further rank gains and the sign gain from (46) to get the exact width of the interval above f̂<sub>p</sub>. At p = 3 that interval is</p>
+      <div class="math" data-tex="\frac{1117}{1260}+\frac{1}{36864}\leq\alpha_{3}^{\mathrm{unr}}&lt;\frac{8}{9},"></div>
+      <p class="eqn">(48)</p>
+      <p>of width 1/420 − 1/36864, about 0.2354 percentage points. Since every value in an interval of width O(p<sup>−4</sup>) agrees with 1 − 1/(2p + 3) through order p<sup>−3</sup>, expanding 1/(2p + 3) gives the asymptotics of the optimum itself (Corollary 15),</p>
+      <div class="math" data-tex="\alpha_{p}^{\mathrm{unr}}=1-\frac{1}{2p}+\frac{3}{4p^{2}}-\frac{9}{8p^{3}}+O(p^{-4}),"></div>
+      <p>and subtracting the QAOA value 1 − 1/(2p + 2),</p>
+      <div class="math" data-tex="\alpha_{p}^{\mathrm{unr}}-\alpha_{p}^{\mathrm{QAOA}}=\frac{1}{4p^{2}}-\frac{5}{8p^{3}}+O(p^{-4})."></div>
+      <p class="eqn">(49)</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">How do the coefficients 3/4, −9/8 and 1/4, −5/8 come out?</span></summary><div class="pfbody">
+        <p>Our expansion of the paper's step. Write 1/(2p + 3) = (1/(2p)) · 1/(1 + 3/(2p)) = (1/(2p))(1 − 3/(2p) + 9/(4p<sup>2</sup>) − …) = 1/(2p) − 3/(4p<sup>2</sup>) + 9/(8p<sup>3</sup>) − …, so 1 − 1/(2p + 3) has the stated terms. Likewise 1/(2p + 2) = 1/(2p) − 1/(2p<sup>2</sup>) + 1/(2p<sup>3</sup>) − …. The difference of the two uncut fractions is 1/(2p + 2) − 1/(2p + 3) = (3/4 − 1/2)/p<sup>2</sup> + (1/2 − 9/8)/p<sup>3</sup> + … = 1/(4p<sup>2</sup>) − 5/(8p<sup>3</sup>) + …, which is (49), and it equals 1/((2p + 2)(2p + 3)) exactly, the ceiling on the gain in (20).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The last animation checks the radius-two ladder by simulation. Each frame draws more random six-seed blocks, applies the largest-magnitude, top-two and top-three rules to the two windows of each block, and plots the running fraction of cut edges against the exact values 5/6, 5/6 and 38/45, with QAOA's 5/6 and the ceiling 6/7 marked.</p>
+      <div class="player" id="pRdMC">
+        <div class="ptitle"><span class="label">Animation · sampling edges at p = 2</span><div class="scen"><button class="chip" data-scen="a" aria-pressed="true">run</button><button class="chip" data-scen="b" aria-pressed="false">run again, new draw</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 214" role="img" aria-label="Horizontal bars for three rules showing the sampled fraction of cut edges, with vertical lines marking the QAOA value 5/6, the top-three value 38/45 and the ceiling 6/7."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>sampled cut fraction</span><span><i class="sw" style="background:var(--accent)"></i>exact value</span><span><i class="sw" style="background:var(--bad)"></i>ceiling 6/7</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> the best possible radius-p rule lies between the sign-corrected rule and (2p + 2)/(2p + 3), an interval of width O(p<sup>−4</sup>), so its advantage over QAOA is pinned down to 1/(4p<sup>2</sup>) − 5/(8p<sup>3</sup>) + O(p<sup>−4</sup>).</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is theoretical, and every value below is exact. The decimals are the paper's Table 1, rounded to six places; the fractions are stated in its text.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Rule or bound</th><th>p = 1</th><th>p = 2</th><th>p = 3</th><th>p = 5</th><th>p = 20</th></tr></thead>
+        <tbody>
+          <tr><td>QAOA, (2p + 1)/(2p + 2), and best odd rule (12)</td><td class="n">0.750000</td><td class="n">0.833333</td><td class="n">0.875000</td><td class="n">0.916667</td><td class="n">0.976190</td></tr>
+          <tr><td>Four-symbol rule, 97/128 (25)</td><td class="n">0.757813</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Best one-bit rule, 27/32 and 113/128</td><td></td><td class="n">0.843750</td><td class="n">0.882813</td><td></td><td></td></tr>
+          <tr><td>Top-two (31)</td><td></td><td class="n">0.833333</td><td class="n">0.880952</td><td class="n">0.921212</td><td class="n">0.976713</td></tr>
+          <tr><td>Top-three (28)</td><td></td><td class="n">0.844444</td><td class="n">0.885714</td><td class="n">0.922559</td><td class="n">0.976741</td></tr>
+          <tr><td>Full rule, k = 2p − 1 (39)</td><td></td><td class="n">0.844444</td><td class="n">0.886508</td><td class="n">0.922706</td><td class="n">0.976742</td></tr>
+          <tr><td>Sign-corrected (40)</td><td></td><td class="n">0.846181</td><td class="n">0.886535</td><td class="n">0.922706</td><td class="n">0.976742</td></tr>
+          <tr><td>Upper bound: (2p + 2)/(2p + 3), and Flin et al. at p = 1</td><td class="n">0.761210</td><td class="n">0.857143</td><td class="n">0.888889</td><td class="n">0.923077</td><td class="n">0.976744</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Statement</th><th>Value</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>Best odd classical rule equals best QAOA</td><td class="n">(2p + 1)/(2p + 2)</td><td>Thm 1, Props 2, 3</td></tr>
+          <tr><td>Ceiling for any radius-p rule (strict)</td><td class="n">(2p + 2)/(2p + 3)</td><td>Thm 4, Cor 5</td></tr>
+          <tr><td>Oddness failures needed to beat QAOA by δ</td><td class="n">ε<sub>f</sub> ≥ (2p + 2)δ</td><td>Prop 6</td></tr>
+          <tr><td>Top-three gain over QAOA</td><td class="n">(2p − 3)/(2(p + 1)(4p² − 1))</td><td>Thm 8</td></tr>
+          <tr><td>Third-seed gain at p = 2</td><td class="n">1/90</td><td>Prop 9</td></tr>
+          <tr><td>Fourth-seed gain at p = 3</td><td class="n">1/1680</td><td>Lemma 10</td></tr>
+          <tr><td>Sign-correction gain</td><td class="n">1/(4<sup>p</sup>((p + 1)!)²)</td><td>Prop 12</td></tr>
+          <tr><td>Bits per vertex to beat QAOA</td><td class="n">2 at p = 1; 1 at p = 2, 3; O(log p)</td><td>Sec IV.6, Prop 13</td></tr>
+          <tr><td>Optimal gain over QAOA</td><td class="n">1/(4p²) − 5/(8p³) + O(p⁻⁴)</td><td>Cor 15, Eq. 49</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">The paper's Table 1 also has columns p = 4, 7 and 10, omitted here for width. We reproduced the p = 2 and p = 3 entries of the ranked rows and the four-symbol value exactly by enumeration.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Proved in the paper.</b> Theorems 1, 4, 8 and 11, Propositions 2, 3, 6, 7, 9, 12 and 13, and Corollaries 14 and 15 all come with complete proofs in the appendices, built from parity arguments, linearity of expectation and exact counting of equally likely rank placements. The finite cases (the four-symbol rule and the one-bit optima at p = 2, 3) are exact enumerations. Corollary 5's strictness rests on a cited theorem of Alon and Feldheim, applied as a black box. The QAOA value (12) itself is not proved here; it is taken from Marwaha and from Kol and coauthors.</p>
+      <p><b>What the comparison does and does not say.</b> The comparison is between best expected cut fractions, classical rules against QAOA with optimal angles, at the same radius, on cycles with n ≥ 2p + 2, in an anonymous model with private seeds. It is not a claim that classical computers beat quantum ones at MaxCut in general: on the ring a global algorithm is trivially optimal. The paper notes that an odd rule's flip-symmetric output law can be imposed on any rule by multiplying all spins by one shared random sign, which the private-seed model forbids, so the comparison is about cut fractions, not output distributions. It also concerns standard QAOA only: Bravyi and coauthors showed that ℤ<sub>2</sub>-symmetric quantum circuits of range p obey the weaker bound (2p + 1/2)/(2p + 1) and attain it with circuits that are not shift invariant, and whether translation-invariant quantum local algorithms can beat QAOA on the ring is left open.</p>
+      <p><b>Open questions the paper lists.</b> The exact value of α<sub>p</sub><sup>unr</sup> at fixed p, and whether the expansion (49) has a p<sup>−4</sup> term; whether a fixed number of bits per vertex (perhaps two) beats QAOA at every radius; and whether the rank and sign corrections carry over to high-girth regular graphs, where flips at adjacent vertices interact and the clean edge accounting of the ring breaks down.</p>
+      <p><b>Status.</b> Version 1 of a preprint, not yet refereed. The author contributions state that several proofs were first generated by ChatGPT and then rewritten by the first author, that ChatGPT assisted with drafting and Claude with style, and that all authors take responsibility for the contents. Because the key values are exact rational numbers, they are easy to check independently, and the ones we checked by enumeration all agree.</p>
+      <p><b>Why it is worth knowing.</b> The two parity arguments are a model of how to prove a lower or upper bound for a whole class of algorithms at once: build an auxiliary configuration in which every edge has the right distribution and a global constraint forces a defect. The paper also gives a crisp lesson for quantum advantage claims: matching a classical baseline is only meaningful when the baseline uses the same information, and a symmetry built into the quantum algorithm can be exactly what limits it.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>V. Vijendran, D. E. Koh and S. M. Assad, <a href="https://arxiv.org/abs/2612.06404" target="_blank" rel="noopener">Classical local algorithms beat QAOA on the ring of disagrees</a>, arXiv:2612.06404 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.06404" target="_blank" rel="noopener">HTML version</a> has Figures 1 to 4 and the full appendices.</p>
+        <p>E. Farhi, J. Goldstone and S. Gutmann, <a href="https://arxiv.org/abs/1411.4028" target="_blank" rel="noopener">A quantum approximate optimization algorithm</a>, arXiv:1411.4028 (2014). The original QAOA paper, which analyses MaxCut on 2-regular graphs (the ring) and states the (2p + 1)/(2p + 2) conjecture.</p>
+        <p>K. Marwaha, <a href="https://arxiv.org/abs/2606.29562" target="_blank" rel="noopener">The QAOA on the ring of disagrees</a>, arXiv:2606.29562 (2026). The proof that QAOA attains (2p + 1)/(2p + 2), by recasting one-qubit QAOA as quantum signal processing.</p>
+        <p>M. Flin, A. Raevskaya, R. Stimpert, J. Suomela and Q. Yang, <a href="https://arxiv.org/abs/2603.04235" target="_blank" rel="noopener">2-coloring cycles in one round</a>, arXiv:2603.04235 (2026). The radius-one bounds 0.75882 and 0.76121 quoted above, stated there as fractions of monochromatic edges below 0.24118 and at least 0.23879.</p>
+        <p class="note">We opened the abstract pages of the last three for this chapter, to confirm what each contributes; the material on QAOA in Section 3 follows the paper's own Section II.3.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.06404v1. Theorem, proposition, lemma, corollary and equation numbers match the paper; the section numbers of this chapter are our own (paper Section II is our Sections 1 to 4, Section III our Sections 5 and 6, Section IV our Sections 7 to 11, and Section V our Section 12).</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-06404',date:'2026-12-07',title:'Classical Local Algorithms Beat QAOA on the Ring of Disagrees',authors:'Vijendran, Koh, Assad',field:'quant-ph',tags:['QAOA','MaxCut','local algorithms'],mins:45,
+     dek:'On a ring where each vertex sees only the random numbers within p steps of itself, optimally tuned depth-p QAOA cuts a fraction (2p + 1)/(2p + 2) of the edges, and this turns out to be exactly the ceiling for classical rules that treat plus and minus symmetrically. Drop that symmetry and a rule that only asks where the three largest numbers sit cuts 38/45 of the edges instead of 5/6 at p = 2, beats QAOA at every depth, and comes within O(p<sup>\u22124</sup>) of the best any local rule can do.'},
     {id:'2612-04666',date:'2026-12-06',title:'Monotonicity of Multiple-Cover Times under Uniform Speed-Up',authors:'Holmes, Peres',field:'math.PR',tags:['Markov chains','cover times','exchangeability'],mins:40,
      dek:'A lazy Markov chain that must visit every state several times can earn visits cheaply by holding, since each tick spent at a state counts, yet its expected time to meet all requirements is strictly decreasing in the probability q of moving, for every finite chain. The proof turns the lazy chain into the fast chain with independent binomial requirements, differentiates in q, and closes with an averaging argument over the order of excursions that is false path by path but true on average.'},
     {id:'2612-04757',date:'2026-12-05',title:'Projection Compensates for an Overestimated Polyak Target',authors:'Lee',field:'math.OC',tags:['Lagrangian relaxation','subgradient methods','integer programming'],mins:40,
@@ -15255,6 +15743,166 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
     }
     root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
     build(2);
+  })();
+
+  // ================= 2612.06404: ring of disagrees =================
+  (function(){
+    if(!document.getElementById('view-p-2612-06404'))return;
+    const rdE=r=>r%2===0?1:0,bitS=pos=>2*rdE(pos)-1;
+    const fmt=x=>(x<0?'−':'')+Math.abs(x).toFixed(1),sp=s=>s>0?'+1':'−1';
+    const rank=u=>u.map((_,i)=>i).sort((a,b)=>u[b]-u[a]);
+    const ORD=['largest','second-largest','third-largest','fourth-largest','fifth-largest'];
+    function lmRule(u){let k=0;for(let i=1;i<u.length;i++)if(Math.abs(u[i])>Math.abs(u[k]))k=i;
+      return{pos:k,ranks:[],s:(u[k]>0?1:-1)*(k%2===0?1:-1),why:`The largest magnitude is ${fmt(u[k])} at position ${k}, ${k%2?'odd, so its sign is reversed':'even, so its sign is kept'}`}}
+    function topRule(u,k){const r=rank(u),m=u.length,R=r.slice(0,k);
+      if(r[0]>0&&r[0]<m-1)return{pos:r[0],ranks:R,s:bitS(r[0]),why:`The largest seed, ${fmt(u[r[0]])}, is interior at position ${r[0]}, so it is the reference. Position ${r[0]} is ${r[0]%2?'odd: bit 0':'even: bit 1'}`};
+      const dir=r[0]===0?1:-1;let w=`The largest seed, ${fmt(u[r[0]])}, sits at the ${r[0]===0?'left':'right'} end`;
+      for(let t=2;t<=k;t++){const ex=r[0]+dir*(t-1);
+        if(r[t-1]!==ex)return{pos:r[t-1],ranks:R,s:bitS(r[t-1]),why:w+`; the ${ORD[t-1]}, ${fmt(u[r[t-1]])} at position ${r[t-1]}, ${t===2?'is not beside it':'skips position '+ex}, so it is the reference. Position ${r[t-1]} is ${r[t-1]%2?'odd: bit 0':'even: bit 1'}`};
+        w+=t===2?`; the second-largest, ${fmt(u[r[1]])}, is right beside it at position ${r[1]}`:`; the ${ORD[t-1]}, ${fmt(u[r[t-1]])}, continues the run at position ${r[t-1]}`;}
+      return{pos:-1,ranks:R,s:1,why:w+`, so the ${k===2?'top-two':'top-'+k} rule stops with its default bit 1`}}
+    // fast versions for sampling
+    function lmFast(u){let k=0;for(let i=1;i<u.length;i++)if(Math.abs(u[i])>Math.abs(u[k]))k=i;return(u[k]>0?1:-1)*(k%2===0?1:-1)}
+    function topFast(u,k){const r=rank(u),m=u.length;if(r[0]>0&&r[0]<m-1)return bitS(r[0]);const dir=r[0]===0?1:-1;
+      for(let t=2;t<=k;t++)if(r[t-1]!==r[0]+dir*(t-1))return bitS(r[t-1]);return 1}
+    const mkRng=s0=>{let seed=s0;return()=>{seed=(seed+0x6D2B79F5)|0;let t=seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}};
+    const rng=mkRng(20261207);
+    function drawSeeds(n){const mags=[1,2,3,4,5,6,7,8,9];for(let i=mags.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[mags[i],mags[j]]=[mags[j],mags[i]]}
+      return mags.slice(0,n).map(m=>(rng()<0.5?-1:1)*m/10)}
+    const spinFill=s=>s>0?'var(--ok)':'var(--bad)';
+    const EXA=[0.9,0.8,0.5,0.2,0.4,-0.3,0.6,-0.7],EXB=[0.8,0.4,-0.9,-0.5,0.1,-0.2];
+
+    // ---- ring players (Sections 6 and 9) ----
+    function ringPlayer(id,modes){
+      const root=document.getElementById(id);if(!root)return;const P=Player(root);const n=8,p=2;
+      const CX=170,CY=96,RV=62,RS=86,ang=j=>-Math.PI/2+j*2*Math.PI/n;
+      const vx=(j,r)=>CX+r*Math.cos(ang(j)),vy=(j,r)=>CY+r*Math.sin(ang(j));
+      function build(mode,seeds){
+        const rule=mode==='lm'?lmRule:mode==='t2'?u=>topRule(u,2):u=>topRule(u,3);
+        const name=mode==='lm'?'largest-magnitude':mode==='t2'?'top-two':'top-three';
+        const W=[...Array(n)].map((_,j)=>[...Array(2*p+1)].map((_,r)=>seeds[(j-p+r+n)%n]));
+        const Res=W.map(rule),S=Res.map(r=>r.s);
+        const cut=[...Array(n)].map((_,j)=>S[j]!==S[(j+1)%n]),C=cut.filter(Boolean).length;
+        const F=[{upto:-1,t:'The setup',c:`Eight vertices, each with a private seed. At radius 2 each vertex reads the five seeds from two steps left to two steps right, clockwise being "right". The ${name} rule turns each window into a spin.`}];
+        for(let j=0;j<n;j++){const R=Res[j];
+          F.push({upto:j,cur:j,t:'Vertex '+j,c:`Vertex ${j} reads (${W[j].map(fmt).join(', ')}). ${R.why}. Spin ${sp(R.s)}.${j>0?` Edge ${j-1}–${j} is ${cut[j-1]?'cut':'uncut'}.`:''}`});}
+        const un=cut.map((c,j)=>c?null:j+'–'+((j+1)%n)).filter(Boolean);
+        let extra='';
+        if(seeds===EXA&&mode==='t2')extra=' Vertex 3 sees its two largest seeds adjacent at the left end and stops at its default +1. Switch to the top-three chip to see the third seed fix this.';
+        if(seeds===EXA&&mode==='t3')extra=' Compared with the top-two rule, only vertex 3 changed, and because the seed 0.9 entering vertex 2\'s window beats vertex 3\'s maximum 0.8, the change cut two edges at once.';
+        if(seeds===EXA&&mode==='lm')extra=' The two uncut edges both sit next to a window whose largest seed is at an end, the only way this rule can lose an edge.';
+        F.push({upto:n-1,fin:true,t:'The cut',c:`${C} of 8 edges are cut${un.length?`; uncut: ${un.join(', ')}`:''}. Edge 7–0 closes the ring.${extra}`});
+        F.delay=4600;
+        P.load(F,(fr,el)=>{
+          const cur=fr.cur,win=cur==null?[]:[...Array(2*p+1)].map((_,r)=>(cur-p+r+n)%n);
+          const ref=cur==null?-1:(Res[cur].pos<0?-1:win[Res[cur].pos]);
+          for(let j=0;j<n;j++){const k=(j+1)%n,known=(j<=fr.upto&&k<=fr.upto)||fr.fin;
+            el('line',{x1:vx(j,RV),y1:vy(j,RV),x2:vx(k,RV),y2:vy(k,RV),stroke:known?(cut[j]?'var(--fg)':'var(--bad)'):'var(--line)','stroke-width':known?2.4:1.5,'stroke-dasharray':known&&!cut[j]?'5 4':'none'});}
+          for(let j=0;j<n;j++){const inW=win.includes(j),x=vx(j,RS),y=vy(j,RS);
+            if(inW)el('rect',{x:x-19,y:y-10,width:38,height:19,rx:5,fill:'var(--raise)',stroke:j===ref?'var(--accent)':'var(--line)','stroke-width':j===ref?2.5:1});
+            el('text',{x:x,y:y+4,class:'lab',style:`fill:${inW?'var(--accent)':'var(--muted)'};font-weight:${inW?600:400}`}).textContent=fmt(seeds[j]);
+            const sv=j<=fr.upto?S[j]:0;
+            el('circle',{cx:vx(j,RV),cy:vy(j,RV),r:12,fill:sv?spinFill(sv):'var(--raise)',stroke:j===cur?'var(--accent)':'var(--line)','stroke-width':j===cur?3:1});
+            el('text',{x:vx(j,RV),y:vy(j,RV)+4,class:'lab',style:`fill:${sv?'var(--accent-ink)':'var(--fg)'};font-weight:600`}).textContent=j;}
+          if(cur!=null){const R=Res[cur];
+            el('text',{x:10,y:196,class:'lab',style:'text-anchor:start'}).textContent='window of vertex '+cur;
+            for(let r=0;r<2*p+1;r++){const x=45+r*52,isRef=r===R.pos,rk=R.ranks.indexOf(r);
+              el('rect',{x:x,y:204,width:46,height:24,rx:5,fill:'var(--raise)',stroke:isRef?'var(--accent)':'var(--line)','stroke-width':isRef?2.5:1});
+              el('text',{x:x+23,y:220,class:'lab',style:'fill:var(--fg)'}).textContent=fmt(W[cur][r]);
+              el('text',{x:x+23,y:242,class:'lab'}).textContent='pos '+r;
+              if(rk>=0)el('text',{x:x+23,y:256,class:'lab',style:'fill:var(--accent)'}).textContent=['1st','2nd','3rd'][rk];}
+            el('text',{x:330,y:196,class:'lab',style:`text-anchor:end;fill:${spinFill(R.s)};font-weight:600`}).textContent='spin '+sp(R.s);}
+          else if(fr.fin){el('text',{x:170,y:226,class:'lab',style:'fill:var(--fg);font-weight:600'}).textContent=C+' of 8 edges cut';}
+          else el('text',{x:170,y:226,class:'lab'}).textContent='seeds outside, vertices inside';
+        });}
+      let seeds=EXA;
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+        const sc=b.dataset.scen;let mode=modes[0];
+        if(sc==='new'){seeds=drawSeeds(8)}else{seeds=EXA;if(sc!=='ex')mode=sc}
+        build(mode,seeds)}));
+      build(modes[0],EXA);
+    }
+    ringPlayer('pRdRingLM',['lm']);
+    ringPlayer('pRdRingTop',['t3']);
+
+    // ---- anti-periodic sequence and the 7-cycle (Sections 5 and 7) ----
+    (function(){
+      const root=document.getElementById('pRdAnti');if(!root)return;const P=Player(root);
+      function build(mode,base){
+        const c7=mode==='c7',N=c7?7:6,L=c7?12:11,steps=c7?7:6;
+        const xi=[...Array(L)].map((_,j)=>c7?base[j%7]:(Math.floor(j/6)%2?-1:1)*base[j%6]);
+        const lab=j=>c7?'ξ'+(j%7):(Math.floor(j/6)%2?'−ξ':'ξ')+(j%6);
+        const rule=mode==='lm'?lmRule:u=>topRule(u,3),name=mode==='lm'?'largest-magnitude':'top-three';
+        const Wd=[...Array(steps+1)].map((_,j)=>xi.slice(j,j+5)),Res=Wd.map(rule),Y=Res.map(r=>r.s);
+        const cut=[...Array(steps)].map((_,j)=>Y[j]!==Y[j+1]),S=cut.filter(Boolean).length;
+        const F=[{upto:-1,t:'The sequence',c:c7?`Seven seeds, ${base.map(fmt).join(', ')}, repeated around the odd cycle C<sub>7</sub>: ξ<sub>j+7</sub> = ξ<sub>j</sub>. Any six consecutive entries are distinct seeds, so each step sees a block with the law of a real edge.`:
+          `Six seeds ξ<sub>0</sub> to ξ<sub>5</sub> = ${base.map(fmt).join(', ')}, then their negatives (Eq. 50: ξ<sub>j+6</sub> = −ξ<sub>j</sub>). Any six consecutive entries contain each seed once, some negated, so each step sees a block with the law of a real edge.`}];
+        for(let j=0;j<=steps;j++){const R=Res[j];let c=`Window ${j}: (${Wd[j].map(fmt).join(', ')}). ${R.why}. Y<sub>${j}</sub> = ${sp(R.s)}.`;
+          if(j>0)c+=` The step from Y<sub>${j-1}</sub> is ${cut[j-1]?'cut':'uncut'}.`;
+          if(j===steps)c+=c7?' This window is window 0 again.':' This window is exactly the negative of window 0.';
+          F.push({upto:j,cur:j,t:'Shift '+j,c});}
+        let fin;
+        if(c7)fin=`Y<sub>7</sub> = Y<sub>0</sub>, and the cycle has 7 edges, an odd number, so at most 6 can be cut; here S = ${S}. Averaging over seeds, 7α ≤ 6, so α ≤ 6/7 for every rule (Theorem 4).`;
+        else if(mode==='lm')fin=`S = ${S} of 6 steps are cut. Oddness forced Y<sub>6</sub> = −Y<sub>0</sub>, so S is odd and at most 5. Every step is a copy of a real edge, so 6α ≤ 5 and α ≤ 5/6 (Theorem 1).`;
+        else fin=Y[steps]===Y[0]?`Window 6 is the negation of window 0, yet the top-three rule gives both ${sp(Y[0])}: f(−V) = f(V), so oddness fails on this window, S may be even, and S = ${S}. This is the escape that Proposition 6 measures with ε<sub>f</sub>.`:
+          `On this draw the top-three rule does reverse its output under negation, so S must be odd: S = ${S}. Press the chip again for another draw; oddness fails on a positive fraction of windows.`;
+        F.push({upto:steps,fin:true,t:'Count',c:fin});F.delay=4400;
+        const tw=26,x0=(340-L*(tw+2))/2+1,tx=j=>x0+j*(tw+2);
+        P.load(F,(fr,el)=>{
+          for(let j=0;j<L;j++){const inW=fr.cur!=null&&j>=fr.cur&&j<fr.cur+5,isRef=fr.cur!=null&&Res[fr.cur].pos>=0&&j===fr.cur+Res[fr.cur].pos;
+            el('text',{x:tx(j)+tw/2,y:22,class:'lab',style:'font-size:9px'}).textContent=lab(j);
+            el('rect',{x:tx(j),y:28,width:tw,height:24,rx:4,fill:inW?'var(--raise)':'var(--bg)',stroke:isRef?'var(--accent)':'var(--line)','stroke-width':isRef?2.5:1});
+            el('text',{x:tx(j)+tw/2,y:44,class:'lab',style:`fill:${inW?'var(--accent)':'var(--fg)'};font-size:10px`}).textContent=fmt(xi[j]);}
+          if(fr.cur!=null)el('rect',{x:tx(fr.cur)-3,y:24,width:5*(tw+2)+4,height:32,rx:6,fill:'none',stroke:'var(--accent)','stroke-width':1.4});
+          const cx=j=>tx(j+2)+tw/2,YY=104;
+          for(let j=0;j<steps;j++)if(j+1<=fr.upto){el('line',{x1:cx(j),y1:YY,x2:cx(j+1),y2:YY,stroke:cut[j]?'var(--fg)':'var(--bad)','stroke-width':2.2,'stroke-dasharray':cut[j]?'none':'5 4'});}
+          for(let j=0;j<=steps;j++){const on=j<=fr.upto;
+            if(fr.cur===j)el('line',{x1:cx(j),y1:58,x2:cx(j),y2:YY-12,stroke:'var(--accent)','stroke-width':1,'stroke-dasharray':'2 2'});
+            el('circle',{cx:cx(j),cy:YY,r:11,fill:on?spinFill(Y[j]):'var(--raise)',stroke:fr.cur===j?'var(--accent)':'var(--line)','stroke-width':fr.cur===j?2.5:1});
+            if(on)el('text',{x:cx(j),y:YY+4,class:'lab',style:'fill:var(--accent-ink);font-weight:600'}).textContent=Y[j]>0?'+':'−';
+            el('text',{x:cx(j),y:YY+28,class:'lab'}).textContent='Y'+j;}
+          const done=cut.slice(0,Math.max(0,fr.upto)).filter(Boolean).length;
+          el('text',{x:170,y:164,class:'lab',style:'fill:var(--fg)'}).textContent=fr.upto<1?(c7?'7 steps around C₇':'6 shifts from V to −V'):`steps cut so far: ${done} of ${Math.min(fr.upto,steps)}`;
+          if(fr.fin){const ok=c7?'odd cycle: at most 6 of 7':(Y[steps]===-Y[0]?'Y'+steps+' = −Y0: at most 5 of 6':'Y6 = Y0: oddness failed here');
+            el('text',{x:170,y:190,class:'lab',style:`fill:${c7||Y[steps]===-Y[0]?'var(--accent)':'var(--bad)'};font-weight:600`}).textContent=ok;
+            el('text',{x:170,y:214,class:'lab'}).textContent=name+' rule · S = '+S;}
+        });}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+        const sc=b.dataset.scen;
+        if(sc==='new')build('t3',drawSeeds(6));else if(sc==='c7')build('c7',[...EXB,0.6]);else build(sc,EXB)}));
+      build('lm',EXB);
+    })();
+
+    // ---- sampling edges at p = 2 (Section 12) ----
+    (function(){
+      const root=document.getElementById('pRdMC');if(!root)return;const P=Player(root);
+      const NS_=[20,200,2000,20000,200000],EX=[5/6,5/6,38/45],NAMES=['largest magnitude','top-two','top-three'],UB=6/7,Q=5/6;
+      function build(s0){
+        const r=mkRng(s0),cnt=[0,0,0],snaps=[];let done=0;const s=new Array(6);
+        NS_.forEach(N=>{for(;done<N;done++){for(let i=0;i<6;i++)s[i]=2*r()-1;const u=s.slice(0,5),v=s.slice(1);
+          if(lmFast(u)!==lmFast(v))cnt[0]++;if(topFast(u,2)!==topFast(v,2))cnt[1]++;if(topFast(u,3)!==topFast(v,3))cnt[2]++;}
+          snaps.push({N,est:cnt.map(c=>c/N)});});
+        const F=[{t:'The setup',c:'Each sample is one edge: six independent uniform seeds, the left end reading the first five and the right end the last five. For each rule we record whether the two spins differ. The vertical marks are the exact values from the paper.'}];
+        snaps.forEach((sn,i)=>{const se=Math.sqrt(0.14/sn.N);
+          F.push({sn,t:sn.N.toLocaleString('en-US')+' edges',c:`After ${sn.N.toLocaleString('en-US')} sampled edges: largest magnitude ${sn.est[0].toFixed(4)}, top-two ${sn.est[1].toFixed(4)}, top-three ${sn.est[2].toFixed(4)}, each with a standard error of about ${se.toFixed(4)}. Exact: 5/6 ≈ 0.8333, 5/6 and 38/45 ≈ 0.8444.${i===snaps.length-1?' The first two rules sit on the QAOA line, the top-three rule sits about 1/90 ≈ 0.011 above it, and all three stay below the ceiling 6/7 ≈ 0.8571.':''}`});});
+        F.delay=3600;
+        const lo=0.79,hi=0.87,X=v=>20+300*(v-lo)/(hi-lo);
+        P.load(F,(fr,el)=>{
+          [[Q,'QAOA 5/6','var(--muted)'],[UB,'6/7','var(--bad)']].forEach(([v,t,c])=>{el('line',{x1:X(v),y1:26,x2:X(v),y2:176,stroke:c,'stroke-width':1.3,'stroke-dasharray':'4 3'});
+            el('text',{x:X(v),y:18,class:'lab',style:`fill:${c}`}).textContent=t;});
+          NAMES.forEach((nm,i)=>{const y=44+i*46;
+            el('text',{x:20,y:y,class:'lab',style:'text-anchor:start;fill:var(--fg)'}).textContent=nm;
+            if(fr.sn){const v=Math.max(lo,Math.min(hi,fr.sn.est[i]));el('rect',{x:20,y:y+6,width:Math.max(1,X(v)-20),height:18,rx:3,fill:'var(--cool)','fill-opacity':0.85});
+              el('text',{x:Math.min(X(v)+4,300),y:y+19,class:'lab',style:'text-anchor:start;fill:var(--fg)'}).textContent=fr.sn.est[i].toFixed(4);}
+            el('line',{x1:X(EX[i]),y1:y+2,x2:X(EX[i]),y2:y+28,stroke:'var(--accent)','stroke-width':2.5});});
+          el('line',{x1:20,y1:182,x2:320,y2:182,stroke:'var(--line)'});
+          [0.80,0.82,0.84,0.86].forEach(v=>{el('line',{x1:X(v),y1:182,x2:X(v),y2:186,stroke:'var(--muted)'});el('text',{x:X(v),y:200,class:'lab'}).textContent=v.toFixed(2);});
+        });}
+      let k=0;
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+        build(b.dataset.scen==='a'?11:1000+(++k))}));
+      build(11);
+    })();
   })();
 
   route();
