@@ -12018,10 +12018,409 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-09956" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Tue, Dec 8</span></div>
+  <div class="paperhead">
+    <h1>Fair Splitting of Necklaces with Valued Beads</h1>
+    <p class="meta">Noga Alon, Zuzanna Grabarz, Jarosław Grytczuk, Marta Więcławska · submitted Dec 6, 2026 · math.CO · <a href="https://arxiv.org/abs/2612.09956" target="_blank" rel="noopener">arXiv 2612.09956</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">Two thieves who must share a necklace so that each gets exactly half the beads of every colour can also make the split envy-free up to one bead, at the cost of one cut beyond the k cuts that colour counting alone needs, and this paper shows that the extra cut can never be saved. The classical Necklace Splitting Theorem says k cuts suffice to halve k colours. Here every bead also carries a value, beads cannot be broken, and the thieves want the richer share to stop being richer once its single most valuable bead is set aside. The paper proves k + 1 cuts always suffice for two thieves, builds necklaces that need (t − 1)(k + 1) cuts for t thieves, and proves that four cuts suffice for three thieves when there is one colour. The tools are a continuous halving theorem, a one-line exchange argument, and a discrete version of the intermediate value theorem that is the real heart of the paper.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>the classical necklace splitting problem, why k cuts are needed when each colour sits in one block, and how a continuous halving is rounded to beads;</li>
+        <li>what fair and EF1 mean for a splitting (Definition 1.1), and why the count (t − 1)(k + 1) is the natural guess (Conjecture 1.2);</li>
+        <li>the EF1 interval I(B) = [v(B) − M(B), v(B)], why EF1 means the intervals share a point (Lemma 3.1), and the Flip Lemma 3.2;</li>
+        <li>flipping sequences, and why one of them always contains an EF1 bisection, giving two cuts for one colour (Lemma 4.1, Corollary 4.2);</li>
+        <li>the Hobby–Rice theorem and the minimal-rounding exchange argument that proves Theorem 2.1 with k + 1 cuts;</li>
+        <li>the counting argument behind the lower bound (t − 1)(k + 1) (Theorem 3.3);</li>
+        <li>universal splittings, the parameter cut(N), Gauss necklaces, and the necklace a<sup>6</sup>b<sup>2</sup>a<sup>2</sup> that needs four cuts (Proposition 4.9);</li>
+        <li>the discrete Darboux property (Lemma 4.4), the Shift Lemma 5.4, and how they give four cuts for three thieves (Theorem 5.1).</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>N = x<sub>1</sub>⋯x<sub>n</sub></dt><dd>an open necklace: a row of n beads, each with one of k colours</dd>
+        <dt>t</dt><dd>the number of thieves; t = 2 gives bisections</dd>
+        <dt>a<sub>c</sub></dt><dd>the number of beads of colour c, assumed divisible by t</dd>
+        <dt>v(x) ≥ 0</dt><dd>the value of bead x; all thieves use the same v</dd>
+        <dt>v(B), M(B)</dt><dd>total value of a set B, and its largest single value, with M(∅) = 0</dd>
+        <dt>ℓ(B)</dt><dd>v(B) − M(B), the value of B after removing its most valuable bead</dd>
+        <dt>I(B)</dt><dd>the EF1 interval [ℓ(B), v(B)]</dd>
+        <dt>(A, B)</dt><dd>a bisection: the beads split into two bundles</dd>
+        <dt>cut</dt><dd>a place between neighbours x<sub>i</sub>, x<sub>i+1</sub> that go to different bundles</dd>
+        <dt>J<sub>i</sub></dt><dd>the interval [i − 1, i], bead x<sub>i</sub> on the continuous necklace [0, n]</dd>
+        <dt>α<sub>i</sub>, β<sub>i</sub></dt><dd>the fraction of J<sub>i</sub> in A for a continuous split, and a 0/1 rounding of it</dd>
+        <dt>(A<sub>i</sub>, B<sub>i</sub>)</dt><dd>the bisections of a flipping sequence, i = 0, …, m</dd>
+        <dt>cut(N)</dt><dd>least r such that N has a flipping sequence of fair bisections with at most r cuts each</dd>
+        <dt>L, H</dt><dd>the lowest and highest common levels of a flipping sequence (Section 8)</dd>
+        <dt>Y<sub>p</sub>, K<sub>p</sub>, Z<sub>p,g</sub></dt><dd>arcs of a circle of 3m numbers used for three thieves (Section 9)</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: one colour, eight beads.</b> The values (3, 1, 0, 4, 9, 8, 7, 5) on beads x<sub>1</sub> to x<sub>8</sub>, total 37. Two thieves must take four beads each. This example is ours, chosen so that only one of the splittings studied in Section 4 is EF1. A ninth bead of value 2 is added in Section 9 for three thieves.</li>
+        <li><b>Example B: two colours, eight beads.</b> The paper's Example 2.4: colours a b a a a a a b and values 9, 8, 9, 3, 9, 2, 0, 4, total 44. Each thief must take three beads of colour a and one of colour b.</li>
+      </ul>
+      <p class="note">All numbers computed on Example A are ours. For Example B, the paper's Example 5.2 and Remark 4.5, we recomputed every figure the paper states, and checked by exhaustive search that Example B has no fair EF1 bisection with fewer than three cuts, as the paper says, and that cut(a<sup>6</sup>b<sup>2</sup>a<sup>2</sup>) = 4 and cut(abcddbca) = 5 as in Section 4.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The necklace">
+      <span class="num">1 · THE CLASSICAL NECKLACE</span>
+      <h2>How many cuts does it take to share a necklace fairly?</h2>
+      <p>The story starts with two thieves and an open necklace N = x<sub>1</sub>x<sub>2</sub>⋯x<sub>n</sub> whose beads have k colours, each colour appearing an even number of times. They want to cut the necklace into pieces and share the pieces so that each gets exactly half of the beads of every colour, using as few cuts as possible. The <span class="term">Necklace Splitting Theorem</span>, proved by Goldberg and West and by Alon and West, says k cuts always suffice. Alon extended it to t thieves: if every colour count is divisible by t, then (t − 1)k cuts suffice.</p>
+      <p>Both bounds are tight, and the paper points to the reason: necklaces in which each colour forms a single block. For two thieves the argument is short (our wording). Each thief needs some beads of every colour, so every block must contain a cut strictly between two of its own beads, otherwise the whole block goes to one thief. Blocks do not overlap, so k blocks need k different cuts.</p>
+      <p>The proofs of the upper bound are topological. One first proves a continuous version, in which the necklace is the interval [0, n] and any r continuous measures can be split into t equal parts with (t − 1)r cuts, and then moves the cuts to the boundaries between beads. Section 5 shows exactly how that rounding works. Finding a fair split with k cuts is hard computationally: the paper cites the result that it is PPA-complete, a complexity class for problems whose solutions are guaranteed by a parity argument.</p>
+      <p>In Example B, colour b has its two beads at positions 2 and 8, and colour a fills the rest. One cut between x<sub>4</sub> and x<sub>5</sub> gives the first thief x<sub>1</sub>x<sub>2</sub>x<sub>3</sub>x<sub>4</sub>, with three beads of colour a and one of colour b, which is exactly half of each colour. So one cut already splits the colours of Example B fairly.</p>
+      <p class="short"><b>In short:</b> sharing every colour equally between two thieves takes at most k cuts, and k are needed when each colour forms one block; the proof goes through a continuous necklace and rounds back to beads.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Valued beads">
+      <span class="num">2 · VALUED BEADS AND EF1</span>
+      <h2>What should fair mean when beads have different worth?</h2>
+      <p>Now suppose each bead x also has a value v(x) ≥ 0, like gems of different quality. A split that gives each thief the same number of beads of each colour may still give very different total values. Exact equality of value is too much to ask, since beads cannot be broken. The standard relaxation from the fair division of indivisible goods is <span class="term">envy-freeness up to one good</span>, EF1: if one thief is richer, removing a single bead from the richer bundle removes the difference.</p>
+      <div class="def"><span class="label">Definition 1.1 · fair and EF1 splittings</span>
+        <p>A t-splitting of N partitions the beads into bundles B<sub>1</sub>, …, B<sub>t</sub>. Its number of cuts is the number of i such that x<sub>i</sub> and x<sub>i+1</sub> lie in different bundles. With v(B) the total value of B and M(B) its largest bead value (M(∅) = 0), the splitting is <b>fair</b> if every bundle has the same number of beads of each colour, and <b>EF1</b> if</p>
+        <div class="math" data-tex="v(B_i)\ \geq\ v(B_j)-M(B_j)\qquad\text{for all } i,j."></div>
+        <p>In words: fair means the colours are split exactly; EF1 means no thief values another's bundle more than its own once that bundle's best bead is set aside.</p>
+      </div>
+      <p>For a fair bisection (A, B) with v(A) ≥ v(B), the paper notes that EF1 is the same as v(A) − v(B) ≤ v(x) for some bead x in A. All thieves share the same valuation v, so EF1 here is a consensus requirement: everyone agrees on what each bundle is worth.</p>
+      <p>In Example B, the one-cut split from Section 1 gives A = {x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>, x<sub>4</sub>} with value 9 + 8 + 9 + 3 = 29 and B with value 9 + 2 + 0 + 4 = 15. The gap is 14, and the largest bead of A is worth 9, so this split is fair but not EF1. The paper says Example B needs three cuts for a split that is both.</p>
+      <p>A natural guess for the number of cuts comes from the continuous necklace. Think of each bead as an interval of length one with constant value density. The k colour counts and the value are then k + 1 continuous measures, and Alon's theorem splits them all exactly among t thieves with (t − 1)(k + 1) cuts. That suggests the paper's conjecture.</p>
+      <div class="fact"><span class="label">Conjecture 1.2</span>
+        <p>If every colour count is divisible by t and v ≥ 0 is any valuation, there is a fair and EF1 t-splitting of N with at most (t − 1)(k + 1) cuts.</p>
+      </div>
+      <p>Without a limit on cuts, a fair EF1 splitting always exists, so the conjecture is really about the number of cuts. Existence is not quite obvious: dealing out each colour round-robin makes each colour EF1 separately, but adding over k colours only gives envy up to k beads.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does a fair EF1 splitting exist if cuts are free?</span></summary><div class="pfbody">
+        <p>Group the beads into rounds of t beads of one colour, possible since each colour count is divisible by t. In each round, give the most valuable bead to a currently poorest thief, the second most valuable to the second poorest, and so on. Every thief gets one bead of the round's colour, so the result is fair.</p>
+        <p>EF1 survives each round. Order the bundles before the round so that v(B<sub>1</sub>) ≤ ⋯ ≤ v(B<sub>t</sub>), let the round's beads satisfy v(y<sub>1</sub>) ≥ ⋯ ≥ v(y<sub>t</sub>), and set B′<sub>i</sub> = B<sub>i</sub> ∪ {y<sub>i</sub>}. Since M(B′<sub>j</sub>) is at least both M(B<sub>j</sub>) and v(y<sub>j</sub>),</p>
+        <div class="math" data-tex="v(B'_j)-M(B'_j)\ \leq\ \min\{\,v(B_j),\ v(B_j)-M(B_j)+v(y_j)\,\}."></div>
+        <p>For i ≥ j the first term gives v(B′<sub>j</sub>) − M(B′<sub>j</sub>) ≤ v(B<sub>j</sub>) ≤ v(B<sub>i</sub>) ≤ v(B′<sub>i</sub>). For i &lt; j the second term gives v(B′<sub>j</sub>) − M(B′<sub>j</sub>) ≤ v(B<sub>1</sub>) + v(y<sub>j</sub>) ≤ v(B<sub>i</sub>) + v(y<sub>i</sub>) = v(B′<sub>i</sub>), using v(B<sub>j</sub>) − M(B<sub>j</sub>) ≤ v(B<sub>1</sub>) from EF1 before the round. This may use up to n − 1 cuts.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p class="short"><b>In short:</b> each bundle must get every colour exactly, and its value must be within one bead of every other bundle's; counting k + 1 continuous measures suggests (t − 1)(k + 1) cuts, which is the conjecture the paper attacks.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · EF1 intervals">
+      <span class="num">3 · EF1 INTERVALS AND FLIPS</span>
+      <h2>How can one tell at a glance whether a split is EF1?</h2>
+      <p>Every argument in the paper uses one picture: attach to each bundle an interval on the number line, and ask whether the intervals overlap. For a set B write</p>
+      <div class="math" data-tex="\ell(B)=v(B)-M(B),\qquad I(B)=[\,\ell(B),\ v(B)\,]."></div>
+      <p>So ℓ(B) is the value of B after removing its most valuable element, and I(B), the <span class="term">EF1 interval</span>, runs from that reduced value up to the full value.</p>
+      <div class="fact"><span class="label">Lemma 3.1</span>
+        <p>(a) Disjoint sets B<sub>1</sub>, …, B<sub>t</sub> are EF1 exactly when I(B<sub>1</sub>) ∩ ⋯ ∩ I(B<sub>t</sub>) is not empty. (b) If x ∉ D, then v(D) lies in I(D + x); so two sets D + x and D + y that differ by exchanging one element have intersecting EF1 intervals, both containing v(D). (c) If x, y ∉ D and v(x) ≤ v(y), then both ends of I(D + x) are at most the corresponding ends of I(D + y).</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do these three facts hold?</span></summary><div class="pfbody">
+        <p>(a) The EF1 condition says ℓ(B<sub>j</sub>) ≤ v(B<sub>i</sub>) for all i, j, which is max<sub>j</sub> ℓ(B<sub>j</sub>) ≤ min<sub>i</sub> v(B<sub>i</sub>). The intersection of the intervals is exactly [max<sub>j</sub> ℓ(B<sub>j</sub>), min<sub>i</sub> v(B<sub>i</sub>)], which is non-empty under the same condition.</p>
+        <p>(b) Since M(D + x) ≥ v(x), the reduced value satisfies ℓ(D + x) = v(D) + v(x) − M(D + x) ≤ v(D) ≤ v(D + x).</p>
+        <p>(c) The first inequality is clear. For the second, ℓ(D + x) = v(D) − max{M(D) − v(x), 0}, which does not decrease as v(x) grows.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Part (b) is the discrete stand-in for continuity: changing a bundle by one swap can move its interval, but never so far that the old and new intervals stop touching. In Example A take the bisection A = {x<sub>2</sub>, x<sub>3</sub>, x<sub>4</sub>, x<sub>5</sub>} with values 1, 0, 4, 9 and B = {x<sub>1</sub>, x<sub>6</sub>, x<sub>7</sub>, x<sub>8</sub>} with values 3, 8, 7, 5. Then I(A) = [14 − 9, 14] = [5, 14] and I(B) = [23 − 8, 23] = [15, 23]. They miss each other by one unit, so this split is not EF1: B without its 8 is still worth 15, more than A's 14.</p>
+      <p>A <span class="term">flip</span> exchanges one element a of A with one element b of B. If (A, B) is fair, the result is fair exactly when a and b have the same colour. The next lemma says a flip that reverses which side is richer always passes through an EF1 split.</p>
+      <div class="fact"><span class="label">Lemma 3.2 · Flip Lemma</span>
+        <p>If (A, B) and (A′, B′) differ by a flip, v(A) ≤ v(B) and v(A′) ≥ v(B′), then at least one of the two bisections is EF1.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why must one side of a sign change be EF1?</span></summary><div class="pfbody">
+        <p>Write A = P + a, B = Q + b, A′ = P + b, B′ = Q + a. If v(P) ≤ v(Q), Lemma 3.1(b) gives ℓ(A′) ≤ v(P) ≤ v(Q) ≤ v(B′), and also ℓ(B′) ≤ v(B′) ≤ v(A′); so (A′, B′) is EF1. If v(P) ≥ v(Q), then symmetrically ℓ(B) ≤ v(Q) ≤ v(P) ≤ v(A) and ℓ(A) ≤ v(A) ≤ v(B), so (A, B) is EF1.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>In Example A, flip x<sub>2</sub> (value 1) out of the set A above and x<sub>6</sub> (value 8) in. The common parts are P = {x<sub>3</sub>, x<sub>4</sub>, x<sub>5</sub>} worth 13 and Q = {x<sub>1</sub>, x<sub>7</sub>, x<sub>8</sub>} worth 15. Before the flip A was poorer (14 against 23); after it A′ = {x<sub>3</sub>, …, x<sub>6</sub>} is worth 21 against 16. Since v(P) ≤ v(Q), the lemma points to the new split, and indeed I(A′) = [12, 21] and I(B′) = [9, 16] overlap on [12, 16].</p>
+      <p class="short"><b>In short:</b> a set's EF1 interval runs from its value minus its best element up to its value; EF1 means the intervals share a point, one swap keeps old and new intervals touching, and a flip that reverses who is richer always lands on or starts from an EF1 split.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · One colour">
+      <span class="num">4 · ONE COLOUR, TWO THIEVES</span>
+      <h2>Why do two cuts always suffice for a single colour?</h2>
+      <p>The Flip Lemma needs a path of flips along which the richer side changes. The simplest such path swaps the two halves of a bisection one pair at a time. Take a bisection with A = {a<sub>1</sub>, …, a<sub>m</sub>} and B = {b<sub>1</sub>, …, b<sub>m</sub>}, and for i = 0, …, m put</p>
+      <div class="math" data-tex="A_i=\{b_1,\dots,b_i,a_{i+1},\dots,a_m\},\qquad B_i=\{a_1,\dots,a_i,b_{i+1},\dots,b_m\}."></div>
+      <div class="def"><span class="label">Definition · flipping sequence (Section 4.1)</span>
+        <p>The bisections (A<sub>i</sub>, B<sub>i</sub>), i = 0, …, m, form a <b>flipping sequence</b>: each comes from the previous one by flipping a<sub>i</sub> and b<sub>i</sub>, every element changes sides exactly once, and the last bisection (A<sub>m</sub>, B<sub>m</sub>) = (B, A) is the first with its halves swapped.</p>
+        <p>In words: walk from a split to its mirror image by trading one matched pair at a time.</p>
+      </div>
+      <div class="fact"><span class="label">Lemma 4.1</span>
+        <p>For every non-negative valuation, some bisection of a flipping sequence is EF1.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why must a sign change occur?</span></summary><div class="pfbody">
+        <p>Let D<sub>i</sub> = v(A<sub>i</sub>) − v(B<sub>i</sub>). Since D<sub>m</sub> = −D<sub>0</sub>, there is an i &lt; m at which D<sub>i</sub> and D<sub>i+1</sub> have opposite weak signs. Those two bisections differ by a flip, so one of them is EF1 by the Flip Lemma, after renaming the parts if needed.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>For a necklace of one colour with 2m beads, choose the halves as the first and last m beads and match x<sub>i</sub> with x<sub>m+i</sub>. Then A<sub>i</sub> = {x<sub>i+1</sub>, …, x<sub>m+i</sub>} is a window of m consecutive beads, and a window inside a row costs at most two cuts, one on each side.</p>
+      <div class="fact"><span class="label">Corollary 4.2 (and Corollary 2.5)</span>
+        <p>Any sequence of 2m non-negative numbers can be cut in at most two places so that the pieces form two sets of m terms each with EF1 sums, and such a split can be found in linear time, since each D<sub>i</sub> updates from the last in constant time.</p>
+      </div>
+      <p>The animation runs this on Example A. The window of four slides from {x<sub>1</sub>, …, x<sub>4</sub>} to {x<sub>5</sub>, …, x<sub>8</sub>}. The differences D<sub>0</sub>, …, D<sub>4</sub> are −21, −9, 5, 19, 21, so the sign changes between windows 1 and 2. Window 1 is not EF1 (the intervals [5, 14] and [15, 23] from Section 3), window 2 is, and it is the only EF1 window in the whole sequence. It gives the bundle {x<sub>3</sub>, x<sub>4</sub>, x<sub>5</sub>, x<sub>6</sub>} with two cuts. The second chip draws new values and redoes everything.</p>
+      <div class="player" id="pNkFlip">
+        <div class="ptitle"><span class="label">Animation · a flipping sequence on Example A</span><div class="scen"><button class="chip" data-scen="ex" aria-pressed="true">Example A</button><button class="chip" data-scen="new" aria-pressed="false">new values</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="Eight beads in a row with their values; a window of four beads forms bundle A. Below, the EF1 intervals of A and B on a number line, with their overlap shaded when the split is EF1."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>bundle A, I(A)</span><span><i class="sw" style="background:var(--cool)"></i>bundle B, I(B)</span><span><i class="sw" style="background:var(--ok)"></i>common part</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> trading matched pairs one at a time turns a split into its mirror, so the richer side must switch somewhere, and the Flip Lemma finds an EF1 split there; with one colour the splits are sliding windows, so two cuts suffice.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Two thieves">
+      <span class="num">5 · TWO THIEVES, k COLOURS</span>
+      <h2>How do k + 1 cuts suffice with k colours?</h2>
+      <p>With several colours, a sliding window no longer keeps the colours fair, and the paper uses the continuous route instead. The main theorem is stronger than EF1.</p>
+      <div class="fact"><span class="label">Theorem 2.1 (= Theorem 1.3)</span>
+        <p>Let N have k colours, each occurring an even number of times, and v ≥ 0. There is a fair bisection (A, B) with at most k + 1 cuts and beads x ∈ A, y ∈ B of the same colour with</p>
+        <div class="math" data-tex="0\ \leq\ v(A)-v(B)\ \leq\ v(x)-v(y)."></div>
+        <p>Consequently (A, B) is EF1, and |v(A) − v(B)| ≤ d(N, v), the largest difference v(x) − v(y) over two beads of the same colour.</p>
+      </div>
+      <p class="eqn">(2.1)</p>
+      <p>The inequality says that swapping x and y makes the richer side stop being richer: the split is envy-free up to an exchange of two beads of the same colour. EF1 follows because v(A) − M(A) ≤ v(A) − v(x) ≤ v(B) − v(y) ≤ v(B), and v(B) − M(B) ≤ v(B) ≤ v(A).</p>
+      <p><b>The continuous necklace.</b> Identify bead x<sub>i</sub> with the interval J<sub>i</sub> = [i − 1, i], so N becomes [0, n]. For each colour c let μ<sub>c</sub> be length restricted to the beads of colour c, and let μ<sub>0</sub> have density v(x<sub>i</sub>) on J<sub>i</sub>. These are k + 1 measures, and the tool for splitting them is the following theorem, which the paper quotes.</p>
+      <div class="fact"><span class="label">Theorem 2.2 · Hobby and Rice</span>
+        <p>Let μ<sub>1</sub>, …, μ<sub>r</sub> be finite measures on [0, n] given by densities. There are points 0 = q<sub>0</sub> ≤ q<sub>1</sub> ≤ ⋯ ≤ q<sub>r</sub> ≤ q<sub>r+1</sub> = n such that the sets</p>
+        <div class="math" data-tex="A=\bigcup_{i\ \mathrm{even}}[q_i,q_{i+1}],\qquad B=\bigcup_{i\ \mathrm{odd}}[q_i,q_{i+1}]"></div>
+        <p>satisfy μ<sub>j</sub>(A) = μ<sub>j</sub>(B) for every j. In words: r cut points, with pieces given alternately to A and B, halve r measures at once.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">background</span><span class="q">Why is this believable, and where does the proof come from?</span></summary><div class="pfbody">
+        <p>For r = 1 it is the intermediate value theorem (this explanation is ours). Let f(s) = μ<sub>1</sub>([0, s]) − μ<sub>1</sub>([s, n]). It is continuous in s, f(0) = −μ<sub>1</sub>([0, n]) and f(n) = +μ<sub>1</sub>([0, n]), so it vanishes somewhere, and one cut there halves μ<sub>1</sub>.</p>
+        <p>For general r the paper cites Hobby and Rice (1965), the short proof of Pinkus (1976) and Matoušek's book on the Borsuk–Ulam theorem. The topological idea, as those references are usually summarized, is that the lengths of the r + 1 pieces with signs attached for A or B form a point on a sphere of dimension r, the vector of differences μ<sub>j</sub>(A) − μ<sub>j</sub>(B) changes sign when the point is replaced by its antipode, and the Borsuk–Ulam theorem says such an odd continuous map from that sphere to r-dimensional space must hit zero. We did not open those sources and state this only as orientation.</p>
+      </div></details>
+      <p><b>From the continuous split to beads.</b> Fix a Hobby–Rice split for μ<sub>0</sub>, μ<sub>1</sub>, …, μ<sub>k</sub>, with cut points q<sub>1</sub>, …, q<sub>k+1</sub>, and let α<sub>i</sub> = |A ∩ J<sub>i</sub>| be the fraction of bead x<sub>i</sub> that goes to A. With a<sub>c</sub> the number of beads of colour c, v<sub>i</sub> = v(x<sub>i</sub>) and V the total value, the halving conditions read</p>
+      <div class="math" data-tex="\sum_{i:\,x_i\text{ has colour }c}\alpha_i=\frac{a_c}{2}\quad(c=1,\dots,k),\qquad \sum_{i=1}^{n}v_i\alpha_i=\frac{V}{2}."></div>
+      <p class="eqn">(2.2)</p>
+      <p>A bead is <span class="term">fractional</span> if 0 &lt; α<sub>i</sub> &lt; 1, meaning a cut point lies inside it. A <span class="term">rounding</span> is a 0/1 vector β that agrees with α on every non-fractional bead; it defines the bisection A<sub>β</sub> = {x<sub>i</sub> : β<sub>i</sub> = 1}. Rounding never adds cuts: to give bead x<sub>i</sub> wholly to one side, slide every cut point inside J<sub>i</sub> to one of its ends, and cut points that meet cancel in pairs. So every rounding gives a bisection with at most k + 1 cuts.</p>
+      <p>The paper's Example 2.3 shows the classical case. For N = abaaba, apply Hobby–Rice to the two colour measures only, with cut points q<sub>1</sub> = 2⅓ and q<sub>2</sub> = 5⅓. Then B = [q<sub>1</sub>, q<sub>2</sub>] holds ⅔ + 1 + ⅓ = 2 beads of colour a and one of colour b. Beads x<sub>3</sub> and x<sub>6</sub> are fractional, with α<sub>3</sub> = ⅓ and α<sub>6</sub> = ⅔, which add to s<sub>a</sub> = 1, so exactly one of them goes to A. Giving x<sub>6</sub> to A gives A = {x<sub>1</sub>, x<sub>2</sub>, x<sub>6</sub>} with two cuts; giving x<sub>3</sub> to A slides q<sub>2</sub> to the end of the necklace, where it disappears, and gives A = {x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>} with one cut. This is how Hobby–Rice implies the Necklace Splitting Theorem.</p>
+      <p><b>The proof of Theorem 2.1.</b> For each colour c let F<sub>c</sub> be its fractional beads. By (2.2), s<sub>c</sub> = Σ<sub>i∈F<sub>c</sub></sub> α<sub>i</sub> is an integer, and a rounding is <span class="term">fair</span> if it puts exactly s<sub>c</sub> beads of F<sub>c</sub> into A for every c. Fair roundings exist, give fair bisections, and have at most k + 1 cuts. Among them choose one, β, that makes |v(A<sub>β</sub>) − v(B<sub>β</sub>)| as small as possible. That choice already satisfies (2.1).</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the most balanced fair rounding satisfy (2.1)?</span></summary><div class="pfbody">
+        <p>If v(A<sub>β</sub>) = v(B<sub>β</sub>), put a most valuable bead x of colour 1 in A (renaming if needed); B has some bead y of colour 1, and (2.1) holds since v(x) ≥ v(y). Otherwise, by the symmetry of A and B, assume d = v(A<sub>β</sub>) − v(B<sub>β</sub>) &gt; 0. Using (2.2),</p>
+        <div class="math" data-tex="0<\frac{d}{2}=v(A_\beta)-\frac{V}{2}=\sum_{i\in F}(\beta_i-\alpha_i)v_i=\sum_{c}\ \sum_{i\in F_c}(\beta_i-\alpha_i)v_i,"></div>
+        <p>while Σ<sub>i∈F<sub>c</sub></sub> (β<sub>i</sub> − α<sub>i</sub>) = 0 for every c: A gains exactly as much of each colour as it loses. So some colour c has Σ<sub>i∈F<sub>c</sub></sub> (β<sub>i</sub> − α<sub>i</sub>)v<sub>i</sub> &gt; 0. Let P be the beads of F<sub>c</sub> rounded into A and Q those rounded into B. Then Σ<sub>P</sub>(1 − α<sub>i</sub>) = Σ<sub>Q</sub> α<sub>j</sub> and</p>
+        <div class="math" data-tex="\sum_{i\in P}(1-\alpha_i)v_i\ >\ \sum_{j\in Q}\alpha_j v_j."></div>
+        <p>There must be x ∈ P and y ∈ Q with v(x) &gt; v(y). Otherwise max<sub>P</sub> v<sub>i</sub> ≤ min<sub>Q</sub> v<sub>j</sub>, and the left side is at most max<sub>P</sub> v<sub>i</sub> · Σ<sub>P</sub>(1 − α<sub>i</sub>) = max<sub>P</sub> v<sub>i</sub> · Σ<sub>Q</sub> α<sub>j</sub> ≤ Σ<sub>Q</sub> α<sub>j</sub>v<sub>j</sub>, a contradiction. The paper warns not to confuse the amount of colour c that A gains, which is zero, with the value A gains on colour c, which is positive.</p>
+        <p>Exchanging x and y gives another fair rounding with at most k + 1 cuts and difference d − 2(v(x) − v(y)) &lt; d. Minimality forces |d − 2(v(x) − v(y))| ≥ d, hence d − 2(v(x) − v(y)) ≤ −d, that is 0 &lt; d ≤ v(x) − v(y), which is (2.1).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The proof doubles as an algorithm once a Hobby–Rice split is known (Remark 2.7): start from any fair rounding and keep exchanging a fractional bead of the richer part with a cheaper fractional bead of the same colour in the poorer part while that shrinks the gap. The Hobby–Rice step is the hard part. For fixed k one can instead check all O(n<sup>k+1</sup>) candidate splits.</p>
+      <p>The animation runs the proof on Example B, using the paper's Hobby–Rice split with cut points q<sub>1</sub> = 2⅙, q<sub>2</sub> = 4⅚ and q<sub>3</sub> = 6⅔. It computes the fractions α<sub>i</sub> from the cut points, lists every fair rounding, picks the most balanced one, and checks (2.1).</p>
+      <div class="player" id="pNkRound">
+        <div class="ptitle"><span class="label">Animation · rounding a Hobby–Rice split on Example B</span></div>
+        <div class="stage"><svg viewBox="0 0 340 214" role="img" aria-label="Eight beads coloured a or b with their values. Below them a bar shows which parts of the necklace go to A and B, first with fractional cut points and then after rounding."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>part A</span><span><i class="sw" style="background:var(--cool)"></i>part B</span><span><i class="sw" style="background:var(--deep)"></i>colour b bead</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Two corollaries follow. With one colour, Theorem 2.1 is Corollary 2.5, the two-cut statement of Section 4. And two thieves with different valuations can be served by cut-and-choose (Corollary 2.6): if the first thief has an additive valuation u and the second any monotone valuation w, apply Theorem 2.1 with v = u, so the first thief is EF1 whichever part it gets, and let the second thief choose. The second thief is then envy-free, and k + 1 cuts suffice.</p>
+      <p class="short"><b>In short:</b> halve the k colour measures and the value measure continuously with k + 1 cut points, round the cut beads so the colours stay exact, and take the most balanced rounding; a short exchange argument shows it is within one same-colour swap of balanced, hence EF1.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Lower bound">
+      <span class="num">6 · THE LOWER BOUND</span>
+      <h2>Why can't fewer cuts ever work?</h2>
+      <p>The continuous count gave (t − 1)(k + 1) as a guess. The paper shows the guess cannot be lowered for any t and k by building one necklace that needs all those cuts.</p>
+      <div class="fact"><span class="label">Theorem 3.3 (= Theorem 1.4)</span>
+        <p>Let N<sub>t,k</sub> be a block of t beads of colour c for each c = 1, …, k − 1, followed by a block of t<sup>2</sup> beads of colour k, and let v be 1 on the last t beads and 0 elsewhere. Every fair EF1 t-splitting of N<sub>t,k</sub> has at least (t − 1)(k + 1) cuts.</p>
+      </div>
+      <p>The idea is that EF1 turns the value-1 beads into a hidden extra colour. If bundle B<sub>j</sub> holds c<sub>j</sub> beads of value 1, then v(B<sub>j</sub>) = c<sub>j</sub> and M(B<sub>j</sub>) ≤ 1, so EF1 says c<sub>i</sub> ≥ c<sub>j</sub> − 1 for all i, j. The c<sub>j</sub> add to t, so every c<sub>j</sub> = 1: if some bundle had none, all would have at most one, and the total would fall short of t.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does that become a count of cuts?</span></summary><div class="pfbody">
+        <p>Each bundle has t ≥ 2 beads of colour k and exactly one of value 1, so it also has a bead of colour k and value 0. Split the necklace into k + 1 segments: the k − 1 blocks of colours 1 to k − 1, the block Z of colour-k beads of value 0, and the block U of value-1 beads. By fairness and the above, every segment meets every bundle.</p>
+        <p>Call a maximal run of consecutive beads in one bundle a piece; r cuts make r + 1 pieces. Each segment meets at least t pieces. No piece meets three segments, since it would swallow the middle one, which would then meet only one bundle. A piece meeting two segments contains one of the k boundaries between segments, and each boundary lies in only one piece. So r + 1 ≥ t(k + 1) − k, that is r ≥ (t − 1)(k + 1).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The smallest case is t = 2 and k = 1: the sequence 0, 0, 1, 1. A single cut gives AABB, where one thief gets both 1s, value 2 against 0, and removing one bead still leaves 1 &gt; 0. Every split with two cuts, such as ABBA, gives each thief one 1. The paper's Figure 4 draws N<sub>3,2</sub>: three beads of colour 1, then nine of colour 2 whose last three are worth 1. The three segments each meet all three bundles, only the two pieces that straddle a boundary count twice, so there are at least 3 · 3 − 2 = 7 pieces and 6 = (t − 1)(k + 1) cuts.</p>
+      <p>Remark 3.4 strengthens this. Call a splitting EFc if removing the c most valuable beads of any bundle removes all envy. Replacing the last block by tm beads of colour k, the last m of value 1, with m &gt; (t − 1)c, every fair EFc splitting still needs (t − 1)(k + 1) cuts. In the paper's words, allowing envy up to any fixed number of beads does not save a single cut.</p>
+      <p class="short"><b>In short:</b> with 0/1 values on one block, EF1 forces every bundle to take exactly one valuable bead, which behaves like an extra colour; a piece-counting argument then gives (t − 1)(k + 1) cuts, so Theorem 2.1 is exactly tight.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Universal splits">
+      <span class="num">7 · UNIVERSAL SPLITTINGS</span>
+      <h2>Can one list of splittings serve every valuation?</h2>
+      <p>The split in Theorem 2.1 depends on v. Lemma 4.1 suggests something stronger: a single flipping sequence of fair bisections contains an EF1 split for every valuation at once. For a flipping sequence to stay fair, each matched pair a<sub>i</sub>, b<sub>i</sub> must have the same colour.</p>
+      <div class="def"><span class="label">Definition · cut(N) (Section 4.3)</span>
+        <p>cut(N) is the least r such that N has a flipping sequence of fair bisections, each with at most r cuts. In words: the fewest cuts that a universal list, good for all valuations, can get away with.</p>
+      </div>
+      <p>With f(N) ≤ k the fewest cuts of any fair bisection, cut(N) ≥ f(N), and cut(N) = 2 for one colour with m ≥ 2 by Corollary 4.2. The paper gives a handy reformulation (Proposition 4.6): cut(N) ≤ r exactly when the beads can be arranged around a circle, a <span class="term">bracelet</span> z<sub>1</sub>⋯z<sub>2m</sub>, so that every run of m consecutive beads on the circle is one side of a fair bisection of N with at most r cuts. The bracelet is a<sub>1</sub>⋯a<sub>m</sub>b<sub>1</sub>⋯b<sub>m</sub>, and its runs of length m are exactly the sets A<sub>i</sub> and B<sub>i</sub>.</p>
+      <p>A natural guess is cut(N) ≤ k + 1, which would prove the EF1 part of Theorem 2.1 without Hobby–Rice. It holds for one family.</p>
+      <div class="fact"><span class="label">Theorem 4.7 · Gauss necklaces</span>
+        <p>If every colour occurs exactly twice, cut(N) ≤ k + 1.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">What is the construction behind the Gauss necklace bound?</span></summary><div class="pfbody">
+        <p>Use k + 2 boxes K<sub>0</sub>, …, K<sub>k+1</sub> in a row. An arrangement places the beads into boxes in order, never moving backwards along the necklace; beads in even boxes form A and beads in odd boxes form B. With at most k + 2 boxes in use, such a bisection has at most k + 1 cuts.</p>
+        <p>By induction on k the paper builds arrangements R<sub>0</sub>, …, R<sub>k</sub> in which (G1) the two beads of each colour are always in boxes of different parity, so every bisection is fair; (G2) each step moves the two beads of one colour, each to a neighbouring box, which is a flip; and (G3) each colour moves exactly once, so the last bisection is the complement of the first. For k = 1 take the boxes (0, 1) and then (1, 2). For the induction step, delete the colour of x<sub>1</sub>, use the arrangements of the smaller necklace in boxes K<sub>1</sub> to K<sub>k+1</sub>, glue the partner x<sub>t</sub> of x<sub>1</sub> to its right neighbour y (or left neighbour, if x<sub>t</sub> is last), and insert one extra arrangement at the step where y moves so that x<sub>1</sub> and x<sub>t</sub> move as a separate flip. Checking that the inserted arrangement still respects the order is the only delicate point, and the paper handles each direction of y's jump.</p>
+        <p>For a b a c c d b d (Example 4.8) the result is the sequence BBAABBAA, BBAABAAB, BAAABABB, BAABAABB, AABBAABB, with 3, 4, 4, 4, 3 cuts, ending at the complement of where it started.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The bound is attained: computer search found Gauss necklaces with cut(N) = k + 1 for 2 ≤ k ≤ 5, such as abcddbca, which also has f(N) = 1. In general, though, the guess fails.</p>
+      <div class="fact"><span class="label">Proposition 4.9</span>
+        <p>The necklace N<sub>0</sub> = a<sup>6</sup>b<sup>2</sup>a<sup>2</sup>, with x<sub>7</sub>, x<sub>8</sub> of colour b, has cut(N<sub>0</sub>) = 4, although k + 1 = 3.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can no flipping sequence manage with three cuts?</span></summary><div class="pfbody">
+        <p>The paper's Table 2 gives a flipping sequence with at most four cuts. For the lower bound, encode bisections as words over A and B. In a fair bisection x<sub>7</sub> and x<sub>8</sub> differ; by symmetry take p<sub>7</sub>p<sub>8</sub> = AB. Writing u = p<sub>1</sub>⋯p<sub>6</sub> and w = p<sub>9</sub>p<sub>10</sub>, three cuts leave only two changes of letter for u and w together, and u, w hold exactly four A's. A case check on w gives exactly seven bisections Q<sub>0</sub>, …, Q<sub>6</sub>: AAAABB AB BB, AAABBA AB BB, AABBAA AB BB, ABBAAA AB BB, BBAAAA AB BB, BBBAAA AB BA and BBBBAA AB AA. Those with BA in positions 7, 8 are their complements.</p>
+        <p>Among the Q's, flips join Q<sub>j</sub> to Q<sub>j+1</sub> and Q<sub>3</sub> to Q<sub>5</sub>, so Q<sub>0</sub> and Q<sub>6</sub> are 5 apart. A Q is one flip from a complement only by flipping x<sub>7</sub>, x<sub>8</sub>, which happens only for Q<sub>0</sub> with the complement of Q<sub>6</sub> and Q<sub>6</sub> with the complement of Q<sub>0</sub>. A flipping sequence for this necklace has m = 5 steps and flips x<sub>7</sub>, x<sub>8</sub> exactly once, so it is a walk of length 5 from some Q<sub>s</sub> to its complement through one of those two crossings. By the triangle inequality any such walk has length at least 5 + 1 = 6. Contradiction.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Appending two beads of a new colour raises cut(N) by at least one (Proposition 4.10), so for every k ≥ 2 there are k-coloured necklaces with cut(N) ≥ k + 2. The authors computed cut(N) for all necklaces with up to 16 beads for k = 2, 14 for k = 3 and 12 for k = 4, and random necklaces up to 20 beads with k ≤ 5, and never saw a value above k + 2 (Question 4.11 asks whether k + 2 always suffices).</p>
+      <p>The extra cut is the price of moving every bead only once. If beads may switch sides repeatedly, any walk of fair flips from a bisection to its complement still contains an EF1 split by the Flip Lemma (Proposition 4.12). For N<sub>0</sub> such a walk exists with three cuts, Q<sub>0</sub> to the complement of Q<sub>6</sub> and then down the complements to that of Q<sub>0</sub>. In 400 random necklaces with k ≤ 3 and at most 12 beads such a walk always existed with k + 1 cuts, which is Conjecture 4.13; it would give a valuation-free proof of the EF1 part of Theorem 2.1 without Hobby–Rice. As a small check of our own, Example B has cut = 3 = k + 1, so for that necklace one universal flipping sequence with three cuts works for every valuation.</p>
+      <p class="short"><b>In short:</b> a flipping sequence is a valuation-free certificate; Gauss necklaces have one with k + 1 cuts, a<sup>6</sup>b<sup>2</sup>a<sup>2</sup> needs four, and the authors conjecture that walks, which may move a bead more than once, always manage with k + 1.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Darboux">
+      <span class="num">8 · A DISCRETE DARBOUX PROPERTY</span>
+      <h2>Which levels can a flipping sequence reach?</h2>
+      <p>For three thieves, finding one EF1 bisection is not enough. A third bundle will be fixed first, and the other two must then share a common level with it. So the question becomes which numbers q can lie in both EF1 intervals of some bisection in a flipping sequence. The name refers to Darboux's theorem, which says a derivative takes every value between any two of its values even when it is not continuous; the comparison of flavours is ours.</p>
+      <p>For a flipping sequence (A<sub>i</sub>, B<sub>i</sub>), i = 0, …, μ, of a set of 2μ valued elements, define</p>
+      <div class="math" data-tex="\alpha_i=\max\{\ell(A_i),\ell(B_i)\},\quad \omega_i=\min\{v(A_i),v(B_i)\},\quad L=\min_i\alpha_i,\quad H=\max_i\omega_i."></div>
+      <p>The level q is common to bisection i, meaning q ∈ I(A<sub>i</sub>) ∩ I(B<sub>i</sub>), exactly when α<sub>i</sub> ≤ q ≤ ω<sub>i</sub>. (These α<sub>i</sub> are new symbols, unrelated to the bead fractions of Section 5; the paper reuses the letter.)</p>
+      <div class="fact"><span class="label">Lemma 4.4 · discrete Darboux property</span>
+        <p>For every flipping sequence and every non-negative valuation: (a) some i has α<sub>i</sub> ≤ ω<sub>i</sub>, so L ≤ H; (b) for every q in [L, H] there is an i with α<sub>i</sub> ≤ q ≤ ω<sub>i</sub>.</p>
+      </div>
+      <p>Part (a) is Lemma 4.1 again. Part (b) says the common levels have no gaps, and it is what the paper calls the most technical part. The requirement that every element moves exactly once matters. Remark 4.5 takes values (0, 1, 3, 10, 3, 1, 10, 30) on {0, …, 7} and the walk of flips whose first halves are {0, 4, 5, 6}, {4, 5, 6, 7}, {3, 4, 6, 7}, {2, 3, 4, 6}, {2, 4, 6, 7}, {2, 3, 4, 7}, {1, 2, 3, 7}. Elements 3 and 7 switch sides several times. The common-level sets are {14}, {14}, empty, [16, 26], empty, empty, {14}, so L = 14 and H = 26 while the level 15 is never reached. We recomputed all seven.</p>
+      <p>In Example A, the windows of Section 4 have common levels only for window 2, where α<sub>2</sub> = 12 and ω<sub>2</sub> = 16, while windows 0, 1, 3 and 4 have α<sub>i</sub> &gt; ω<sub>i</sub>. So L = 12, H = 16, and every q in [12, 16] is reached by window 2, as the lemma demands.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does part (a) hold without the Flip Lemma?</span></summary><div class="pfbody">
+        <p>Let D<sub>i</sub> = A<sub>i−1</sub> minus a<sub>i</sub>, which also equals A<sub>i</sub> minus b<sub>i</sub>, and E<sub>i</sub> = B<sub>i−1</sub> minus b<sub>i</sub>, which also equals B<sub>i</sub> minus a<sub>i</sub>. Lemma 3.1(b) gives</p>
+        <div class="math" data-tex="v(D_i)\in I(A_{i-1})\cap I(A_i),\qquad v(E_i)\in I(B_{i-1})\cap I(B_i)."></div>
+        <p class="eqn">(5.1)</p>
+        <p>Set κ<sub>i</sub> = 1 if ℓ(A<sub>i</sub>) &gt; v(B<sub>i</sub>), κ<sub>i</sub> = −1 if ℓ(B<sub>i</sub>) &gt; v(A<sub>i</sub>), and 0 otherwise; both cannot hold at once, κ<sub>i</sub> = 0 exactly when α<sub>i</sub> ≤ ω<sub>i</sub>, and κ<sub>μ</sub> = −κ<sub>0</sub>. If κ never vanished it would switch sign somewhere, say from 1 to −1 after renaming. Then v(D<sub>i</sub>) ≥ ℓ(A<sub>i−1</sub>) &gt; v(B<sub>i−1</sub>) ≥ v(E<sub>i</sub>) and v(E<sub>i</sub>) ≥ ℓ(B<sub>i</sub>) &gt; v(A<sub>i</sub>) ≥ v(D<sub>i</sub>), a contradiction.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How is part (b) proved?</span></summary><div class="pfbody">
+        <p>Fix q in [L, H] and call a set poor if v(S) &lt; q, rich if ℓ(S) &gt; q, and balanced if q ∈ I(S), with level π(S) = −1, 1, 0. A hit is a bisection with both halves balanced. Three local facts hold: levels are monotone in (v, ℓ) (W1); one flip changes a half's level by at most one, by (5.1) (W2); and in one flip the two halves' levels cannot move in the same direction, by Lemma 3.1(c) (W3).</p>
+        <p>Let r be the total value. If r ≤ 2q, a bisection with no poor half (one exists since q ≤ H) has both halves worth exactly q, which is a hit. If r &gt; 2q, set δ = r − 2q and call elements of value above δ large. No bisection has two poor halves (W4); a rich half next to a non-poor half contains no large element (W5); and when A<sub>i−1</sub> and B<sub>i</sub> are both poor, b<sub>i</sub> is large (W6). If there are no large elements, the bisection with no rich half is already a hit.</p>
+        <p>Otherwise suppose there is no hit and track τ<sub>i</sub>, the sign of π(B<sub>i</sub>) − π(A<sub>i</sub>). It is never 0, and τ<sub>μ</sub> = −τ<sub>0</sub>. A change of τ from 1 to −1 at step i forces b<sub>i</sub> to be large, and from −1 to 1 forces a<sub>i</sub> to be large (W7). At a bisection i<sub>1</sub> with no poor half, all large elements sit in the balanced half, say A. Because each element moves exactly once, large b's must have moved by time i<sub>1</sub> and large a's must move after it. So τ can switch from 1 to −1 only before i<sub>1</sub>, and from −1 to 1 only after; starting from τ<sub>i<sub>1</sub></sub> = 1, it can switch in neither direction, giving τ<sub>0</sub> = τ<sub>μ</sub> = 1, a contradiction. This is a compressed version of the paper's Section 5.2, which writes out each step.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p class="short"><b>In short:</b> along a flipping sequence the set of levels shared by both halves is a whole interval [L, H], not just non-empty; the proof tracks which half is poor, balanced or rich, and uses the fact that each element moves only once.</p>
+    </section>
+
+    <!-- 9 -->
+    <section data-sec="9 · Three thieves">
+      <span class="num">9 · THREE THIEVES, ONE COLOUR</span>
+      <h2>How do four cuts serve three thieves?</h2>
+      <p>With one colour, fairness only means equal numbers of beads, so the problem is: cut a sequence a<sub>0</sub>, …, a<sub>n−1</sub> ≥ 0 with n = 3m into blocks and give the blocks to three thieves, m terms each, with EF1 sums.</p>
+      <div class="fact"><span class="label">Theorem 5.1</span>
+        <p>For m ≥ 1, n = 3m and any a<sub>0</sub>, …, a<sub>n−1</sub> ≥ 0, there are four cuts and an assignment of the five parts to sets B<sub>1</sub>, B<sub>2</sub>, B<sub>3</sub> of exactly m terms each which are EF1. By Theorem 3.3 with k = 1, four is optimal.</p>
+      </div>
+      <p>The paper's Example 5.2 is (1, 0, 0, 20, 100, 5) with m = 2. Cuts after positions 1, 2, 4 and 5 give the parts (1) | (0) | (0, 20) | (100) | (5), assigned as B<sub>1</sub> = {a<sub>0</sub>, a<sub>5</sub>} with sum 6, B<sub>2</sub> = {a<sub>1</sub>, a<sub>4</sub>} with sum 100 and B<sub>3</sub> = {a<sub>2</sub>, a<sub>3</sub>} with sum 20. The EF1 intervals are [1, 6], [0, 100] and [0, 20], with common part [1, 6], so the split is EF1 although the sums are far apart: whoever holds the 100 holds more than a third of 126 anyway.</p>
+      <p><b>Reduction to a circle.</b> Close the sequence into a circle ℤ<sub>n</sub>. Take two disjoint arcs Y and Z of length m and let X be the rest. Going around, the bundle changes only at the four ends of the two arcs, so opening the circle between a<sub>n−1</sub> and a<sub>0</sub> gives at most five blocks on the line, realized with four cuts. It suffices to find arcs Y, Z with Y, Z and X EF1.</p>
+      <p><b>The plan.</b> Fix Y<sub>p</sub> = [p, p + m), the m terms starting at p. The rest K<sub>p</sub> = [p + m, p + 3m) is a run of 2m consecutive terms, and its windows Z<sub>p,g</sub> = [p + m + g, p + 2m + g), g = 0, …, m, with complements X form exactly the flipping sequence of Section 4. Write L<sub>p</sub> and H<sub>p</sub> for its L and H. By the Darboux property (Corollary 5.3), every q in [L<sub>p</sub>, H<sub>p</sub>] is a common level of some Z<sub>p,g</sub> and its complement. So what is needed is a p for which the EF1 interval of Y<sub>p</sub> meets [L<sub>p</sub>, H<sub>p</sub>].</p>
+      <div class="def"><span class="label">Definition 5.5 · too large, too small, good</span>
+        <p>An index p is <b>too large</b> if ℓ(Y<sub>p</sub>) &gt; H<sub>p</sub>, <b>too small</b> if v(Y<sub>p</sub>) &lt; L<sub>p</sub>, and <b>good</b> otherwise. In words: p is good when the interval I(Y<sub>p</sub>) touches the range of levels the rest of the circle can reach.</p>
+      </div>
+      <div class="fact"><span class="label">Lemmas 5.6, 5.7 and 5.8</span>
+        <p>(5.6) If p is good, q = max{ℓ(Y<sub>p</sub>), L<sub>p</sub>} lies in I(Y<sub>p</sub>) ∩ [L<sub>p</sub>, H<sub>p</sub>], and for some g the sets Y<sub>p</sub>, Z<sub>p,g</sub> and the rest are EF1. (5.7) Among p, p + m, p + 2m some index is not too large and some index is not too small. (5.8) No p is too large with p + 1 too small, and no p is too small with p + 1 too large.</p>
+      </div>
+      <p>The proof of Theorem 5.1 is then a discrete intermediate value argument. If no index were good, every index would be too large or too small, and Lemma 5.7 gives one of each kind. Walking around the circle from a too-small index, there is a first index t that is not too small; it is too large, and t − 1 is too small, which Lemma 5.8 forbids. So a good index exists.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can't three consecutive thirds all be too large?</span></summary><div class="pfbody">
+        <p>The arcs Y<sub>p</sub>, Y<sub>p+m</sub>, Y<sub>p+2m</sub> partition the circle, K<sub>p</sub> = Y<sub>p+m</sub> ∪ Y<sub>p+2m</sub>, and the window g = 0 is Y<sub>p+m</sub>. So H<sub>p</sub> ≥ min{v(Y<sub>p+m</sub>), v(Y<sub>p+2m</sub>)} and L<sub>p</sub> ≤ max{ℓ(Y<sub>p+m</sub>), ℓ(Y<sub>p+2m</sub>)}, and likewise for p + m and p + 2m. If all three were too large, then for the t with the smallest v(Y<sub>t</sub>), ℓ(Y<sub>t</sub>) &gt; H<sub>t</sub> ≥ v(Y<sub>t</sub>) ≥ ℓ(Y<sub>t</sub>). If all three were too small, then for the t with the largest ℓ(Y<sub>t</sub>), v(Y<sub>t</sub>) &lt; L<sub>t</sub> ≤ ℓ(Y<sub>t</sub>) ≤ v(Y<sub>t</sub>). Both are impossible.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Lemma 5.8 rests on one more fact about how [L, H] moves. Call a run of 2m consecutive indices on a circle of N ≥ 2m + 1 positions a segment P, and let P + 1 be the run shifted by one, which drops the first term and gains a new last term of any value.</p>
+      <div class="fact"><span class="label">Lemma 5.4 · Shift Lemma</span>
+        <p>If N ≥ 2m + 1, then for every segment P, L(P + 1) ≤ H(P) and L(P) ≤ H(P + 1). In words: shifting a segment by one cannot separate the intervals [L(P), H(P)] and [L(P + 1), H(P + 1)]; they always meet.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can a one-step shift not open a gap, and how does it give Lemma 5.8?</span></summary><div class="pfbody">
+        <p>Take P = {0, …, 2m − 1}. For j = 1, …, m the window Z<sub>j</sub> = {j, …, j + m − 1} belongs to both P and P + 1, and its complements in P and P + 1 are Q<sub>j</sub> + 0 and Q<sub>j</sub> + 2m, with Q<sub>j</sub> = {1, …, j − 1} ∪ {j + m, …, 2m − 1}. If a gap existed, pick s strictly inside it. The paper shows each j is then of exactly one type: (T1) v(Z<sub>j</sub>) &lt; s &lt; v(Q<sub>j</sub>), or (T2) v(Q<sub>j</sub>) &lt; s &lt; ℓ(Z<sub>j</sub>). Since Z<sub>1</sub> = Q<sub>m</sub> + m and Z<sub>m</sub> = Q<sub>1</sub> + m, the types of j = 1 and j = m differ, so the type changes between some j and j + 1. But Z<sub>j</sub> and Z<sub>j+1</sub> differ by one exchange, so their EF1 intervals share the point v(Z<sub>j</sub> ∩ Z<sub>j+1</sub>), and either type change puts that point on both sides of s.</p>
+        <p>For Lemma 5.8, let C = Y<sub>p</sub> ∩ Y<sub>p+1</sub>. By Lemma 3.1(b), v(C) lies in both I(Y<sub>p</sub>) and I(Y<sub>p+1</sub>), and K<sub>p+1</sub> = K<sub>p</sub> + 1 with n = 3m ≥ 2m + 1. If p were too large and p + 1 too small, then H(K<sub>p</sub>) &lt; ℓ(Y<sub>p</sub>) ≤ v(C) ≤ v(Y<sub>p+1</sub>) &lt; L(K<sub>p</sub> + 1), against the Shift Lemma. The other case is symmetric.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The animation runs the whole algorithm. For each p it computes I(Y<sub>p</sub>) and [L<sub>p</sub>, H<sub>p</sub>] from all m + 1 windows of the rest, classifies p, and then takes the good index found by walking forward from a too-small one. On Example 5.2, indices 0 and 1 are too small, 2 is good, 3 and 4 are too large and 5 is good. At p = 2, Y = (a<sub>2</sub>, a<sub>3</sub>) = (0, 20) has I(Y) = [0, 20] and the rest has [L, H] = [1, 6], so q = 1, and the window {a<sub>5</sub>, a<sub>0</sub>} gives exactly the paper's split. The second chip is Example A with a ninth bead of value 2, where the scan finds index 2 good with q = 7. On a line the bundles come out in the pattern X | Y | X | Z | X or Z | X | Y | X | Z, as Remark 5.9 says, up to names and empty blocks.</p>
+      <div class="player" id="pNkThree">
+        <div class="ptitle"><span class="label">Animation · four cuts for three thieves</span><div class="scen"><button class="chip" data-scen="p" aria-pressed="true">Example 5.2</button><button class="chip" data-scen="a" aria-pressed="false">Example A + 2</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="The numbers placed around a circle with the arc Y highlighted; below, on a square-root scale, the EF1 interval of Y and the interval of levels reachable by splitting the rest."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>Y, I(Y)</span><span><i class="sw" style="background:var(--cool)"></i>Z, and [L, H] of the rest</span><span><i class="sw" style="background:var(--deep)"></i>X</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Remark 5.10 explains why the target for Y has to come from the rest rather than be fixed in advance. The natural plan, choosing an arc Y whose EF1 interval contains a third of the total and splitting the rest, fails on Example 5.2: the total is 126, the only arcs of length 2 with 42 in their interval are (20, 100) and (100, 5), and in both cases the remaining terms cannot be split EF1 with Y.</p>
+      <p>The proof is an algorithm with O(n<sup>3</sup>) operations in a straightforward implementation (Remark 5.9). If n is not a multiple of 3, appending one zero handles n ≡ 2 (mod 3), giving sizes ⌈n/3⌉, ⌈n/3⌉, ⌊n/3⌋; for n ≡ 1 the trick gives sizes differing by at most 2 (Remark 5.11). For four thieves the authors say the same method gives six cuts, which is optimal, with the proof only sketched in Section 6. For t thieves they say iterating the argument would give the optimal 2(t − 1) cuts provided a suitable analogue of the Darboux property holds, which their computer experiments support.</p>
+      <p class="short"><b>In short:</b> fix an arc Y of m terms, and the Darboux property says the rest can be split at any level in an interval [L, H]; an index where I(Y) meets [L, H] gives three EF1 sets with four cuts, and the Shift Lemma rules out jumping from too small to too large, so such an index exists.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is mostly theoretical. The first table is its Table 1: the number of cuts known to suffice for a fair EF1 splitting among t thieves with k colours. Every entry is tight by Theorem 3.3.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Thieves</th><th>k = 1</th><th>k = 2</th><th>k ≥ 3</th></tr></thead>
+        <tbody>
+          <tr><td>t = 2</td><td class="n">2 (Thm 2.1)</td><td class="n">3 (Thm 2.1)</td><td class="n">k + 1 (Thm 2.1)</td></tr>
+          <tr><td>t = 3</td><td class="n">4 (Thm 5.1)</td><td class="n">open (6 numerically)</td><td class="n">open</td></tr>
+          <tr><td>t = 4</td><td class="n">6 (sketched, Sec 6)</td><td class="n">open (9 numerically)</td><td class="n">open</td></tr>
+          <tr><td>t ≥ 5</td><td class="n">open</td><td class="n">open</td><td class="n">open</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Statement</th><th>Value</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>Lower bound for every t, k</td><td class="n">(t − 1)(k + 1)</td><td>Thm 3.3</td></tr>
+          <tr><td>Gauss necklaces</td><td class="n">cut(N) ≤ k + 1</td><td>Thm 4.7</td></tr>
+          <tr><td>a<sup>6</sup>b<sup>2</sup>a<sup>2</sup></td><td class="n">cut = 4</td><td>Prop 4.9</td></tr>
+          <tr><td>Necklaces with cut(N) ≥ k + 2</td><td class="n">every k ≥ 2</td><td>Prop 4.10</td></tr>
+          <tr><td>Largest cut(N) seen in searches</td><td class="n">k + 2</td><td>Table 3</td></tr>
+          <tr><td>Three thieves, one colour, running time</td><td class="n">O(n<sup>3</sup>)</td><td>Remark 5.9</td></tr>
+        </tbody>
+      </table></div>
+      <p>The paper's Table 3 counts necklaces by cut(N), up to reversal and renaming of colours. A selection:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>k</th><th>n</th><th>necklaces</th><th>cut 2</th><th>cut 3</th><th>cut 4</th><th>cut 5</th><th>cut 6</th></tr></thead>
+        <tbody>
+          <tr><td class="n">2</td><td class="n">8</td><td class="n">39</td><td class="n">5</td><td class="n">34</td><td class="n">–</td><td></td><td></td></tr>
+          <tr><td class="n">2</td><td class="n">16</td><td class="n">8319</td><td class="n">71</td><td class="n">6077</td><td class="n">2171</td><td></td><td></td></tr>
+          <tr><td class="n">3</td><td class="n">14</td><td class="n">98021</td><td class="n">160</td><td class="n">25505</td><td class="n">70090</td><td class="n">2266</td><td></td></tr>
+          <tr><td class="n">4</td><td class="n">12</td><td class="n">33235</td><td class="n">37</td><td class="n">4954</td><td class="n">21071</td><td class="n">7164</td><td class="n">9</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Numerical tests of Conjecture 1.2 (Section 6.2): for t = 3, k = 2, 3800 instances with colour counts (3, 6), (6, 6) and (3, 9); for t = 3, k = 3, 300 instances with counts (3, 3, 6); for t = 4, k = 2, 1650 instances with counts (4, 4) and (4, 8). The bound (t − 1)(k + 1) was never exceeded and was attained for t = 3. A dash means no necklace of that size has that value.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Proved in the paper.</b> Theorem 2.1 (two thieves, k + 1 cuts, with the stronger exchange form (2.1)) given the Hobby–Rice theorem, which is quoted; the lower bound Theorem 3.3 for all t and k, with Remark 3.4; the Flip Lemma and Lemmas 4.1 and 4.4; Theorem 4.7 on Gauss necklaces; Propositions 4.9 and 4.10; and Theorem 5.1 for three thieves and one colour, with an elementary, constructive proof. Together these settle Conjecture 1.2 for t = 2 and for t = 3, k = 1.</p>
+      <p><b>Claimed or supported only by computation.</b> The six-cut result for four thieves and one colour is sketched and said to appear elsewhere. The extension to all t with one colour is conditional on an unproved Darboux-type property. Conjecture 1.2 for t ≥ 3 and k ≥ 2, Question 4.11 (cut(N) ≤ k + 2) and Conjecture 4.13 (walks with k + 1 cuts) rest on exhaustive and random searches over small necklaces. The complexity of finding a fair EF1 bisection with k + 1 cuts when k is part of the input is open; finding a fair one with k cuts is PPA-complete, so the extra cut might or might not make the problem easier.</p>
+      <p><b>Limitations.</b> All thieves share one valuation, which makes EF1 a consensus notion; for t ≥ 3 thieves with different valuations the natural continuous count becomes (t − 1)(k + t) and the question is open (Question 6.2). The two-thief proof is not constructive for k ≥ 2, since it starts from a Hobby–Rice split. The paper also explains why its rounding argument does not extend directly to three thieves: with t = 3, two beads of values 4 and 0 shared equally by two thieves, and a third thief holding value-1 beads worth 3, both roundings leave a thief whom the third envies by more than one bead.</p>
+      <p><b>Status and authorship.</b> Version 1 of a preprint, not yet refereed. The authors' declaration says ChatGPT helped with the proof of Theorem 1.3, and that Claude obtained Theorem 5.1 and its proof, including the Darboux property for arbitrary flipping sequences, and the four-thief results, carried out the computer experiments, and helped edit; the authors state that they reviewed and verified all content. This chapter was also written by Claude, so it is worth weighing that the same family of models is here explaining its own proof. The statements we could check by direct computation (Examples 2.4 and 5.2, Remark 4.5, cut values of a<sup>6</sup>b<sup>2</sup>a<sup>2</sup> and abcddbca) all agree with the paper.</p>
+      <p><b>Why it is worth knowing.</b> The paper puts two worlds side by side: exact counting constraints, handled by topology and rounding, and approximate value constraints, handled by intermediate value arguments on intervals. The EF1 interval turns envy-freeness into overlapping intervals, and from there the main ideas are discrete analogues of the intermediate value theorem.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>N. Alon, Z. Grabarz, J. Grytczuk and M. Więcławska, <a href="https://arxiv.org/abs/2612.09956" target="_blank" rel="noopener">Fair splitting of necklaces with valued beads</a>, arXiv:2612.09956 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.09956" target="_blank" rel="noopener">HTML version</a> has Figures 1 to 17, including pictures of every example above.</p>
+        <p>A. Filos-Ratsikas and P. W. Goldberg, <a href="https://arxiv.org/abs/1805.12559" target="_blank" rel="noopener">The complexity of splitting necklaces and bisecting ham sandwiches</a>, arXiv:1805.12559 (2018). The PPA-completeness result for two-thief necklace splitting cited in Sections 1 and 5, proved through an approximate version of consensus halving.</p>
+        <p class="note">We opened the abstract page of the second reference only, to confirm its result. The background on Hobby–Rice in Section 5 is limited to what the paper states plus the one-measure case, which is our own explanation.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.09956v1. Theorem, lemma, proposition, corollary, example and equation numbers match the paper; the section numbers of this chapter are our own (paper Section 1 is our Sections 1 and 2, Section 3 our Sections 3 and 6, Section 2 our Section 5, Section 4 our Sections 4, 7 and 8, and Section 5 our Sections 8 and 9).</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-09956',date:'2026-12-08',title:'Fair Splitting of Necklaces with Valued Beads',authors:'Alon, Grabarz, Grytczuk, Wi\u0119c\u0142awska',field:'math.CO',tags:['necklace splitting','fair division','intermediate value arguments'],mins:40,
+     dek:'Two thieves who must split a necklace bead for bead in every colour can also make the split envy-free up to one bead, using k + 1 cuts for k colours, one more than colour counting alone needs, and a 0/1-valued necklace shows that extra cut can never be saved. The proof rounds a continuous halving and swaps two beads of the same colour, and for three thieves and one colour four cuts suffice by a discrete intermediate value argument.'},
     {id:'2612-06404',date:'2026-12-07',title:'Classical Local Algorithms Beat QAOA on the Ring of Disagrees',authors:'Vijendran, Koh, Assad',field:'quant-ph',tags:['QAOA','MaxCut','local algorithms'],mins:45,
      dek:'On a ring where each vertex sees only the random numbers within p steps of itself, optimally tuned depth-p QAOA cuts a fraction (2p + 1)/(2p + 2) of the edges, and this turns out to be exactly the ceiling for classical rules that treat plus and minus symmetrically. Drop that symmetry and a rule that only asks where the three largest numbers sit cuts 38/45 of the edges instead of 5/6 at p = 2, beats QAOA at every depth, and comes within O(p<sup>\u22124</sup>) of the best any local rule can do.'},
     {id:'2612-04666',date:'2026-12-06',title:'Monotonicity of Multiple-Cover Times under Uniform Speed-Up',authors:'Holmes, Peres',field:'math.PR',tags:['Markov chains','cover times','exchangeability'],mins:40,
@@ -15902,6 +16301,162 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));
         build(b.dataset.scen==='a'?11:1000+(++k))}));
       build(11);
+    })();
+  })();
+
+  // ================= necklaces (2612.09956) =================
+  (function(){
+    const sum=(S,v)=>S.reduce((s,i)=>s+v[i],0),mx=(S,v)=>S.reduce((s,i)=>Math.max(s,v[i]),0);
+    const ell=(S,v)=>sum(S,v)-mx(S,v);
+    const nm=S=>S.map(i=>'x<sub>'+(i+1)+'</sub>').join(', ');
+    const sgn=d=>d>0?'+'+d:d<0?'−'+(-d):'0';
+    const cutsOf=lab=>{let c=0;for(let i=1;i<lab.length;i++)if(lab[i]!==lab[i-1])c++;return c};
+
+    // ---------- flipping sequence ----------
+    (function(){
+      const root=document.getElementById('pNkFlip');if(!root)return;const P=Player(root);
+      function build(v){
+        const n=v.length,m=n/2,tot=sum([...Array(n).keys()],v);
+        const W=[];for(let g=0;g<=m;g++){const A=[],B=[];for(let i=0;i<n;i++)(i>=g&&i<g+m?A:B).push(i);
+          const lo=Math.max(ell(A,v),ell(B,v)),hi=Math.min(sum(A,v),sum(B,v));
+          W.push({g,A,B,vA:sum(A,v),vB:sum(B,v),lA:ell(A,v),lB:ell(B,v),lo,hi,ok:lo<=hi,D:sum(A,v)-sum(B,v),cuts:(g>0?1:0)+(g+m<n?1:0)});}
+        let s=0;for(let i=0;i<m;i++){const a=W[i].D,b=W[i+1].D;if((a<=0&&b>=0)||(a>=0&&b<=0)){s=i;break}}
+        const F=[];
+        W.forEach(w=>{let c;
+          if(w.g===0)c=`Start with the first ${m} beads as A and the last ${m} as B. A is worth ${w.vA} and B ${w.vB}, so D<sub>0</sub> = ${sgn(w.D)}. I(A) = [${w.lA}, ${w.vA}] and I(B) = [${w.lB}, ${w.vB}] ${w.ok?'overlap, so this split is already EF1':'do not overlap, so this split is not EF1'}.`;
+          else c=`Flip x<sub>${w.g}</sub> (value ${v[w.g-1]}) out of A and x<sub>${w.g+m}</sub> (value ${v[w.g+m-1]}) in. Now A = {${nm(w.A)}} is worth ${w.vA} against ${w.vB}, D<sub>${w.g}</sub> = ${sgn(w.D)}. I(A) = [${w.lA}, ${w.vA}], I(B) = [${w.lB}, ${w.vB}]: ${w.ok?'they share ['+w.lo+', '+w.hi+'], so this split is EF1':'no common point, not EF1'}.${w.g===m?' This is the first split with the halves swapped, so D has changed sign.':''}`;
+          F.push({w,t:'Window '+w.g+(w.g===0?': the start':''),c});});
+        const w0=W[s],w1=W[s+1],Pset=w0.A.filter(i=>i!==s),Qset=w1.B.filter(i=>i!==s),vP=sum(Pset,v),vQ=sum(Qset,v);
+        const pick=(w0.D<=0)===(vP<=vQ)?w1:w0;
+        F.push({w:pick,fin:true,t:'The Flip Lemma picks',c:`D goes from ${sgn(w0.D)} to ${sgn(w1.D)} between windows ${w0.g} and ${w1.g}, so the richer side switches there. The beads that stay put are P = {${nm(Pset)}}, worth ${vP}, on A's side and Q = {${nm(Qset)}}, worth ${vQ}, on B's side. The lemma's proof then points to window ${pick.g}, and it is EF1 with common part [${pick.lo}, ${pick.hi}]. Bundle A = {${nm(pick.A)}} uses ${pick.cuts} cut${pick.cuts===1?'':'s'}. EF1 windows in the whole sequence: ${W.filter(x=>x.ok).map(x=>x.g).join(', ')}.`});
+        F.delay=5600;
+        const bx=i=>32+i*(276/(n-1)),X=x=>24+292*x/Math.max(1,tot);
+        P.load(F,(fr,el)=>{const w=fr.w;
+          for(let i=0;i<n;i++){const inA=w.A.includes(i),flip=!fr.fin&&w.g>0&&(i===w.g-1||i===w.g+m-1);
+            el('circle',{cx:bx(i),cy:44,r:15,fill:inA?'var(--accent)':'var(--cool)','fill-opacity':.9,stroke:flip?'var(--fg)':'none','stroke-width':2.5});
+            el('text',{x:bx(i),y:48,class:'lab',style:'fill:var(--accent-ink);font-size:12px;font-weight:600'}).textContent=v[i];
+            el('text',{x:bx(i),y:76,class:'lab'}).textContent='x'+(i+1);}
+          const a0=bx(w.g)-19,a1=bx(w.g+m-1)+19;el('path',{d:`M${a0} 20 L${a0} 14 L${a1} 14 L${a1} 20`,fill:'none',stroke:'var(--accent)','stroke-width':1.5});
+          el('text',{x:(a0+a1)/2,y:10,class:'lab',style:'fill:var(--accent)'}).textContent='A, '+w.cuts+' cut'+(w.cuts===1?'':'s');
+          el('text',{x:170,y:100,class:'lab',style:'fill:var(--fg);font-size:11px'}).textContent=`v(A) = ${w.vA}   v(B) = ${w.vB}   D = ${sgn(w.D).replace('−','−')}`;
+          const Y0=186;el('line',{x1:24,y1:Y0,x2:316,y2:Y0,stroke:'var(--line)'});
+          [0,Math.round(tot/4),Math.round(tot/2),Math.round(3*tot/4),tot].forEach(t=>{el('line',{x1:X(t),y1:Y0,x2:X(t),y2:Y0+4,stroke:'var(--muted)'});el('text',{x:X(t),y:Y0+16,class:'lab'}).textContent=t});
+          if(w.ok)el('rect',{x:X(w.lo),y:118,width:Math.max(2,X(w.hi)-X(w.lo)),height:62,fill:'var(--ok)','fill-opacity':.22});
+          [[w.lA,w.vA,'var(--accent)',132,'I(A)'],[w.lB,w.vB,'var(--cool)',160,'I(B)']].forEach(([l,h,c,y,t])=>{
+            el('rect',{x:X(l),y:y-7,width:Math.max(3,X(h)-X(l)),height:14,rx:3,fill:c});
+            el('text',{x:X(l)-4,y:y+4,class:'lab',style:'text-anchor:end'}).textContent=l;el('text',{x:X(h)+4,y:y+4,class:'lab',style:'text-anchor:start'}).textContent=h+'  '+t;});
+          el('text',{x:170,y:226,class:'lab',style:`fill:${w.ok?'var(--ok)':'var(--bad)'};font-size:11px`}).textContent=w.ok?(fr.fin?'chosen: EF1':'EF1'):'not EF1';
+        });
+      }
+      const EX=[3,1,0,4,9,8,7,5];
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+        build(b.dataset.scen==='ex'?EX:Array.from({length:8},()=>Math.floor(Math.random()*10)))}));
+      build(EX);
+    })();
+
+    // ---------- rounding a Hobby-Rice split ----------
+    (function(){
+      const root=document.getElementById('pNkRound');if(!root)return;const P=Player(root);
+      const col='abaaaaab'.split(''),v=[9,8,9,3,9,2,0,4],n=8,Q=[13,29,40];// cut points in sixths
+      const A6=[];for(let i=0;i<n;i++){let s=0;const lo=6*i,hi=6*i+6;[[0,Q[0]],[Q[1],Q[2]]].forEach(([a,b])=>{s+=Math.max(0,Math.min(hi,b)-Math.max(lo,a))});A6.push(s)}
+      const g=(a,b)=>b?g(b,a%b):a,fr=k=>k%6===0?String(k/6):(k/g(k,6))+'/'+(6/g(k,6));
+      const mix=k=>{const w=Math.floor(k/6),r=k%6;return w?(r?w+' '+fr(r):String(w)):fr(r)};
+      const frac=[...Array(n).keys()].filter(i=>A6[i]>0&&A6[i]<6),full=[...Array(n).keys()].filter(i=>A6[i]===6);
+      const cols=[...new Set(col)];
+      const aIn={};cols.forEach(c=>aIn[c]=[...Array(n).keys()].filter(i=>col[i]===c).reduce((s,i)=>s+A6[i],0));
+      const vIn=[...Array(n).keys()].reduce((s,i)=>s+A6[i]*v[i],0);
+      const s_={};cols.forEach(c=>s_[c]=frac.filter(i=>col[i]===c).reduce((s,i)=>s+A6[i],0)/6);
+      // enumerate fair roundings: choose s_c fractional beads of each colour
+      const combos=(arr,k)=>k===0?[[]]:arr.flatMap((x,j)=>combos(arr.slice(j+1),k-1).map(r=>[x,...r]));
+      let R=[[]];cols.forEach(c=>{const opts=combos(frac.filter(i=>col[i]===c),s_[c]);R=R.flatMap(r=>opts.map(o=>[...r,...o]))});
+      const tot=v.reduce((a,b)=>a+b,0);
+      R=R.map(pick=>{const A=[...full,...pick].sort((a,b)=>a-b),B=[...Array(n).keys()].filter(i=>!A.includes(i));const lab=[...Array(n).keys()].map(i=>A.includes(i)?'A':'B');
+        const lo=Math.max(ell(A,v),ell(B,v)),hi=Math.min(sum(A,v),sum(B,v));return{pick,A,B,vA:sum(A,v),vB:sum(B,v),cuts:cutsOf(lab),ok:lo<=hi}});
+      const best=R.reduce((b,r)=>Math.abs(r.vA-r.vB)<Math.abs(b.vA-b.vB)?r:b);
+      const rich=best.vA>=best.vB?'A':'B',RS=rich==='A'?best.A:best.B,PS=rich==='A'?best.B:best.A,d=Math.abs(best.vA-best.vB);
+      let pair=null;frac.slice().reverse().forEach(i=>frac.forEach(j=>{if(!pair&&RS.includes(i)&&PS.includes(j)&&col[i]===col[j]&&v[i]>v[j])pair=[i,j]}));
+      const F=[];
+      F.push({k:'neck',t:'Example B',c:`Eight beads, colours ${col.join(' ')}, values ${v.join(', ')}, total ${tot}. A fair bisection gives each part three beads of colour a and one of colour b. Bead x<sub>i</sub> is the interval [i − 1, i].`});
+      F.push({k:'hr',t:'A Hobby–Rice split',c:`Three cut points q<sub>1</sub> = ${mix(Q[0])}, q<sub>2</sub> = ${mix(Q[1])}, q<sub>3</sub> = ${mix(Q[2])}; A is [0, q<sub>1</sub>] ∪ [q<sub>2</sub>, q<sub>3</sub>]. Measuring each bead's share gives A ${fr(aIn.a)} beads of colour a, ${fr(aIn.b)} of colour b and value ${fr(vIn)}: exactly half of all three measures, which is (2.2).`});
+      F.push({k:'frac',t:'Fractional beads',c:`The cut points land inside ${frac.map(i=>'x<sub>'+(i+1)+'</sub>').join(', ')}, with α = ${frac.map(i=>fr(A6[i])).join(', ')}. Beads ${nm(full)} lie wholly in A. The fractions of colour a add to s<sub>a</sub> = ${s_.a}, so a fair rounding sends exactly ${s_.a} of the fractional beads to A.`});
+      R.forEach((r,j)=>F.push({k:'round',r,t:`Fair rounding ${j+1} of ${R.length}`,c:`Send ${nm(r.pick)} to A and the other fractional beads to B, by sliding cut points to bead ends. Then v(A) = ${r.vA}, v(B) = ${r.vB}, a gap of ${Math.abs(r.vA-r.vB)}, with ${r.cuts} cuts. ${r.ok?'This split is EF1.':'This split is not EF1.'}${r===best?' It is the smallest gap among the fair roundings.':''}`}));
+      if(pair)F.push({k:'round',r:best,mark:pair,t:'Checking (2.1)',c:`The proof keeps the most balanced rounding: ${nm(best.pick)} in A, so ${rich} is richer by d = ${d}. Its pair is x = x<sub>${pair[0]+1}</sub> in ${rich} and y = x<sub>${pair[1]+1}</sub> on the other side, both colour ${col[pair[0]]}, and 0 ≤ ${d} ≤ v(x) − v(y) = ${v[pair[0]]-v[pair[1]]}. Exchanging them would give a gap of ${Math.abs(d-2*(v[pair[0]]-v[pair[1]]))}, no better, exactly as minimality predicts. The split is fair and EF1 with ${best.cuts} cuts = k + 1.`});
+      F.delay=5800;
+      const bx=i=>20+i*37.5+18.75;
+      P.load(F,(f,el)=>{
+        for(let i=0;i<n;i++){const isB=col[i]==='b',mk=f.mark&&f.mark.includes(i),fc=f.k==='frac'&&frac.includes(i);
+          el('rect',{x:bx(i)-15,y:24,width:30,height:30,rx:isB?4:15,fill:isB?'var(--deep)':'var(--raise)',stroke:mk||fc?'var(--fg)':'var(--line)','stroke-width':mk||fc?2.5:1.5});
+          el('text',{x:bx(i),y:43,class:'lab',style:`fill:${isB?'var(--accent-ink)':'var(--fg)'};font-size:12px;font-weight:600`}).textContent=v[i];
+          el('text',{x:bx(i),y:16,class:'lab'}).textContent='x'+(i+1)+' '+col[i];}
+        const X=t=>20+t*37.5/6,Y=78;
+        el('rect',{x:X(0),y:Y,width:X(48)-X(0),height:18,fill:'var(--bg)',stroke:'var(--line)'});
+        if(f.k==='neck'){el('text',{x:170,y:Y+13,class:'lab'}).textContent='the continuous necklace [0, 8]';}
+        else if(f.k==='hr'||f.k==='frac'){
+          [[0,Q[0],'A'],[Q[0],Q[1],'B'],[Q[1],Q[2],'A'],[Q[2],48,'B']].forEach(([a,b,s])=>el('rect',{x:X(a),y:Y,width:X(b)-X(a),height:18,fill:s==='A'?'var(--accent)':'var(--cool)'}));
+          Q.forEach((q,j)=>{el('line',{x1:X(q),y1:Y-6,x2:X(q),y2:Y+24,stroke:'var(--fg)','stroke-width':1.5});el('text',{x:X(q),y:Y+36,class:'lab'}).textContent='q'+(j+1)+' = '+mix(q)});
+          if(f.k==='frac')frac.forEach(i=>el('text',{x:bx(i),y:Y+52,class:'lab',style:'fill:var(--fg)'}).textContent='α = '+fr(A6[i]));}
+        else{const r=f.r;for(let i=0;i<n;i++)el('rect',{x:X(6*i),y:Y,width:37.5,height:18,fill:r.A.includes(i)?'var(--accent)':'var(--cool)'});
+          for(let i=1;i<n;i++)if(r.A.includes(i)!==r.A.includes(i-1))el('line',{x1:X(6*i),y1:Y-6,x2:X(6*i),y2:Y+24,stroke:'var(--fg)','stroke-width':1.5,'stroke-dasharray':'3 2'});
+          el('text',{x:170,y:Y+40,class:'lab',style:'fill:var(--fg);font-size:11px'}).textContent=`v(A) = ${r.vA}   v(B) = ${r.vB}   ${r.cuts} cuts`;
+          el('text',{x:170,y:Y+58,class:'lab',style:`fill:${r.ok?'var(--ok)':'var(--bad)'};font-size:11px`}).textContent=r.ok?'fair and EF1':'fair, not EF1';}
+        const mY=166;el('text',{x:22,y:mY,class:'lab',style:'text-anchor:start'}).textContent='share of A';
+        const shareA=f.k==='neck'?null:f.k==='round'?[...Array(n).keys()].map(i=>f.r.A.includes(i)?6:0):A6;
+        if(shareA){const ca=shareA.reduce((s,x,i)=>s+(col[i]==='a'?x:0),0),cb=shareA.reduce((s,x,i)=>s+(col[i]==='b'?x:0),0),cv=shareA.reduce((s,x,i)=>s+x*v[i],0);
+          el('text',{x:22,y:mY+20,class:'lab',style:'text-anchor:start;fill:var(--fg)'}).textContent=`colour a: ${fr(ca)} of 6    colour b: ${fr(cb)} of 2    value: ${fr(cv)} of ${tot}`;}
+      });
+    })();
+
+    // ---------- three thieves ----------
+    (function(){
+      const root=document.getElementById('pNkThree');if(!root)return;const P=Player(root);
+      function build(a){
+        const n=a.length,m=n/3,mod=i=>((i%n)+n)%n,tot=a.reduce((x,y)=>x+y,0);
+        const S=[];for(let p=0;p<n;p++){const Y=[...Array(m).keys()].map(j=>mod(p+j)),K=[...Array(2*m).keys()].map(j=>mod(p+m+j));
+          const rows=[];for(let g=0;g<=m;g++){const Z=K.slice(g,g+m),X=K.filter(i=>!Z.includes(i));rows.push({g,Z,X,lo:Math.max(ell(Z,a),ell(X,a)),hi:Math.min(sum(Z,a),sum(X,a))})}
+          const L=Math.min(...rows.map(r=>r.lo)),H=Math.max(...rows.map(r=>r.hi)),lY=ell(Y,a),vY=sum(Y,a);
+          S.push({p,Y,K,rows,L,H,lY,vY,st:lY>H?'too large':vY<L?'too small':'good'});}
+        let gp=null;const t1=S.findIndex(s=>s.st==='too small');
+        if(t1>=0){for(let j=0;j<n;j++){const s=S[mod(t1+j)];if(s.st!=='too small'){gp=s;break}}}
+        if(!gp)gp=S.find(s=>s.st==='good');
+        const q=Math.max(gp.lY,gp.L),row=gp.rows.find(r=>r.lo<=q&&q<=r.hi);
+        const lab=[...Array(n).keys()].map(i=>gp.Y.includes(i)?'Y':row.Z.includes(i)?'Z':'X');
+        const vals=S=>S.map(i=>a[i]).join(', ');
+        const F=S.map(s=>({s,t:`Index p = ${s.p}: ${s.st}`,c:`Y<sub>${s.p}</sub> = (${vals(s.Y)}) has I(Y) = [${s.lY}, ${s.vY}]. Sliding a window of ${m} through the other ${2*m} terms (${vals(s.K)}) gives the reachable levels [L, H] = [${s.L}, ${s.H}]. ${s.st==='too large'?`Even without its best term Y is worth ${s.lY}, above H = ${s.H}.`:s.st==='too small'?`Y is worth only ${s.vY}, below L = ${s.L}.`:'The two intervals meet, so this index is good.'}`}));
+        F.push({s:gp,fin:true,t:'The split',c:`${t1>=0?`Walking forward from the too-small index ${t1}, the first index that is not too small is ${gp.p}, and Lemma 5.8 makes it good.`:`Index ${gp.p} is good.`} The level q = max{${gp.lY}, ${gp.L}} = ${q} is reached by the window Z = (${vals(row.Z)}), leaving X = (${vals(row.X)}). EF1 intervals: Y [${gp.lY}, ${gp.vY}], Z [${ell(row.Z,a)}, ${sum(row.Z,a)}], X [${ell(row.X,a)}, ${sum(row.X,a)}], all containing ${q}. On the line the pattern is ${lab.join('')}, ${cutsOf(lab)} cuts.`});
+        F.delay=5600;
+        const cx=170,cy=86,R=54,pos=i=>{const th=-Math.PI/2+2*Math.PI*i/n;return[cx+R*Math.cos(th),cy+R*Math.sin(th)]};
+        const sq=x=>Math.sqrt(Math.max(0,x)),XS=x=>24+292*sq(x)/sq(tot);
+        P.load(F,(f,el)=>{const s=f.s;
+          el('circle',{cx,cy,r:R,fill:'none',stroke:'var(--line)','stroke-width':1.5});
+          for(let i=0;i<n;i++){const[x,y]=pos(i),inY=s.Y.includes(i);let fill='var(--raise)';
+            if(f.fin)fill=lab[i]==='Y'?'var(--accent)':lab[i]==='Z'?'var(--cool)':'var(--deep)';else if(inY)fill='var(--accent)';
+            el('circle',{cx:x,cy:y,r:14,fill,stroke:'var(--line)','stroke-width':1.5});
+            el('text',{x,y:y+4,class:'lab',style:`fill:${fill==='var(--raise)'?'var(--fg)':'var(--accent-ink)'};font-size:11px;font-weight:600`}).textContent=a[i];
+            const[lx,ly]=[cx+(R+20)*Math.cos(-Math.PI/2+2*Math.PI*i/n),cy+(R+20)*Math.sin(-Math.PI/2+2*Math.PI*i/n)];
+            el('text',{x:lx,y:ly+3,class:'lab'}).textContent='a'+i;}
+          if(!f.fin){
+            const Y0=226;el('line',{x1:24,y1:Y0,x2:316,y2:Y0,stroke:'var(--line)'});
+            [...new Set([0,1,5,20,tot>60?50:null,tot].filter(t=>t!=null&&t<=tot))].forEach(t=>{el('line',{x1:XS(t),y1:Y0,x2:XS(t),y2:Y0+4,stroke:'var(--muted)'});el('text',{x:XS(t),y:Y0+15,class:'lab'}).textContent=t});
+            [[s.lY,s.vY,'var(--accent)',172,'I(Y)'],[s.L,s.H,'var(--cool)',200,'[L, H]']].forEach(([l,h,c,y,t])=>{
+              el('rect',{x:XS(l),y:y-7,width:Math.max(3,XS(h)-XS(l)),height:14,rx:3,fill:c});
+              el('text',{x:Math.min(XS(h)+4,286),y:y+4,class:'lab',style:'text-anchor:start'}).textContent=t;
+              el('text',{x:XS(l)-4,y:y+4,class:'lab',style:'text-anchor:end'}).textContent=l;});
+            el('text',{x:316,y:158,class:'lab',style:`text-anchor:end;fill:${s.st==='good'?'var(--ok)':'var(--bad)'};font-size:11px`}).textContent=s.st;
+            el('text',{x:24,y:158,class:'lab',style:'text-anchor:start'}).textContent='square-root scale';
+          }else{
+            const w=Math.min(30,292/n),x0=170-w*n/2,Y0=182;
+            for(let i=0;i<n;i++){const c=lab[i]==='Y'?'var(--accent)':lab[i]==='Z'?'var(--cool)':'var(--deep)';
+              el('rect',{x:x0+i*w,y:Y0,width:w-2,height:24,rx:3,fill:c});
+              el('text',{x:x0+i*w+w/2-1,y:Y0+16,class:'lab',style:'fill:var(--accent-ink);font-weight:600'}).textContent=lab[i];
+              el('text',{x:x0+i*w+w/2-1,y:Y0+38,class:'lab'}).textContent=a[i];
+              if(i>0&&lab[i]!==lab[i-1])el('line',{x1:x0+i*w-1,y1:Y0-8,x2:x0+i*w-1,y2:Y0+30,stroke:'var(--fg)','stroke-width':1.5,'stroke-dasharray':'3 2'});}
+            el('text',{x:170,y:Y0+58,class:'lab',style:'fill:var(--fg)'}).textContent='opened at a0: '+cutsOf(lab)+' cuts, common level q = '+q;
+          }
+        });
+      }
+      const SC={p:[1,0,0,20,100,5],a:[3,1,0,4,9,8,7,5,2]};
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(SC[b.dataset.scen])}));
+      build(SC.p);
     })();
   })();
 
