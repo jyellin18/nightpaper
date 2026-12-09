@@ -12415,10 +12415,350 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-12349" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Wed, Dec 9</span></div>
+  <div class="paperhead">
+    <h1>On Shadow Prices and Regularity in Linear Programming</h1>
+    <p class="meta">Haesol Im, Henry Wolkowicz · submitted Dec 8, 2026 · math.OC · <a href="https://arxiv.org/abs/2612.12349" target="_blank" rel="noopener">arXiv 2612.12349</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">When no plan in a linear program satisfies every inequality with room to spare, some inequality is secretly an equality, and this paper shows that the resource behind every such hidden equality has a finite price for buying one more unit but an infinite price for selling one. Shadow prices are the dual variables of a linear program, and they measure what a unit of labour, steel or capacity is worth to an optimal plan. When the dual has many optimal solutions, the single price splits into a left price for giving up a unit and a right price for gaining one. Haesol Im and Henry Wolkowicz tie this split to strict feasibility. If no point satisfies all constraints strictly, one certificate vector λ makes the set of optimal dual vectors unbounded, gives every hidden equality a selling price of infinity, and forces either a resource whose extra units are worthless or a product that gains nothing from being short-sold. Facial reduction, which deletes the variables and constraints that are secretly fixed, restores a regular problem. Everything rests on linear algebra and LP duality, and every claim can be checked by hand on problems with two to five variables.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>the symmetric-form linear program (1.1), how its dual (2.1) comes out of a Lagrangian, and why weak duality is one line;</li>
+        <li>what a shadow price is (2.2), why the optimal value p*(b) is concave and piecewise linear in b, and why its kinks are where prices become two-sided (Propositions 2.1 and 2.2);</li>
+        <li>strict feasibility, implicit equalities (Definition 2.4), and the theorem of the alternative (Theorem 2.5) whose certificate λ detects them;</li>
+        <li>why failure of strict feasibility makes the dual optimal set unbounded and the left shadow price of each implicit equality infinite (Propositions 2.8 and 3.1, Corollary 3.2);</li>
+        <li>the walk along −λ that proves Theorem 3.3: some resource has right price 0, or some product earns nothing when short-sold;</li>
+        <li>how modelling choices create the problem, how facial reduction removes it, and what this looks like in a capacitated network (Sections 3.2 to 3.4 of the paper).</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>x ∈ ℝ<sup>n</sup></dt><dd>a production plan: x<sub>j</sub> units of product j</dd>
+        <dt>c, A, b</dt><dd>profit per unit, resource use per unit (m × n), resource capacities</dd>
+        <dt>p*(b)</dt><dd>the optimal profit, viewed as a function of the capacities b</dd>
+        <dt>𝒳, 𝒳*</dt><dd>feasible and optimal plans of the primal (1.1)</dd>
+        <dt>y ∈ ℝ<sup>m</sup></dt><dd>dual variables, one per resource constraint</dd>
+        <dt>𝒴, 𝒴*</dt><dd>feasible and optimal sets of the dual (2.1)</dd>
+        <dt>s = b − Ax</dt><dd>slack: unused amount of each resource</dd>
+        <dt>z = A<sup>T</sup>y − c</dt><dd>reduced costs: how far each dual constraint is from tight (the paper writes z in (3.1))</dd>
+        <dt>p<sub>i</sub><sup>−</sup>, p<sub>i</sub><sup>+</sup></dt><dd>left (selling) and right (buying) shadow prices of resource i</dd>
+        <dt>e<sub>i</sub>, e</dt><dd>the i-th unit vector, and the all-ones vector</dd>
+        <dt>supp(v)</dt><dd>the support of v: the indices where v<sub>i</sub> ≠ 0</dd>
+        <dt>λ</dt><dd>a solution of (2.5), the certificate that strict feasibility fails</dd>
+        <dt>MFCQ</dt><dd>Mangasarian–Fromovitz constraint qualification; for (1.1) it means strict feasibility</dd>
+        <dt>FR</dt><dd>facial reduction: removing variables fixed at 0 and enforcing implicit equalities</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: a two-product workshop.</b> Product 1 earns 2 per unit and product 2 earns 3. Each unit of either uses one hour of labour, and the shop has b<sub>1</sub> hours, normally b<sub>1</sub> = 4. Product 1 uses one unit of steel and product 2 uses three, out of 6 units. So the problem is to maximize 2x<sub>1</sub> + 3x<sub>2</sub> subject to x<sub>1</sub> + x<sub>2</sub> ≤ b<sub>1</sub>, x<sub>1</sub> + 3x<sub>2</sub> ≤ 6, x ≥ 0. This example is ours. Letting b<sub>1</sub> slide from 4 down to 0 walks it from a regular problem, through a degenerate one, to one that fails strict feasibility.</li>
+        <li><b>Example B: the paper's Examples 2.7 and 3.4.</b> Three constraints in five variables, with rows (4, 0, 0, 1, 2), (−1, −3, −3, 0, 0), (−4, 0, 0, 2, 0) and right-hand side b = (1, 3, −1). The paper uses two objectives, c = e<sub>1</sub> and c = e<sub>1</sub> + e<sub>4</sub>.</li>
+      </ul>
+      <p class="note">All numbers for Example A are ours. For Example B and the network of Section 7 we recomputed every value the paper states, using exact rational arithmetic and enumeration of all vertices; where our computation disagrees with the paper's wording we say so.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · LP and duality">
+      <span class="num">1 · LINEAR PROGRAMS AND THEIR DUALS</span>
+      <h2>Where do prices for resources come from?</h2>
+      <p>A firm that knows what it can make and what each product earns still needs a second set of numbers to make decisions: what each scarce input is worth. Those numbers are not part of the problem data. They come out of a second linear program, the dual, and the whole paper is about how well they behave. The paper works with the <span class="term">symmetric form</span></p>
+      <div class="math" data-tex="p^{*}=\max\{\,c^{T}x\;:\;Ax\leq b,\ x\geq 0\,\}."></div>
+      <p class="eqn">(1.1)</p>
+      <p>Here x lists how much of each of n products to make, c<sub>j</sub> is the profit per unit of product j, row i of A says how much of resource i each product uses, and b<sub>i</sub> is how much of resource i is available. Two standing assumptions keep things clean: the optimal value p* is finite (Assumption 1.1, so in particular a feasible plan exists), and no row or column of A is entirely zero (Assumption 1.2).</p>
+      <p>In Example A with b<sub>1</sub> = 4 the feasible plans form a quadrilateral with corners (0, 0), (4, 0), (3, 1) and (0, 2). The corner (3, 1) is where the labour and steel lines meet: 3 + 1 = 4 and 3 + 3 = 6. A linear objective is maximized at a corner, and the profits at the four corners are 0, 8, 9 and 6, so the best plan is x* = (3, 1) with p* = 9.</p>
+      <p><b>The dual.</b> The paper derives the dual by attaching a price y<sub>i</sub> ≥ 0 to each resource and forming the Lagrangian L(x, y) = c<sup>T</sup>x + y<sup>T</sup>(b − Ax), profit plus the value of unused resources at those prices. Then</p>
+      <div class="math" data-tex="p^{*}=\max_{x\geq 0}\min_{y\geq 0}L(x,y)\ \leq\ \min_{y\geq 0}\max_{x\geq 0}\Big(b^{T}y+x^{T}(c-A^{T}y)\Big)=\min_{y}\{\,b^{T}y\;:\;A^{T}y\geq c,\ y\geq 0\,\}=d^{*}."></div>
+      <p class="eqn">(2.1)</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Why does each step of (2.1) hold?</span></summary><div class="pfbody">
+        <p>For a fixed x ≥ 0, the inner minimum over y ≥ 0 of c<sup>T</sup>x + y<sup>T</sup>(b − Ax) equals c<sup>T</sup>x when b − Ax ≥ 0, by taking y = 0, and equals −∞ when some component of b − Ax is negative, by sending the matching y<sub>i</sub> to infinity. So maximizing the inner minimum over x is exactly (1.1).</p>
+        <p>Swapping max and min can only lower or keep the value: for any x̄ ≥ 0 and ȳ ≥ 0, min<sub>y</sub> L(x̄, y) ≤ L(x̄, ȳ) ≤ max<sub>x</sub> L(x, ȳ), and taking the max over x̄ on the left and the min over ȳ on the right gives the inequality.</p>
+        <p>Rearranging, L(x, y) = b<sup>T</sup>y + x<sup>T</sup>(c − A<sup>T</sup>y). For fixed y the maximum over x ≥ 0 is b<sup>T</sup>y when every component of c − A<sup>T</sup>y is at most 0, and +∞ otherwise. Minimizing over y therefore only looks at y with A<sup>T</sup>y ≥ c, which is the last expression.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The inequality p* ≤ d* is <span class="term">weak duality</span>, and it also follows in one line: if x is feasible for (1.1) and y for the dual, then c<sup>T</sup>x ≤ (A<sup>T</sup>y)<sup>T</sup>x = y<sup>T</sup>(Ax) ≤ y<sup>T</sup>b, using x ≥ 0 in the first step and y ≥ 0 in the second. Economically, the dual asks for the cheapest way to price the resources so that every product's ingredients are worth at least what the product earns.</p>
+      <div class="fact"><span class="label">Fact · strong duality for LP</span>
+        <p>Since p* is finite, p* = d*, and both optima are attained. The paper writes 𝒴 = {y ≥ 0 : A<sup>T</sup>y ≥ c} for the dual feasible set and 𝒴* = {y ∈ 𝒴 : b<sup>T</sup>y = p*} for the dual optimal set. Unlike convex programs in general, linear programs need no regularity condition for this.</p>
+      </div>
+      <p>For Example A with b<sub>1</sub> = 4, the dual is to minimize 4y<sub>1</sub> + 6y<sub>2</sub> subject to y<sub>1</sub> + y<sub>2</sub> ≥ 2, y<sub>1</sub> + 3y<sub>2</sub> ≥ 3 and y ≥ 0. Making both constraints tight gives y* = (3/2, 1/2), and 4 · 3/2 + 6 · 1/2 = 9 = p*. The equality of the two values certifies that both x* and y* are optimal, without any search. A useful consequence of the chain in weak duality is <span class="term">complementary slackness</span>: when the values agree both inequalities are equalities, so y<sub>i</sub>s<sub>i</sub> = 0 for every resource and x<sub>j</sub>z<sub>j</sub> = 0 for every product, with s = b − Ax the slack and z = A<sup>T</sup>y − c the reduced cost. In Example A both resources are used up and both products are made, so all four products are zero trivially.</p>
+      <p class="short"><b>In short:</b> the dual of max c<sup>T</sup>x over Ax ≤ b, x ≥ 0 prices the resources by minimizing b<sup>T</sup>y subject to A<sup>T</sup>y ≥ c, y ≥ 0; the two optimal values agree whenever the primal value is finite, and the dual solution is the candidate for resource prices.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Shadow prices">
+      <span class="num">2 · SHADOW PRICES, LEFT AND RIGHT</span>
+      <h2>What is one more unit of a resource worth, and why can the answer split in two?</h2>
+      <p>The dual variables have a sharper meaning than "prices that make the dual work": they are rates of change of the optimal profit. To see this, view the optimal value as a function p*(b) of the capacities. By strong duality p*(b) = min<sub>y∈𝒴</sub> b<sup>T</sup>y, and the dual feasible set 𝒴 does not depend on b at all. So p*(b) is a minimum of linear functions of b, and the paper concludes that where it is finite it is a non-decreasing, piecewise linear, concave function.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why concave, non-decreasing and piecewise linear?</span></summary><div class="pfbody">
+        <p>This explanation is ours. A minimum of linear functions is concave: for each fixed y the map b ↦ b<sup>T</sup>y is linear, and the pointwise minimum of a family of linear functions lies below every chord. It is non-decreasing because each y in 𝒴 has y ≥ 0, so raising any b<sub>i</sub> raises every b<sup>T</sup>y or leaves it alone. When the minimum is finite it is attained at a vertex of the polyhedron 𝒴, which has finitely many vertices, so p*(b) is the minimum of finitely many linear functions on its domain and is piecewise linear.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The <span class="term">shadow price</span> of resource i is the partial derivative, when it exists, and the paper records it together with an inequality that holds for every optimal y:</p>
+      <div class="math" data-tex="y^{*}_{i}=\frac{\partial p^{*}(b)}{\partial b_{i}}=\lim_{\Delta b_{i}\to 0}\frac{p^{*}(b+\Delta b_{i}e_{i})-p^{*}(b)}{\Delta b_{i}},\qquad p^{*}(b+\Delta b_{i}e_{i})-p^{*}(b)\ \leq\ y_{i}\,\Delta b_{i}."></div>
+      <p class="eqn">(2.2)</p>
+      <p>In words: the shadow price is the extra profit per extra unit of resource i, for small changes, and no change in b<sub>i</sub> can ever earn more than y<sub>i</sub> per unit. The inequality comes straight from weak duality: any y ∈ 𝒴* is still dual feasible after b changes, so p*(b′) ≤ b′<sup>T</sup>y, while p*(b) = b<sup>T</sup>y, and subtracting gives (2.2). The paper reads this as a statement about trade: y<sub>i</sub> is the most a manager should pay for one more unit of resource i.</p>
+      <p>In Example A, for b<sub>1</sub> between 2 and 6 the optimal corner is where labour and steel are both tight, x<sub>2</sub> = (6 − b<sub>1</sub>)/2 and x<sub>1</sub> = (3b<sub>1</sub> − 6)/2, which gives p*(b<sub>1</sub>) = 1.5 b<sub>1</sub> + 3 (our computation). The slope 1.5 is y<sub>1</sub>* = 3/2: a fifth hour of labour raises profit from 9 to 10.5.</p>
+      <p><b>When the derivative fails to exist.</b> If the optimal primal solution is nondegenerate, the paper notes that the dual solution is unique and is the gradient, y* = ∇p*(b), so buying and selling prices agree. A basic solution is <span class="term">degenerate</span> when more constraints are tight at it than the dimension requires, and then the dual can have many optimal solutions. Since p* is concave it still has one-sided derivatives, and the paper collects them as follows.</p>
+      <div class="fact"><span class="label">Proposition 2.1 · left and right shadow prices</span>
+        <p>With 𝒴* the dual optimal set, the left and right shadow prices of resource i are</p>
+        <div class="math" data-tex="p_{i}^{-}=\max\{\,y_{i}:y\in\mathcal{Y}^{*}\},\qquad p_{i}^{+}=\min\{\,y_{i}:y\in\mathcal{Y}^{*}\},\qquad i=1,\dots,m."></div>
+        <p>In words: the price for losing a unit is the largest value of y<sub>i</sub> over all optimal dual vectors, and the price for gaining one is the smallest.</p>
+      </div>
+      <p>The paper restates (2.2) as (2.3), p*(b + Δb<sub>i</sub>e<sub>i</sub>) − y<sub>i</sub>Δb<sub>i</sub> ≤ p*(b) for every Δb<sub>i</sub>: buying Δb<sub>i</sub> units at price y<sub>i</sub>, or selling −Δb<sub>i</sub> units, never beats standing still. The right price p<sub>i</sub><sup>+</sup> is the <span class="term">maximum buying price</span> and the left price p<sub>i</sub><sup>−</sup> the <span class="term">least selling price</span>; in older literature they are the upward and downward opportunity costs. Concavity means p<sub>i</sub><sup>−</sup> ≥ p<sub>i</sub><sup>+</sup>: the first unit you give up costs at least as much as the first unit you gain is worth.</p>
+      <div class="fact"><span class="label">Proposition 2.2 · directional derivatives</span>
+        <p>Let f(b) = p*(b) and Δb ∈ ℝ<sup>m</sup>. The left and right directional derivatives of f in the direction Δb are</p>
+        <div class="math" data-tex="f'_{-}(\Delta b)=\max\{\langle\Delta b,y\rangle:y\in\mathcal{Y}^{*}\},\qquad f'_{+}(\Delta b)=\min\{\langle\Delta b,y\rangle:y\in\mathcal{Y}^{*}\}."></div>
+        <p class="eqn">(2.4)</p>
+        <p>A direction Δb with f′<sub>−</sub>(Δb) ≠ f′<sub>+</sub>(Δb) is a <b>breakpoint</b>; otherwise Δb lies in a linearity interval. Equivalently, 𝒴* is the superdifferential of the concave function p* at b: the set of y with p*(b + Δb) ≤ p*(b) + ⟨y, Δb⟩ for all b + Δb in the domain.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">idea</span><span class="q">Why should the right derivative be a minimum over 𝒴*?</span></summary><div class="pfbody">
+        <p>The paper cites Jansen, de Jong, Roos and Terlaky for the proof; this sketch is ours. Moving b to b + tΔb with small t &gt; 0 tilts every linear function b ↦ b<sup>T</sup>y by t⟨Δb, y⟩. The minimum p*(b + tΔb) is taken over 𝒴, but for small t only vectors that were already optimal at b can compete, because the others start strictly higher. Among those, the one with the smallest ⟨Δb, y⟩ wins, so p*(b + tΔb) = p*(b) + t · min<sub>y∈𝒴*</sub> ⟨Δb, y⟩ for small t. For t &lt; 0 the inequality flips and the largest value wins. If 𝒴* contains a ray along which ⟨Δb, y⟩ decreases without bound, the minimum is −∞ and the moved problem is infeasible, which is exactly what Section 4 exploits.</p>
+      </div></details>
+      <p>The animation sweeps the labour budget b<sub>1</sub> of Example A from −0.5 to 7 and recomputes everything at each step: the feasible region, the optimal corner, the optimal value, the full dual optimal set 𝒴*, and the two one-sided slopes of p*(b<sub>1</sub>). The right panel builds the graph of p*(b<sub>1</sub>), whose slopes are 3 on [0, 2], 1.5 on [2, 6] and 0 beyond 6. At b<sub>1</sub> = 2 and b<sub>1</sub> = 6 three constraints are tight at the optimal corner and the price splits into two finite numbers. At b<sub>1</sub> = 0 something different happens: the region shrinks to one point and the selling price becomes infinite.</p>
+      <div class="player" id="pSpSweep">
+        <div class="ptitle"><span class="label">Animation · sweeping the labour budget in Example A</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Left: the feasible region of Example A in the x1, x2 plane with the optimal corner marked. Right: the graph of the optimal profit as a function of the labour budget, with left and right slopes at the current budget."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>feasible plans, optimum</span><span><i class="sw" style="background:var(--cool)"></i>p*(b<sub>1</sub>)</span><span><i class="sw" style="background:var(--bad)"></i>left and right slopes</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <div class="fact"><span class="label">Fact · two ways for a price to split (our summary of Example A)</span>
+        <p>At b<sub>1</sub> = 2 the problem is degenerate but still has strictly feasible plans, and the labour price splits into p<sub>1</sub><sup>−</sup> = 3 and p<sub>1</sub><sup>+</sup> = 1.5, both finite. At b<sub>1</sub> = 0 no plan is strictly feasible, and the split is p<sub>1</sub><sup>−</sup> = ∞, p<sub>1</sub><sup>+</sup> = 3. The paper's results in Sections 3 to 5 explain the second kind.</p>
+      </div>
+      <p class="short"><b>In short:</b> the optimal profit is a concave, piecewise linear function of the capacities; its slope in resource i is the shadow price, and at a kink the slope splits into a selling price p<sub>i</sub><sup>−</sup> = max y<sub>i</sub> and a buying price p<sub>i</sub><sup>+</sup> = min y<sub>i</sub> over the optimal dual vectors.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Strict feasibility">
+      <span class="num">3 · STRICT FEASIBILITY AND HIDDEN EQUALITIES</span>
+      <h2>How can one tell that an inequality is secretly an equality?</h2>
+      <p>The trouble at b<sub>1</sub> = 0 was that no plan had slack in every constraint. That property has a name, and it is the hinge of the paper. A point x̂ is <span class="term">strictly feasible</span> for 𝒳 = {x : Ax ≤ b, x ≥ 0} if Ax̂ &lt; b and x̂ &gt; 0, every inequality holding with room to spare. For the symmetric form, the paper's Definition 2.3 calls this the <span class="term">MFCQ</span>; for the standard form max{c<sup>T</sup>x : Ax = b, x ≥ 0} the MFCQ also asks that A have full row rank, and with mixed constraints it asks for x̂ &gt; 0 with A<sub>e</sub>x̂ = b<sub>e</sub>, A<sub>l</sub>x̂ &lt; b<sub>l</sub> and A<sub>e</sub> of full row rank.</p>
+      <div class="def"><span class="label">Definition 2.4 · implicit equality</span>
+        <p>A constraint ⟨a<sub>k</sub>, x⟩ ≤ b<sub>k</sub> of 𝒳 is an <b>implicit equality</b> if</p>
+        <div class="math" data-tex="x\in\mathcal{X}\ \Longrightarrow\ \langle a_{k},x\rangle=b_{k}."></div>
+        <p>In words: an inequality that every feasible point satisfies with no slack at all, so it could have been written as an equation.</p>
+      </div>
+      <p>Strict feasibility fails exactly when some inequality, either a row of Ax ≤ b or a sign constraint x<sub>j</sub> ≥ 0, is tight at every feasible point. The paper detects this with a certificate.</p>
+      <div class="fact"><span class="label">Theorem 2.5 · theorem of the alternative</span>
+        <p>For a feasible system {x : Ax ≤ b, x ≥ 0}, exactly one of the following holds: (1) some x̂ satisfies Ax̂ &lt; b and x̂ &gt; 0; (2) there is λ with</p>
+        <div class="math" data-tex="A^{T}\lambda\in\mathbb{R}^{n}_{+},\qquad \lambda\in\mathbb{R}^{m}_{+}\setminus\{0\},\qquad \langle b,\lambda\rangle=0."></div>
+        <p class="eqn">(2.5)</p>
+        <p>Moreover supp(A<sup>T</sup>λ) identifies variables that are fixed at 0, and supp(λ) identifies constraints of Ax ≤ b that are implicit equalities.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can't both hold, and why does λ reveal fixed variables and hidden equalities?</span></summary><div class="pfbody">
+        <p>This part of the argument is elementary and the write-up is ours. Take any feasible x and any λ as in (2.5). Then</p>
+        <div class="math" data-tex="0=\langle b,\lambda\rangle=\underbrace{\lambda^{T}(b-Ax)}_{\geq 0}+\underbrace{(A^{T}\lambda)^{T}x}_{\geq 0}."></div>
+        <p>Both pieces are sums of products of non-negative numbers, so both are zero, and so is every term. Where λ<sub>i</sub> &gt; 0 the slack (b − Ax)<sub>i</sub> must be 0, so row i is tight at every feasible x; where (A<sup>T</sup>λ)<sub>j</sub> &gt; 0, x<sub>j</sub> must be 0. If x̂ were strictly feasible, the first piece would be strictly positive because λ ≠ 0 and all slacks are positive, which is impossible. So (1) and (2) cannot both hold.</p>
+        <p>The other half, that failure of (1) produces a λ, is a separation argument of Farkas type; the paper obtains it by adding slack variables and applying Theorem 3.1.3 of Drusvyatskiy and Wolkowicz. To find every fixed variable and every implicit equality at once one needs a λ of largest support, and the paper notes that several different solutions of (2.5) can exist.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Remark 2.6 places this inside a general theorem for a closed convex cone K: either d − Bx lies in the interior of K for some x, or some y ≠ 0 in the dual cone has B<sup>T</sup>y = 0 and ⟨d, y⟩ = 0. Theorem 2.5 is the case B = [A; −I], d = (b, 0), K = ℝ<sup>m</sup><sub>+</sub> × ℝ<sup>n</sup><sub>+</sub>.</p>
+      <p><b>Example A at b<sub>1</sub> = 0.</b> Take λ = (1, 0). Then A<sup>T</sup>λ = (1, 1) ≥ 0 and ⟨b, λ⟩ = 0 · 1 + 6 · 0 = 0. The theorem says both products are fixed at 0 and the labour constraint is an implicit equality, which is clear directly: x<sub>1</sub> + x<sub>2</sub> ≤ 0 with x ≥ 0 forces x = 0.</p>
+      <p><b>Example B.</b> The paper's Example 2.7 uses λ = (1, 0, 1). Adding rows 1 and 3 gives A<sup>T</sup>λ = (0, 0, 0, 3, 2) and ⟨b, λ⟩ = 1 − 1 = 0, so x<sub>4</sub> and x<sub>5</sub> are fixed at 0 and constraints 1 and 3 are implicit equalities. In plain terms (our wording), row 3 says 4x<sub>1</sub> ≥ 1 + 2x<sub>4</sub> and row 1 says 4x<sub>1</sub> ≤ 1 − x<sub>4</sub> − 2x<sub>5</sub>, and both together force 3x<sub>4</sub> + 2x<sub>5</sub> ≤ 0. The paper's sentence names the fixed variables as x<sub>1</sub>, x<sub>2</sub> and x<sub>4</sub>, but the support of A<sup>T</sup>λ is {4, 5}, its own feasible point x̄ = (0.25, 0, 0, 0, 0) has x<sub>1</sub> = 0.25, and its reduced system keeps x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>; we read the sentence as a slip for x<sub>4</sub> and x<sub>5</sub>.</p>
+      <p>Facial reduction then deletes x<sub>4</sub> and x<sub>5</sub> and turns rows 1 and 3 into equations, 4x<sub>1</sub> = 1 and −4x<sub>1</sub> = −1. One is a multiple of the other, so one is dropped, leaving</p>
+      <div class="math" data-tex="4x_{1}=1,\qquad -x_{1}-3x_{2}-3x_{3}\leq 3,\qquad (x_{1},x_{2},x_{3})\geq 0."></div>
+      <p>The point (0.25, 1, 1) satisfies the inequality strictly and has all coordinates positive, so the reduced system is regular. Removing the redundant equation is the second step of facial reduction; the first guarantees strict feasibility and the second restores full row rank.</p>
+      <div class="fact"><span class="label">Proposition 2.9</span>
+        <p>Any system {x ≥ 0 : Ax ≤ b} with b &gt; 0 is strictly feasible. So a system that fails strict feasibility must have some b<sub>i</sub> ≤ 0.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does a positive right-hand side guarantee room to spare?</span></summary><div class="pfbody">
+        <p>The point x = 0 satisfies A · 0 = 0 &lt; b. By continuity a small step to x = εe, with ε &gt; 0 small, keeps Ax &lt; b and makes x &gt; 0.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper words the second sentence as "must have a nonpositive right-hand-side vector b"; the proof only gives that at least one entry is non-positive, and that is how we state it. The paper points out that many textbook examples have b &gt; 0, which is one reason the issue is easy to overlook. In Example A, b = (b<sub>1</sub>, 6) and the trouble starts exactly when b<sub>1</sub> reaches 0. In Example B, b<sub>3</sub> = −1.</p>
+      <p class="short"><b>In short:</b> strict feasibility means some plan has slack in every inequality; it fails exactly when a certificate λ ≥ 0, λ ≠ 0, with A<sup>T</sup>λ ≥ 0 and ⟨b, λ⟩ = 0 exists, and then the rows in supp(λ) are hidden equalities and the variables in supp(A<sup>T</sup>λ) are stuck at zero.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Infinite prices">
+      <span class="num">4 · WHAT FAILURE DOES TO THE DUAL</span>
+      <h2>Why does a hidden equality have an infinite selling price?</h2>
+      <p>The certificate λ lives in the same space as the dual variables, and it turns out to be a direction in which the dual optimal set runs off to infinity. That single observation drives the next three results.</p>
+      <div class="fact"><span class="label">Proposition 2.8</span>
+        <p>Let 𝒳 fail strict feasibility. Then: (1) 𝒴* is unbounded, and any solution λ of (2.5) is a recession direction of 𝒴*; (2) if some variable x<sub>i</sub> is fixed at 0, then some slack s<sub>j</sub> is also fixed at 0; (3) an implicit equality always exists; (4) some implicit equality is implicitly redundant.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is y* + αλ optimal for every α ≥ 0?</span></summary><div class="pfbody">
+        <p>(1) Let y* ∈ 𝒴* and α ≥ 0. Since y* ≥ 0 and λ ≥ 0, y* + αλ ≥ 0. Since A<sup>T</sup>y* ≥ c and A<sup>T</sup>λ ≥ 0, A<sup>T</sup>(y* + αλ) ≥ c. And ⟨y* + αλ, b⟩ = p* + α · 0 = p*. So the whole ray lies in 𝒴*, and 𝒴* is unbounded because λ ≠ 0.</p>
+        <p>(2) If some x<sub>i</sub> is fixed at 0, a certificate λ with supp(A<sup>T</sup>λ) ≠ ∅ exists, so λ ≠ 0, and every index in supp(λ) is a slack fixed at 0. (3) follows from (2) together with Theorem 2.5.</p>
+        <p>(4) Write the constraints with slacks as [A I](x; s) = b and move the fixed columns to the right. After facial reduction the matrix has the block form A<sub>FR</sub> = [A<sup>1</sup><sub>&gt;</sub> I<sub>&gt;</sub>; A<sup>2</sup><sub>&gt;</sub> 0], where the top rows still carry their own slack and the bottom rows are the implicit equalities. Earlier work by the same authors shows A<sub>FR</sub> must have a linearly dependent row. No combination of top rows can produce a bottom row, because of the identity block, so the dependent row sits among the implicit equalities.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The converse of (2) fails. The paper's example is {x ≥ 0 : ⟨e, x⟩ ≤ 1, ⟨−e, x⟩ ≤ −1}, which contains x = e/n with every coordinate positive although both slacks are fixed at 0. On the other hand, a system with a variable fixed at 0 can never have a point with Ax̂ &lt; b.</p>
+      <div class="fact"><span class="label">Proposition 3.1</span>
+        <p>If 𝒳 fails strict feasibility and the i-th inequality ⟨a<sub>i</sub>, x⟩ ≤ b<sub>i</sub> is an implicit equality, then p<sub>i</sub><sup>−</sup> = ∞. In the paper's words, the left shadow price does not exist, and the resource should not be sold.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is giving up any amount of that resource fatal?</span></summary><div class="pfbody">
+        <p>The paper gives two proofs. <b>Through the dual.</b> Pick λ solving (2.5) with λ<sub>i</sub> &gt; 0. By Proposition 2.8(1) every y* + αλ is optimal, and its i-th coordinate y<sub>i</sub>* + αλ<sub>i</sub> grows without bound. So p<sub>i</sub><sup>−</sup> = max{y<sub>i</sub> : y ∈ 𝒴*} = ∞ by Proposition 2.1.</p>
+        <p><b>Through infeasibility.</b> Lower b<sub>i</sub> by ε &gt; 0. The same λ still has A<sup>T</sup>λ ≥ 0 and λ ≥ 0, but now ⟨b − εe<sub>i</sub>, λ⟩ = −ελ<sub>i</sub> &lt; 0. If some x ≥ 0 satisfied Ax ≤ b − εe<sub>i</sub>, then 0 ≤ (A<sup>T</sup>λ)<sup>T</sup>x = λ<sup>T</sup>Ax ≤ ⟨b − εe<sub>i</sub>, λ⟩ &lt; 0, a contradiction. So the perturbed problem is infeasible and p* drops to −∞.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="fact"><span class="label">Corollary 3.2</span>
+        <p>If i indexes an implicit equality of 𝒳, then e<sub>i</sub> is a breakpoint of the optimal value function: p<sub>i</sub><sup>−</sup> = ∞, while p<sub>i</sub><sup>+</sup> lies in [0, ∞), since every linear program has a strictly complementary pair of optimal solutions.</p>
+      </div>
+      <p>The paper connects this to a classical result. Stability of (1.1) under perturbations of b is equivalent to a bounded dual optimal set 𝒴*, which is equivalent to the MFCQ; it cites Gauvin and Robinson for these equivalences. When strict feasibility holds, both directional derivatives in (2.4) are finite.</p>
+      <div class="fact"><span class="label">Fact · the dividing line (as cited in Section 2.1.2)</span>
+        <p>MFCQ ⇔ 𝒴* bounded ⇔ stability under small changes of b. Degeneracy with MFCQ can split prices, but only into finite numbers; without MFCQ some price is infinite.</p>
+      </div>
+      <p><b>Example B with c = e<sub>1</sub>.</b> The paper's Example 3.4 takes c = (1, 0, 0, 0, 0), so profit is x<sub>1</sub>. The plan x* = (0.25, 0, 0, 0, 0) earns 0.25, and y* = (0.25, 0, 0) is dual feasible with b<sup>T</sup>y* = 0.25, so both are optimal. The ray y* + α(1, 0, 1) stays optimal, so p<sub>1</sub><sup>−</sup> = p<sub>3</sub><sup>−</sup> = ∞. Our computation shows that this ray is all of 𝒴*: the recession cone {d ≥ 0 : A<sup>T</sup>d ≥ 0, ⟨b, d⟩ = 0} is spanned by λ alone, because the second column forces d<sub>2</sub> = 0 and then ⟨b, d⟩ = 0 forces d<sub>3</sub> = d<sub>1</sub>. So 𝒴* = {(0.25 + α, 0, α) : α ≥ 0}, p<sub>1</sub><sup>+</sup> = 0.25 and p<sub>3</sub><sup>+</sup> = 0.</p>
+      <p><b>Example A at b<sub>1</sub> = 0.</b> The dual optimal set is {(y<sub>1</sub>, 0) : y<sub>1</sub> ≥ 3}, as the animation in Section 2 computed. The labour price has p<sub>1</sub><sup>−</sup> = ∞ and p<sub>1</sub><sup>+</sup> = 3, and the ray direction is λ = (1, 0).</p>
+      <p class="short"><b>In short:</b> the certificate λ is a direction along which dual optimal solutions run to infinity, so the dual optimal set is unbounded and every hidden equality has selling price ∞, matching the primal fact that lowering its right-hand side makes the problem infeasible.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Zero prices">
+      <span class="num">5 · ZERO PRICES AND SHORT-SELLING</span>
+      <h2>What stops the walk back down the ray?</h2>
+      <p>The ray y* + αλ heads off to infinity as α grows. Walking the other way, along −λ, must stop somewhere, because some coordinate of y would turn negative. The paper's Theorem 3.3 asks what is true at the stopping point, and the answer is a second kind of oddity: a price that is zero.</p>
+      <p><b>Reduced costs as prices.</b> The dual constraint for product j is (A<sup>T</sup>y)<sub>j</sub> ≥ c<sub>j</sub>, and the paper names its slack z = A<sup>T</sup>y − c. The sign constraint x<sub>j</sub> ≥ 0 can be written as a row −x<sub>j</sub> ≤ 0, and its dual variable is exactly z<sub>j</sub>. Relaxing it to x<sub>j</sub> ≥ −ε means allowing a short position in product j, and by Proposition 2.1 applied to that row (our reading of the paper's interpretation) the right derivative of the optimal profit is min{z<sub>j</sub> : y ∈ 𝒴*}. If that minimum is 0, short-selling product j yields no first-order profit.</p>
+      <p><b>Strict complementarity.</b> The proof also needs a classical theorem of Goldman and Tucker, which the paper cites. Every LP with finite optimal value has an optimal pair (x*, y*) that is strictly complementary: for every resource exactly one of y<sub>i</sub>* and the slack (b − Ax*)<sub>i</sub> is positive, and for every product exactly one of x<sub>j</sub>* and z<sub>j</sub> is positive. The resulting partition of indices is the same for every strictly complementary pair:</p>
+      <div class="math" data-tex="\begin{array}{lll}(b-Ax^{*})+y^{*}>0, & y^{*}(\mathcal{J})>0, & y^{*}(\mathcal{J}^{c})=0,\\ (A^{T}y^{*}-c)+x^{*}>0, & x^{*}(\mathcal{I})=0, & x^{*}(\mathcal{I}^{c})>0.\end{array}"></div>
+      <div class="fact"><span class="label">Theorem 3.3</span>
+        <p>Suppose strict feasibility fails for 𝒳. Then every solution λ of (2.5) gives at least one of: (1) a resource i ∈ supp(λ) with right shadow price p<sub>i</sub><sup>+</sup> = 0, so an extra unit of resource i does not increase the optimal profit; (2) a product j ∈ supp(A<sup>T</sup>λ) for which short-selling does not yield a profit, meaning min{(A<sup>T</sup>y − c)<sub>j</sub> : y ∈ 𝒴*} = 0.</p>
+      </div>
+      <p>Start from a strictly complementary optimal y* and walk to y* − αλ. The step length is limited by</p>
+      <div class="math" data-tex="\alpha^{*}:=\max_{\alpha>0}\left\{\alpha\;:\;z=A^{T}(y^{*}-\alpha\lambda)-c\geq 0,\ \ y^{*}-\alpha\lambda\geq 0\right\}."></div>
+      <p class="eqn">(3.1)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the walk stay optimal, and why must it end at a zero?</span></summary><div class="pfbody">
+        <p>Rows in supp(λ) are implicit equalities, so their slack is 0 at x* and strict complementarity forces y<sub>i</sub>* &gt; 0 there: supp(λ) ⊆ 𝒥. Variables in supp(A<sup>T</sup>λ) are fixed at 0, so x<sub>j</sub>* = 0 and z<sub>j</sub> &gt; 0 there: supp(A<sup>T</sup>λ) ⊆ ℐ. Moving to y* − αλ lowers only coordinates of y in supp(λ) and only reduced costs in supp(A<sup>T</sup>λ), all of which start strictly positive, so for small α &gt; 0 the point stays dual feasible. Its objective is ⟨b, y*⟩ − α⟨b, λ⟩ = p*, so it stays optimal. (The paper states the strict inequalities A<sup>T</sup>(y* − αλ) &gt; c and y* − αλ &gt; 0 for all coordinates; they hold on the coordinates that move, which is what the argument uses.)</p>
+        <p>Because λ ≥ 0 and λ ≠ 0, some coordinate of y* − αλ decreases at a positive rate, so α* in (3.1) is finite. At α = α* some constraint becomes tight. If it is a coordinate y<sub>j</sub> with j ∈ supp(λ), then y* − α*λ is an optimal dual vector with y<sub>j</sub> = 0, so p<sub>j</sub><sup>+</sup> = min{y<sub>j</sub> : y ∈ 𝒴*} = 0, which is case (1). If it is a reduced cost z<sub>i</sub> with i ∈ supp(A<sup>T</sup>λ), then min{(A<sup>T</sup>y − c)<sub>i</sub> : y ∈ 𝒴*} = 0, which is case (2).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example B, both objectives.</b> With c = e<sub>1</sub>, the walk down 𝒴* = {(0.25 + α, 0, α)} ends at y* = (0.25, 0, 0), where y<sub>3</sub> hits 0: case (1), p<sub>3</sub><sup>+</sup> = 0, as the paper reports. With c = e<sub>1</sub> + e<sub>4</sub> the paper finds p<sub>1</sub><sup>+</sup> = 0.5 and p<sub>3</sub><sup>+</sup> = 0.25, so case (1) does not apply to supp(λ) = {1, 3}. Case (2) must, with some product in supp(A<sup>T</sup>λ) = {4, 5}, and it is product 4: ȳ = (0.5, 0, 0.25) is optimal and A<sup>T</sup>ȳ − c = (0, 0, 0, 0, 1). We confirmed that ȳ is the only vertex of 𝒴* in this case, so 𝒴* = {(0.5 + α, 0, 0.25 + α)}, and along it the reduced cost of product 4 is 3α.</p>
+      <p>That conclusion can be checked directly (our computation). Allow x<sub>4</sub> = −ε. Row 3 then requires 4x<sub>1</sub> ≥ 1 − 2ε and row 1 allows 4x<sub>1</sub> ≤ 1 + ε − 2x<sub>5</sub>, so profit x<sub>1</sub> + x<sub>4</sub> is at most (1 + ε)/4 − ε = 0.25 − 0.75ε. Shorting product 4 only loses money, and the best relaxed plan keeps x<sub>4</sub> = 0, so the right derivative is 0.</p>
+      <p><b>Example A at b<sub>1</sub> = 0.</b> Here λ = (1, 0) and A<sup>T</sup>λ = (1, 1). Along 𝒴* = {(y<sub>1</sub>, 0) : y<sub>1</sub> ≥ 3} the reduced costs are (y<sub>1</sub> − 2, y<sub>1</sub> − 3). The walk down from y<sub>1</sub> = 4 stops at y<sub>1</sub> = 3, when the reduced cost of product 2 reaches 0, before y<sub>1</sub> itself does: case (2). Directly, allowing x<sub>2</sub> = −ε forces x<sub>1</sub> ≤ ε and profit at most 2ε − 3ε &lt; 0, so the short position is worthless, while allowing x<sub>1</sub> = −ε permits x<sub>2</sub> = ε and profit ε, matching the reduced cost y<sub>1</sub> − 2 = 1 at y<sub>1</sub> = 3.</p>
+      <p>The animation performs the walk. For each case it starts at a strictly complementary optimal y*, shows the direction λ and A<sup>T</sup>λ, steps along −λ with the ratio test (3.1), and reports which quantity reaches zero first. The final frame walks the other way to show the selling prices running off to infinity while b<sup>T</sup>y stays at p*.</p>
+      <div class="player" id="pSpRay">
+        <div class="ptitle"><span class="label">Animation · the walk along −λ in Theorem 3.3</span><div class="scen"><button class="chip" data-scen="e1" aria-pressed="true">B, c = e₁</button><button class="chip" data-scen="e14" aria-pressed="false">B, c = e₁ + e₄</button><button class="chip" data-scen="a0" aria-pressed="false">A, b₁ = 0</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="Bar charts of the dual prices y and the reduced costs z at the current point of the walk, with the coordinates that move highlighted."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>moves with λ</span><span><i class="sw" style="background:var(--cool)"></i>stays fixed</span><span><i class="sw" style="background:var(--bad)"></i>hits zero</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The theorem holds for every solution λ of (2.5). Since (2.5) can have several solutions, a notion the paper connects to the max-singularity degree, several zero prices can appear, one for each certificate.</p>
+      <p class="short"><b>In short:</b> walking from a strictly complementary dual optimum along −λ keeps the objective fixed and lowers only quantities that start positive; the first one to hit zero is either a resource whose extra units are worth nothing or a product that earns nothing when shorted.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Facial reduction">
+      <span class="num">6 · MODELLING CHOICES AND FACIAL REDUCTION</span>
+      <h2>Where do hidden equalities come from, and how are they removed?</h2>
+      <p>Strict feasibility is generic in theory, yet the paper cites earlier work finding that 70% of the problems in the NETLIB test set are degenerate. One reason is that solvers often accept only certain constraint types, and modellers bend the natural formulation to fit. Two standard rewrites are</p>
+      <div class="math" data-tex="x\ \text{free}\iff x=x^{+}-x^{-},\ \ x^{+},x^{-}\geq 0,"></div>
+      <p class="eqn">(3.3)</p>
+      <div class="math" data-tex="\langle a,x\rangle=b\iff\langle a,x\rangle\leq b\ \text{ and }\ \langle -a,x\rangle\leq -b."></div>
+      <p class="eqn">(3.4)</p>
+      <p>The second destroys strict feasibility outright: λ = 1 on both copies gives A<sup>T</sup>λ = a − a = 0 and ⟨b, λ⟩ = b − b = 0, and both copies are implicit equalities. By Proposition 3.1 both get selling price ∞, even though the original equation had a perfectly good price. Writing a whole system Ax = b as [A; −A]x ≤ (b; −b) gives dual constraints [A<sup>T</sup> −A<sup>T</sup>]y = c with y ≥ 0, and y = (y<sup>+</sup>, y<sup>−</sup>) is then the dual version of the split (3.3). The earlier paper by the same authors shows that the split (3.3) makes the primal optimal set unbounded and the dual totally degenerate.</p>
+      <p><b>Two representations of one set.</b> After removing the variables fixed at 0, the paper compares 𝒳<sup>ineq</sup>, which keeps the implicit equalities written as inequalities, with 𝒳<sup>ineq+eq</sup>, which enforces them as equations. They contain the same points, but perturbing b means different things: in 𝒳<sup>ineq</sup> it moves half-spaces, in 𝒳<sup>ineq+eq</sup> it moves hyperplanes.</p>
+      <p>The paper's Example 3.5 makes this concrete with rows (1, 1, 1), (0, −1, −1), (1, 0, 1) and b = (1, −1, 2). The certificate λ = (1, 1, 0) gives A<sup>T</sup>λ = (1, 0, 0) and ⟨b, λ⟩ = 1 − 1 = 0, so x<sub>1</sub> is fixed at 0 and the first two rows are implicit equalities. After facial reduction what remains is the segment x<sub>2</sub> + x<sub>3</sub> = 1 with x<sub>2</sub>, x<sub>3</sub> ≥ 0 and x<sub>3</sub> ≤ 2. Changing the equation to x<sub>2</sub> + x<sub>3</sub> = 1 + ε slides the segment and stays feasible. Changing only one of the pair, x<sub>2</sub> + x<sub>3</sub> = 1 + ε or −x<sub>2</sub> − x<sub>3</sub> = −1 + ε, while keeping the other, gives an empty set. Perturbing the inequality version x<sub>2</sub> + x<sub>3</sub> ≤ 1 + ε or x<sub>2</sub> + x<sub>3</sub> ≥ 1 + ε moves a half-plane, and whether the set survives depends on the sign of ε.</p>
+      <p>In general, with the facially reduced matrix A<sub>FR</sub> = [A<sup>1</sup><sub>&gt;</sub> I<sub>&gt;</sub>; A<sup>2</sup><sub>&gt;</sub> 0] from Proposition 2.8, the paper considers</p>
+      <div class="math" data-tex="\begin{bmatrix}A^{1}_{>}\\ A^{2}_{>}\end{bmatrix}x\ \begin{matrix}\leq\\ =\end{matrix}\ \begin{pmatrix}b^{1}\\ b^{2}\end{pmatrix}."></div>
+      <p class="eqn">(3.5)</p>
+      <p>This system is strictly feasible, so any small change of b<sup>1</sup> keeps it feasible. For the equations, the earlier paper (Proposition 3.14 there) shows that small changes of b<sup>2</sup> taken from range(A<sup>2</sup><sub>&gt;</sub>) also keep it feasible. Hence p*(b + (φ<sup>1</sup>, φ<sup>2</sup>)) &gt; −∞ for small φ<sup>1</sup> ∈ ℝ<sup>m<sub>1</sub></sup> and small φ<sup>2</sup> ∈ range(A<sup>2</sup><sub>&gt;</sub>). Perturbing along the certificate does the opposite: since ⟨b − ελ, λ⟩ = −ε‖λ‖<sup>2</sup> &lt; 0, the same argument as in Proposition 3.1 gives p*(b − ελ) = −∞.</p>
+      <p>The paper ends this part with a question it does not answer. Multipliers of the enforced equations in 𝒳<sup>ineq+eq</sup> are no longer sign-restricted, and it is open how to read them as shadow prices and how they relate to the original inequality model.</p>
+      <p class="short"><b>In short:</b> writing equations as pairs of inequalities, or splitting free variables, manufactures hidden equalities; facial reduction deletes the stuck variables, enforces the hidden equalities as equations and drops a redundant one, after which the problem is strictly feasible and perturbations in the right directions behave.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Network flow">
+      <span class="num">7 · A CAPACITATED NETWORK</span>
+      <h2>What does this look like in a real model?</h2>
+      <p>Network flow models, used for instance for electricity transmission, are a natural place for hidden equalities, because a node that must receive a fixed amount through a single arc pins that arc's flow. The paper's Section 3.4 builds a network with 5 nodes and 7 arcs, x<sub>1</sub>, …, x<sub>7</sub> = (v<sub>1</sub>, v<sub>2</sub>), (v<sub>2</sub>, v<sub>1</sub>), (v<sub>4</sub>, v<sub>1</sub>), (v<sub>3</sub>, v<sub>4</sub>), (v<sub>2</sub>, v<sub>3</sub>), (v<sub>2</sub>, v<sub>4</sub>), (v<sub>4</sub>, v<sub>5</sub>), with arc capacities u = (9, 5, 2, 5, 4, 8, 5) and node bounds b<sub>N</sub> = (8, 2, −4, −5, 2). Each node constraint, as the printed matrix reads, says outflow minus inflow at that node is at most its bound; a negative bound means the node must receive at least that much net flow. (The paper's text defines the incidence entry as +1 at the head of an arc, but its printed matrix uses +1 at the tail; we follow the matrix, which is what its numbers use.)</p>
+      <div class="math" data-tex="\begin{aligned} v_1:&\ x_1-x_2-x_3\leq 8, & v_2:&\ -x_1+x_2+x_5+x_6\leq 2, & v_3:&\ x_4-x_5\leq -4,\\ v_4:&\ x_3-x_4-x_6+x_7\leq -5, & v_5:&\ -x_7\leq 2, & &\ 0\leq x\leq u.\end{aligned}"></div>
+      <p>Stacking the 5 node rows on top of the 7 capacity rows gives a 12-row system Ax ≤ b in the form (1.1), and the objective c = −e asks for the least total flow. The paper reports p* = −16 with dual optimal point y* = e<sub>2</sub> + 2e<sub>3</sub> + 2e<sub>4</sub>; it writes this display as a minimization, but the reported value and dual are those of the maximization (1.1) with c = −e. Checking (our arithmetic): b<sup>T</sup>y* = 2 − 8 − 10 = −16, and A<sup>T</sup>y* = (−1, 1, 2, 0, −1, −1, 2) ≥ −e. An optimal plan is x = (7, 0, 0, 0, 4, 5, 0), with total flow 16; our enumeration of all 12 vertices of the feasible set found it to be the only optimal vertex.</p>
+      <p><b>The hidden equality.</b> The certificate is λ = e<sub>3</sub> + e<sub>10</sub>. Row 3 is the node constraint at v<sub>3</sub>, x<sub>4</sub> − x<sub>5</sub> ≤ −4, and row 10 is the capacity of the fifth arc, x<sub>5</sub> ≤ 4. Adding them gives x<sub>4</sub> ≤ 0, so A<sup>T</sup>λ = e<sub>4</sub> and ⟨b, λ⟩ = −4 + 4 = 0. In words, node v<sub>3</sub> needs 4 units and its only inflow is arc (v<sub>2</sub>, v<sub>3</sub>), whose capacity is exactly 4, so that arc runs full and the outgoing arc (v<sub>3</sub>, v<sub>4</sub>) must carry nothing. By Proposition 3.1, tightening either constraint, x<sub>4</sub> − x<sub>5</sub> ≤ −4 − ε or the capacity of that arc to 4 − ε, makes the network infeasible, so both left shadow prices are ∞. And y*<sub>10</sub> = 0, so p<sub>10</sub><sup>+</sup> = 0: extra capacity on arc (v<sub>2</sub>, v<sub>3</sub>) is worth nothing, which is case (1) of Theorem 3.3 with 10 ∈ supp(λ). Deleting the fixed column x<sub>4</sub>, row 3 becomes −x<sub>5</sub> ≤ −4 and row 10 is x<sub>5</sub> ≤ 4, negatives of each other: the implicit redundancy of Proposition 2.8(4).</p>
+      <p class="note">One inconsistency in the paper's text: it describes the second implicit equality as the capacity of x<sub>3</sub>, x<sub>3</sub> ≤ u<sub>3</sub> = 2, and its figure caption says arc (v<sub>4</sub>, v<sub>1</sub>) is fixed at 2, yet a few lines later it identifies row 10 as x<sub>5</sub> ≤ 4. Our vertex enumeration agrees with the latter: the rows tight at every feasible point are exactly rows 3 and 10, and x<sub>3</sub> ranges from 0 to 2 over the feasible set (it is 0 at the optimum).</p>
+      <p class="short"><b>In short:</b> in the network, a node that needs exactly the capacity of its only feeding arc creates a hidden equality; the left prices of the node and arc constraints are infinite, the extra arc capacity has right price 0, and the two rows become redundant once the stuck arc is deleted.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The statements and numbers</h2>
+      <p>The paper is theoretical, and its numbers come from its worked examples. The first table lists the main statements, the second the example values, each of which we recomputed.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Statement</th><th>Conclusion</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>b &gt; 0</td><td>strictly feasible</td><td>Prop 2.9</td></tr>
+          <tr><td>Strict feasibility fails</td><td>𝒴* unbounded, λ a recession direction</td><td>Prop 2.8</td></tr>
+          <tr><td>Row i an implicit equality</td><td class="n">p<sub>i</sub><sup>−</sup> = ∞, p<sub>i</sub><sup>+</sup> finite</td><td>Prop 3.1, Cor 3.2</td></tr>
+          <tr><td>Any certificate λ</td><td>p<sub>i</sub><sup>+</sup> = 0 for some i ∈ supp(λ), or zero short-sale gain for some j ∈ supp(A<sup>T</sup>λ)</td><td>Thm 3.3</td></tr>
+          <tr><td>MFCQ (cited)</td><td>⇔ 𝒴* bounded ⇔ stability</td><td>Sec 2.1.2</td></tr>
+          <tr><td>NETLIB (cited)</td><td class="n">70% degenerate</td><td>Sec 1</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Example</th><th>Values reported</th></tr></thead>
+        <tbody>
+          <tr><td>2.7</td><td>λ = (1, 0, 1), A<sup>T</sup>λ = (0, 0, 0, 3, 2); FR point (0.25, 1, 1) strictly feasible</td></tr>
+          <tr><td>3.4, c = e<sub>1</sub></td><td class="n">p* = 0.25, y* = (0.25, 0, 0), p<sub>3</sub><sup>+</sup> = 0, p<sub>1</sub><sup>−</sup> = p<sub>3</sub><sup>−</sup> = ∞</td></tr>
+          <tr><td>3.4, c = e<sub>1</sub> + e<sub>4</sub></td><td class="n">p<sub>1</sub><sup>+</sup> = 0.5, p<sub>3</sub><sup>+</sup> = 0.25, ȳ = (0.5, 0, 0.25), A<sup>T</sup>ȳ − c = (0, 0, 0, 0, 1)</td></tr>
+          <tr><td>3.5</td><td>λ = (1, 1, 0), x<sub>1</sub> fixed at 0, rows 1 and 2 implicit equalities</td></tr>
+          <tr><td>Network (3.4)</td><td class="n">p* = −16, y* = e<sub>2</sub> + 2e<sub>3</sub> + 2e<sub>4</sub>, λ = e<sub>3</sub> + e<sub>10</sub>, p<sub>10</sub><sup>+</sup> = 0</td></tr>
+        </tbody>
+      </table></div>
+      <p>For comparison, our Example A gives this table of labour prices (our computation).</p>
+      <div class="tbl"><table>
+        <thead><tr><th>b<sub>1</sub></th><th>p*</th><th>p<sub>1</sub><sup>−</sup></th><th>p<sub>1</sub><sup>+</sup></th><th>Situation</th></tr></thead>
+        <tbody>
+          <tr><td class="n">&lt; 0</td><td class="n">−∞</td><td></td><td></td><td>infeasible</td></tr>
+          <tr><td class="n">0</td><td class="n">0</td><td class="n">∞</td><td class="n">3</td><td>no strict feasibility</td></tr>
+          <tr><td class="n">1</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td>regular</td></tr>
+          <tr><td class="n">2</td><td class="n">6</td><td class="n">3</td><td class="n">1.5</td><td>degenerate, strictly feasible</td></tr>
+          <tr><td class="n">4</td><td class="n">9</td><td class="n">1.5</td><td class="n">1.5</td><td>regular</td></tr>
+          <tr><td class="n">6</td><td class="n">12</td><td class="n">1.5</td><td class="n">0</td><td>degenerate, strictly feasible</td></tr>
+          <tr><td class="n">7</td><td class="n">12</td><td class="n">0</td><td class="n">0</td><td>regular, labour not binding</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Proved in the paper.</b> Propositions 2.8, 2.9 and 3.1, Corollary 3.2 and Theorem 3.3, each with a short argument built on the certificate λ from Theorem 2.5 and on strict complementarity. These proofs are correct in substance; the proof of Theorem 3.3 states its strict inequalities for all coordinates when they hold only for the coordinates that move, which is all the argument needs.</p>
+      <p><b>Quoted from earlier work.</b> Strong duality, the hard direction of Theorem 2.5, the directional-derivative formula of Proposition 2.2, the Goldman–Tucker partition, the equivalence of MFCQ with bounded dual optimal sets and stability, the existence of a redundant implicit equality after facial reduction, and the feasibility of perturbations in range(A<sup>2</sup><sub>&gt;</sub>). Several of these come from the authors' own 2023 paper.</p>
+      <p><b>Claimed beyond what is shown.</b> The abstract calls the absence of strict feasibility the primary factor behind two-sided shadow prices. The paper proves it is a sufficient cause, and a severe one, since every hidden equality gets an infinite selling price. It does not show that it is the main cause in practice: two-sided prices also arise from degeneracy with strict feasibility, as Example A shows at b<sub>1</sub> = 2 and 6 (our example), and the 70% NETLIB figure it cites concerns degeneracy, not failure of strict feasibility specifically. There are no computational experiments.</p>
+      <p><b>Slips we found.</b> Example 2.7 names x<sub>1</sub>, x<sub>2</sub>, x<sub>4</sub> as fixed where its certificate gives x<sub>4</sub>, x<sub>5</sub>; the network section describes the second implicit equality as the capacity of x<sub>3</sub> where its own certificate and our computation give x<sub>5</sub> ≤ 4; the incidence-matrix definition and the printed matrix use opposite signs; the network objective is printed as a minimization with the value of a maximization; and Proposition 2.9's second sentence should say that some entry of b is non-positive. None of these affects the theorems.</p>
+      <p><b>Open.</b> How to interpret the sign-free multipliers of enforced equations after facial reduction (Section 3.3), and the extension to convex programs, which the conclusion names as future work.</p>
+      <p><b>Status.</b> Version 1 of a short preprint, not yet refereed.</p>
+      <p><b>Why it is worth knowing.</b> Shadow prices are where linear programming meets economics, and the usual textbook story assumes they are unique. This paper gives a clean structural reason when they are not: an infeasibility certificate that doubles as a direction of unbounded dual solutions. The same ideas, strict feasibility, theorems of the alternative and facial reduction, are central in semidefinite and conic optimization, where losing strict feasibility can also break strong duality.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>H. Im and H. Wolkowicz, <a href="https://arxiv.org/abs/2612.12349" target="_blank" rel="noopener">On shadow prices and regularity in linear programming</a>, arXiv:2612.12349 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.12349" target="_blank" rel="noopener">HTML version</a> has Tables 2.1 and 2.2 and the figures for Example 3.5 and the network.</p>
+        <p>H. Im and H. Wolkowicz, <a href="https://arxiv.org/abs/2203.02795" target="_blank" rel="noopener">Revisiting degeneracy, strict feasibility, stability, in linear programming</a>, arXiv:2203.02795, published in European J. Oper. Res. 310 (2023). The earlier paper cited throughout as [16]: without strict feasibility every basic feasible solution is degenerate, and facial reduction has two steps, one for strict feasibility and one for full row rank.</p>
+        <p>D. Drusvyatskiy and H. Wolkowicz, <a href="https://arxiv.org/abs/1706.03705" target="_blank" rel="noopener">The many faces of degeneracy in conic optimization</a>, arXiv:1706.03705, published in Found. Trends Optim. 3 (2017). The survey cited as [5] for Theorem 2.5 and for facial reduction in general.</p>
+        <p class="note">We opened the abstract pages of the second and third references to confirm their content. The background on duality, complementary slackness and the concavity of p*(b) is standard and our own explanation.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.12349v1. Proposition, theorem, corollary, definition, example and equation numbers match the paper; the section numbers of this chapter are our own (paper Section 1 is our Section 1, Section 2.1 our Section 2, Section 2.2 our Sections 3 and 4, Section 3.1 our Sections 4 and 5, Sections 3.2 and 3.3 our Section 6, and Section 3.4 our Section 7). Example A is ours.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-12349',date:'2026-12-09',title:'On Shadow Prices and Regularity in Linear Programming',authors:'Im, Wolkowicz',field:'math.OC',tags:['LP duality','shadow prices','facial reduction'],mins:40,
+     dek:'When no plan in a linear program satisfies every constraint with room to spare, some inequality is secretly an equality, and its resource gets a finite price for buying one more unit but an infinite price for selling one. The paper proves this with a single certificate vector, shows that walking along it forces either a worthless extra resource or a product that earns nothing when short-sold, and uses facial reduction to remove the hidden equalities.'},
     {id:'2612-09956',date:'2026-12-08',title:'Fair Splitting of Necklaces with Valued Beads',authors:'Alon, Grabarz, Grytczuk, Wi\u0119c\u0142awska',field:'math.CO',tags:['necklace splitting','fair division','intermediate value arguments'],mins:40,
      dek:'Two thieves who must split a necklace bead for bead in every colour can also make the split envy-free up to one bead, using k + 1 cuts for k colours, one more than colour counting alone needs, and a 0/1-valued necklace shows that extra cut can never be saved. The proof rounds a continuous halving and swaps two beads of the same colour, and for three thieves and one colour four cuts suffice by a discrete intermediate value argument.'},
     {id:'2612-06404',date:'2026-12-07',title:'Classical Local Algorithms Beat QAOA on the Ring of Disagrees',authors:'Vijendran, Koh, Assad',field:'quant-ph',tags:['QAOA','MaxCut','local algorithms'],mins:45,
@@ -16457,6 +16797,148 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       const SC={p:[1,0,0,20,100,5],a:[3,1,0,4,9,8,7,5,2]};
       root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(SC[b.dataset.scen])}));
       build(SC.p);
+    })();
+  })();
+
+
+  // ================= shadow prices (2612.12349) =================
+  (function(){
+    const fx=x=>{if(x===Infinity)return '∞';if(x===-Infinity)return '−∞';const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r))};
+    const vec=v=>'('+v.map(fx).join(', ')+')';
+    function verts2(G,h){const V=[];for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++){const a=G[i][0],b=G[i][1],c=G[j][0],d=G[j][1],D=a*d-b*c;if(Math.abs(D)<1e-12)continue;
+      const x=(h[i]*d-b*h[j])/D,y=(a*h[j]-c*h[i])/D;
+      if(G.every((g,k)=>g[0]*x+g[1]*y<=h[k]+1e-9)&&!V.some(v=>Math.abs(v[0]-x)<1e-9&&Math.abs(v[1]-y)<1e-9))V.push([x,y]);}return V}
+
+    // ---------- sweep of the labour budget ----------
+    (function(){
+      const root=document.getElementById('pSpSweep');if(!root)return;const P=Player(root);
+      const C=[2,3],B2=6,G=[[1,1],[1,3],[-1,0],[0,-1]],NAMES=['labour','steel','x₁ ≥ 0','x₂ ≥ 0'];
+      const prim=b1=>verts2(G,[b1,B2,0,0]);
+      const val=v=>C[0]*v[0]+C[1]*v[1];
+      const pstar=b1=>{const V=prim(b1);return V.length?Math.max(...V.map(val)):-Infinity};
+      const DV=verts2([[-1,-1],[-1,-3],[-1,0],[0,-1]],[-2,-3,0,0]);
+      function info(b1){
+        const V=prim(b1),p=pstar(b1),opt=V.filter(v=>Math.abs(val(v)-p)<1e-9);
+        const h=1e-4,pl=pstar(b1-h),pr=pstar(b1+h);
+        const left=pl===-Infinity?Infinity:(p-pl)/h,right=(pr-p)/h;
+        let tight=[];if(opt.length){const x=opt[0],H=[b1,B2,0,0];tight=G.map((g,k)=>Math.abs(g[0]*x[0]+g[1]*x[1]-H[k])<1e-9?k:-1).filter(k=>k>=0)}
+        let Ys='';
+        if(p>-Infinity){const ys=DV.filter(y=>Math.abs(b1*y[0]+B2*y[1]-p)<1e-9).sort((a,b)=>a[0]-b[0]);
+          const ray=Math.abs(b1)<1e-12;
+          if(ray)Ys=`{${vec(ys[ys.length-1])} + t(1, 0) : t ≥ 0}, a ray`;
+          else if(ys.length>1)Ys=`the segment from ${vec(ys[0])} to ${vec(ys[ys.length-1])}`;
+          else Ys=`the single point ${vec(ys[0])}`;}
+        return {b1,V,p,opt,left,right,tight,Ys,strict:b1>1e-12};
+      }
+      const BS=[-0.5,0,1,2,3,4,5,6,7],F=[];
+      BS.forEach(b1=>{const I=info(b1);let t,c;
+        if(I.p===-Infinity){t=`b₁ = ${fx(b1)}: no plan`;c=`With ${fx(b1)} hours of labour, x₁ + x₂ ≤ ${fx(b1)} and x ≥ 0 cannot both hold, so there is no feasible plan and p* = −∞. In the dual, the direction (1, 0) lowers b<sup>T</sup>y without limit.`}
+        else{
+          const x=I.opt[0],tn=I.tight.map(k=>NAMES[k]);
+          const kind=!I.strict?'none':I.tight.length>2?'degen':'reg';
+          t=`b₁ = ${fx(b1)}: `+(kind==='none'?'no strict feasibility':kind==='degen'?'degenerate corner':'regular');
+          c=`Best plan x* = ${vec(x)}, profit p* = ${fx(I.p)}. Tight at x*: ${tn.join(', ')}. Dual optimal set 𝒴*: ${I.Ys}. Labour prices: selling p₁<sup>−</sup> = ${fx(I.left)}, buying p₁<sup>+</sup> = ${fx(I.right)}. `;
+          if(kind==='none')c+=`The region is the single point (0, 0), so no plan has slack everywhere. The certificate λ = (1, 0) gives A<sup>T</sup>λ = (1, 1) and ⟨b, λ⟩ = 0. Selling any labour makes the problem infeasible, hence p₁<sup>−</sup> = ∞ (Proposition 3.1).`;
+          else if(kind==='degen')c+=`Three constraints are tight where two would do, so the dual has a whole segment of optimal solutions and the price splits into two finite numbers. Plans with slack everywhere still exist.`;
+          else if(I.left===0)c+=`Labour is no longer scarce: its price is 0 on both sides.`;
+          else c+=`Exactly two constraints are tight, the dual solution is unique, and buying and selling prices agree: the graph has a single slope here.`;
+        }
+        F.push({I,t,c});});
+      F.push({I:info(4),fin:true,t:'The whole curve',c:'p*(b₁) is 3b₁ on [0, 2], 1.5b₁ + 3 on [2, 6] and 12 beyond, a concave piecewise linear function. Its kinks at 2 and 6 come from degenerate corners and give finite two-sided prices. At 0 the left slope is infinite because the function drops to −∞ just to the left: that kink comes from the failure of strict feasibility.'});
+      F.delay=6000;
+      // geometry
+      const PX=x=>14+x*19.5,PY=y=>176-y*58; // primal panel: x1 in [0,7], x2 in [0,2.4]
+      const GX=b=>196+(b+1)*15.5,GY=p=>176-p*11.5; // graph panel: b1 in [-1,8], p in [0,13]
+      P.load(F,(fr,el)=>{const I=fr.I;
+        // primal panel
+        el('line',{x1:PX(0),y1:PY(0),x2:PX(7),y2:PY(0),stroke:'var(--muted)'});el('line',{x1:PX(0),y1:PY(0),x2:PX(0),y2:PY(2.4),stroke:'var(--muted)'});
+        el('text',{x:PX(7),y:PY(0)+14,class:'lab',style:'text-anchor:end'}).textContent='x₁';el('text',{x:PX(0)+4,y:PY(2.4)+4,class:'lab',style:'text-anchor:start'}).textContent='x₂';
+        [2,4,6].forEach(t=>{el('line',{x1:PX(t),y1:PY(0),x2:PX(t),y2:PY(0)+3,stroke:'var(--muted)'});el('text',{x:PX(t),y:PY(0)+14,class:'lab'}).textContent=t});
+        el('text',{x:PX(0)-4,y:PY(2)+4,class:'lab',style:'text-anchor:end'}).textContent='2';
+        // steel line
+        el('line',{x1:PX(0),y1:PY(2),x2:PX(6),y2:PY(0),stroke:'var(--line)','stroke-dasharray':'3 3'});
+        if(!fr.fin&&I.b1>0){const b=I.b1,s2=Math.min(b,2.4),e1=Math.min(b,7);el('line',{x1:PX(b-s2),y1:PY(s2),x2:PX(e1),y2:PY(b-e1),stroke:'var(--line)','stroke-dasharray':'3 3'})}
+        if(I.V.length>2){const cx=I.V.reduce((s,v)=>s+v[0],0)/I.V.length,cy=I.V.reduce((s,v)=>s+v[1],0)/I.V.length;
+          const V=[...I.V].sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
+          el('path',{d:'M'+V.map(v=>PX(v[0])+' '+PY(v[1])).join(' L')+' Z',fill:'var(--accent)','fill-opacity':.25,stroke:'var(--accent)','stroke-width':1.5});}
+        if(I.opt.length){const x=I.opt[0];el('circle',{cx:PX(x[0]),cy:PY(x[1]),r:5,fill:'var(--accent)',stroke:'var(--fg)','stroke-width':1.5});
+          el('text',{x:Math.min(PX(x[0])+6,170),y:PY(x[1])-8,class:'lab',style:'text-anchor:'+(x[0]>4?'end':'start')}).textContent='x* '+vec(x);}
+        el('text',{x:90,y:18,class:'lab',style:'fill:var(--fg)'}).textContent=fr.fin?'plans for b₁ = 4':'plans for b₁ = '+fx(I.b1);
+        el('text',{x:90,y:32,class:'lab'}).textContent='max 2x₁ + 3x₂';
+        // graph panel
+        el('line',{x1:GX(-1),y1:GY(0),x2:GX(8),y2:GY(0),stroke:'var(--muted)'});el('line',{x1:GX(0),y1:GY(0),x2:GX(0),y2:GY(13),stroke:'var(--muted)'});
+        [2,4,6].forEach(t=>{el('line',{x1:GX(t),y1:GY(0),x2:GX(t),y2:GY(0)+3,stroke:'var(--muted)'});el('text',{x:GX(t),y:GY(0)+14,class:'lab'}).textContent=t});
+        [6,12].forEach(t=>el('text',{x:GX(0)-4,y:GY(t)+4,class:'lab',style:'text-anchor:end'}).textContent=t);
+        el('text',{x:GX(8),y:GY(0)+14,class:'lab',style:'text-anchor:end'}).textContent='b₁';
+        el('text',{x:GX(3.5),y:18,class:'lab',style:'fill:var(--fg)'}).textContent='p*(b₁)';
+        const upto=fr.fin?8:I.b1;
+        const pts=[0,2,6,8].filter(b=>b<=upto);if(upto>0&&!pts.includes(upto))pts.push(upto);
+        if(pts.length>1)el('path',{d:'M'+pts.map(b=>GX(b)+' '+GY(pstar(b))).join(' L'),fill:'none',stroke:'var(--cool)','stroke-width':2.5});
+        if(fr.fin){[[1,'3',10,12],[4,'1.5',10,12],[7,'0',0,-8]].forEach(([b,s,dx,dy])=>el('text',{x:GX(b)+dx,y:GY(pstar(b))+dy,class:'lab',style:'fill:var(--cool);text-anchor:'+(dx?'start':'middle')}).textContent='slope '+s);
+          [0,2,6].forEach(b=>el('circle',{cx:GX(b),cy:GY(pstar(b)),r:3.5,fill:'var(--bad)'}));}
+        else if(I.p>-Infinity){const X0=GX(I.b1),Y0=GY(I.p),L=1.3;
+          if(I.left<Infinity)el('line',{x1:GX(I.b1-L),y1:GY(I.p-L*I.left),x2:X0,y2:Y0,stroke:'var(--bad)','stroke-width':1.5,'stroke-dasharray':'4 2'});
+          else el('line',{x1:X0,y1:Y0,x2:X0,y2:GY(-0.2)+12,stroke:'var(--bad)','stroke-width':1.5,'stroke-dasharray':'4 2'});
+          el('line',{x1:X0,y1:Y0,x2:GX(I.b1+L),y2:GY(I.p+L*I.right),stroke:'var(--bad)','stroke-width':1.5});
+          el('circle',{cx:X0,cy:Y0,r:4.5,fill:'var(--cool)',stroke:'var(--fg)','stroke-width':1.5});}
+        else el('text',{x:GX(3.5),y:GY(6),class:'lab',style:'fill:var(--bad)'}).textContent='infeasible: p* = −∞';
+        // bottom readout
+        const r1=I.p>-Infinity?`b₁ = ${fx(fr.fin?4:I.b1)}   p* = ${fx(I.p)}`:`b₁ = ${fx(I.b1)}   p* = −∞`;
+        el('text',{x:170,y:212,class:'lab',style:'fill:var(--fg);font-size:11px'}).textContent=fr.fin?'kinks at b₁ = 0, 2, 6':r1;
+        if(!fr.fin&&I.p>-Infinity)el('text',{x:170,y:230,class:'lab',style:`fill:${I.left===Infinity?'var(--bad)':I.left!==I.right?'var(--accent)':'var(--muted)'};font-size:11px`}).textContent=`selling p₁⁻ = ${fx(I.left)}   buying p₁⁺ = ${fx(I.right)}`;
+      });
+    })();
+
+    // ---------- the walk along -lambda (Theorem 3.3) ----------
+    (function(){
+      const root=document.getElementById('pSpRay');if(!root)return;const P=Player(root);
+      const BA=[[4,0,0,1,2],[-1,-3,-3,0,0],[-4,0,0,2,0]],Bb=[1,3,-1];
+      const SC={
+        e1:{A:BA,b:Bb,c:[1,0,0,0,0],y0:[1.25,0,1],lam:[1,0,1],name:'Example B with c = e₁'},
+        e14:{A:BA,b:Bb,c:[1,0,0,1,0],y0:[1.5,0,1.25],lam:[1,0,1],name:'Example B with c = e₁ + e₄'},
+        a0:{A:[[1,1],[1,3]],b:[0,6],c:[2,3],y0:[4,0],lam:[1,0],name:'Example A with b₁ = 0'}};
+      const AT=(A,y)=>A[0].map((_,j)=>A.reduce((s,r,i)=>s+r[j]*y[i],0));
+      const dot=(u,v)=>u.reduce((s,x,i)=>s+x*v[i],0);
+      function build(S){
+        const m=S.A.length,n=S.A[0].length,AL=AT(S.A,S.lam),pst=dot(S.b,S.y0);
+        const at=a=>{const y=S.y0.map((v,i)=>v-a*S.lam[i]);const z=AT(S.A,y).map((v,j)=>v-S.c[j]);return{y,z}};
+        let best=Infinity,hit=null;
+        S.lam.forEach((l,i)=>{if(l>0){const r=S.y0[i]/l;if(r<best-1e-12){best=r;hit={k:'y',i}}}});
+        const z0=at(0).z;AL.forEach((l,j)=>{if(l>0){const r=z0[j]/l;if(r<best-1e-12){best=r;hit={k:'z',i:j}}}});
+        const sl=S.lam.map((l,i)=>l>0?i+1:null).filter(Boolean),sa=AL.map((l,j)=>l>0?j+1:null).filter(Boolean);
+        const fy=v=>vec(v),F=[];
+        const s0=at(0);
+        F.push({a:0,...s0,t:'A strictly complementary optimum',c:`${S.name}. Start at y* = ${fy(s0.y)}, with reduced costs z = A<sup>T</sup>y − c = ${fy(s0.z)} and b<sup>T</sup>y = ${fx(pst)} = p*. Every implicit-equality row has y<sub>i</sub> &gt; 0 and every fixed variable has z<sub>j</sub> &gt; 0, as strict complementarity requires.`});
+        F.push({a:0,...s0,dir:true,t:'The direction λ',c:`The certificate is λ = ${fy(S.lam)}, with A<sup>T</sup>λ = ${fy(AL)} and ⟨b, λ⟩ = 0. Moving to y − αλ lowers y only in rows ${sl.join(', ')} and z only for products ${sa.join(', ')} (highlighted), and leaves b<sup>T</sup>y = ${fx(pst)} unchanged.`});
+        const sh=at(best/2);
+        F.push({a:best/2,...sh,t:`α = ${fx(best/2)}: still optimal`,c:`At α = ${fx(best/2)} the point is y = ${fy(sh.y)} with z = ${fy(sh.z)}. Everything is still non-negative and b<sup>T</sup>y = ${fx(dot(S.b,sh.y))}, so this is another optimal dual vector.`});
+        const se=at(best),what=hit.k==='y'?`y<sub>${hit.i+1}</sub>`:`z<sub>${hit.i+1}</sub>`;
+        F.push({a:best,...se,hit,t:`α* = ${fx(best)}: ${hit.k==='y'?'a free resource':'a worthless short sale'}`,c:`The ratio test (3.1) stops at α* = ${fx(best)}, where ${what} reaches 0 first: y = ${fy(se.y)}, z = ${fy(se.z)}. `+(hit.k==='y'?`So resource ${hit.i+1} has an optimal dual vector with y<sub>${hit.i+1}</sub> = 0: its buying price is p<sub>${hit.i+1}</sub><sup>+</sup> = 0, case (1) of Theorem 3.3.`:`No coordinate of y in supp(λ) has reached 0, so case (1) fails along this walk, and product ${hit.i+1} has an optimal dual vector with reduced cost 0: short-selling it earns nothing, case (2) of Theorem 3.3.`)});
+        const so=at(-9);
+        F.push({a:-9,...so,far:true,t:'The other way: to infinity',c:`Walking the other way, y + 9λ = ${fy(so.y)} is still optimal with b<sup>T</sup>y = ${fx(dot(S.b,so.y))}. The coordinates in rows ${sl.join(', ')} grow without bound along this ray, so their selling prices p<sub>i</sub><sup>−</sup> = max y<sub>i</sub> are infinite (Proposition 3.1).`});
+        const scale=Math.max(...s0.y,...s0.z,0.5);
+        F.delay=5600;
+        P.load(F,(fr,el)=>{
+          const BASE=150,H=96,groups=[{lab:'dual prices y',v:fr.y,mv:S.lam,x0:16,w:Math.min(28,130/m),k:'y'},{lab:'reduced costs z = Aᵀy − c',v:fr.z,mv:AL,x0:170,w:Math.min(28,154/n),k:'z'}];
+          groups.forEach(g=>{
+            el('text',{x:g.x0,y:22,class:'lab',style:'text-anchor:start;fill:var(--fg)'}).textContent=g.lab;
+            el('line',{x1:g.x0-2,y1:BASE,x2:g.x0+g.v.length*g.w,y2:BASE,stroke:'var(--muted)'});
+            g.v.forEach((v,i)=>{const x=g.x0+i*g.w,mov=g.mv[i]>0,isHit=fr.hit&&fr.hit.k===g.k&&fr.hit.i===i,hh=Math.min(H,Math.max(0,v)/scale*H*0.9),clip=v/scale*H*0.9>H;
+              const col=isHit?'var(--bad)':mov?'var(--accent)':'var(--cool)';
+              el('rect',{x:x+2,y:BASE-Math.max(hh,1.5),width:g.w-4,height:Math.max(hh,1.5),rx:2,fill:col,'fill-opacity':mov||isHit?.95:.55,stroke:fr.dir&&mov?'var(--fg)':'none','stroke-width':1.5});
+              if(clip)el('path',{d:`M${x+2} ${BASE-H+6} l${(g.w-4)/2} -8 l${(g.w-4)/2} 8`,fill:'none',stroke:'var(--fg)','stroke-width':1.2});
+              el('text',{x:x+g.w/2,y:BASE+13,class:'lab'}).textContent=(g.k==='y'?'y':'z')+(i+1);
+              el('text',{x:x+g.w/2,y:BASE-Math.min(hh,H)-4,class:'lab',style:`font-size:${g.w<24?8.5:10}px;fill:${isHit?'var(--bad)':'var(--fg)'}`}).textContent=fx(v);});
+          });
+          const amsg=fr.far?'α = −9 (walking along +λ)':'α = '+fx(fr.a);
+          el('text',{x:170,y:188,class:'lab',style:'fill:var(--fg);font-size:11px'}).textContent=`y = y* − αλ,   ${amsg}`;
+          el('text',{x:170,y:206,class:'lab',style:'font-size:11px'}).textContent=`bᵀy = ${fx(dot(S.b,fr.y))} = p* at every step`;
+          if(fr.hit)el('text',{x:170,y:226,class:'lab',style:'fill:var(--bad);font-size:11px'}).textContent=fr.hit.k==='y'?`y${fr.hit.i+1} = 0: buying price of resource ${fr.hit.i+1} is 0`:`z${fr.hit.i+1} = 0: shorting product ${fr.hit.i+1} earns nothing`;
+          else if(fr.dir)el('text',{x:170,y:226,class:'lab',style:'font-size:11px'}).textContent=`λ = ${vec(S.lam)},  Aᵀλ = ${vec(AL)}`;
+        });
+      }
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(SC[b.dataset.scen])}));
+      build(SC.e1);
     })();
   })();
 
