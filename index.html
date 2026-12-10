@@ -12753,10 +12753,387 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-14414" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Thu, Dec 10</span></div>
+  <div class="paperhead">
+    <h1>Rank-Two Scalar Compressions and the Dimension Threshold for a Correctable Qubit</h1>
+    <p class="meta">Bowei Liu · submitted Dec 9, 2026 · quant-ph · <a href="https://arxiv.org/abs/2612.14414" target="_blank" rel="noopener">arXiv 2612.14414</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">An n-level quantum memory can always hide one perfectly recoverable qubit from a noise process, as long as the noise is described by at most n − 1 independent matrices, and this paper proves that the count n − 1 is exactly right: n independent matrices can already destroy every possible code. The question is old and concrete. Noise acts on the memory through a few matrices, and by the Knill–Laflamme criterion a qubit encoded in a two-dimensional subspace survives exactly when every product of those matrices looks like a multiple of the identity once it is squeezed onto the subspace. Bowei Liu proves that any m Hermitian matrices of size n share such a two-dimensional subspace whenever n ≥ m + 2, for matrices that need not commute. The proof minimizes a measure of how far a candidate code is from working, and shows that a positive minimum is impossible: at any stationary point, four rotations of the logical basis built from the Pauli matrices have second derivatives that add up to a negative number. The argument uses only complex matrices, the trace, a second-order Taylor expansion and a dimension count over the quaternions, and every step can be checked by hand on matrices of size three and four.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a quantum channel and its Kraus operators are, what it means to encode a qubit, and what the Knill–Laflamme condition (1) says in words;</li>
+        <li>what a scalar compression is, why Theorem 1 asks for n ≥ m + 2, and why complete dephasing (Proposition 3) shows that the bound cannot be improved;</li>
+        <li>how the paper's channel corollary follows: if the products E<sub>a</sub><sup>†</sup>E<sub>b</sub> span at most n − 1 dimensions, a correctable qubit exists;</li>
+        <li>the easy commuting case through Radon's theorem on points in ℝ<sup>m</sup>;</li>
+        <li>the loss function (3), the Pauli matrices as quaternions (Lemma 4), and the second-order expansion of the loss along a curve of codes (Lemma 5);</li>
+        <li>the four steps of the proof: stationarity (8), a dimension count, the vanishing of first-order changes (9), and the four directions whose curvatures sum to −4f<sub>0</sub>.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>ℂ<sup>n</sup>, M<sub>n</sub></dt><dd>complex column vectors of length n, complex n × n matrices</dd>
+        <dt>X<sup>†</sup></dt><dd>conjugate transpose of X; X is Hermitian if X<sup>†</sup> = X</dd>
+        <dt>e<sub>1</sub>, …, e<sub>n</sub></dt><dd>standard basis vectors</dd>
+        <dt>E<sub>1</sub>, …, E<sub>s</sub></dt><dd>Kraus operators of a channel 𝒩</dd>
+        <dt>Q ∈ ℂ<sup>n×2</sup></dt><dd>encoding matrix: its two orthonormal columns are the logical states, Q<sup>†</sup>Q = I</dd>
+        <dt>P = QQ<sup>†</sup></dt><dd>orthogonal projection onto the code, rank two</dd>
+        <dt>Q<sup>†</sup>AQ</dt><dd>compression of A to the code, a 2 × 2 matrix</dd>
+        <dt>𝒮, D</dt><dd>span of all E<sub>a</sub><sup>†</sup>E<sub>b</sub>, and its complex dimension</dd>
+        <dt>m</dt><dd>number of Hermitian matrices A<sub>1</sub>, …, A<sub>m</sub></dd>
+        <dt>tr, tl(M)</dt><dd>trace; traceless part tl(M) = M − ½tr(M)I of a 2 × 2 matrix</dd>
+        <dt>⟨X, Y⟩, ‖X‖</dt><dd>real inner product Re tr(X<sup>†</sup>Y) and the Frobenius norm it gives</dd>
+        <dt>ℱ<sub>n</sub></dt><dd>all orthonormal two-frames Q in ℂ<sup>n</sup></dd>
+        <dt>f(Q)</dt><dd>the loss (3): squared distance of all compressions from scalars</dd>
+        <dt>σ<sub>1</sub>, σ<sub>2</sub>, σ<sub>3</sub></dt><dd>Pauli matrices</dd>
+        <dt>𝒰, ℍ</dt><dd>the four unitaries I, iσ<sub>1</sub>, iσ<sub>2</sub>, iσ<sub>3</sub>, and their real span, a copy of the quaternions</dd>
+        <dt>Q<sub>⊥</sub></dt><dd>n × (n − 2) matrix completing Q to a unitary</dd>
+        <dt>K<sub>j</sub>, R<sub>j</sub>, D<sub>j</sub></dt><dd>the in-code, leaking and out-of-code blocks of A<sub>j</sub> (Section 6)</dd>
+        <dt>g(Y), q(Y)</dt><dd>first- and second-order coefficients of the loss along direction Y (Lemma 5)</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: one observable on three levels.</b> A = diag(1, 2, 4), so m = 1 and n = 3, the smallest case the theorem covers. It has an explicit code that can be found by hand, and a bad candidate code, span{e<sub>1</sub>, e<sub>3</sub>}, at which the proof's four directions can be computed with pencil and paper.</li>
+        <li><b>Example B: two observables on four levels that do not commute.</b> A<sub>1</sub> = diag(0, 1, 2, 3) and A<sub>2</sub> the real-and-imaginary matrix with rows (0, 1, 0, i), (1, 0, 1, 0), (0, 1, 0, 1), (−i, 0, 1, 0). Here m = 2 and n = 4, again exactly at the threshold. The two matrices share no eigenbasis, so the easy commuting argument of Section 4 does not apply, and the loss has a stationary point with positive value that the proof must escape.</li>
+      </ul>
+      <p class="note">Both examples are ours, as is the phase-kick channel in Sections 1 and 3. Every number for them was computed exactly by hand and checked in floating point; the animations recompute them in your browser.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Noise and recovery">
+      <span class="num">1 · CHANNELS, CODES AND THE KNILL–LAFLAMME CONDITION</span>
+      <h2>When can a qubit stored in a noisy memory be recovered exactly?</h2>
+      <p>A quantum memory with n distinguishable basis states has the complex vector space ℂ<sup>n</sup> as its state space. To store one qubit in it, one chooses two orthonormal vectors to play the roles of logical 0 and logical 1. After noise acts, a recovery operation must return every superposition of them, including states entangled with some outside reference system. The whole paper is about one question: given a known noise process, is there always a choice of the two vectors that makes perfect recovery possible?</p>
+      <p><b>States and channels.</b> A general quantum state of the memory is a <span class="term">density matrix</span> ρ, a positive semidefinite n × n matrix with trace one. A pure state ψ corresponds to ρ = ψψ<sup>†</sup>. Noise is a <span class="term">quantum channel</span> 𝒩, and every channel can be written with finitely many <span class="term">Kraus operators</span> E<sub>1</sub>, …, E<sub>s</sub> in M<sub>n</sub>:</p>
+      <div class="math" data-tex="\mathcal{N}(\rho)=\sum_{a=1}^{s}E_{a}\rho E_{a}^{\dagger},\qquad\sum_{a=1}^{s}E_{a}^{\dagger}E_{a}=I_{n}."></div>
+      <p>In words, the channel applies one of the matrices E<sub>a</sub>, with no record kept of which one, and the normalization on the right makes sure that the output still has trace one. For example, the channel that does nothing with probability ½ and applies a unitary V with probability ½ has Kraus operators E<sub>1</sub> = I/√2 and E<sub>2</sub> = V/√2, and indeed E<sub>1</sub><sup>†</sup>E<sub>1</sub> + E<sub>2</sub><sup>†</sup>E<sub>2</sub> = I/2 + V<sup>†</sup>V/2 = I.</p>
+      <p><b>Codes.</b> The paper packages the two logical states as the columns of an <span class="term">encoding matrix</span> Q ∈ ℂ<sup>n×2</sup>. Orthonormality of the columns is the equation Q<sup>†</sup>Q = I<sub>2</sub>, and P = QQ<sup>†</sup> is the orthogonal projection onto the code space, the two-dimensional subspace they span. A logical state α|0⟩ + β|1⟩ is stored as the vector Q(α, β)<sup>T</sup>.</p>
+      <div class="def"><span class="label">The Knill–Laflamme criterion</span>
+        <p>A channel with Kraus operators E<sub>1</sub>, …, E<sub>s</sub> can be undone exactly on the code with encoding matrix Q if and only if there are complex numbers c<sub>ab</sub> with</p>
+        <div class="math" data-tex="Q^{\dagger}E_{a}^{\dagger}E_{b}Q=c_{ab}I_{2}\qquad(1\leq a,b\leq s)."></div>
+        <p class="eqn">(1)</p>
+        <p>In words: for every pair of noise operators, the 2 × 2 matrix of overlaps between their effects on the two logical states is a multiple of the identity.</p>
+      </div>
+      <p>The paper reads the two parts of (1) separately. The diagonal entries say that the overlap ⟨E<sub>a</sub>q, E<sub>b</sub>q⟩ is the same whether q is logical 0 or logical 1, so the noise treats the two logical states identically. The off-diagonal entries say that the image of logical 0 under any E<sub>a</sub> is orthogonal to the image of logical 1 under any E<sub>b</sub>, so errors never blur the two together. In a picture where the noise is an interaction with an environment, these conditions mean that the environment learns nothing about the stored qubit. The criterion is due to Knill and Laflamme, and the paper uses it as a black box.</p>
+      <details class="pf"><summary><span class="tagd">intuition</span><span class="q">Why should "the environment learns nothing" be the right condition?</span></summary><div class="pfbody">
+        <p>This explanation is ours and is not a proof. Measuring a quantum state disturbs it, and the only way information about the logical qubit could leak is through the noise. If every compression Q<sup>†</sup>E<sub>a</sub><sup>†</sup>E<sub>b</sub>Q is a multiple of I, then which error happened is correlated with nothing that distinguishes logical 0 from logical 1, so a measurement can find out "which error, roughly" without learning anything about α and β, and then undo it. If some compression is not scalar, then some combination of error images is more likely for one logical state than the other, and that asymmetry is information the environment has already carried away. Information that has left cannot be returned by any operation on the memory alone. The Knill–Laflamme paper turns this into an exact statement and builds the recovery explicitly.</p>
+      </div></details>
+      <p><b>A worked example: a random phase kick.</b> Take n = 4 and let V = diag(1, i, −1, −i), so the channel applies V with probability ½. Choose the code with logical states q<sub>1</sub> = (e<sub>1</sub> + e<sub>3</sub>)/√2 and q<sub>2</sub> = (e<sub>2</sub> + e<sub>4</sub>)/√2. The four products are E<sub>1</sub><sup>†</sup>E<sub>1</sub> = E<sub>2</sub><sup>†</sup>E<sub>2</sub> = I/2, E<sub>1</sub><sup>†</sup>E<sub>2</sub> = V/2 and E<sub>2</sub><sup>†</sup>E<sub>1</sub> = V<sup>†</sup>/2. The first two compress to I/2. For the third, ⟨q<sub>1</sub>, Vq<sub>1</sub>⟩ = (1 + (−1))/2 = 0, ⟨q<sub>2</sub>, Vq<sub>2</sub>⟩ = (i + (−i))/2 = 0, and the off-diagonal entries vanish because q<sub>1</sub> and q<sub>2</sub> live on different basis states while V is diagonal. So Q<sup>†</sup>VQ = 0 · I, likewise for V<sup>†</sup>, and (1) holds. The recovery can be written down directly (our addition): the kicked states Vq<sub>1</sub> = (e<sub>1</sub> − e<sub>3</sub>)/√2 and Vq<sub>2</sub> = i(e<sub>2</sub> − e<sub>4</sub>)/√2 span a plane orthogonal to the code, so a measurement that asks "code plane or kicked plane?" reveals whether the kick happened without touching α and β, and applying V<sup>†</sup> in the second case finishes the job.</p>
+      <p><b>Only a span matters.</b> Condition (1) is linear in the products E<sub>a</sub><sup>†</sup>E<sub>b</sub>: if two matrices compress to multiples of I, so does every complex combination of them. So all that enters is the space</p>
+      <div class="math" data-tex="\mathcal{S}=\operatorname{span}_{\mathbb{C}}\{E_{a}^{\dagger}E_{b}:1\leq a,b\leq s\},\qquad D=\dim_{\mathbb{C}}\mathcal{S}."></div>
+      <p>The space 𝒮 contains I<sub>n</sub>, by the normalization, and it is closed under taking adjoints, since (E<sub>a</sub><sup>†</sup>E<sub>b</sub>)<sup>†</sup> = E<sub>b</sub><sup>†</sup>E<sub>a</sub>. A complex subspace of M<sub>n</sub> with these two properties is called an <span class="term">operator system</span>. In the phase-kick example 𝒮 = span{I, V, V<sup>†</sup>} and D = 3.</p>
+      <div class="fact"><span class="label">Fact · the paper's channel result</span>
+        <p>If D &lt; n, every channel with that operator system admits an exactly correctable qubit. There is a channel with D = n for which every qubit code fails.</p>
+      </div>
+      <p>In the phase-kick example D = 3 &lt; 4, which is why a code existed. The same kick on three levels, V = diag(1, ω, ω<sup>2</sup>) with ω = e<sup>2πi/3</sup>, gives 𝒮 = span{I, V, V<sup>2</sup>}, because V<sup>†</sup> = V<sup>2</sup> there. These three diagonal matrices have diagonals (1, 1, 1), (1, ω, ω<sup>2</sup>) and (1, ω<sup>2</sup>, ω), the rows of a Vandermonde matrix with distinct nodes, so they span all diagonal 3 × 3 matrices and D = 3 = n. Section 3 shows that this kills every qubit code on three levels (our example, using the paper's Proposition 3).</p>
+      <p class="short"><b>In short:</b> a qubit code is a pair of orthonormal vectors Q; noise with Kraus operators E<sub>a</sub> can be undone on it exactly when every product E<sub>a</sub><sup>†</sup>E<sub>b</sub> compresses to a multiple of I<sub>2</sub>, and only the dimension D of the span of those products matters for the paper's guarantee.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Scalar compressions">
+      <span class="num">2 · THE SCALAR COMPRESSION THEOREM</span>
+      <h2>How many Hermitian matrices can be made to look like numbers on one two-dimensional subspace?</h2>
+      <p>The Knill–Laflamme condition asks many matrices to look scalar on one code at the same time. The paper first strips away the channel and asks the pure linear algebra question about Hermitian matrices, because every operator system is spanned by Hermitian ones.</p>
+      <p>Recall that a matrix A is <span class="term">Hermitian</span> if A<sup>†</sup> = A. Its eigenvalues are real and it has an orthonormal basis of eigenvectors; physically it is an observable, and q<sup>†</sup>Aq is its expectation value in the state q. The <span class="term">compression</span> of A to a code with encoding matrix Q is the 2 × 2 matrix Q<sup>†</sup>AQ, whose entries are the matrix elements q<sub>k</sub><sup>†</sup>Aq<sub>l</sub> between the logical states.</p>
+      <div class="def"><span class="label">Definition · scalar compression</span>
+        <p>The compression of a Hermitian A to the code is <b>scalar</b> if Q<sup>†</sup>AQ = λI<sub>2</sub> for a real number λ, or equivalently</p>
+        <div class="math" data-tex="PAP=\lambda P,\qquad P=QQ^{\dagger}."></div>
+        <p>In words: both logical states have the same expectation value λ of A, and A has no matrix element between them.</p>
+      </div>
+      <p>The paper stresses that A may still carry a code state out of the code; only the part of A that stays inside the code is constrained. The equivalence of the two forms is one line: if Q<sup>†</sup>AQ = λI then PAP = Q(Q<sup>†</sup>AQ)Q<sup>†</sup> = λQQ<sup>†</sup> = λP, and conversely multiplying PAP = λP by Q<sup>†</sup> on the left and Q on the right gives back Q<sup>†</sup>AQ = λI because Q<sup>†</sup>Q = I.</p>
+      <div class="fact"><span class="label">Theorem 1 · common scalar compression</span>
+        <p>Let m ≥ 0 and n ≥ 1. For any Hermitian matrices A<sub>1</sub>, …, A<sub>m</sub> ∈ M<sub>n</sub> with n ≥ m + 2, there exist a rank-two orthogonal projection P and real numbers λ<sub>1</sub>, …, λ<sub>m</sub> such that</p>
+        <div class="math" data-tex="PA_{j}P=\lambda_{j}P\qquad(1\leq j\leq m)."></div>
+        <p class="eqn">(2)</p>
+        <p>For each m, the conclusion can fail at n = m + 1.</p>
+      </div>
+      <p>In words: one two-dimensional subspace makes all m observables look like numbers at once, provided the dimension exceeds the number of observables by at least two. The matrices need not commute. The first case beyond two observables is three Hermitian matrices on five levels.</p>
+      <p><b>Example A by hand.</b> With A = diag(1, 2, 4) and m = 1, the theorem promises a code on three levels. Take q<sub>1</sub> = e<sub>2</sub> and q<sub>2</sub> = √(2/3) e<sub>1</sub> + √(1/3) e<sub>3</sub>. Then q<sub>1</sub><sup>†</sup>Aq<sub>1</sub> = 2, and q<sub>2</sub><sup>†</sup>Aq<sub>2</sub> = (2/3) · 1 + (1/3) · 4 = 2. The cross term q<sub>1</sub><sup>†</sup>Aq<sub>2</sub> is 0 because A is diagonal and the two vectors use different basis states. So Q<sup>†</sup>AQ = 2I and λ = 2. On two levels the same idea fails: with A = diag(1, 2) the only two-dimensional subspace is all of ℂ<sup>2</sup>, and A itself is not a multiple of I. That is the case n = m + 1 = 2.</p>
+      <p>The set of tuples (λ<sub>1</sub>, …, λ<sub>m</sub>) achievable in (2) with a rank-k projection is called the <span class="term">joint rank-k numerical range</span> Λ<sub>k</sub>(A<sub>1</sub>, …, A<sub>m</sub>), a notion introduced by Choi, Kribs and Życzkowski for exactly this error-correction purpose. Theorem 1 says when the rank-two range is guaranteed to be non-empty by dimension alone. In Example A the value λ = 2 is forced (our argument). A two-dimensional code in ℂ<sup>3</sup> must meet the plane span{e<sub>1</sub>, e<sub>2</sub>} in at least a line, and a unit vector there has expectation at most 2; it must also meet span{e<sub>2</sub>, e<sub>3</sub>}, where every unit vector has expectation at least 2. If every code vector has expectation λ, then λ ≤ 2 and λ ≥ 2.</p>
+      <div class="fact"><span class="label">Corollary 2 · operator systems</span>
+        <p>Every operator system 𝒱 ⊆ M<sub>n</sub> of complex dimension at most n − 1 has a rank-two projection P with P𝒱P = ℂP, where P𝒱P = {PXP : X ∈ 𝒱} and ℂP = {cP : c ∈ ℂ}.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does a statement about Hermitian matrices cover a space of arbitrary complex ones?</span></summary><div class="pfbody">
+        <p>Every X ∈ 𝒱 splits as X = H<sub>1</sub> + iH<sub>2</sub> with H<sub>1</sub> = (X + X<sup>†</sup>)/2 and H<sub>2</sub> = (X − X<sup>†</sup>)/(2i), and both are Hermitian. Since 𝒱 is closed under adjoints, both lie in 𝒱. So 𝒱 has a complex basis made of Hermitian matrices, and since I<sub>n</sub> ∈ 𝒱 the basis can start with I<sub>n</sub>: call it I<sub>n</sub>, A<sub>1</sub>, …, A<sub>m</sub> with m = dim 𝒱 − 1 ≤ n − 2. Then n ≥ m + 2, so Theorem 1 gives one P that makes every A<sub>j</sub> scalar, and PI<sub>n</sub>P = P is scalar too. Every element of 𝒱 is a complex combination of the basis, so it compresses to a complex multiple of P.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Applied to the operator system 𝒮 of a channel, Corollary 2 is the paper's channel result: when D ≤ n − 1, a projection P = QQ<sup>†</sup> with P𝒮P = ℂP exists, which is exactly condition (1). Notice where the identity went. Every operator system contains I, which compresses to a scalar for free, so D matrices cost only D − 1 Hermitian constraints, and n ≥ (D − 1) + 2 is the same as D ≤ n − 1.</p>
+      <p>For a general family of complex matrices T<sub>1</sub>, …, T<sub>r</sub>, not closed under adjoints, the paper notes that Theorem 1 applies to their 2r Hermitian real and imaginary parts, so one rank-two P with PT<sub>ℓ</sub>P ∈ ℂP for all ℓ exists once n ≥ 2r + 2.</p>
+      <p class="short"><b>In short:</b> Theorem 1 says that m Hermitian matrices on n ≥ m + 2 levels always share a two-dimensional subspace where they all act as numbers; since an operator system of dimension D is spanned by I and D − 1 Hermitian matrices, every channel with D ≤ n − 1 has a perfectly correctable qubit.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Sharpness">
+      <span class="num">3 · WHY n − 1 CANNOT BE RAISED</span>
+      <h2>What noise destroys every qubit code?</h2>
+      <p>A sufficient condition is only half an answer; the paper also shows that D = n is already too many. The witness is the simplest noise a physicist can name: complete dephasing, which measures the memory in its basis and forgets the result.</p>
+      <div class="fact"><span class="label">Proposition 3 · sharpness and complete dephasing</span>
+        <p>Let e<sub>1</sub>, …, e<sub>n</sub> be the standard basis of ℂ<sup>n</sup>. The algebra D<sub>n</sub> ⊆ M<sub>n</sub> of diagonal matrices has complex dimension n and admits no rank-two scalar compression.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can no two-dimensional subspace make every diagonal matrix look like a number?</span></summary><div class="pfbody">
+        <p>Put F<sub>a</sub> = e<sub>a</sub>e<sub>a</sub><sup>†</sup>, the projection onto the a-th basis state. Suppose PF<sub>a</sub>P = c<sub>a</sub>P for a rank-two projection P. The left side has rank at most one, because F<sub>a</sub> does, while c<sub>a</sub>P has rank two unless c<sub>a</sub> = 0. So every c<sub>a</sub> is 0 and PF<sub>a</sub>P = 0. Summing over a and using F<sub>1</sub> + ⋯ + F<sub>n</sub> = I<sub>n</sub> gives P = PI<sub>n</sub>P = 0, a contradiction. Since I<sub>n</sub>, F<sub>1</sub>, …, F<sub>n−1</sub> span D<sub>n</sub>, the Hermitian matrices F<sub>1</sub>, …, F<sub>n−1</sub> are m = n − 1 matrices on n = m + 1 levels with no common scalar compression, which is the counterexample promised in Theorem 1.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The F<sub>a</sub> are the Kraus operators of <span class="term">complete dephasing</span>: 𝒩(ρ) = ∑<sub>a</sub> F<sub>a</sub>ρF<sub>a</sub> keeps the diagonal of ρ and deletes every off-diagonal entry. It preserves classical populations perfectly and destroys every superposition between basis states, and its products F<sub>a</sub><sup>†</sup>F<sub>b</sub> are F<sub>a</sub> when a = b and 0 otherwise, so 𝒮 = D<sub>n</sub> and D = n. The rank argument has a simple reading (ours): any logical state must put weight on some basis state e<sub>a</sub>, and then F<sub>a</sub> sees it, but a rank-one F<sub>a</sub> cannot see two orthogonal logical states equally while keeping them orthogonal.</p>
+      <p><b>The three-level phase kick.</b> In Section 1 the kick V = diag(1, ω, ω<sup>2</sup>) on three levels gave 𝒮 = span{I, V, V<sup>2</sup>} = D<sub>3</sub>. By Proposition 3 no qubit code survives it, even though the channel applies the kick only half the time. On four levels the kick diag(1, i, −1, −i) gave D = 3 and a working code. The difference is not the strength of the noise but whether its operator system fills up the whole diagonal algebra.</p>
+      <p><b>Two Kraus operators can already be enough to reach D = n.</b> A channel with two Kraus operators E<sub>0</sub>, E<sub>1</sub> has four products, and E<sub>0</sub><sup>†</sup>E<sub>0</sub> + E<sub>1</sub><sup>†</sup>E<sub>1</sub> = I, so D ≤ 4 and every such channel on five or more levels leaves a correctable qubit. The paper shows that four levels are not enough. Label the system basis a = 1, 2, 3, 4, let the environment be a qubit with basis |0⟩, |1⟩, and give each system state its own environment record:</p>
+      <div class="math" data-tex="v_{1}=|0\rangle,\quad v_{2}=|1\rangle,\quad v_{3}=\tfrac{1}{\sqrt{2}}(|0\rangle+|1\rangle),\quad v_{4}=\tfrac{1}{\sqrt{2}}(|0\rangle+i|1\rangle)."></div>
+      <p>The channel copies e<sub>a</sub> to e<sub>a</sub> ⊗ v<sub>a</sub> and discards the environment. Its two Kraus operators are diagonal, E<sub>b</sub> having a-th entry ⟨b|v<sub>a</sub>⟩ for b = 0, 1, so E<sub>0</sub> = diag(1, 0, 1/√2, 1/√2) and E<sub>1</sub> = diag(0, 1, 1/√2, i/√2). The diagonals of the four products E<sub>b</sub><sup>†</sup>E<sub>c</sub> are, by our computation, (1, 0, ½, ½), (0, 0, ½, i/2), (0, 0, ½, −i/2) and (0, 1, ½, ½). The paper explains why these are independent: up to transposition they are the entries of the four projectors v<sub>a</sub>v<sub>a</sub><sup>†</sup>, and those are linearly independent because the first two give the diagonal entries of a 2 × 2 matrix and the last two supply independent real and imaginary off-diagonal parts. So 𝒮 = D<sub>4</sub>, and Proposition 3 rules out a qubit code. The paper's repository contains exact checks of this example.</p>
+      <p>Contrast this with a random choice between two unitaries U and V. Then the products lie in span{I, U<sup>†</sup>V, V<sup>†</sup>U}, so D ≤ 3 and four levels suffice; Choi, Kribs and Życzkowski had constructed codes for this noise model. The four-level example shows what changes when the two Kraus operators are arbitrary.</p>
+      <p class="short"><b>In short:</b> complete dephasing has an operator system of dimension exactly n, and a rank-one projector can never act as a nonzero scalar on a two-dimensional code, so D = n can destroy every code; even two diagonal Kraus operators reach D = 4 on four levels.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Commuting case">
+      <span class="num">4 · THE COMMUTING CASE AND RADON'S THEOREM</span>
+      <h2>When all the matrices commute, where does the code come from?</h2>
+      <p>Before the general proof, the paper gives a geometric argument for commuting matrices. It explains why the number m + 2 appears, and it is the method used to find the code in Example A.</p>
+      <p>Commuting Hermitian matrices share an orthonormal eigenbasis e<sub>1</sub>, …, e<sub>n</sub>. For each basis state e<sub>a</sub>, list its eigenvalues under A<sub>1</sub>, …, A<sub>m</sub> as a point x<sub>a</sub> ∈ ℝ<sup>m</sup>. A state ∑<sub>a</sub> c<sub>a</sub>e<sub>a</sub> with ∑|c<sub>a</sub>|<sup>2</sup> = 1 then has expectation values ∑<sub>a</sub> |c<sub>a</sub>|<sup>2</sup>x<sub>a</sub>, a weighted average of the points. Two logical states with the same expectations of every A<sub>j</sub> are two weighted averages that land on the same point.</p>
+      <div class="fact"><span class="label">Fact · Radon's theorem (1921)</span>
+        <p>Any m + 2 points in ℝ<sup>m</sup> can be split into two disjoint groups J<sub>0</sub>, J<sub>1</sub> whose convex hulls intersect.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do m + 2 points always admit such a split?</span></summary><div class="pfbody">
+        <p>This standard proof is ours, not the paper's. The m + 2 vectors (x<sub>a</sub>, 1) ∈ ℝ<sup>m+1</sup> are too many to be linearly independent, so some coefficients μ<sub>a</sub>, not all zero, satisfy ∑μ<sub>a</sub>x<sub>a</sub> = 0 and ∑μ<sub>a</sub> = 0. Let J<sub>0</sub> be the indices with μ<sub>a</sub> &gt; 0 and J<sub>1</sub> the rest, and let S = ∑<sub>a∈J<sub>0</sub></sub> μ<sub>a</sub> &gt; 0, which also equals −∑<sub>a∈J<sub>1</sub></sub> μ<sub>a</sub>. Then ∑<sub>a∈J<sub>0</sub></sub> (μ<sub>a</sub>/S)x<sub>a</sub> = ∑<sub>a∈J<sub>1</sub></sub> (−μ<sub>a</sub>/S)x<sub>a</sub>, and both sides are convex combinations, so the hulls share that point.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Given the split, choose weights p<sub>a</sub> ≥ 0 that sum to one on each group and give the same weighted mean. The two vectors</p>
+      <div class="math" data-tex="q_{b}=\sum_{a\in J_{b}}\sqrt{p_{a}}\;e_{a},\qquad b=0,1,"></div>
+      <p>are unit vectors with disjoint supports, hence orthogonal, and every A<sub>j</sub> has the same expectation in both. The cross terms q<sub>0</sub><sup>†</sup>A<sub>j</sub>q<sub>1</sub> vanish because A<sub>j</sub> is diagonal in this basis and the supports are disjoint. So Q = [q<sub>0</sub> q<sub>1</sub>] is a code with scalar compressions.</p>
+      <p><b>Example A.</b> The eigenvalues 1, 2, 4 are three points on the line ℝ<sup>1</sup>, and m + 2 = 3. The split J<sub>0</sub> = {2}, J<sub>1</sub> = {1, 3} works because 2 = (2/3) · 1 + (1/3) · 4. So p<sub>2</sub> = 1, p<sub>1</sub> = 2/3, p<sub>3</sub> = 1/3, and the recipe produces exactly the code of Section 2. The four-level phase kick is a commuting example with m = 2: its Hermitian parts Re V = diag(1, 0, −1, 0) and Im V = diag(0, 1, 0, −1) give the four points (1, 0), (0, 1), (−1, 0), (0, −1) in the plane, the two diagonals of a square cross at the origin, and the split {1, 3}, {2, 4} with equal weights gives the code of Section 1 (our example).</p>
+      <p>Radon's theorem is sharp in the same way as Theorem 1 (our remark): m + 1 points in general position in ℝ<sup>m</sup>, the vertices of a simplex, admit no such split, and complete dephasing on m + 1 levels is exactly that configuration. For noncommuting matrices there is no common eigenbasis and no points to split. Example B is such a case, and the paper's proof works instead by varying the code itself.</p>
+      <p class="short"><b>In short:</b> for commuting matrices each basis state is a point in ℝ<sup>m</sup>, logical states are weighted averages of points, and Radon's theorem on m + 2 points produces two orthogonal states with equal averages; noncommuting matrices need a different idea.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Loss and quaternions">
+      <span class="num">5 · A LOSS FUNCTION AND FOUR ROTATIONS</span>
+      <h2>How can one measure how far a candidate code is from working, and what symmetries does that measure have?</h2>
+      <p>The general proof is variational. It assigns every candidate code a nonnegative number that is zero exactly for working codes, takes a code where that number is smallest, and shows that the smallest value cannot be positive. This section builds the number and the algebraic tool that makes the final step work.</p>
+      <p><b>The loss.</b> For a 2 × 2 matrix M, its <span class="term">traceless part</span> tl(M) = M − ½tr(M)I removes the best scalar approximation, so M is a multiple of I exactly when tl(M) = 0. The paper uses the real inner product ⟨X, Y⟩ = Re tr(X<sup>†</sup>Y) on complex matrices of a fixed size and its norm ‖X‖, which is the square root of the sum of |X<sub>kl</sub>|<sup>2</sup> over all entries. Let ℱ<sub>n</sub> = {Q ∈ ℂ<sup>n×2</sup> : Q<sup>†</sup>Q = I} be the set of orthonormal two-frames, which is closed and bounded, hence compact. The loss is</p>
+      <div class="math" data-tex="f(Q)=\sum_{j=1}^{m}\big\|\operatorname{tl}(Q^{\dagger}A_{j}Q)\big\|^{2}."></div>
+      <p class="eqn">(3)</p>
+      <p>In words, f adds up, over all observables, the squared size of the part of each compression that distinguishes the two logical states: half the squared gap between the two expectation values plus twice the squared size of the cross term. Changing the logical basis, Q ↦ QU with U a 2 × 2 unitary, changes each compression to U<sup>†</sup>(Q<sup>†</sup>A<sub>j</sub>Q)U, which has the same traceless norm, so f(QU) = f(Q). And f(Q) = 0 exactly when Q<sup>†</sup>A<sub>j</sub>Q = λ<sub>j</sub>I for every j, which is (2). So Theorem 1 says that f has a zero on ℱ<sub>n</sub>.</p>
+      <p>In Example A with the bad candidate Q = [e<sub>1</sub> e<sub>3</sub>], the compression is diag(1, 4), its traceless part is diag(−3/2, 3/2), and f = 9/4 + 9/4 = 9/2. For the good code of Section 2, f = 0. In Example B at the candidate q<sub>1</sub> = (e<sub>1</sub> + ie<sub>3</sub>)/√2, q<sub>2</sub> = (−ie<sub>2</sub> + e<sub>4</sub>)/√2 used in Section 7, the compressions are diag(1, 2) and the matrix with off-diagonal entries −(1 + i)/2 and −(1 − i)/2, so f = ½ + 1 = 3/2 (our computation).</p>
+      <p>One identity is used again and again. A traceless Hermitian 2 × 2 matrix K satisfies</p>
+      <div class="math" data-tex="K^{2}=\tfrac{1}{2}\|K\|^{2}I."></div>
+      <p class="eqn">(4)</p>
+      <p>The reason, as the paper gives it, is that its two real eigenvalues are opposite numbers ±κ, so K<sup>2</sup> has both eigenvalues equal to κ<sup>2</sup>, and the two squares sum to ‖K‖<sup>2</sup>. For K = diag(−3/2, 3/2), K<sup>2</sup> = (9/4)I and ½‖K‖<sup>2</sup> = 9/4.</p>
+      <p><b>Pauli matrices and quaternions.</b> The three <span class="term">Pauli matrices</span> are</p>
+      <div class="math" data-tex="\sigma_{1}=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad\sigma_{2}=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\qquad\sigma_{3}=\begin{pmatrix}1&0\\0&-1\end{pmatrix}."></div>
+      <p>They are Hermitian and unitary, with σ<sub>k</sub><sup>2</sup> = I, and they are the bit flip, the combined flip with phase, and the phase flip of a single qubit. Multiplying them by i gives three unitary matrices, and together with the identity they form the set 𝒰 = {I, iσ<sub>1</sub>, iσ<sub>2</sub>, iσ<sub>3</sub>}. The products of these obey (iσ<sub>1</sub>)<sup>2</sup> = (iσ<sub>2</sub>)<sup>2</sup> = (iσ<sub>3</sub>)<sup>2</sup> = −I, the multiplication rule of Hamilton's quaternions i, j, k (our remark; the paper states the conclusion in Lemma 4(a)).</p>
+      <div class="fact"><span class="label">Lemma 4 · the quaternions inside M<sub>2</sub>(ℂ)</span>
+        <p>Let ℍ = span<sub>ℝ</sub> 𝒰 ⊆ M<sub>2</sub>(ℂ).</p>
+        <p>(a) With the bar denoting complex conjugation,</p>
+        <div class="math" data-tex="\mathbb{H}=\left\{\begin{pmatrix}\alpha&\beta\\-\bar{\beta}&\bar{\alpha}\end{pmatrix}:\alpha,\beta\in\mathbb{C}\right\}."></div>
+        <p>It is closed under products and adjoints, and h<sup>†</sup>h = hh<sup>†</sup> = (|α|<sup>2</sup> + |β|<sup>2</sup>)I. In particular every nonzero h ∈ ℍ is invertible with h<sup>−1</sup> ∈ ℍ, so ℍ is a copy of the quaternions.</p>
+        <p>(b) If K ∈ M<sub>2</sub>(ℂ) is traceless and Hermitian, then iK ∈ ℍ.</p>
+        <p>(c) For every K ∈ M<sub>2</sub>(ℂ),</p>
+        <div class="math" data-tex="\sum_{u\in\mathcal{U}}uKu^{\dagger}=K+\sum_{k=1}^{3}\sigma_{k}K\sigma_{k}=2\operatorname{tr}(K)\,I."></div>
+        <p class="eqn">(5)</p>
+        <p>(d) For every p ≥ 1, right multiplication makes ℂ<sup>p×2</sup> a right ℍ-module of real dimension 4p, and ⟨Xh, Z⟩ = ⟨X, Zh<sup>†</sup>⟩ for X, Z ∈ ℂ<sup>p×2</sup> and h ∈ ℍ. In particular ‖Xu‖ = ‖X‖ for u ∈ 𝒰.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How are the four parts checked?</span></summary><div class="pfbody">
+        <p>(a) A real combination aI + b iσ<sub>1</sub> + c iσ<sub>2</sub> + d iσ<sub>3</sub> equals the matrix with rows (a + id, c + ib) and (−c + ib, a − id), which has the stated form with α = a + id and β = c + ib. Multiplying two matrices of this form, or taking an adjoint, gives another of the same form, and h<sup>†</sup>h = (|α|<sup>2</sup> + |β|<sup>2</sup>)I by direct multiplication. A nonzero h therefore has inverse h<sup>†</sup>/(|α|<sup>2</sup> + |β|<sup>2</sup>), which lies in ℍ.</p>
+        <p>(b) A traceless Hermitian K has rows (a, b) and (b̄, −a) with a real. Then iK has rows (ia, ib) and (ib̄, −ia), which is the form in (a) with α = ia and β = ib, because −conj(ib) = ib̄ and conj(ia) = −ia.</p>
+        <p>(c) Since (iσ<sub>k</sub>)K(iσ<sub>k</sub>)<sup>†</sup> = σ<sub>k</sub>Kσ<sub>k</sub>, the two sums agree. Both sides are linear in K, so it is enough to check the four matrix units E<sub>ab</sub>. For E<sub>11</sub> the four terms are E<sub>11</sub>, E<sub>22</sub>, E<sub>22</sub>, E<sub>11</sub>, which sum to 2I = 2tr(E<sub>11</sub>)I. For E<sub>12</sub> they are E<sub>12</sub>, E<sub>21</sub>, −E<sub>21</sub>, −E<sub>12</sub>, which sum to 0. The other two units are the same with roles exchanged.</p>
+        <p>(d) The identity reads Re tr(h<sup>†</sup>X<sup>†</sup>Z) = Re tr(X<sup>†</sup>Zh<sup>†</sup>), which is cyclicity of the trace. For u ∈ 𝒰, uu<sup>†</sup> = I, so ‖Xu‖<sup>2</sup> = ⟨Xu, Xu⟩ = ⟨X, Xuu<sup>†</sup>⟩ = ‖X‖<sup>2</sup>. The real dimension of ℂ<sup>p×2</sup> is 2 · 2p = 4p.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Identity (5) is the heart of the final step, so it is worth seeing on Example A's traceless part K = diag(−3/2, 3/2). Conjugating by σ<sub>1</sub> or σ<sub>2</sub> swaps the two diagonal entries, and conjugating by σ<sub>3</sub> leaves a diagonal matrix alone. The four terms are therefore K, −K, −K and K, which add to 0 = 2tr(K)I. In words, averaging any traceless matrix over the four rotations of 𝒰 wipes it out completely. A physicist would call (5) a <span class="term">twirl</span> over the Pauli group (our terminology).</p>
+      <p>Part (b) is the special property of qubits on which the dimension count rests. Every nonzero traceless Hermitian 2 × 2 matrix K has eigenvalues ±κ with κ ≠ 0, so it is invertible, and multiplying by i lands it in a number system where every nonzero element has an inverse. The paper points out that this fails for codes of rank three or more, where a nonzero traceless Hermitian matrix can have a zero eigenvalue.</p>
+      <p class="short"><b>In short:</b> the loss f(Q) is the squared size of the traceless parts of all compressions and vanishes exactly at working codes; the four unitaries I, iσ<sub>1</sub>, iσ<sub>2</sub>, iσ<sub>3</sub> span a copy of the quaternions, contain iK for every traceless Hermitian K, and average every traceless matrix to zero.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Second-order expansion">
+      <span class="num">6 · MOVING A CODE AND EXPANDING THE LOSS</span>
+      <h2>How does the loss change when the code is tilted slightly out of its plane?</h2>
+      <p>To show that a code with positive loss is not a minimum, one needs a way to move codes and a formula for how f changes to second order. Rotating within the code changes nothing, since f(QU) = f(Q), so the useful moves tilt the code toward the n − 2 directions outside it.</p>
+      <p><b>Splitting each observable into blocks.</b> Fix Q ∈ ℱ<sub>n</sub> and complete it to a unitary [Q Q<sub>⊥</sub>] with Q<sub>⊥</sub> ∈ ℂ<sup>n×(n−2)</sup>. Put λ<sub>j</sub> = ½tr(Q<sup>†</sup>A<sub>j</sub>Q) and</p>
+      <div class="math" data-tex="K_{j}=Q^{\dagger}A_{j}Q-\lambda_{j}I,\qquad R_{j}=Q_{\perp}^{\dagger}A_{j}Q,\qquad D_{j}=Q_{\perp}^{\dagger}(A_{j}-\lambda_{j}I)Q_{\perp}."></div>
+      <p>In words: K<sub>j</sub> is the traceless 2 × 2 compression, the part that should vanish; R<sub>j</sub> is the (n − 2) × 2 block that measures how much A<sub>j</sub> carries code states out of the code; and D<sub>j</sub> is the shifted (n − 2) × (n − 2) block that acts entirely outside the code. Write f<sub>0</sub> = f(Q) = ∑<sub>j</sub> ‖K<sub>j</sub>‖<sup>2</sup>. In Example A at Q = [e<sub>1</sub> e<sub>3</sub>] with Q<sub>⊥</sub> = e<sub>2</sub>, these are λ = 5/2, K = diag(−3/2, 3/2), R = e<sub>2</sub><sup>†</sup>A[e<sub>1</sub> e<sub>3</sub>] = (0, 0) because A is diagonal, and D = 2 − 5/2 = −1/2.</p>
+      <div class="fact"><span class="label">Lemma 5 · second-order expansion</span>
+        <p>For Y ∈ ℂ<sup>(n−2)×2</sup> and t ∈ ℝ, put Q(t) = (Q + tQ<sub>⊥</sub>Y)(I + t<sup>2</sup>Y<sup>†</sup>Y)<sup>−1/2</sup>. Then Q(t) ∈ ℱ<sub>n</sub> and f(Q(t)) = f<sub>0</sub> + 2t g(Y) + t<sup>2</sup> q(Y) + O(t<sup>3</sup>) as t → 0. With B<sub>j</sub> = Y<sup>†</sup>R<sub>j</sub> + R<sub>j</sub><sup>†</sup>Y the coefficients are</p>
+        <div class="math" data-tex="g(Y)=\sum_{j}\langle K_{j},B_{j}\rangle=2\Big\langle Y,\sum_{j}R_{j}K_{j}\Big\rangle,"></div>
+        <p class="eqn">(6)</p>
+        <div class="math" data-tex="q(Y)=\sum_{j}\|\operatorname{tl}(B_{j})\|^{2}-f_{0}\,\|Y\|^{2}+2\sum_{j}\operatorname{Re}\operatorname{tr}(K_{j}Y^{\dagger}D_{j}Y)."></div>
+        <p class="eqn">(7)</p>
+      </div>
+      <p>In words: Y says how far, and in which outside directions, each logical state is tilted. The first-order coefficient g measures how the tilt changes the traceless parts linearly, through the leaking blocks R<sub>j</sub>. The second-order coefficient q has three pieces: a nonnegative term from the first-order changes B<sub>j</sub>, a term −f<sub>0</sub>‖Y‖<sup>2</sup> that always helps, and a cross term between the current error K<sub>j</sub> and the outside block D<sub>j</sub>. Here O(t<sup>3</sup>) denotes a remainder bounded by a constant times |t|<sup>3</sup> near zero.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where do the three terms of q come from?</span></summary><div class="pfbody">
+        <p>Let Z = Q + tQ<sub>⊥</sub>Y and G = Z<sup>†</sup>Z. Because Q<sup>†</sup>Q = I, Q<sup>†</sup>Q<sub>⊥</sub> = 0 and Q<sub>⊥</sub><sup>†</sup>Q<sub>⊥</sub> = I, one gets G = I + t<sup>2</sup>Y<sup>†</sup>Y, which is positive definite. With G<sup>−1/2</sup> the inverse of its positive square root, Q(t) = ZG<sup>−1/2</sup> satisfies Q(t)<sup>†</sup>Q(t) = G<sup>−1/2</sup>GG<sup>−1/2</sup> = I, so Q(t) is a frame.</p>
+        <p>Multiplying out with the same three facts,</p>
+        <div class="math" data-tex="Z^{\dagger}(A_{j}-\lambda_{j}I)Z=K_{j}+tB_{j}+t^{2}Y^{\dagger}D_{j}Y."></div>
+        <p>Write W = Y<sup>†</sup>Y. The power series of (1 + x)<sup>−1/2</sup> gives G<sup>−1/2</sup> = I − ½t<sup>2</sup>W + O(t<sup>4</sup>), and conjugating,</p>
+        <div class="math" data-tex="Q(t)^{\dagger}A_{j}Q(t)-\lambda_{j}I=G^{-1/2}Z^{\dagger}(A_{j}-\lambda_{j}I)ZG^{-1/2}=K_{j}+tB_{j}+t^{2}E_{j}+O(t^{3}),"></div>
+        <p>with E<sub>j</sub> = Y<sup>†</sup>D<sub>j</sub>Y − ½(WK<sub>j</sub> + K<sub>j</sub>W). The traceless part ignores the scalar λ<sub>j</sub>I, so f(Q(t)) = ∑<sub>j</sub> ‖K<sub>j</sub> + t tl(B<sub>j</sub>) + t<sup>2</sup> tl(E<sub>j</sub>)‖<sup>2</sup> + O(t<sup>3</sup>). Since K<sub>j</sub> is traceless, ⟨K<sub>j</sub>, tl X⟩ = ⟨K<sub>j</sub>, X⟩ for every X. Expanding the square gives the t coefficient 2⟨K<sub>j</sub>, B<sub>j</sub>⟩ and the t<sup>2</sup> coefficient ‖tl B<sub>j</sub>‖<sup>2</sup> + 2⟨K<sub>j</sub>, E<sub>j</sub>⟩.</p>
+        <p>The term with W simplifies by (4): ⟨K<sub>j</sub>, WK<sub>j</sub> + K<sub>j</sub>W⟩ = 2 Re tr(K<sub>j</sub><sup>2</sup>W) = ‖K<sub>j</sub>‖<sup>2</sup> tr W = ‖K<sub>j</sub>‖<sup>2</sup>‖Y‖<sup>2</sup>. Hence 2⟨K<sub>j</sub>, E<sub>j</sub>⟩ = 2 Re tr(K<sub>j</sub>Y<sup>†</sup>D<sub>j</sub>Y) − ‖K<sub>j</sub>‖<sup>2</sup>‖Y‖<sup>2</sup>, and summing over j gives (7), the sum of ‖K<sub>j</sub>‖<sup>2</sup> being f<sub>0</sub>. Finally ⟨K<sub>j</sub>, Y<sup>†</sup>R<sub>j</sub>⟩ = Re tr(K<sub>j</sub>Y<sup>†</sup>R<sub>j</sub>) = ⟨Y, R<sub>j</sub>K<sub>j</sub>⟩ by cyclicity, and ⟨K<sub>j</sub>, R<sub>j</sub><sup>†</sup>Y⟩ is the same number, which gives the second form of g in (6).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The −f<sub>0</sub>‖Y‖<sup>2</sup> term deserves a word, because it is the engine of the proof. It came from renormalizing: tilting a logical state out of the code makes the tilted vector longer, and dividing by its length shrinks the compression slightly, which shrinks every traceless part in proportion to its size. That shrinkage always lowers f, by exactly f<sub>0</sub> per unit of ‖Y‖<sup>2</sup>.</p>
+      <p><b>Example A by hand.</b> At Q = [e<sub>1</sub> e<sub>3</sub>], every R is zero, so g(Y) = 0 for all Y and the frame is stationary, and B = 0, so the first sum in q vanishes. Here Y = (y<sub>1</sub>, y<sub>2</sub>) is a 1 × 2 row, Y<sup>†</sup>DY = −½Y<sup>†</sup>Y, and</p>
+      <div class="math" data-tex="q(Y)=2\operatorname{Re}\operatorname{tr}\!\big(K\,Y^{\dagger}(-\tfrac12)Y\big)-\tfrac92\|Y\|^{2}=\tfrac32|y_{1}|^{2}-\tfrac32|y_{2}|^{2}-\tfrac92\big(|y_{1}|^{2}+|y_{2}|^{2}\big)."></div>
+      <p>For Y = (1, 0) this is −3, and for Y = (0, 1) it is −6 (our computation). The exact loss confirms it. Tilting the first logical state toward e<sub>2</sub> gives Q(t) with columns (e<sub>1</sub> + te<sub>2</sub>)/√(1 + t<sup>2</sup>) and e<sub>3</sub>, the compression is diag((1 + 2t<sup>2</sup>)/(1 + t<sup>2</sup>), 4), and f(Q(t)) = ½((3 + 2t<sup>2</sup>)/(1 + t<sup>2</sup>))<sup>2</sup> = 9/2 − 3t<sup>2</sup> + O(t<sup>4</sup>). Lifting the expectation of the low state from 1 toward 2 narrows the gap to 4, which is what the minus sign records.</p>
+      <p class="short"><b>In short:</b> tilting a code by tQ<sub>⊥</sub>Y and renormalizing changes the loss by 2t g(Y) + t<sup>2</sup>q(Y); the linear part involves only the leaking blocks R<sub>j</sub>, and the quadratic part always contains a helpful −f<sub>0</sub>‖Y‖<sup>2</sup>.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · The proof">
+      <span class="num">7 · PROOF OF THEOREM 1</span>
+      <h2>Why can a code with positive loss never be a minimum?</h2>
+      <p>The loss f is continuous on the compact set ℱ<sub>n</sub>, so it attains a minimum at some Q. If m = 0 there is nothing to prove. Assume m ≥ 1 and suppose, for contradiction, that f<sub>0</sub> = f(Q) &gt; 0. The proof has four steps, and Example B, at the stationary frame with f<sub>0</sub> = 3/2 introduced in Section 5, follows each of them. That frame is not a minimum, but the first three steps use only stationarity, and the paper remarks that the argument applies at any stationary frame with positive loss.</p>
+      <p><b>Step 1: stationarity gives a linear relation.</b> Since Q is a minimizer and every Q(t) is a frame, the first-order coefficient must vanish and the second-order coefficient cannot be negative: g(Y) = 0 and q(Y) ≥ 0 for every Y. By (6), g(Y) = 2⟨Y, ∑R<sub>j</sub>K<sub>j</sub>⟩ vanishing for every Y means</p>
+      <div class="math" data-tex="\sum_{j=1}^{m}R_{j}K_{j}=0."></div>
+      <p class="eqn">(8)</p>
+      <p>In Example B take the frame q<sub>1</sub> = (e<sub>1</sub> + ie<sub>3</sub>)/√2, q<sub>2</sub> = (−ie<sub>2</sub> + e<sub>4</sub>)/√2, completed by p<sub>1</sub> = (e<sub>1</sub> − ie<sub>3</sub>)/√2 and p<sub>2</sub> = (ie<sub>2</sub> + e<sub>4</sub>)/√2. Our computation gives λ<sub>1</sub> = 3/2, λ<sub>2</sub> = 0, K<sub>1</sub> = diag(−½, ½), R<sub>1</sub> = diag(−1, 1), and K<sub>2</sub>, R<sub>2</sub> with zero diagonals and off-diagonal entries (−(1 + i)/2, −(1 − i)/2) and ((1 + i)/2, (1 − i)/2) respectively. Then R<sub>1</sub>K<sub>1</sub> = ½I and R<sub>2</sub>K<sub>2</sub> = −½I, so (8) holds: the frame is stationary even though f<sub>0</sub> = 3/2.</p>
+      <p><b>Step 2: a dimension count leaves a free quaternionic direction.</b> Put r<sub>j</sub> = −iR<sub>j</sub> and κ<sub>j</sub> = iK<sub>j</sub>. By Lemma 4(b) each κ<sub>j</sub> is a quaternion, and r<sub>j</sub>κ<sub>j</sub> = R<sub>j</sub>K<sub>j</sub>, so (8) reads ∑<sub>j</sub> r<sub>j</sub>κ<sub>j</sub> = 0. Since f<sub>0</sub> &gt; 0, some K<sub>j<sub>0</sub></sub> is nonzero, so κ<sub>j<sub>0</sub></sub> is invertible in ℍ and</p>
+      <div class="math" data-tex="r_{j_{0}}=-\sum_{j\neq j_{0}}r_{j}\,\kappa_{j}\kappa_{j_{0}}^{-1}."></div>
+      <p>Let U = ∑<sub>j</sub> r<sub>j</sub>ℍ be the set of all sums ∑ r<sub>j</sub>h<sub>j</sub> with h<sub>j</sub> ∈ ℍ, a real subspace of ℂ<sup>(n−2)×2</sup> that is closed under right multiplication by quaternions. The displayed relation shows that r<sub>j<sub>0</sub></sub> is not needed, so U is generated by m − 1 elements, each contributing at most four real dimensions: dim<sub>ℝ</sub> U ≤ 4(m − 1). Because n ≥ m + 2, this is less than 4(n − 2) = dim<sub>ℝ</sub> ℂ<sup>(n−2)×2</sup>. So the real orthogonal complement U<sup>⊥</sup> is nonzero. It is again closed under right multiplication by ℍ: if Y ∈ U<sup>⊥</sup>, h ∈ ℍ and x ∈ U, then ⟨Yh, x⟩ = ⟨Y, xh<sup>†</sup>⟩ = 0 by Lemma 4(d), because xh<sup>†</sup> ∈ U.</p>
+      <p>This is the only place where n ≥ m + 2 is used, and it is where the quaternions earn their keep. Without the inverse of κ<sub>j<sub>0</sub></sub>, U would have m generators and real dimension up to 4m, and the same count would need n ≥ m + 3 (our remark). Closure of U under ℍ is what Step 4 needs, and invertibility of κ<sub>j<sub>0</sub></sub> is what saves one generator. In Example B, m − 1 = 1 and U = r<sub>2</sub>ℍ has real dimension 4, while ℂ<sup>2×2</sup> has real dimension 8, so U<sup>⊥</sup> is four-dimensional (our computation). The matrix w = diag(1, −1)/√2 lies in it.</p>
+      <p><b>Step 3: along U<sup>⊥</sup> the first-order changes are scalar.</b> Let Y ∈ U<sup>⊥</sup> and let S be any traceless Hermitian 2 × 2 matrix. Then R<sub>j</sub>S = r<sub>j</sub>(iS) with iS ∈ ℍ, so R<sub>j</sub>S ∈ U, and</p>
+      <div class="math" data-tex="\langle S,B_{j}\rangle=\langle S,Y^{\dagger}R_{j}\rangle+\langle S,R_{j}^{\dagger}Y\rangle=2\langle Y,R_{j}S\rangle=0."></div>
+      <p>The Hermitian matrix B<sub>j</sub> is orthogonal to every traceless Hermitian matrix, so it is a multiple of I and tl(B<sub>j</sub>) = 0. The first sum in (7) disappears, and for Y ∈ U<sup>⊥</sup>,</p>
+      <div class="math" data-tex="q(Y)=2\sum_{j}\operatorname{Re}\operatorname{tr}(K_{j}Y^{\dagger}D_{j}Y)-f_{0}\,\|Y\|^{2}."></div>
+      <p class="eqn">(9)</p>
+      <p>In words: tilting in a direction of U<sup>⊥</sup> moves the expectation values of both logical states by the same amount and creates no cross terms, to first order. Only the cross term with D<sub>j</sub> can still hurt. In Example B with Y = w, B<sub>1</sub> = −√2 I and B<sub>2</sub> = 0 by our computation, both scalar as promised.</p>
+      <p><b>Step 4: four directions force descent.</b> Pick w ∈ U<sup>⊥</sup> with ‖w‖ = 1. For each u ∈ 𝒰, the direction wu again lies in U<sup>⊥</sup> and has norm one by Lemma 4(d). Add up (9) over the four directions. Since (wu)<sup>†</sup>D<sub>j</sub>(wu) = u<sup>†</sup>(w<sup>†</sup>D<sub>j</sub>w)u, cyclicity of the trace moves u around K<sub>j</sub>, and identity (5) collapses the sum:</p>
+      <div class="math" data-tex="\sum_{u\in\mathcal{U}}q(wu)=2\sum_{j}\operatorname{Re}\operatorname{tr}\Big(w^{\dagger}D_{j}w\sum_{u\in\mathcal{U}}uK_{j}u^{\dagger}\Big)-4f_{0}=2\sum_{j}\operatorname{Re}\operatorname{tr}\big(w^{\dagger}D_{j}w\cdot2\operatorname{tr}(K_{j})I\big)-4f_{0}=-4f_{0}."></div>
+      <p>The last step holds because each K<sub>j</sub> is traceless. Four numbers that add to −4f<sub>0</sub> &lt; 0 cannot all be nonnegative, so q(wu) &lt; 0 for some u ∈ 𝒰. That contradicts q(Y) ≥ 0 at a minimum. Hence min f = 0, and Theorem 1 follows.</p>
+      <div class="fact"><span class="label">Fact · the four curvatures average to −f<sub>0</sub></span>
+        <p>At any stationary frame with loss f<sub>0</sub> &gt; 0 and any unit w ∈ U<sup>⊥</sup>, the quadratic coefficients q(wu) over u ∈ {I, iσ<sub>1</sub>, iσ<sub>2</sub>, iσ<sub>3</sub>} sum to −4f<sub>0</sub>. The ordinary second derivative of f along each curve is 2q(wu). So every local minimum of f has zero loss when n ≥ m + 2.</p>
+      </div>
+      <p>The animation computes these four curvatures on both running examples. For Example A at [e<sub>1</sub> e<sub>3</sub>], U = {0} because R = 0, so any w works; with w = (1, 0) the four directions are (1, 0), (0, i), (0, 1) and (i, 0), with q values −3, −6, −6, −3 that sum to −18 = −4 · 9/2. For Example B at its stationary frame with w = diag(1, −1)/√2, our computation gives q = 0, −4, 0, −2 for u = I, iσ<sub>1</sub>, iσ<sub>2</sub>, iσ<sub>3</sub>, summing to −6 = −4 · 3/2. Each frame draws the true loss f(Q(t)) along the curve of Lemma 5, computed from scratch, next to the parabola f<sub>0</sub> + q t<sup>2</sup> it should match near t = 0.</p>
+      <div class="player" id="pQcDirs">
+        <div class="ptitle"><span class="label">Animation · the four directions of Step 4</span><div class="scen"><button class="chip" data-scen="A" aria-pressed="true">Example A</button><button class="chip" data-scen="B" aria-pressed="false">Example B</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="The loss along four curves of codes leaving a stationary frame, with the predicted parabolas and the four curvature values."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>true loss f(Q(t))</span><span><i class="sw" style="background:var(--cool)"></i>parabola f<sub>0</sub> + q t<sup>2</sup></span><span><i class="sw" style="background:var(--line)"></i>other directions</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Why four directions and not one? A single direction could curve upward if the D<sub>j</sub> cross term happened to be large and positive there. The cross term is linear in the twirl ∑<sub>u</sub> uK<sub>j</sub>u<sup>†</sup>, and the twirl kills every traceless matrix, so on average over the four rotations the cross term contributes nothing and only the always-negative −f<sub>0</sub> remains. In Example A all four directions happen to descend. In Example B two of them are flat to second order and the other two carry all of the descent.</p>
+      <p class="short"><b>In short:</b> at a stationary frame with positive loss, invertibility of quaternions leaves a direction w whose quaternion rotations make all first-order changes scalar, and the four rotations' curvatures add to −4f<sub>0</sub>, so one of them goes downhill and the frame was not a minimum.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · From existence to a search">
+      <span class="num">8 · DESCENT IN PRACTICE AND WHAT IS VERIFIED</span>
+      <h2>Does the proof suggest how to find a code, and how much of it has been checked by machine?</h2>
+      <p>The paper's closing remark says the argument applies at any stationary frame with positive loss, so every local minimum of f is a global one with loss zero. That suggests simply running a descent method on f, and it also comes with a warning: the observation alone gives no bound on how many iterations a numerical search needs. The animation below is our illustration, not something the paper does. It runs projected gradient descent on Example B, where the gradient of f with respect to Q is 4∑<sub>j</sub> A<sub>j</sub>QK<sub>j</sub> (our derivation), the part inside the code is removed, and the step is renormalized with the same formula Q(I + ⋯)<sup>−1/2</sup> as in Lemma 5.</p>
+      <p>Two starts are offered. From a generic start the loss falls quickly to zero. From the stationary frame of Section 7 the gradient is exactly zero, so plain gradient descent would never move; one step of size t = 0.1 along the descending direction w · iσ<sub>1</sub> of Step 4 is enough to escape, after which ordinary descent finishes. That is the proof run as an algorithm. The left panel shows how each logical state spreads its weight |Q<sub>ak</sub>|<sup>2</sup> over the four levels, and the right panel shows, for each observable, the two expectation values and the size of the cross term, which must merge and vanish.</p>
+      <div class="player" id="pQcDescent">
+        <div class="ptitle"><span class="label">Animation · searching for a code in Example B</span><div class="scen"><button class="chip" data-scen="g" aria-pressed="true">generic start</button><button class="chip" data-scen="s" aria-pressed="false">from the saddle</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Left: weights of the two logical states over four levels. Right: expectation values of the two observables in each logical state. Bottom: the loss on a logarithmic scale against iteration."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>logical state 1</span><span><i class="sw" style="background:var(--cool)"></i>logical state 2</span><span><i class="sw" style="background:var(--bad)"></i>cross term</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The two starts end at different codes, which is expected: Theorem 1 asserts existence, not uniqueness, and the joint numerical range Λ<sub>2</sub>(A<sub>1</sub>, A<sub>2</sub>) of Example B contains more than one point. When we started plain gradient descent at [e<sub>1</sub> e<sub>4</sub>], a frame that is not stationary, it slid onto the saddle with loss 3/2, sat there for over a hundred steps, and left only after rounding errors grew in the escaping direction (our experiment). Saddles of this kind are exactly what the proof says can exist and cannot trap a method that looks at second-order information.</p>
+      <p><b>Machine-checked proof.</b> The paper reports a Lean 4 formalization built on the Mathlib library. It proves Theorem 1 in both the frame form and the projection form, including that the compression values are real for Hermitian inputs, and it proves Corollary 2, Proposition 3 and the quantum Turán formula of Section 9. The formal proof uses the same loss. It clears the positive Gram determinant from the variation inequality so that Lean can compare polynomial coefficients, and it perturbs by Z ∈ ℂ<sup>n×2</sup> with Q<sup>†</sup>Z = 0 directly, which removes the choice of Q<sub>⊥</sub> and adds Q and iQ to the list of quaternionic generators; the dimension condition is again n ≥ m + 2. The author reports no admitted lemmas, and axiom checks that list only propositional extensionality, classical choice and soundness of quotients. The Knill–Laflamme application, the two-Kraus example, the reduction for arbitrary complex matrices and the statement about all local minima are deductions in the text, outside the formal statements.</p>
+      <p class="short"><b>In short:</b> because every local minimum of f is a working code, descent methods are natural searchers, and a stationary saddle can be escaped along one of the proof's four directions; the theorem, its corollary, the sharpness example and the Turán formula are checked in Lean, while the channel application is argued on paper.</p>
+    </section>
+
+    <!-- 9 -->
+    <section data-sec="9 · Quantum graphs">
+      <span class="num">9 · QUANTUM GRAPHS AND EARLIER BOUNDS</span>
+      <h2>Where does this sit among known results?</h2>
+      <p>Operator systems are also studied as <span class="term">quantum graphs</span>, a noncommutative generalization of graphs used in zero-error quantum communication. In an ordinary graph an independent set, or anticlique, is a set of vertices with no edges between them. The quantum analogue is a rank-k projection P with P𝒱P = ℂP, called a <span class="term">quantum k-anticlique</span>, and a correctable code is exactly a quantum anticlique of the channel's operator system 𝒮.</p>
+      <div class="def"><span class="label">Definition · lower quantum Turán number</span>
+        <p>For k ≥ 1, Weaver's T<sup>↓</sup>(n, k) is the least complex dimension of an operator system in M<sub>n</sub> that has no (k + 1)-anticlique.</p>
+        <p>In words: the smallest number of independent noise constraints that can rule out every code of dimension k + 1 on n levels.</p>
+      </div>
+      <p>Corollary 2 shows that every operator system of dimension n − 1 has a 2-anticlique, and Proposition 3 gives one of dimension n without, so</p>
+      <div class="math" data-tex="T^{\downarrow}(n,1)=n\qquad(n\geq1)."></div>
+      <p>This proves the case k = 1 of Weaver's conjecture T<sup>↓</sup>(n, k) = ⌈n/k⌉. Earlier partial answers, as the paper reports them: Allen and Kornell settled n = 4; for two Hermitian matrices the threshold n = 4 also follows from a result of Li, Poon and Sze on a single complex matrix; and Sze singled out n = 5 and 6 for triples of Hermitian matrices, which Theorem 1 now settles in the positive at n = 5, and hence at n = 6.</p>
+      <p>The closest competing argument is Zhang's preprint, which gives a variational bound for an operator system of dimension D: a rank-k scalar compression exists for k ≥ 2 when n ≥ Dk − 1. Both arguments minimize the squared traceless parts of the compressions and use a sum of second variations. At rank two Zhang's condition is n ≥ 2D − 1, while the quaternionic directions give n ≥ D + 1, which is sharp. For D = 4, the case of any two-Kraus channel, these ask for seven and five levels respectively.</p>
+      <p class="short"><b>In short:</b> a correctable qubit is a quantum 2-anticlique, and Theorem 1 with Proposition 3 gives T<sup>↓</sup>(n, 1) = n, the first case of Weaver's conjecture, improving the rank-two condition of the closest earlier argument from n ≥ 2D − 1 to the sharp n ≥ D + 1.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The statements and numbers</h2>
+      <p>The paper is purely theoretical and has no experiments. The first table lists its statements with their hypotheses and the paper's section numbers, the second compares thresholds, and the third collects the worked values for our running examples.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Statement</th><th>Conclusion</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>m Hermitian matrices, n ≥ m + 2</td><td>common rank-two scalar compression</td><td>Thm 1</td></tr>
+          <tr><td>n = m + 1</td><td>can fail, for every m</td><td>Thm 1, Prop 3</td></tr>
+          <tr><td>Operator system, dim ≤ n − 1</td><td>P𝒱P = ℂP for a rank-two P</td><td>Cor 2</td></tr>
+          <tr><td>Channel with D &lt; n</td><td>exactly correctable qubit</td><td>Sec 1</td></tr>
+          <tr><td>Complete dephasing, D = n</td><td>no qubit code</td><td>Prop 3</td></tr>
+          <tr><td>Two Kraus operators</td><td class="n">D ≤ 4; n ≥ 5 suffices; n = 4 can fail</td><td>Sec 2</td></tr>
+          <tr><td>r complex matrices, n ≥ 2r + 2</td><td>PT<sub>ℓ</sub>P ∈ ℂP for all ℓ</td><td>Sec 2</td></tr>
+          <tr><td>Lower quantum Turán number</td><td class="n">T<sup>↓</sup>(n, 1) = n</td><td>Sec 2</td></tr>
+          <tr><td>Any stationary frame, f<sub>0</sub> &gt; 0</td><td class="n">∑<sub>u</sub> q(wu) = −4f<sub>0</sub></td><td>Sec 4</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Levels needed at rank two</th><th>Condition</th><th>D = 4</th></tr></thead>
+        <tbody>
+          <tr><td>Zhang (cited preprint)</td><td class="n">n ≥ 2D − 1</td><td class="n">7</td></tr>
+          <tr><td>This paper (sharp)</td><td class="n">n ≥ D + 1</td><td class="n">5</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Running example (ours)</th><th>Values</th></tr></thead>
+        <tbody>
+          <tr><td>A, code</td><td class="n">e<sub>2</sub>, √(2/3)e<sub>1</sub> + √(1/3)e<sub>3</sub>; λ = 2</td></tr>
+          <tr><td>A at [e<sub>1</sub> e<sub>3</sub>]</td><td class="n">f<sub>0</sub> = 9/2; q = −3, −6, −6, −3; sum −18</td></tr>
+          <tr><td>B at stationary frame</td><td class="n">f<sub>0</sub> = 3/2; dim U = 4 of 8; q = 0, −4, 0, −2; sum −6</td></tr>
+          <tr><td>Phase kick, n = 4</td><td class="n">D = 3; code (e<sub>1</sub> + e<sub>3</sub>)/√2, (e<sub>2</sub> + e<sub>4</sub>)/√2</td></tr>
+          <tr><td>Phase kick, n = 3</td><td class="n">D = 3 = n; no code</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Proved in the paper.</b> Theorem 1 with its sharpness, Corollary 2, Proposition 3, Lemmas 4 and 5 and the two-Kraus example, each with a complete argument. The proof of Theorem 1 is short and self-contained; we checked each step and found it correct, and we confirmed the key identities numerically on our two examples. The author also reports a Lean formalization of Theorem 1, Corollary 2, Proposition 3 and the Turán formula with no admitted lemmas. We could not open the repository from our environment, so we have not inspected the Lean code ourselves.</p>
+      <p><b>Argued in the text but not formalized.</b> The Knill–Laflamme application, which rests on the cited criterion; the two-Kraus example, for which the repository is said to hold exact checks; the extension to arbitrary complex matrices; and the statement that every local minimum of f has zero loss. All four are short deductions, and we found no gaps in them.</p>
+      <p><b>Quoted from earlier work.</b> The Knill–Laflamme criterion itself, Radon's theorem, the known cases n = 4 (Allen and Kornell; Li, Poon and Sze), and the comparison with Zhang's preprint, which is not peer reviewed.</p>
+      <p><b>What the result does not give.</b> It is an existence guarantee. It does not construct the code or the recovery for a given channel, which the paper notes depend on the Kraus operators, and it gives no iteration bound for a numerical search. It concerns one logical qubit only. For codes of rank three or more the key step fails, since traceless Hermitian matrices of larger size can be singular, and Weaver's conjecture for k ≥ 2 stays open. It also says nothing about approximate error correction, which is what real devices need, and the condition D ≤ n − 1 is very demanding for realistic noise: a channel with s Kraus operators can have D as large as s<sup>2</sup>, so in practice the theorem speaks to noise with few Kraus operators.</p>
+      <p><b>Status.</b> Version 1 of a single-author preprint, not yet refereed. The paper declares that the author used Claude in developing the proof and its Lean formalization and Codex in checking and revising the text.</p>
+      <p><b>Why it is worth knowing.</b> It settles a clean question, how many independent noise constraints a qubit code can always dodge, with a sharp answer and a proof that fits on two pages. The method is a template worth carrying around: when the minimum of a natural loss should be zero, show that every stationary point with positive loss has a direction of negative curvature, and find that direction by averaging over a symmetry group so that the troublesome terms cancel.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>B. Liu, <a href="https://arxiv.org/abs/2612.14414" target="_blank" rel="noopener">Rank-two scalar compressions and the dimension threshold for a correctable qubit</a>, arXiv:2612.14414 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.14414" target="_blank" rel="noopener">HTML version</a> is short and readable after this chapter.</p>
+        <p>E. Knill and R. Laflamme, <a href="https://arxiv.org/abs/quant-ph/9604034" target="_blank" rel="noopener">A theory of quantum error-correcting codes</a>, arXiv:quant-ph/9604034, published in Phys. Rev. A 55 (1997). The source of condition (1), with necessary and sufficient conditions for perfect recovery that depend only on the behavior of the logical states.</p>
+        <p>N. Weaver, <a href="https://arxiv.org/abs/1802.07394" target="_blank" rel="noopener">The "quantum" Turán problem for operator systems</a>, arXiv:1802.07394, published in Pacific J. Math. 301 (2019). Defines the quantum Turán numbers and states the conjecture whose first case this paper proves.</p>
+        <p class="note">We opened the abstract pages of the second and third references to confirm their content. The intuition for the Knill–Laflamme criterion, the proof of Radon's theorem, the phase-kick channel, both running examples and the gradient-descent experiment are our own.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.14414v1. Theorem, corollary, proposition, lemma and equation numbers match the paper; the section numbers of this chapter are our own (paper Section 1 is our Section 1, Section 2 our Sections 2, 3, 4 and 9, Section 3 our Sections 5 and 6, Section 4 our Section 7, and Section 5 our Section 8). Examples A and B and the phase-kick channel are ours.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-14414',date:'2026-12-10',title:'Rank-Two Scalar Compressions and the Dimension Threshold for a Correctable Qubit',authors:'Liu',field:'quant-ph',tags:['error correction','Hermitian matrices','quaternions'],mins:40,
+     dek:'Any m Hermitian matrices of size n share a two-dimensional subspace on which they all act as plain numbers once n \u2265 m + 2, so noise whose Kraus products span at most n \u2212 1 dimensions always leaves a perfectly correctable qubit, and complete dephasing shows n dimensions can destroy every code. The proof minimizes how far a candidate code is from working and shows that at any stationary point four rotations built from the Pauli matrices have curvatures summing to \u22124 times the loss, so a positive minimum cannot exist.'},
     {id:'2612-12349',date:'2026-12-09',title:'On Shadow Prices and Regularity in Linear Programming',authors:'Im, Wolkowicz',field:'math.OC',tags:['LP duality','shadow prices','facial reduction'],mins:40,
      dek:'When no plan in a linear program satisfies every constraint with room to spare, some inequality is secretly an equality, and its resource gets a finite price for buying one more unit but an infinite price for selling one. The paper proves this with a single certificate vector, shows that walking along it forces either a worthless extra resource or a product that earns nothing when short-sold, and uses facial reduction to remove the hidden equalities.'},
     {id:'2612-09956',date:'2026-12-08',title:'Fair Splitting of Necklaces with Valued Beads',authors:'Alon, Grabarz, Grytczuk, Wi\u0119c\u0142awska',field:'math.CO',tags:['necklace splitting','fair division','intermediate value arguments'],mins:40,
@@ -16939,6 +17316,155 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       }
       root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(SC[b.dataset.scen])}));
       build(SC.e1);
+    })();
+  })();
+
+
+  // ================= correctable qubit (2612.14414) =================
+  (function(){
+    if(!document.getElementById('pQcDirs'))return;
+    // complex numbers as [re, im]; matrices as arrays of rows
+    const c=(a,b)=>[a,b||0],cmul=(x,y)=>[x[0]*y[0]-x[1]*y[1],x[0]*y[1]+x[1]*y[0]],cadd=(x,y)=>[x[0]+y[0],x[1]+y[1]],ccj=x=>[x[0],-x[1]],cab2=x=>x[0]*x[0]+x[1]*x[1];
+    const mm=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,x,k)=>cadd(s,cmul(x,B[k][j])),c(0))));
+    const adj=A=>A[0].map((_,j)=>A.map(r=>ccj(r[j])));
+    const madd=(A,B)=>A.map((r,i)=>r.map((x,j)=>cadd(x,B[i][j])));
+    const msc=(A,s)=>A.map(r=>r.map(x=>cmul(x,s)));
+    const fro2=A=>A.reduce((s,r)=>s+r.reduce((t,x)=>t+cab2(x),0),0);
+    const tr=A=>A.reduce((s,r,i)=>cadd(s,r[i]),c(0));
+    const eye=n=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>c(i===j?1:0)));
+    const tl=M=>{const h=cmul(tr(M),c(.5));return madd(M,msc(eye(2),[-h[0],-h[1]]))};
+    const R=a=>a.map(r=>r.map(x=>Array.isArray(x)?x:c(x)));
+    // inverse square root of a 2x2 Hermitian positive definite matrix
+    function isq(G){const a=G[0][0][0],d=G[1][1][0],b=G[0][1],det=a*d-cab2(b),s=Math.sqrt(det),t=Math.sqrt(a+d+2*s);
+      const A=(a+s)/t,Dd=(d+s)/t,B=[b[0]/t,b[1]/t],dS=A*Dd-cab2(B);
+      return [[c(Dd/dS),[-B[0]/dS,-B[1]/dS]],[[-B[0]/dS,B[1]/dS],c(A/dS)]]}
+    const ret=Z=>mm(Z,isq(mm(adj(Z),Z)));
+    const loss=(As,Q)=>As.reduce((s,A)=>s+fro2(tl(mm(mm(adj(Q),A),Q))),0);
+    const s2=Math.SQRT1_2;
+    const PAU=[R([[1,0],[0,1]]),R([[0,c(0,1)],[c(0,1),0]]),R([[0,1],[-1,0]]),R([[c(0,1),0],[0,c(0,-1)]])];
+    const UN=['I','iσ₁','iσ₂','iσ₃'];
+    const fmt=(x,d)=>{const v=Math.abs(x)<5e-13?0:x;const r=v.toFixed(d===undefined?3:d);return (r.startsWith('-')?'−'+r.slice(1):r).replace(/^−0(\.0+)?$/,'0$1')};
+    const cfmt=z=>{const re=Math.abs(z[0])<5e-4?0:z[0],im=Math.abs(z[1])<5e-4?0:z[1];if(!im)return fmt(re,2);if(!re)return fmt(im,2)+'i';return fmt(re,2)+(im<0?' − ':' + ')+fmt(Math.abs(im),2)+'i'};
+    // ---------- running examples ----------
+    const EXA={As:[R([[1,0,0],[0,2,0],[0,0,4]])],Q:R([[1,0],[0,0],[0,1]]),Qp:R([[0],[1],[0]]),name:'Example A',frame:'[e₁ e₃]'};
+    const A1=R([[0,0,0,0],[0,1,0,0],[0,0,2,0],[0,0,0,3]]),A2=R([[0,1,0,c(0,1)],[1,0,1,0],[0,1,0,1],[c(0,-1),0,1,0]]);
+    const EXB={As:[A1,A2],Q:R([[s2,0],[0,c(0,-s2)],[c(0,s2),0],[0,s2]]),Qp:R([[s2,0],[0,c(0,s2)],[c(0,-s2),0],[0,s2]]),name:'Example B',frame:'the stationary frame'};
+    // blocks of Lemma 5 and the coefficient q(Y) from (7)
+    function blocks(S){const Qd=adj(S.Q),Pd=adj(S.Qp);return S.As.map(A=>{const C=mm(mm(Qd,A),S.Q),lam=tr(C)[0]/2,K=tl(C),Rj=mm(mm(Pd,A),S.Q);
+      const D=madd(mm(mm(Pd,A),S.Qp),msc(eye(S.Qp[0].length),c(-lam)));return{C,lam,K,R:Rj,D}})}
+    function qY(S,B,Y){const f0=B.reduce((s,b)=>s+fro2(b.K),0),Yd=adj(Y);let q=-f0*fro2(Y);
+      B.forEach(b=>{const Bj=madd(mm(Yd,b.R),mm(adj(b.R),Y));q+=fro2(tl(Bj))+2*tr(mm(mm(mm(b.K,Yd),b.D),Y))[0]});return q}
+    const curve=(S,Y,t)=>ret(madd(S.Q,msc(mm(S.Qp,Y),c(t))));
+    // real vectorization for the orthogonal complement of U = sum_j r_j H
+    const vec=X=>{const v=[];X.forEach(r=>r.forEach(x=>v.push(x[0])));X.forEach(r=>r.forEach(x=>v.push(x[1])));return v};
+    const unvec=(v,p)=>{const X=[];for(let i=0;i<p;i++){X.push([]);for(let j=0;j<2;j++)X[i].push(c(v[i*2+j],v[2*p+i*2+j]))}return X};
+    function wPerp(B,p){const basis=[];B.forEach(b=>{const r=msc(b.R,c(0,-1));PAU.forEach(u=>{let v=vec(mm(r,u));
+        basis.forEach(e=>{const d=v.reduce((s,x,i)=>s+x*e[i],0);v=v.map((x,i)=>x-d*e[i])});const n=Math.hypot(...v);if(n>1e-9)basis.push(v.map(x=>x/n))})});
+      let best=null;for(let k=0;k<4*p&&!best;k++){let v=Array(4*p).fill(0);v[k]=1;basis.forEach(e=>{const d=v.reduce((s,x,i)=>s+x*e[i],0);v=v.map((x,i)=>x-d*e[i])});
+        const n=Math.hypot(...v);if(n>1e-6)best=v.map(x=>x/n)}
+      return{dimU:basis.length,w:unvec(best,p)}}
+
+    // ---------- four directions ----------
+    (function(){
+      const root=document.getElementById('pQcDirs'),P=Player(root);
+      function build(S){
+        const B=blocks(S),f0=B.reduce((s,b)=>s+fro2(b.K),0),p=S.Qp[0].length;
+        const g0=Math.sqrt(fro2(B.reduce((M,b)=>madd(M,mm(b.R,b.K)),Array.from({length:p},()=>[c(0),c(0)]))));
+        const W=wPerp(B,p),w=W.w,TM=S===EXA?0.6:0.4;
+        const dirs=PAU.map((u,k)=>{const Y=mm(w,u),q=qY(S,B,Y),pts=[];for(let i=0;i<=30;i++){const t=TM*i/30;pts.push([t,loss(S.As,curve(S,Y,t))])}return{k,Y,q,pts}});
+        const sum=dirs.reduce((s,d)=>s+d.q,0);
+        const comp=B.map((b,j)=>`A${S.As.length>1?'<sub>'+(j+1)+'</sub>':''} compresses to the matrix with rows (${cfmt(b.C[0][0])}, ${cfmt(b.C[0][1])}) and (${cfmt(b.C[1][0])}, ${cfmt(b.C[1][1])})`).join('; ');
+        const wtxt=w.map(r=>'('+r.map(cfmt).join(', ')+')').join(', ');
+        const F=[{cur:-1,t:'The stationary frame',c:`${S.name} at ${S.frame}. ${comp}. The loss is f₀ = ${fmt(f0)}. The gradient term ∑ R<sub>j</sub>K<sub>j</sub> has norm ${fmt(g0)}, so (8) holds and the first-order change is zero in every direction. The real dimension of U is ${W.dimU} out of ${4*p}, and the unit vector w with rows ${wtxt} lies in U<sup>⊥</sup>.`}];
+        dirs.forEach(d=>{const Yt=d.Y.map(r=>'('+r.map(cfmt).join(', ')+')').join(', ');const end=d.pts[d.pts.length-1][1];
+          F.push({cur:d.k,t:`Direction w · ${UN[d.k]}`,c:`Tilt along Y = w · ${UN[d.k]}, with rows ${Yt}. Formula (7) gives q = ${fmt(d.q)}. The orange curve is the exact loss of the renormalized code Q(t), recomputed at 31 values of t; it reaches ${fmt(end)} at t = ${TM}. Near t = 0 it hugs the blue parabola f₀ + q t², ${d.q<-1e-9?'so this direction goes downhill.':Math.abs(d.q)<1e-9?'which is flat: this direction neither helps nor hurts to second order.':'which rises: this direction alone would not help.'}`})});
+        F.push({cur:4,t:'The sum',c:`The four curvatures are ${dirs.map(d=>fmt(d.q)).join(', ')}, and their sum is ${fmt(sum)}, which equals −4f₀ = ${fmt(-4*f0)}. The twirl (5) has cancelled every term involving D<sub>j</sub>. A sum of four numbers that is negative forces at least one negative number, so ${S.frame} is not a local minimum.`});
+        F.delay=6500;
+        const X=t=>40+t/TM*270,Yp=v=>20+(1-v/(f0*1.08))*150;
+        P.load(F,(fr,el)=>{
+          el('line',{x1:X(0),y1:Yp(0),x2:X(TM),y2:Yp(0),stroke:'var(--muted)'});el('line',{x1:X(0),y1:Yp(0),x2:X(0),y2:Yp(f0*1.08),stroke:'var(--muted)'});
+          [0,TM/2,TM].forEach(t=>el('text',{x:X(t),y:Yp(0)+13,class:'lab'}).textContent=fmt(t,2));
+          el('text',{x:X(TM),y:Yp(0)-5,class:'lab',style:'text-anchor:end'}).textContent='t';
+          [0,f0/2,f0].forEach(v=>el('text',{x:X(0)-4,y:Yp(v)+3,class:'lab',style:'text-anchor:end'}).textContent=fmt(v,2));
+          el('line',{x1:X(0),y1:Yp(f0),x2:X(TM),y2:Yp(f0),stroke:'var(--line)','stroke-dasharray':'3 3'});
+          el('text',{x:X(TM/2),y:14,class:'lab',style:'fill:var(--fg)'}).textContent=`f(Q(t)) along four directions, f₀ = ${fmt(f0)}`;
+          dirs.forEach(d=>{const on=fr.cur===d.k||fr.cur===4,seen=fr.cur>=d.k||fr.cur===4;if(!seen)return;
+            const path='M'+d.pts.map(p=>X(p[0])+' '+Yp(p[1])).join(' L');
+            el('path',{d:path,fill:'none',stroke:on?'var(--accent)':'var(--line)','stroke-width':on?2.2:1.4});
+            if(fr.cur===d.k){const par=[];for(let i=0;i<=30;i++){const t=TM*i/30,v=f0+d.q*t*t;if(v<-0.02*f0)break;par.push(X(t)+' '+Yp(Math.max(v,0)))}
+              el('path',{d:'M'+par.join(' L'),fill:'none',stroke:'var(--cool)','stroke-width':1.6,'stroke-dasharray':'5 3'})}
+            const L=d.pts[d.pts.length-1];el('text',{x:X(L[0])+3,y:Yp(L[1])+3,class:'lab',style:`text-anchor:start;fill:${on?'var(--accent)':'var(--muted)'}`}).textContent=UN[d.k]});
+          // table of q values
+          el('text',{x:24,y:212,class:'lab',style:'text-anchor:start'}).textContent='u';el('text',{x:24,y:232,class:'lab',style:'text-anchor:start'}).textContent='q(wu)';
+          dirs.forEach(d=>{const x=110+d.k*52,hi=fr.cur===d.k;el('text',{x,y:212,class:'lab',style:hi?'fill:var(--accent)':''}).textContent=UN[d.k];
+            el('text',{x,y:232,class:'lab',style:`font-size:11px;fill:${fr.cur>=d.k||fr.cur===4?(hi?'var(--accent)':'var(--fg)'):'var(--line)'}`}).textContent=(fr.cur>=d.k||fr.cur===4)?fmt(d.q,2):'?'});
+          el('text',{x:318,y:212,class:'lab'}).textContent='sum';
+          el('text',{x:318,y:232,class:'lab',style:`font-size:11px;fill:${fr.cur===4?'var(--bad)':'var(--line)'}`}).textContent=fr.cur===4?fmt(sum,2):'?';
+        });
+      }
+      const SC={A:EXA,B:EXB};
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(SC[b.dataset.scen])}));
+      build(EXA);
+    })();
+
+    // ---------- gradient descent on Example B ----------
+    (function(){
+      const root=document.getElementById('pQcDescent');if(!root)return;const P=Player(root);
+      const As=EXB.As,ETA=0.05;
+      function step(Q){const Qd=adj(Q);let G=null;As.forEach(A=>{const K=tl(mm(mm(Qd,A),Q)),T=msc(mm(mm(A,Q),K),c(4));G=G?madd(G,T):T});
+        const H=madd(G,msc(mm(Q,mm(Qd,G)),c(-1)));return{Q:ret(madd(Q,msc(H,c(-ETA)))),gn:Math.sqrt(fro2(H))}}
+      function state(Q){const Qd=adj(Q);return As.map(A=>mm(mm(Qd,A),Q))}
+      function build(kind){
+        let Q,hist=[],F=[],it=0,marks;
+        if(kind==='g'){Q=ret(R([[1,0],[0.3,c(0,0.2)],[c(0,0.1),0.3],[0,1]]));marks=[0,1,2,3,5,8,12,18,26,40,60,100]}
+        else{Q=EXB.Q;marks=[0,0,0,1,2,4,7,12,20,35,60]}
+        const fr0=(Q,t,cap,extra)=>Object.assign({Q:Q.map(r=>r.slice()),f:loss(As,Q),it,hist:hist.slice(),t,c:cap},extra||{});
+        hist.push([0,loss(As,Q)]);
+        if(kind==='g'){F.push(fr0(Q,'Generic start',`The two logical states start near e<sub>1</sub> and e<sub>4</sub>, with small admixtures of e<sub>2</sub> and e<sub>3</sub>. Their expectation values of A<sub>1</sub> are far apart, and A<sub>2</sub> has a cross term between them, so the loss is ${fmt(loss(As,Q))}.`))}
+        else{
+          F.push(fr0(Q,'At the saddle',`This is the stationary frame of Section 7: A<sub>1</sub> has expectations 1 and 2, A<sub>2</sub> has expectations 0 and 0 but a cross term of size ${fmt(Math.SQRT1_2)}, and the loss is 3/2.`));
+          const g=step(Q).gn;F.push(fr0(Q,'Gradient is zero',`The projected gradient has norm ${fmt(g,6)} here, so plain gradient descent would stay at this frame forever even though the loss is positive. Step 4 of the proof supplies a way out: the direction w · iσ₁ with w = diag(1, −1)/√2 has q = −4.`));
+          const w=R([[s2,0],[0,-s2]]),Y=mm(w,PAU[1]);Q=curve(EXB,Y,0.1);hist.push([0.5,loss(As,Q)]);
+          F.push(fr0(Q,'One step along w · iσ₁',`Moving to Q(0.1) along that curve lowers the loss to ${fmt(loss(As,Q),4)}, close to the prediction 3/2 − 4(0.1)² = 1.46. The frame is no longer stationary, and ordinary descent can take over.`));
+        }
+        let mi=kind==='g'?1:3;
+        while(mi<marks.length){const target=marks[mi];while(it<target){const r=step(Q);Q=r.Q;it++;hist.push([it+(kind==='g'?0:0.5),loss(As,Q)])}
+          const S=state(Q),f=loss(As,Q);
+          let cap=`After ${it} gradient step${it===1?'':'s'} the loss is ${f<1e-6?f.toExponential(1).replace('-','−'):fmt(f,4)}. A<sub>1</sub>: expectations ${fmt(S[0][0][0][0],3)} and ${fmt(S[0][1][1][0],3)}, cross term ${fmt(Math.sqrt(cab2(S[0][0][1])),3)}. A<sub>2</sub>: expectations ${fmt(S[1][0][0][0],3)} and ${fmt(S[1][1][1][0],3)}, cross term ${fmt(Math.sqrt(cab2(S[1][0][1])),3)}.`;
+          if(mi===marks.length-1)cap+=` The compressions are now ${fmt(S[0][0][0][0],3)} · I and ${fmt(S[1][0][0][0],3)} · I to three decimals: these two columns of Q form a working code.`;
+          F.push(fr0(Q,mi===marks.length-1?'A code':'Descent, step '+it,cap));mi++}
+        F.delay=5200;
+        const maxIt=Math.max(1,F[F.length-1].hist[F[F.length-1].hist.length-1][0]);
+        const lx=x=>32+x/maxIt*296,ly=v=>{const L=Math.log10(Math.max(v,1e-10));return 152+(1-(L+10)/11)*70};
+        const nx=v=>168+(v+2)*(160/6);
+        P.load(F,(fr,el)=>{
+          // populations
+          el('text',{x:70,y:14,class:'lab',style:'fill:var(--fg)'}).textContent='weights |Qₐₖ|²';
+          for(let a=0;a<4;a++){const x0=18+a*30;
+            [0,1].forEach(k=>{const v=cab2(fr.Q[a][k]),h=v*90;el('rect',{x:x0+k*12,y:118-h,width:10,height:Math.max(h,0.8),rx:1.5,fill:k?'var(--cool)':'var(--accent)'})});
+            el('text',{x:x0+11,y:130,class:'lab'}).textContent='e'+(a+1)}
+          el('line',{x1:14,y1:118,x2:136,y2:118,stroke:'var(--muted)'});
+          // number lines
+          [0,1].forEach(j=>{const y=j?92:46,C=state(fr.Q)[j];
+            el('line',{x1:nx(-2),y1:y,x2:nx(4),y2:y,stroke:'var(--muted)'});
+            [-2,0,2,4].forEach(t=>{el('line',{x1:nx(t),y1:y,x2:nx(t),y2:y+3,stroke:'var(--muted)'});el('text',{x:nx(t),y:y+13,class:'lab'}).textContent=t});
+            el('text',{x:nx(-2)-4,y:y+3,class:'lab',style:'text-anchor:end;fill:var(--fg)'}).textContent='A'+(j?'₂':'₁');
+            const x1=Math.max(-2,Math.min(4,C[0][0][0])),x2=Math.max(-2,Math.min(4,C[1][1][0])),cr=Math.sqrt(cab2(C[0][1]));
+            el('circle',{cx:nx(x1),cy:y-7,r:4.5,fill:'var(--accent)'});el('circle',{cx:nx(x2),cy:y-7,r:4.5,fill:'var(--cool)','fill-opacity':.85});
+            el('rect',{x:nx(-2),y:y-24,width:Math.max(cr*60,0.8),height:4,rx:2,fill:'var(--bad)'});
+            el('text',{x:nx(4),y:y-20,class:'lab',style:'text-anchor:end'}).textContent='cross '+fmt(cr,3)});
+          // loss history
+          el('line',{x1:lx(0),y1:ly(1e-10),x2:lx(maxIt),y2:ly(1e-10),stroke:'var(--muted)'});el('line',{x1:lx(0),y1:ly(1e-10),x2:lx(0),y2:ly(10),stroke:'var(--muted)'});
+          [[10,'10'],[1e-4,'1e−4'],[1e-10,'1e−10']].forEach(([v,s])=>el('text',{x:lx(0)-3,y:ly(v)+3,class:'lab',style:'text-anchor:end'}).textContent=s);
+          const seen=fr.hist;
+          if(seen.length>1)el('path',{d:'M'+seen.map(p=>lx(p[0])+' '+ly(p[1])).join(' L'),fill:'none',stroke:'var(--accent)','stroke-width':2});
+          const last=seen[seen.length-1];el('circle',{cx:lx(last[0]),cy:ly(last[1]),r:3.5,fill:'var(--accent)'});
+          el('text',{x:lx(maxIt),y:ly(1e-10)+12,class:'lab',style:'text-anchor:end'}).textContent='step '+Math.floor(maxIt);
+          el('text',{x:170,y:244,class:'lab',style:'fill:var(--fg);font-size:11px'}).textContent=`step ${fr.it}   f(Q) = ${fr.f<1e-6?fr.f.toExponential(1):fmt(fr.f,4)}`;
+        });
+      }
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+      build('g');
     })();
   })();
 
