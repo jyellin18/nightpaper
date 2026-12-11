@@ -13128,10 +13128,460 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-17040" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Fri, Dec 11</span></div>
+  <div class="paperhead">
+    <h1>A Time-Randomness Trade-off for Search on a Line</h1>
+    <p class="meta">Danny Krizanc · submitted Dec 10, 2026 · cs.DS · <a href="https://arxiv.org/abs/2612.17040" target="_blank" rel="noopener">arXiv 2612.17040</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">A searcher who must find something on a line without knowing which way to walk pays, in the worst case, 9 times the distance to it, but a single fair coin flip lowers that to 4 + 2√2 ≈ 6.83, and this paper proves that with k coin flips the best possible guarantee is one explicit number f(k), whose excess over the unlimited-randomness optimum of about 4.59 roughly halves with every extra flip. The setting is the classical cow path problem. A target sits at an unknown point of the real line; the searcher walks out and back on alternating sides with growing reach, and is judged by the ratio between the distance walked and the distance to the target, for the worst placement. Since 1970 the best deterministic ratio has been known to be 9, and since 1996 the best ratio with unlimited randomness has been known to be about 4.5911. Danny Krizanc asks what happens in between, when randomness is a scarce resource, and finds the exact answer for every number of random bits. The algorithm is a geometric search whose random bits pick one of 2<sup>k</sup> equally spaced starting offsets, and the matching lower bound comes from adding up turn points and studying one linear recurrence inequality. Everything in the chapter can be checked with a calculator, a geometric series and one derivative.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a search strategy, its turn points and its competitive ratio are, and why the doubling strategy has ratio 9;</li>
+        <li>why an algorithm with k random bits is the same thing as a uniform choice among 2<sup>k</sup> deterministic strategies (Definition 2.1);</li>
+        <li>the algorithm 1BitCow, why the ratio 1 + √2 is the right growth factor for it, and why its ratio 4 + 2√2 beats the 7 of "flip a coin, then double";</li>
+        <li>the two lemmas behind every lower bound in the paper: a counting bound on turn points (Lemma 3.3) and a recurrence inequality (Lemma 3.4);</li>
+        <li>the k-bit algorithm, the interleaving of its 2<sup>k</sup> trajectories, and the exact formula (9) for f(k);</li>
+        <li>why f(k) = R*(1 + 2<sup>−k</sup>) + O(4<sup>−k</sup>), and why log<sub>2</sub>(R*/δ) + O(1) bits are needed to come within δ of the best randomized ratio.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>t, |t|</dt><dd>position of the target on the real line, and its distance from the origin; always |t| ≥ 1</dd>
+        <dt>S = (D; x<sub>0</sub>, x<sub>1</sub>, …)</dt><dd>deterministic strategy: initial direction D and turn points x<sub>i</sub></dd>
+        <dt>cost(S, t)</dt><dd>total distance walked by S before reaching t, equation (2)</dd>
+        <dt>k, m = 2<sup>k</sup>, h = m/2</dt><dd>number of random bits, number of strategies mixed, half of that</dd>
+        <dt>𝒮 = {S<sub>1</sub>, …, S<sub>m</sub>}</dt><dd>a k-bit strategy: a uniformly chosen member of a multiset of m deterministic strategies</dd>
+        <dt>R, f(k)</dt><dd>a competitive ratio, and the best ratio achievable with k bits</dd>
+        <dt>r, ε</dt><dd>ratio and offset of a geometric strategy, turn points x<sub>i</sub> = r<sup>i+ε</sup></dd>
+        <dt>r*, R*</dt><dd>r* ≈ 3.5911 solves ln r = (1 + r)/r; R* = 1 + r* ≈ 4.5911 is the best randomized ratio</dd>
+        <dt>a<sub>n</sub>, b<sub>n</sub></dt><dd>all right (left) turn points of S<sub>1</sub>, …, S<sub>m</sub> together, sorted</dd>
+        <dt>A<sub>n</sub>, B<sub>n</sub></dt><dd>partial sums a<sub>1</sub> + ⋯ + a<sub>n</sub> and b<sub>1</sub> + ⋯ + b<sub>n</sub></dd>
+        <dt>p</dt><dd>number of strategies in the multiset that start to the left</dd>
+        <dt>μ<sub>h</sub></dt><dd>min over x &gt; 1 of x(x<sup>h</sup> + 1)/(x − 1), equation (3)</dd>
+        <dt>ρ<sub>k</sub>, r<sub>k</sub></dt><dd>the minimizer in (9), root of (10), and r<sub>k</sub> = ρ<sub>k</sub><sup>h</sup>, the ratio used by kBitCow</dd>
+        <dt>φ(r)</dt><dd>1 + (r + 1)/ln r, the ratio of the unlimited-randomness algorithm run with ratio r</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: a target at t = 5.</b> A target five units to the right. Every strategy in the chapter is run on it by hand: the doubling strategy walks 35 units to find it, the coin-flip version of doubling walks 27 on average, 1BitCow walks about 17.66 on average, and the 2-bit algorithm about 25.82, still within its guarantee of 5.72 × 5 ≈ 28.61.</li>
+        <li><b>Example B: a target just past a turn point.</b> The adversary's favourite placement, a hair beyond the farthest point a strategy has already checked on that side. Here each strategy reaches its worst ratio, and Example B is how 9, 7 and 4 + 2√2 appear as limits.</li>
+      </ul>
+      <p class="note">Both examples are ours. Every number for them was computed by hand from formula (2) and checked in floating point; the animations recompute them in your browser.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The cow path problem">
+      <span class="num">1 · SEARCHING ON A LINE</span>
+      <h2>How should you search for something when you do not even know which way to go?</h2>
+      <p>A cow stands at a fence post on an endless straight path and knows there is a gate somewhere along the path, but not on which side or how far. It cannot see the gate until it stands on it. Walking only to the right is hopeless, since the gate might be on the left. Any sensible plan walks out some distance on one side, comes back, walks a bit further on the other side, comes back, and keeps going with growing reach. The question is how fast the reach should grow, and how much walking that costs compared with a cow that knew where the gate was.</p>
+      <p><b>The model.</b> The searcher starts at the origin of the real line, and the target sits at an unknown point t with |t| ≥ 1. The lower limit 1 only fixes a unit of length; without some minimum distance no strategy could be competitive at all. The paper shows that one may restrict attention to strategies of a simple form, which proceed in rounds i = 0, 1, 2, …: in round i the searcher walks out a distance x<sub>i</sub>, turns, and walks back to the origin, and the rounds alternate sides.</p>
+      <div class="def"><span class="label">Definition · deterministic search strategy</span>
+        <p>A deterministic search strategy is a pair S = (D; x<sub>0</sub>, x<sub>1</sub>, x<sub>2</sub>, …) of an initial direction D ∈ {right, left} and an infinite sequence of positive reals, the <span class="term">turn points</span>. Round 0 goes in direction D and later rounds alternate sides. The turn points on each side increase and are unbounded:</p>
+        <div class="math" data-tex="x_{i+2}>x_{i}\qquad\text{for all }i\geq 0."></div>
+        <p class="eqn">(1)</p>
+        <p>In words: the plan is a list of how far to walk on each trip, starting on a chosen side and switching sides every trip, and each trip goes further than the previous trip on the same side.</p>
+      </div>
+      <p>Condition (1) costs nothing. A round that does not reach beyond the previous round on its side finds no new target, so deleting it, and merging the two neighbouring rounds on the other side into one, never increases the cost of finding any target. Note that x<sub>i+1</sub> ≥ x<sub>i</sub> is not assumed; a strategy may make a long trip to the right followed by a short one to the left. The paper also cites the standard fact that every trajectory at all, including ones that turn around away from the origin, can be replaced by a strategy of this round form without increasing any cost.</p>
+      <p><b>What a strategy pays.</b> A target at t is found in the first round i that is on the side of t and has x<sub>i</sub> ≥ |t|. By then the searcher has completed rounds 0 to i − 1, each of which cost twice its turn point, and walks |t| more in round i:</p>
+      <div class="math" data-tex="\mathrm{cost}(S,t)\;=\;2\sum_{j<i}x_{j}\;+\;|t|."></div>
+      <p class="eqn">(2)</p>
+      <p>In words: the cost of a search is the round trips that came too early, plus the final walk straight to the target.</p>
+      <p><b>The doubling strategy on Example A.</b> Take D = right and x<sub>i</sub> = 2<sup>i</sup>, so the trips go right 1, left 2, right 4, left 8, right 16, and so on. For the target at t = 5, round 0 reaches only 1, round 2 reaches only 4, and round 4 reaches 16 ≥ 5. The completed rounds 0 to 3 have turn points 1, 2, 4, 8, so (2) gives cost 2(1 + 2 + 4 + 8) + 5 = 35, seven times the distance.</p>
+      <p><b>How bad can it get?</b> Strategies are judged by their worst case over all targets, and the measure is the ratio to |t|, the walk of a searcher who knew where the target was.</p>
+      <div class="def"><span class="label">Definition 2.2 (deterministic case) · competitive ratio</span>
+        <p>A strategy is R-competitive if there is a constant c such that cost(S, t) ≤ R|t| + c for every t with |t| ≥ 1. Its competitive ratio is the infimum of all such R.</p>
+        <p>In words: for far-away targets, the walk is at most R times the direct distance, up to a fixed allowance c.</p>
+      </div>
+      <p>The additive constant follows the 1996 paper of Kao, Reif and Tate. The paper notes that all of its upper bounds hold with c = 0 and all of its lower bounds hold for every c, so the allowance never matters for the answers.</p>
+      <p>Example B shows where the doubling strategy suffers. Put the target a hair beyond 4 on the right. Round 2 turns at exactly 4 and misses it, so the searcher again needs round 4, paying 2 · 15 + 4 = 34, a ratio of 8.5. A hair beyond 16 on the right costs 2(1 + 2 + ⋯ + 32) + 16 = 142, a ratio of 8.875. The ratio climbs toward 9.</p>
+      <details class="pf"><summary><span class="tagd">our derivation</span><span class="q">Why does the doubling strategy approach 9 and never exceed it?</span></summary><div class="pfbody">
+        <p>This calculation is ours; the paper quotes the value 9 from Beck and Newman. Suppose the target is on the right just past a right turn point 2<sup>j</sup>, so j is even. The next right trip is round j + 2 with turn point 2<sup>j+2</sup>, and the completed rounds are 0 to j + 1. By (2),</p>
+        <div class="math" data-tex="\mathrm{cost}=2\,(1+2+\cdots+2^{j+1})+|t|=2\,(2^{j+2}-1)+|t|\;\longrightarrow\;8\cdot 2^{j}+2^{j}=9\cdot 2^{j}\quad(|t|\downarrow 2^{j})."></div>
+        <p>So the ratio tends to 9 along such targets. For any other target the completed rounds are the same while |t| is larger, so the ratio is smaller. The same argument on the left, and the targets between 1 and 2, give cost at most 9|t|; for the cheapest targets the ratio is close to 1.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="fact"><span class="label">Fact · Beck and Newman, 1970</span>
+        <p>The doubling strategy has competitive ratio 9, and no deterministic strategy has a smaller one. In the paper's notation, f(0) = 9.</p>
+      </div>
+      <p>The reason no deterministic strategy can beat 9 is the same mechanism that Section 4 develops for randomized ones: an adversary who knows the plan always puts the target just past a turn point. Growing the trips slowly wastes many round trips; growing them fast makes the last overshoot huge. Ratio 2 balances the two, and no other choice, geometric or not, does better.</p>
+      <p class="short"><b>In short:</b> a search strategy is an alternating list of turn points, its cost for a target is twice the turn points of the early rounds plus |t|, as in (2), and the worst target sits just past a turn point; doubling achieves ratio 9, and 9 is optimal without randomness.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Random bits as a resource">
+      <span class="num">2 · RANDOMIZED STRATEGIES WITH k BITS</span>
+      <h2>What exactly can a searcher do with k coin flips?</h2>
+      <p>The adversary in Section 1 wins by knowing the plan. If the searcher flips coins, the adversary still knows the procedure but not its outcome, and has to place the target against the average. The paper asks how much of the benefit of randomness survives when the searcher may flip only k fair coins, ever.</p>
+      <p><b>A coin can only choose among plans.</b> Until the target is found the searcher learns nothing, so its trajectory depends only on the coin outcomes. A procedure that flips at most k coins can therefore be drawn as a binary tree of depth at most k: internal nodes ask for a bit, and each leaf is a deterministic strategy. A leaf at depth ℓ is reached with probability 2<sup>−ℓ</sup>. Copying the strategy at that leaf 2<sup>k−ℓ</sup> times turns the whole procedure into a uniform choice from a list of exactly 2<sup>k</sup> deterministic strategies, possibly with repeats, and k bits suffice to make such a uniform choice.</p>
+      <div class="def"><span class="label">Definition 2.1 · k-bit strategy</span>
+        <p>Let k ≥ 0 and m = 2<sup>k</sup>. A k-bit strategy is a multiset 𝒮 = {S<sub>1</sub>, …, S<sub>m</sub>} of deterministic search strategies. Its expected cost for a target at t is</p>
+        <div class="math" data-tex="\mathrm{cost}(\mathcal{S},t)\;=\;\frac{1}{m}\sum_{j=1}^{m}\mathrm{cost}(S_{j},t)."></div>
+        <p>In words: pick one of m plans uniformly at random and follow it; the cost is the average over the plans.</p>
+      </div>
+      <p>The competitive ratio of a k-bit strategy is defined as in Section 1 with the expected cost in place of the cost (this is the paper's Definition 2.2), and f(k) is the infimum of the ratios of all k-bit strategies. The adversary chooses t knowing the multiset but not which member was drawn. Because any k-bit strategy becomes a (k + 1)-bit strategy by listing every member twice, f is non-increasing in k.</p>
+      <p>The bits are counted in the worst case, on every run. The paper contrasts this with counting them on average: by a classical result of Knuth and Yao, sampling from a distribution with entropy H takes between H and H + 2 fair bits on average, so a procedure can use few bits on average and still mix infinitely many strategies. Those procedures are outside the paper's results, and the paper lists them as an open problem.</p>
+      <p><b>Example A with one coin.</b> Flip a coin to choose the first direction, then double. The two plans are S<sub>+</sub>, which goes right 1, left 2, right 4, left 8, right 16, and S<sub>−</sub>, which goes left 1, right 2, left 4, right 8. For t = 5, plan S<sub>+</sub> costs 35 as before. Plan S<sub>−</sub> finds the target on its round 3 trip to 8, after rounds with turn points 1, 2, 4, so it costs 2(1 + 2 + 4) + 5 = 19. The expected cost is (35 + 19)/2 = 27, a ratio of 5.4. The paper states that this coin-then-double algorithm has competitive ratio 7, better than 9; Section 3 derives the 7.</p>
+      <p><b>Geometric strategies.</b> All of the paper's algorithms have one shape.</p>
+      <div class="def"><span class="label">Definition 2.3 · geometric strategy</span>
+        <p>Let r &gt; 1, ε ≥ 0 and D ∈ {right, left}. The geometric strategy with ratio r, offset ε and initial direction D has initial direction D and turn points</p>
+        <div class="math" data-tex="x_{i}=r^{\,i+\varepsilon},\qquad i=0,1,2,\dots"></div>
+        <p>In words: every trip is r times longer than the previous one, and the offset ε slides the whole pattern along a logarithmic scale.</p>
+      </div>
+      <p>Doubling is ratio 2, offset 0, direction right. The optimal algorithm with unlimited randomness, called SmartCow by Kao, Reif and Tate, chooses the direction with one fair bit, chooses ε uniformly from [0, 1), and follows the geometric strategy with ratio r*, where</p>
+      <div class="math" data-tex="r^{*}\approx 3.5911\ \text{ is the unique solution of }\ \ln r=\frac{1+r}{r},\ r>1,\qquad R^{*}=1+r^{*}\approx 4.5911."></div>
+      <p>Kao, Reif and Tate proved that its ratio R* is optimal among all randomized strategies, so f(k) ≥ R* for every k. Choosing ε from a continuum needs infinitely many bits, which is the gap the paper fills.</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where does the equation ln r = (1 + r)/r come from?</span></summary><div class="pfbody">
+        <p>The paper, in the proof of Theorem 4.5, records that SmartCow run with ratio r has competitive ratio</p>
+        <div class="math" data-tex="\varphi(r)=1+\frac{r+1}{\ln r}."></div>
+        <p>To choose the best r, differentiate. With the quotient rule, φ′(r) = N(r)/(ln r)<sup>2</sup> where N(r) = ln r − 1 − 1/r. The function N is increasing, since N′(r) = 1/r + 1/r<sup>2</sup> &gt; 0, so φ decreases until N vanishes and increases afterwards. The minimizer is the root of ln r = 1 + 1/r = (1 + r)/r, which is r*. At that point ln r* = (r* + 1)/r*, so (r* + 1)/ln r* = r* and φ(r*) = 1 + r* = R*.</p>
+        <p>Section 6 shows (our remark, using the paper's formula) how φ appears as the limit of the k-bit ratio as k grows.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="fact"><span class="label">Fact · the frame of the problem</span>
+        <p>The function f is non-increasing, f(0) = 9 and f(k) ≥ R* ≈ 4.5911 for all k. The paper determines f(k) exactly for every k.</p>
+      </div>
+      <p class="short"><b>In short:</b> a searcher with k fair bits picks one of 2<sup>k</sup> deterministic plans uniformly, and is judged by the expected cost against the worst target; the ratio f(k) starts at 9 with no bits and can never go below R* ≈ 4.5911, the value reached by a geometric search with a continuous random offset.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · One coin">
+      <span class="num">3 · THE ALGORITHM 1BITCOW</span>
+      <h2>What is the best use of a single coin flip?</h2>
+      <p>With one coin, the natural move is to randomize the first direction. Doubling then gives ratio 7. The paper's first observation is that once the direction is random, doubling is the wrong growth rate: each target is now handled by two plans, one of which reaches it a round earlier than the other, and that changes the balance between too many round trips and too large an overshoot.</p>
+      <div class="def"><span class="label">Algorithm 1BitCow</span>
+        <p>Set r = 1 + √2 ≈ 2.4142. Use the random bit to choose D uniformly from {right, left}. For i = 0, 1, 2, …, walk distance r<sup>i</sup> in direction D if i is even and in the opposite direction if i is odd, return to the origin, and stop as soon as the target is found.</p>
+        <p>In words: a fair coin picks the first side, and then the trips grow by the factor 1 + √2 instead of 2.</p>
+      </div>
+      <div class="fact"><span class="label">Theorem 3.1</span>
+        <p>For every target t with |t| ≥ 1, the expected cost of 1BitCow is less than (4 + 2√2)|t|. Hence 1BitCow has competitive ratio at most 4 + 2√2 ≈ 6.8284.</p>
+      </div>
+      <p>The proof follows a target through both plans. Let j be the smallest integer with r<sup>j</sup> ≥ |t|. In exactly one of the two plans round j is on the side of t, and that plan finds the target in round j. In the other plan rounds j − 1 and j + 1 are on that side; round j − 1 is too short, so it finds the target in round j + 1. The two costs are geometric sums, and their average is</p>
+      <div class="math" data-tex="|t|+\frac{r^{\,j}+r^{\,j+1}}{r-1}\;<\;\Bigl(1+\frac{r\,(r+1)}{r-1}\Bigr)\,|t|."></div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the two costs add up to this bound?</span></summary><div class="pfbody">
+        <p>The algorithm is the 1-bit strategy {S<sub>+</sub>, S<sub>−</sub>}, both geometric with ratio r and offset 0, starting right and left. Fix t with |t| ≥ 1 and the smallest j ≥ 0 with r<sup>j</sup> ≥ |t|, so r<sup>j−1</sup> &lt; |t| when j ≥ 1.</p>
+        <p>In the plan whose round j is on the side of t, the earlier rounds on that side have turn points at most r<sup>j−2</sup> &lt; |t|, so the target is found in round j. By (2) the cost is</p>
+        <div class="math" data-tex="2\sum_{i<j}r^{\,i}+|t|\;=\;2\,\frac{r^{\,j}-1}{r-1}+|t|\;<\;\frac{2r^{\,j}}{r-1}+|t|."></div>
+        <p>In the other plan, rounds j − 1 and j + 1 are on the side of t, and r<sup>j−1</sup> &lt; |t| ≤ r<sup>j+1</sup>, so the target is found in round j + 1 at cost 2∑<sub>i≤j</sub> r<sup>i</sup> + |t| &lt; 2r<sup>j+1</sup>/(r − 1) + |t|.</p>
+        <p>Averaging, the expected cost is less than |t| + (r<sup>j</sup> + r<sup>j+1</sup>)/(r − 1). Since r<sup>j</sup> &lt; r|t| (for j = 0 because r<sup>0</sup> = 1 ≤ |t|), this is less than |t| + r(1 + r)|t|/(r − 1), which is the displayed bound.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The bound holds for every r &gt; 1, so the remaining task is to choose r to make r(r + 1)/(r − 1) as small as possible. Small r means many wasted round trips, which shows up as the factor 1/(r − 1); large r means a large overshoot, the factor r(r + 1).</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Why is 1 + √2 the minimizer, with value 3 + 2√2?</span></summary><div class="pfbody">
+        <p>The paper states the minimizer and the value; the calculation is routine. Write u(r) = (r<sup>2</sup> + r)/(r − 1). The quotient rule gives</p>
+        <div class="math" data-tex="u'(r)=\frac{(2r+1)(r-1)-(r^{2}+r)}{(r-1)^{2}}=\frac{r^{2}-2r-1}{(r-1)^{2}}."></div>
+        <p>The numerator vanishes at r = 1 + √2, is negative before it and positive after it. The value there is (1 + √2)(2 + √2)/√2 = (4 + 3√2)/√2 = 2√2 + 3. Adding the 1 in front gives 4 + 2√2.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Putting r = 2 into the same bound gives 1 + 2 · 3/1 = 7, which is the ratio of coin-then-double quoted in Section 2. The paper also notes that the analysis is tight: for a target just beyond a turn point r<sup>j−1</sup>, the expected cost approaches (1 + r(r + 1)/(r − 1))|t| as j grows.</p>
+      <p><b>Example A with 1BitCow.</b> The turn points are 1, 2.414, 5.828, 14.071, 33.971. For t = 5 the smallest j with r<sup>j</sup> ≥ 5 is j = 2. Plan S<sub>+</sub> has round 2 on the right and finds the target there, costing 2(1 + 2.414) + 5 ≈ 11.83. Plan S<sub>−</sub> has rounds 1 and 3 on the right; round 1 reaches only 2.414, so it finds the target in round 3 at cost 2(1 + 2.414 + 5.828) + 5 ≈ 23.49. The average is about 17.66, a ratio of 3.53, far below the guarantee of 6.83 × 5 ≈ 34.14.</p>
+      <p><b>Example B with 1BitCow.</b> Now put the target just beyond 5.828 on the right. Plan S<sub>+</sub> misses it in round 2 by a hair and needs round 4, reaching 33.97, at cost about 52.46. Plan S<sub>−</sub> finds it in round 3 at cost about 24.31. The average is about 38.39, a ratio of 6.59; moving the target out by further factors of r pushes the ratio up toward 6.83.</p>
+      <p>The animation runs these searches. It draws each plan in space and time: position across the page, accumulated distance walked down the page, so each round is a V shape whose depth is twice its turn point. Choose a strategy and a target; each step completes one round in every plan that is still searching.</p>
+      <div class="player" id="pCwOne">
+        <div class="ptitle"><span class="label">Animation · one coin flip, round by round</span>
+          <div class="scen"><button class="chip" data-strat="det" aria-pressed="false">doubling</button><button class="chip" data-strat="coin" aria-pressed="false">coin + doubling</button><button class="chip" data-strat="one" aria-pressed="true">1BitCow</button></div>
+          <div class="scen"><button class="chip" data-tgt="a" aria-pressed="true">A: t = 5</button><button class="chip" data-tgt="b" aria-pressed="false">B: just past a turn point</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Space-time paths of the searcher's plans: position horizontally, distance walked vertically, with the target marked."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>plan starting right</span><span><i class="sw" style="background:var(--cool)"></i>plan starting left</span><span><i class="sw" style="background:var(--bad)"></i>target</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The picture shows why the coin helps. Whatever the target, one of the two plans reaches it on its own side of the pattern a round before the other, and the expensive case for one plan is the cheap case for the other. With doubling, a target just past 4 costs S<sub>+</sub> the full 34 but S<sub>−</sub> only 2(1 + 2 + 4) + 4 = 18. The larger ratio 1 + √2 makes the cheap plan cheaper still relative to the target, at the price of a larger overshoot in the expensive plan, and the balance point is 4 + 2√2.</p>
+      <p class="short"><b>In short:</b> with one coin, choose the first side at random and grow the trips by 1 + √2; each target is reached by one plan in round j and by the other in round j + 1, the average cost is at most (1 + r(r + 1)/(r − 1))|t|, and r = 1 + √2 makes that 4 + 2√2 ≈ 6.83, against 7 for doubling.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Why one coin can't do better">
+      <span class="num">4 · THE LOWER BOUND FOR ONE BIT</span>
+      <h2>How can one prove that no use of a single coin beats 4 + 2√2?</h2>
+      <p>An upper bound needs one good algorithm; a lower bound must defeat every pair of plans, geometric or not, with any turn points at all. The paper's approach is to merge the turn points of all plans into two sorted lists, show that the adversary's targets force the plans to have walked to many of them, and turn the competitive-ratio requirement into an inequality about the partial sums of those lists. A short lemma about such inequalities finishes the proof.</p>
+      <p><b>Merging the plans.</b> Let S<sub>1</sub>, …, S<sub>m</sub> be any deterministic strategies. List all their right turn points together in non-decreasing order, and likewise all their left turn points, counting a value once for each plan that uses it:</p>
+      <div class="math" data-tex="a_{1}\leq a_{2}\leq a_{3}\leq\cdots\qquad\text{and}\qquad b_{1}\leq b_{2}\leq b_{3}\leq\cdots,\qquad A_{n}=a_{1}+\dots+a_{n},\quad B_{n}=b_{1}+\dots+b_{n}."></div>
+      <p>Let p be the number of plans that start to the left. For the coin-then-double pair, S<sub>+</sub> has right turn points 1, 4, 16, … and S<sub>−</sub> has 2, 8, 32, …, so the merged list is a<sub>n</sub> = 2<sup>n−1</sup>; by symmetry b<sub>n</sub> = 2<sup>n−1</sup> too, and p = 1.</p>
+      <div class="fact"><span class="label">Lemma 3.3 · the plans must have walked to these points</span>
+        <p>Let n ≥ 1. (a) If a<sub>n</sub> &lt; a<sub>n+1</sub>, then for every target t &gt; 0 with a<sub>n</sub> &lt; t &lt; a<sub>n+1</sub>,</p>
+        <div class="math" data-tex="\sum_{j=1}^{m}\mathrm{cost}(S_{j},t)\;\geq\;2\bigl(A_{n}+B_{n+p}\bigr)+m\,t."></div>
+        <p>(b) Symmetrically, if b<sub>n</sub> &lt; b<sub>n+1</sub>, then for every target t &lt; 0 with b<sub>n</sub> &lt; |t| &lt; b<sub>n+1</sub>, the sum of costs is at least 2(B<sub>n</sub> + A<sub>n+m−p</sub>) + m|t|.</p>
+      </div>
+      <p>In the paper's words: for a target just beyond the n-th smallest right turn point, the searchers must together have travelled to all of the n smallest right turn points, and to at least n + p different left turn points. The left count is n + p because the plans alternate: a plan that made q right trips before the successful one made q left trips in between, plus one more if it started on the left.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why exactly these turn points, and why at least n + p on the left?</span></summary><div class="pfbody">
+        <p>(a) For each plan S<sub>j</sub> let q<sub>j</sub> be the number of its right turn points that are at most a<sub>n</sub>. Since a<sub>n</sub> &lt; a<sub>n+1</sub>, the right turn points counted this way are exactly a<sub>1</sub>, …, a<sub>n</sub>, so q<sub>1</sub> + ⋯ + q<sub>m</sub> = n. By (1) each plan visits its right turn points in increasing order, so those q<sub>j</sub> points are its first q<sub>j</sub> right trips, and the target t &lt; a<sub>n+1</sub> is found on its next right trip, whose turn point is at least a<sub>n+1</sub> &gt; t.</p>
+        <p>Before that trip, S<sub>j</sub> completes its first q<sub>j</sub> right trips and, since rounds alternate, its first q<sub>j</sub> + e<sub>j</sub> left trips, where e<sub>j</sub> = 1 if S<sub>j</sub> starts left and 0 otherwise. By (2), cost(S<sub>j</sub>, t) − t is twice the sum of these turn points. Summing over j, the right trips contribute exactly A<sub>n</sub>. The left trips number ∑(q<sub>j</sub> + e<sub>j</sub>) = n + p, and their turn points are n + p different entries of the sorted list b, so their sum is at least B<sub>n+p</sub>, the sum of the n + p smallest entries.</p>
+        <p>(b) is the same argument with left and right exchanged; the number of plans starting right is m − p.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>A check on the doubling pair.</b> Take n = 3, so a<sub>3</sub> = 4 and the target is just past 4 on the right. Plan S<sub>+</sub> pays 2(1 + 2 + 4 + 8) + t = 30 + t and S<sub>−</sub> pays 2(1 + 2 + 4) + t = 14 + t, a total of 44 + 2t. The lemma gives A<sub>3</sub> = 1 + 2 + 4 = 7 and B<sub>4</sub> = 1 + 2 + 4 + 8 = 15, so 2(7 + 15) + 2t = 44 + 2t. For geometric plans the bound is an equality (our check).</p>
+      <p><b>The recurrence lemma.</b> The second ingredient is a statement about sequences that grow while satisfying a linear inequality. For a real h &gt; 0 define</p>
+      <div class="math" data-tex="\mu_{h}\;=\;\min_{x>1}\frac{x\,(x^{h}+1)}{x-1}."></div>
+      <p class="eqn">(3)</p>
+      <p>The minimum exists because the function tends to infinity both as x → 1 and as x → ∞. For h = 1 the function is x(x + 1)/(x − 1), the same function minimized in Section 3, so μ<sub>1</sub> = 3 + 2√2, attained at x = 1 + √2.</p>
+      <div class="fact"><span class="label">Lemma 3.4 · a recurrence inequality</span>
+        <p>Let h ≥ 1 be an integer and γ &gt; 0, c real. Suppose (T<sub>n</sub>) is a non-decreasing, unbounded sequence of positive reals with</p>
+        <div class="math" data-tex="T_{n+h}+T_{n}\;\leq\;\gamma\,(T_{n}-T_{n-1})+c\qquad\text{for all sufficiently large }n."></div>
+        <p class="eqn">(4)</p>
+        <p>Then γ ≥ μ<sub>h</sub>.</p>
+        <p>In words: if a growing sequence's future value plus its present value never exceeds γ times its latest increment, then γ must be at least μ<sub>h</sub>.</p>
+      </div>
+      <p>The idea is to look at growth ratios τ<sub>n</sub> = T<sub>n</sub>/T<sub>n−1</sub> ≥ 1. Dividing (4) by T<sub>n</sub> gives</p>
+      <div class="math" data-tex="\tau_{n+1}\tau_{n+2}\cdots\tau_{n+h}\;=\;\frac{T_{n+h}}{T_{n}}\;\leq\;\gamma-1-\frac{\gamma}{\tau_{n}}+\frac{c}{T_{n}}."></div>
+      <p class="eqn">(5)</p>
+      <p>A sequence that grew at a steady ratio x would need x<sup>h</sup> ≤ γ − 1 − γ/x, which rearranges to γ ≥ x(x<sup>h</sup> + 1)/(x − 1) ≥ μ<sub>h</sub>. The proof shows that a sequence whose ratios wander cannot escape this, by looking at the smallest ratio it keeps returning to.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does the argument handle ratios that are not constant?</span></summary><div class="pfbody">
+        <p><b>The ratios are bounded.</b> Since (T<sub>n</sub>) is non-decreasing and h ≥ 1, T<sub>n+1</sub> ≤ T<sub>n+h</sub>, so τ<sub>n+1</sub> ≤ T<sub>n+h</sub>/T<sub>n</sub>. Dropping the negative term −γ/τ<sub>n</sub> in (5) gives τ<sub>n+1</sub> ≤ γ − 1 + |c|/T<sub>n</sub>, and |c|/T<sub>n</sub> → 0 because T<sub>n</sub> is unbounded. So 1 ≤ τ<sub>n</sub> ≤ γ for all large n, and L = liminf τ<sub>n</sub> is a real number with L ≥ 1.</p>
+        <p><b>Squeezing at the liminf.</b> Fix η ∈ (0, 1). For all large n every τ<sub>n</sub> ≥ L − η, and there are infinitely many n with τ<sub>n</sub> ≤ L + η. For such n, the left side of (5) is a product of h ratios each at least L − η, and the right side is largest when τ<sub>n</sub> is largest, so</p>
+        <div class="math" data-tex="(L-\eta)^{h}\;\leq\;\gamma-1-\frac{\gamma}{L+\eta}+\frac{c}{T_{n}}."></div>
+        <p>Letting n → ∞ along these indices and then η → 0 gives L<sup>h</sup> ≤ γ − 1 − γ/L, that is, γ(L − 1) ≥ L(L<sup>h</sup> + 1). The right side is positive, so L &gt; 1, and dividing, γ ≥ L(L<sup>h</sup> + 1)/(L − 1) ≥ μ<sub>h</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper notes that statements of this type are standard in search theory; the classical lower bound of 9 comes from a recurrence of this kind, and the lemma also follows from a general theorem of Gal that reduces such problems to geometric sequences. The paper includes the short direct proof for completeness.</p>
+      <p>The animation below is our illustration of Lemma 3.4 for h = 1 and c = 0, not a figure from the paper. In that case (5) says τ<sub>n+1</sub> ≤ g(τ<sub>n</sub>) with g(τ) = γ − 1 − γ/τ. The function g is increasing, so by induction the fastest any valid sequence can keep growing is obtained by iterating g itself, a cobweb diagram. A fixed point of g, a steady ratio, exists exactly when τ<sup>2</sup> − (γ − 1)τ + γ = 0 has a real root, that is when (γ − 1)<sup>2</sup> ≥ 4γ, or γ ≥ 3 + 2√2 = μ<sub>1</sub> (our computation). Below that, the curve lies under the diagonal, the ratios are pushed down at every step, and they fall below 1, which a non-decreasing sequence cannot do.</p>
+      <div class="player" id="pCwRec">
+        <div class="ptitle"><span class="label">Animation · the recurrence of Lemma 3.4 as a cobweb</span>
+          <div class="scen"><button class="chip" data-scen="lo" aria-pressed="true">γ = 5</button><button class="chip" data-scen="mu" aria-pressed="false">γ = μ₁ ≈ 5.83</button><button class="chip" data-scen="hi" aria-pressed="false">γ = 7</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Cobweb diagram of the map from one growth ratio to the largest allowed next ratio, with the diagonal."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>largest allowed next ratio g(τ)</span><span><i class="sw" style="background:var(--line)"></i>diagonal</span><span><i class="sw" style="background:var(--cool)"></i>iterates from τ = 3</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <div class="fact"><span class="label">Theorem 3.2 and Corollary 3.5</span>
+        <p>Every randomized search strategy that uses a single unbiased random bit has competitive ratio at least 4 + 2√2. Together with Theorem 3.1, f(1) = 4 + 2√2.</p>
+      </div>
+      <p>The proof chains the two lemmas. If {S<sub>1</sub>, S<sub>2</sub>} is R-competitive, Lemma 3.3 applied to targets just beyond a<sub>n</sub> or b<sub>n</sub> turns the competitive requirement into two inequalities, (7) and (8). Adding them for suitable indices produces exactly the shape (4) with h = 1 and γ = R − 1, for the sequence T<sub>n</sub> = A<sub>n</sub> + B<sub>n+p−1</sub>. Lemma 3.4 then gives R − 1 ≥ μ<sub>1</sub> = 3 + 2√2.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the inequalities line up into the form (4)?</span></summary><div class="pfbody">
+        <p>Suppose {S<sub>1</sub>, S<sub>2</sub>} is R-competitive, so for some constant c</p>
+        <div class="math" data-tex="\mathrm{cost}(S_{1},t)+\mathrm{cost}(S_{2},t)\;\leq\;2R\,|t|+2c\qquad\text{for all }t\text{ with }|t|\geq 1."></div>
+        <p class="eqn">(6)</p>
+        <p>Use the merged lists with m = 2. Given n with a<sub>n</sub> ≥ 1, let n′ ≥ n be the largest index with a<sub>n′</sub> = a<sub>n</sub>, so that a<sub>n′</sub> &lt; a<sub>n′+1</sub>. Lemma 3.3(a) with n′ and inequality (6), for targets t &gt; a<sub>n′</sub> tending to a<sub>n</sub>, give 2(A<sub>n′</sub> + B<sub>n′+p</sub>) + 2a<sub>n</sub> ≤ 2Ra<sub>n</sub> + 2c. Since partial sums are non-decreasing, this implies</p>
+        <div class="math" data-tex="A_{n}+B_{n+p}\;\leq\;(R-1)\,a_{n}+c."></div>
+        <p class="eqn">(7)</p>
+        <p>In the same way, Lemma 3.3(b) gives, for all n with b<sub>n</sub> ≥ 1,</p>
+        <div class="math" data-tex="B_{n}+A_{n+2-p}\;\leq\;(R-1)\,b_{n}+c."></div>
+        <p class="eqn">(8)</p>
+        <p>Now set T<sub>n</sub> = A<sub>n</sub> + B<sub>n+p−1</sub>. Adding (7) at index n and (8) at index n + p − 1, and noting that a<sub>n</sub> + b<sub>n+p−1</sub> = T<sub>n</sub> − T<sub>n−1</sub>,</p>
+        <div class="math" data-tex="T_{n}+T_{n+1}=\bigl(A_{n}+B_{n+p}\bigr)+\bigl(B_{n+p-1}+A_{n+1}\bigr)\leq(R-1)\,(T_{n}-T_{n-1})+2c."></div>
+        <p>The sequence T<sub>n</sub> is positive, non-decreasing and unbounded, so Lemma 3.4 with h = 1 and γ = R − 1 gives R − 1 ≥ μ<sub>1</sub> = 3 + 2√2.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>The chain on the doubling pair.</b> For coin-then-double, a<sub>n</sub> = b<sub>n</sub> = 2<sup>n−1</sup> and p = 1, so T<sub>n</sub> = A<sub>n</sub> + B<sub>n</sub> = 2(2<sup>n</sup> − 1). Then T<sub>n</sub> + T<sub>n+1</sub> = 6 · 2<sup>n</sup> − 4 while T<sub>n</sub> − T<sub>n−1</sub> = 2<sup>n</sup>, so the inequality can hold for all large n only if R − 1 ≥ 6, that is R ≥ 7. The proof machine recovers the exact ratio of this pair, and 6 &gt; μ<sub>1</sub> ≈ 5.83 shows that doubling leaves room that 1BitCow uses (our check).</p>
+      <p class="short"><b>In short:</b> merging the turn points of all plans, Lemma 3.3 says a target just past the n-th right turn point forces the plans to have walked to the n smallest right and the n + p smallest left turn points; the competitive ratio then imposes the recurrence (4) on T<sub>n</sub>, and Lemma 3.4 shows such a recurrence needs γ ≥ μ<sub>1</sub>, so one bit cannot beat 4 + 2√2.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · k coins">
+      <span class="num">5 · THE ALGORITHM kBITCOW AND ITS MATCHING LOWER BOUND</span>
+      <h2>What do more coins buy, and what is the exact answer for k of them?</h2>
+      <p>With one bit, the coin chose the side. With more bits, the natural extra freedom is the one SmartCow uses: the offset ε. The paper uses one bit for the direction and the other k − 1 bits to pick ε from 2<sup>k−1</sup> equally spaced values in [0, 1). The surprise is that the best ratio r to use depends on k, and the resulting ratio is exactly optimal.</p>
+      <p><b>The formula.</b> Throughout, k ≥ 1, m = 2<sup>k</sup> and h = m/2 = 2<sup>k−1</sup>. Define</p>
+      <div class="math" data-tex="f_{\mathrm{geo}}(k)\;=\;1+\frac{\mu_{h}}{h}\;=\;1+\frac{2}{m}\,\min_{x>1}\frac{x\,(x^{m/2}+1)}{x-1}."></div>
+      <p class="eqn">(9)</p>
+      <p>For k = 1 this is 1 + μ<sub>1</sub> = 4 + 2√2. The formula also makes sense for k = 0, where h = 1/2 and it gives 1 + 2 min x(√x + 1)/(x − 1) = 9, attained at x = 4.</p>
+      <p>The minimum in (9) sits at a unique point ρ<sub>k</sub> &gt; 1, the unique root in (1, ∞) of</p>
+      <div class="math" data-tex="h\,x^{h+1}-(h+1)\,x^{h}-1=0."></div>
+      <p class="eqn">(10)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is there exactly one minimizer, and why is it a root of (10)?</span></summary><div class="pfbody">
+        <p>The derivative of x(x<sup>h</sup> + 1)/(x − 1) is a fraction with positive denominator (x − 1)<sup>2</sup>, and its numerator is ((h + 1)x<sup>h</sup> + 1)(x − 1) − x(x<sup>h</sup> + 1), which simplifies to g(x) = hx<sup>h+1</sup> − (h + 1)x<sup>h</sup> − 1 (the expansion is ours; the paper states the sign agreement). Now g(1) = −2 &lt; 0, g(x) → ∞ as x → ∞, and g′(x) = h(h + 1)x<sup>h−1</sup>(x − 1) &gt; 0 for x &gt; 1. So g has exactly one root in (1, ∞), the function falls before it and rises after it, and that root is the minimizer ρ<sub>k</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The ratio used by the algorithm is r<sub>k</sub> = ρ<sub>k</sub><sup>h</sup>. For k = 1, ρ<sub>1</sub> = r<sub>1</sub> = 1 + √2. For k = 2, ρ<sub>2</sub> ≈ 1.6777 is the root of 2x<sup>3</sup> − 3x<sup>2</sup> − 1 = 0 and r<sub>2</sub> = ρ<sub>2</sub><sup>2</sup> ≈ 2.8145.</p>
+      <div class="def"><span class="label">Algorithm kBitCow (k ≥ 1)</span>
+        <p>Let m = 2<sup>k</sup> and r = r<sub>k</sub> = ρ<sub>k</sub><sup>m/2</sup>. Use one random bit to choose D uniformly from {right, left}. Use k − 1 random bits to choose j uniformly from {0, 1, …, m/2 − 1} and set ε = 2j/m. For i = 0, 1, 2, …, walk distance r<sup>i+ε</sup> in direction D if i is even and in the opposite direction if i is odd, return, and stop when the target is found.</p>
+        <p>In words: SmartCow with the continuous offset replaced by one of m/2 evenly spaced offsets, and with a growth ratio tuned to k.</p>
+      </div>
+      <p><b>The key structure: interleaving.</b> Write ρ = ρ<sub>k</sub>. The turn point of round i of the plan with direction D and offset index j is r<sup>i+j/h</sup> = ρ<sup>hi+j</sup>. A plan starting right has its right trips on even rounds, so its right turn points are ρ<sup>mℓ+j</sup>; a plan starting left has its right trips on odd rounds, with right turn points ρ<sup>mℓ+h+j</sup>. As j runs over 0, …, h − 1, the exponents j and h + j cover 0, 1, …, m − 1 exactly once. The paper records the consequence:</p>
+      <div class="fact"><span class="label">Fact (∗) · the m plans interleave</span>
+        <p>The right turn points of each plan are ρ<sup>n<sub>0</sub></sup>, ρ<sup>n<sub>0</sub>+m</sup>, ρ<sup>n<sub>0</sub>+2m</sup>, … for some n<sub>0</sub> ∈ {0, …, m − 1}, and different plans have different n<sub>0</sub>. So every power ρ<sup>n</sup> is a right turn point of exactly one plan, the next smaller right turn point of that plan is ρ<sup>n−m</sup>, and m consecutive powers belong to m different plans. The same holds on the left.</p>
+      </div>
+      <p>For k = 2 the four plans own the right turn points with exponents ≡ 0, 1, 2, 3 (mod 4): the plan starting right with offset 0 owns ρ<sup>0</sup>, ρ<sup>4</sup>, ρ<sup>8</sup>, …; starting right with offset 1/2 owns ρ<sup>1</sup>, ρ<sup>5</sup>, …; starting left with offset 0 owns ρ<sup>2</sup>, ρ<sup>6</sup>, …; and starting left with offset 1/2 owns ρ<sup>3</sup>, ρ<sup>7</sup>, …. Together they check the right side at the finely spaced points 1, 1.678, 2.815, 4.722, 7.921, 13.289, 22.295, 37.403, …, a geometric grid with ratio ρ<sub>2</sub> ≈ 1.68, much finer than any single plan's ratio r<sub>2</sub><sup>2</sup> ≈ 7.92 between its own right trips.</p>
+      <div class="fact"><span class="label">Theorem 4.1</span>
+        <p>Let k ≥ 1. For every target t with |t| ≥ 1, the expected cost of kBitCow is less than f<sub>geo</sub>(k)|t|. Hence kBitCow has competitive ratio at most f<sub>geo</sub>(k).</p>
+      </div>
+      <p>Take a target on the right and let n be the smallest integer with ρ<sup>n</sup> ≥ |t|. By (∗), the plans Z<sub>0</sub>, …, Z<sub>m−1</sub> that own ρ<sup>n</sup>, …, ρ<sup>n+m−1</sup> are all m plans, and plan Z<sub>ℓ</sub> finds the target exactly on the trip to ρ<sup>n+ℓ</sup>, since its previous right trip reached only ρ<sup>n+ℓ−m</sup> ≤ ρ<sup>n−1</sup> &lt; |t|. Each cost is a geometric series, and averaging the m costs gives a second geometric series:</p>
+      <div class="math" data-tex="|t|+\frac{2}{m\,(r-1)}\sum_{\ell=0}^{m-1}\rho^{\,n+\ell}=|t|+\frac{2}{m}\cdot\frac{\rho^{\,n}\,(r+1)}{\rho-1}<\Bigl(1+\frac{2}{m}\cdot\frac{\rho\,(\rho^{\,h}+1)}{\rho-1}\Bigr)\,|t|."></div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where do the two geometric series come from?</span></summary><div class="pfbody">
+        <p>The rounds of Z<sub>ℓ</sub> before the successful one have turn points ρ<sup>n+ℓ</sup>r<sup>−1</sup>, ρ<sup>n+ℓ</sup>r<sup>−2</sup>, …, a finite piece of a geometric series with ratio 1/r, so their sum is less than ρ<sup>n+ℓ</sup>/(r − 1). By (2), cost(Z<sub>ℓ</sub>, t) &lt; |t| + 2ρ<sup>n+ℓ</sup>/(r − 1). Averaging over ℓ gives the first expression.</p>
+        <p>The sum over ℓ is ρ<sup>n</sup>(ρ<sup>m</sup> − 1)/(ρ − 1), and ρ<sup>m</sup> = (ρ<sup>h</sup>)<sup>2</sup> = r<sup>2</sup>, so (ρ<sup>m</sup> − 1)/(r − 1) = r + 1. That is the middle expression. Finally ρ<sup>n</sup> &lt; ρ|t| by the choice of n, and r + 1 = ρ<sup>h</sup> + 1, which gives the right side. By the choice ρ = ρ<sub>k</sub>, the bracket is f<sub>geo</sub>(k).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A with two bits.</b> For t = 5, n = 4 since ρ<sup>3</sup> ≈ 4.722 &lt; 5 ≤ ρ<sup>4</sup> ≈ 7.921. The four plans find the target on trips to 7.921, 13.289, 22.295 and 37.403, at costs of about 12.63, 17.80, 28.47 and 44.38. The average is about 25.82, a ratio of 5.16, under the guarantee f(2) · 5 ≈ 28.61. The animation shows the interleaved ladder, these four costs, and a sweep over many targets.</p>
+      <div class="player" id="pCwK">
+        <div class="ptitle"><span class="label">Animation · the interleaved plans of kBitCow</span>
+          <div class="scen"><button class="chip" data-scen="1" aria-pressed="false">k = 1</button><button class="chip" data-scen="2" aria-pressed="true">k = 2</button><button class="chip" data-scen="3" aria-pressed="false">k = 3</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Right turn points of each plan on a logarithmic ladder, the target, the cost of each plan, and the ratio of expected cost to distance over many targets."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>plans starting right</span><span><i class="sw" style="background:var(--cool)"></i>plans starting left</span><span><i class="sw" style="background:var(--bad)"></i>target, guarantee</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p><b>The matching lower bound.</b> The proof for k bits copies Section 4 with m plans.</p>
+      <div class="fact"><span class="label">Theorem 4.2</span>
+        <p>Let k ≥ 1. Every randomized search strategy that uses k unbiased random bits has competitive ratio at least f<sub>geo</sub>(k).</p>
+      </div>
+      <p>If {S<sub>1</sub>, …, S<sub>m</sub>} is R-competitive, the argument that produced (7) and (8) now gives, after dividing by 2,</p>
+      <div class="math" data-tex="A_{n}+B_{n+p}\leq h\,(R-1)\,a_{n}+h\,c\quad(a_{n}\geq 1),\qquad B_{n}+A_{n+m-p}\leq h\,(R-1)\,b_{n}+h\,c\quad(b_{n}\geq 1)."></div>
+      <p class="eqn">(11), (12)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Which sequence satisfies the recurrence this time?</span></summary><div class="pfbody">
+        <p>Define T<sub>n</sub> = A<sub>n</sub> + B<sub>n+p−h</sub> for n &gt; h. Adding (11) at index n and (12) at index n + p − h gives, for all large n,</p>
+        <div class="math" data-tex="T_{n}+T_{n+h}=\bigl(A_{n}+B_{n+p}\bigr)+\bigl(B_{n+p-h}+A_{n+h}\bigr)\leq h\,(R-1)\,(T_{n}-T_{n-1})+mc."></div>
+        <p>The indices fit because (n + p − h) + m − p = n + h. The sequence is positive, non-decreasing and unbounded, so Lemma 3.4 with γ = h(R − 1) gives h(R − 1) ≥ μ<sub>h</sub>, that is R ≥ 1 + μ<sub>h</sub>/h = f<sub>geo</sub>(k).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="fact"><span class="label">Corollary 4.3 · the exact trade-off</span>
+        <p>For every k ≥ 0,</p>
+        <div class="math" data-tex="f(k)\;=\;f_{\mathrm{geo}}(k)\;=\;1+\frac{2}{2^{k}}\,\min_{x>1}\frac{x\,(x^{2^{k-1}}+1)}{x-1}."></div>
+      </div>
+      <p>The paper adds Remark 4.4: the proofs use only that m = 2<sup>k</sup> is even. So for every even m, the best ratio of a strategy that chooses uniformly among m deterministic plans is 1 + (2/m)μ<sub>m/2</sub>. The paper also points out the analogy with searching by a team of robots: a k-bit strategy is like a team of 2<sup>k</sup> searchers with staggered geometric trajectories, whose cost is the average of their arrival times rather than the first arrival, and the optimal algorithm has the same flavour as the proportional schedules known for faulty robots.</p>
+      <p class="short"><b>In short:</b> kBitCow spends one bit on the side and k − 1 on one of 2<sup>k−1</sup> offsets, so its m plans interleave on the grid of powers ρ<sup>n</sup>; every target is reached by the m plans on m consecutive powers, two geometric series give the ratio f<sub>geo</sub>(k) of (9), and the lower bound of Section 4 with T<sub>n</sub> = A<sub>n</sub> + B<sub>n+p−h</sub> shows it is exact.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · The trade-off">
+      <span class="num">6 · HOW FAST THE GAP CLOSES</span>
+      <h2>How many bits does it take to get within δ of the best randomized ratio?</h2>
+      <p>Formula (9) is exact but hides its size inside a minimization. The paper extracts the asymptotics: the excess f(k) − R* is about R*/2<sup>k</sup>, so it roughly halves with each extra bit.</p>
+      <div class="fact"><span class="label">Theorem 4.5</span>
+        <p>f(k) = R*(1 + 2<sup>−k</sup>) + O(4<sup>−k</sup>). More precisely, there is a constant C such that for all k ≥ 1, with m = 2<sup>k</sup>,</p>
+        <div class="math" data-tex="R^{*}+\frac{R^{*}}{m}-\frac{C}{m^{2}}\;\leq\;f(k)\;\leq\;R^{*}+\frac{R^{*}}{m}+\frac{R^{*}\ln r^{*}}{3\,m^{2}}."></div>
+      </div>
+      <p><b>Rewriting in terms of the ratio r.</b> Substituting x = r<sup>2/m</sup> into (9), so that x<sup>m/2</sup> = r and x/(x − 1) = 1/(1 − r<sup>−2/m</sup>), gives f(k) = min over r &gt; 1 of</p>
+      <div class="math" data-tex="R_{m}(r)\;=\;1+\frac{2\,(r+1)}{m}\cdot\frac{1}{1-r^{-2/m}}\;=\;1+\frac{2\,(r+1)}{m}\cdot\frac{1}{1-e^{-y}},\qquad y=\frac{2\ln r}{m}."></div>
+      <p>Everything now depends on one elementary function of y. For all y &gt; 0,</p>
+      <div class="math" data-tex="\frac{1}{y}+\frac{1}{2}\;\leq\;\frac{1}{1-e^{-y}}\;\leq\;\frac{1}{y}+\frac{1}{2}+\frac{y}{12}."></div>
+      <p class="eqn">(13)</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Why does (13) hold?</span></summary><div class="pfbody">
+        <p>The paper writes 1/(1 − e<sup>−y</sup>) = ½ + (1/y) · (y/2)coth(y/2) and uses 1 ≤ z coth z ≤ 1 + z<sup>2</sup>/3 for z &gt; 0. With z = y/2, the middle term lies between 1/y and (1/y)(1 + y<sup>2</sup>/12) = 1/y + y/12.</p>
+        <p>The identity can be checked directly (our check): coth(y/2) = (e<sup>y/2</sup> + e<sup>−y/2</sup>)/(e<sup>y/2</sup> − e<sup>−y/2</sup>) = (1 + e<sup>−y</sup>)/(1 − e<sup>−y</sup>), so ½ + ½coth(y/2) = ½ · 2/(1 − e<sup>−y</sup>) = 1/(1 − e<sup>−y</sup>). The inequality z coth z ≥ 1 is tanh z ≤ z, and the upper bound comes from the series z coth z = 1 + z<sup>2</sup>/3 − z<sup>4</sup>/45 + ⋯, whose terms alternate in sign and decrease for small z; the paper states the inequality without proof.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Multiplying (13) by 2(r + 1)/m gives, for all r &gt; 1,</p>
+      <div class="math" data-tex="\varphi(r)+\frac{r+1}{m}\;\leq\;R_{m}(r)\;\leq\;\varphi(r)+\frac{r+1}{m}+\frac{(r+1)\ln r}{3\,m^{2}},\qquad\varphi(r)=1+\frac{r+1}{\ln r}."></div>
+      <p class="eqn">(14)</p>
+      <p>The function φ is the competitive ratio of SmartCow with ratio r, the function minimized in Section 2. So (14) says the m-plan algorithm with ratio r pays SmartCow's price plus a discretization penalty of about (r + 1)/m. As m → ∞ the penalty disappears and R<sub>m</sub>(r) → φ(r) (our remark: this is how the continuous offset arises as the limit of the discrete ones).</p>
+      <p><b>The upper bound</b> is immediate: put r = r* in (14). Since r* + 1 = R* and φ(r*) = R*, f(k) ≤ R<sub>m</sub>(r*) ≤ R* + R*/m + R* ln r*/(3m<sup>2</sup>).</p>
+      <p><b>The lower bound</b> must rule out that some other r does better. Near r* the function φ is curved like a parabola, so moving r away from r* costs a quadratic amount while it can save at most a linear amount (r − r*)/m in the penalty.</p>
+      <div class="math" data-tex="\varphi(r)\geq R^{*}+c_{0}\,(r-r^{*})^{2}\ \text{ if }|r-r^{*}|\leq\eta,\qquad\varphi(r)\geq R^{*}+c_{0}\,\eta^{2}\ \text{ if }|r-r^{*}|\geq\eta."></div>
+      <p class="eqn">(15)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the parabola bound and the penalty combine?</span></summary><div class="pfbody">
+        <p><b>The curvature (15).</b> From Section 2, φ′(r) = N(r)/(ln r)<sup>2</sup> with N increasing and N(r*) = 0, so φ′′(r*) = N′(r*)/(ln r*)<sup>2</sup> &gt; 0. Let c<sub>0</sub> = φ′′(r*)/4 and choose η &gt; 0 with r* − η &gt; 1 so that φ′′ ≥ 2c<sub>0</sub> on |r − r*| ≤ η, by continuity. Taylor's theorem with φ′(r*) = 0 gives φ(r) = R* + ½φ′′(ξ)(r − r*)<sup>2</sup> ≥ R* + c<sub>0</sub>(r − r*)<sup>2</sup> there. Since φ decreases up to r* and increases after it, the value at r* ± η bounds φ from below farther out.</p>
+        <p><b>Near r*.</b> If |r − r*| ≤ η, write s = r − r*. By (14) and (15),</p>
+        <div class="math" data-tex="R_{m}(r)\geq R^{*}+c_{0}\,s^{2}+\frac{r^{*}+1}{m}+\frac{s}{m}\geq R^{*}+\frac{R^{*}}{m}-\frac{1}{4\,c_{0}\,m^{2}},"></div>
+        <p>because the quadratic c<sub>0</sub>s<sup>2</sup> + s/m is smallest at s = −1/(2c<sub>0</sub>m), where it equals −1/(4c<sub>0</sub>m<sup>2</sup>).</p>
+        <p><b>Far from r*.</b> If |r − r*| ≥ η, then R<sub>m</sub>(r) ≥ φ(r) ≥ R* + c<sub>0</sub>η<sup>2</sup>, which is at least R* + R*/m once m ≥ R*/(c<sub>0</sub>η<sup>2</sup>).</p>
+        <p>So the lower bound holds with C = 1/(4c<sub>0</sub>) for all large m, and for the finitely many small k one increases C, using f(k) ≥ R*.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>A sharper numerical picture.</b> The paper reports that 4<sup>k</sup>(f(k) − R* − R*2<sup>−k</sup>) converges numerically to about −0.339, and that a second-order expansion of R<sub>m</sub> around r* suggests the limit R*(⅓ ln r* − ½). With ln r* = (r* + 1)/r* ≈ 1.2785 this is 4.5911 × (0.4262 − 0.5) ≈ −0.339 (our arithmetic). So f(k) is slightly below R*(1 + 2<sup>−k</sup>), and each extra bit slightly more than halves the excess. The last column of Table 1, 2<sup>k</sup>(f(k) − R*), climbs from 4.4089 at k = 0 toward R* ≈ 4.5911.</p>
+      <div class="fact"><span class="label">Corollary 4.6 · bits needed for a target accuracy</span>
+        <p>Let k(δ) be the smallest number of bits with f(k) ≤ R* + δ. As δ → 0,</p>
+        <div class="math" data-tex="\log_{2}\frac{R^{*}}{\delta}-O(\delta)\;\leq\;k(\delta)\;<\;\log_{2}\frac{R^{*}}{\delta}+1+O(\delta)."></div>
+        <p>So log<sub>2</sub>(R*/δ) + O(1) random bits are necessary and sufficient to achieve ratio R* + δ.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does Theorem 4.5 turn into a bit count?</span></summary><div class="pfbody">
+        <p>Let C′ = max{C, R* ln r*/3}, so |f(k) − R* − R*/m| ≤ C′/m<sup>2</sup> for all k ≥ 1.</p>
+        <p><b>Necessary.</b> If f(k) ≤ R* + δ with δ small, then k is large, because f(k) &gt; R* for every k by (14); so assume m ≥ 2C′/R*. Then δ ≥ R*/m − C′/m<sup>2</sup> ≥ R*/(2m), so m ≥ R*/(2δ), and then m ≥ R*/δ − C′/(δm) ≥ R*/δ − 2C′/R*. Taking logarithms, k(δ) ≥ log<sub>2</sub>(R*/δ − 2C′/R*) = log<sub>2</sub>(R*/δ) − O(δ).</p>
+        <p><b>Sufficient.</b> If m ≥ R*/δ + 2C′/R*, then R*/m ≤ δ − 2C′δ/(R*m) and C′/m<sup>2</sup> ≤ 2C′δ/(R*m), so f(k) ≤ R* + R*/m + C′/m<sup>2</sup> ≤ R* + δ. The smallest such k is less than log<sub>2</sub>(R*/δ + 2C′/R*) + 1 = log<sub>2</sub>(R*/δ) + 1 + O(δ).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>A worked count from Table 1.</b> To come within δ = 0.1 of R*, read the excesses f(k) − R* from the table: 0.143 at k = 5 and 0.072 at k = 6, so k(0.1) = 6. The formula's main term is log<sub>2</sub>(4.5911/0.1) ≈ 5.52, and 6 lies in the predicted window between about 5.52 and 6.52. Each further halving of δ costs about one more bit.</p>
+      <p class="short"><b>In short:</b> substituting x = r<sup>2/m</sup> shows that the m-plan ratio equals SmartCow's ratio φ(r) plus a penalty of about (r + 1)/m, which at the optimum is R*/m; so f(k) = R*(1 + 2<sup>−k</sup>) + O(4<sup>−k</sup>), and coming within δ of R* takes log<sub>2</sub>(R*/δ) + O(1) bits.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The statements and numbers</h2>
+      <p>The paper is theoretical, with one table of computed values. The first table below reproduces that Table 1: the optimal ratio f(k), the parameters ρ<sub>k</sub> and r<sub>k</sub> of kBitCow (for k = 0, the doubling strategy), and the scaled excess. The second lists the statements, and the third collects our running examples.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>k</th><th>m</th><th>ρ<sub>k</sub></th><th>r<sub>k</sub></th><th>f(k)</th><th>2<sup>k</sup>(f(k) − R*)</th></tr></thead>
+        <tbody>
+          <tr><td class="n">0</td><td class="n">1</td><td class="n">4.000000</td><td class="n">2.000000</td><td class="n">9.000000</td><td class="n">4.4089</td></tr>
+          <tr><td class="n">1</td><td class="n">2</td><td class="n">2.414214</td><td class="n">2.414214</td><td class="n">6.828427</td><td class="n">4.4746</td></tr>
+          <tr><td class="n">2</td><td class="n">4</td><td class="n">1.677651</td><td class="n">2.814512</td><td class="n">5.721768</td><td class="n">4.5226</td></tr>
+          <tr><td class="n">3</td><td class="n">8</td><td class="n">1.329917</td><td class="n">3.128230</td><td class="n">5.160287</td><td class="n">4.5533</td></tr>
+          <tr><td class="n">4</td><td class="n">16</td><td class="n">1.162482</td><td class="n">3.334950</td><td class="n">4.876819</td><td class="n">4.5712</td></tr>
+          <tr><td class="n">5</td><td class="n">32</td><td class="n">1.080586</td><td class="n">3.455786</td><td class="n">4.734273</td><td class="n">4.5808</td></tr>
+          <tr><td class="n">6</td><td class="n">64</td><td class="n">1.040124</td><td class="n">3.521480</td><td class="n">4.662776</td><td class="n">4.5859</td></tr>
+          <tr><td class="n">7</td><td class="n">128</td><td class="n">1.020019</td><td class="n">3.555785</td><td class="n">4.626969</td><td class="n">4.5885</td></tr>
+          <tr><td class="n">8</td><td class="n">256</td><td class="n">1.009999</td><td class="n">3.573321</td><td class="n">4.609050</td><td class="n">4.5898</td></tr>
+          <tr><td class="n">9</td><td class="n">512</td><td class="n">1.004997</td><td class="n">3.582188</td><td class="n">4.600087</td><td class="n">4.5905</td></tr>
+          <tr><td class="n">10</td><td class="n">1024</td><td class="n">1.002498</td><td class="n">3.586646</td><td class="n">4.595605</td><td class="n">4.5908</td></tr>
+          <tr><td class="n">∞</td><td class="n"></td><td class="n">1</td><td class="n">3.591121</td><td class="n">4.591121</td><td class="n">4.5911</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Statement</th><th>Conclusion</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>1BitCow, r = 1 + √2</td><td class="n">ratio ≤ 4 + 2√2</td><td>Thm 3.1</td></tr>
+          <tr><td>Any 1-bit strategy</td><td class="n">ratio ≥ 4 + 2√2</td><td>Thm 3.2</td></tr>
+          <tr><td>kBitCow, k ≥ 1</td><td class="n">ratio ≤ f<sub>geo</sub>(k)</td><td>Thm 4.1</td></tr>
+          <tr><td>Any k-bit strategy</td><td class="n">ratio ≥ f<sub>geo</sub>(k)</td><td>Thm 4.2</td></tr>
+          <tr><td>All k ≥ 0</td><td class="n">f(k) = f<sub>geo</sub>(k)</td><td>Cor 4.3</td></tr>
+          <tr><td>Uniform over m plans, m even</td><td class="n">1 + (2/m)μ<sub>m/2</sub></td><td>Rem 4.4</td></tr>
+          <tr><td>Asymptotics</td><td class="n">R*(1 + 2<sup>−k</sup>) + O(4<sup>−k</sup>)</td><td>Thm 4.5</td></tr>
+          <tr><td>Bits for R* + δ</td><td class="n">log<sub>2</sub>(R*/δ) + O(1)</td><td>Cor 4.6</td></tr>
+          <tr><td>Second-order constant</td><td class="n">≈ −0.339 (numerical)</td><td>Sec 4.3</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Running example (ours)</th><th>Expected cost</th><th>Ratio</th></tr></thead>
+        <tbody>
+          <tr><td>A, doubling</td><td class="n">35</td><td class="n">7.00</td></tr>
+          <tr><td>A, coin + doubling</td><td class="n">(35 + 19)/2 = 27</td><td class="n">5.40</td></tr>
+          <tr><td>A, 1BitCow</td><td class="n">≈ 17.66</td><td class="n">3.53</td></tr>
+          <tr><td>A, 2BitCow</td><td class="n">≈ 25.82</td><td class="n">5.16</td></tr>
+          <tr><td>B, doubling, t just past 4</td><td class="n">34</td><td class="n">8.50</td></tr>
+          <tr><td>B, 1BitCow, t just past 5.828</td><td class="n">≈ 38.39</td><td class="n">6.59</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Proved in the paper.</b> Theorems 3.1, 3.2, 4.1, 4.2 and 4.5, Lemmas 3.3 and 3.4 and Corollaries 3.5, 4.3 and 4.6, each with a complete argument. The proofs are short and elementary, and we followed each step. We recomputed every entry of Table 1 from (9) and (10) and found agreement to the digits shown, and we checked the upper bounds numerically by sweeping targets in the animations.</p>
+      <p><b>Taken from earlier work.</b> The reduction of arbitrary trajectories to the round form, the deterministic value f(0) = 9 of Beck and Newman, the randomized optimum R* of Kao, Reif and Tate, the formula φ for SmartCow's ratio, and the bounds on z coth z used for (13). These are classical and cited, not reproved.</p>
+      <p><b>Numerical or suggested only.</b> The second-order constant −0.339 is a numerical observation, and the closed form R*(⅓ ln r* − ½) is described as suggested by an expansion, not proved. The constant C in Theorem 4.5 is shown to exist but is not computed, so Corollary 4.6 is an asymptotic statement; for concrete accuracies Table 1 is the better guide.</p>
+      <p><b>Scope.</b> The results count random bits in the worst case and assume fair bits, so every plan has probability exactly 1/m. The paper states that its lower bound uses uniformity in an essential way and leaves open biased coins, arbitrary probabilities over m plans, and strategies that use few bits only on average. Remark 4.4 covers every even m, so (our reading) a uniform choice among six plans, a fair die, is covered, but an odd number of plans, such as a uniform choice among three, is not. Search on m ≥ 3 rays, turn costs, faulty robots and hints are listed as open directions.</p>
+      <p><b>Status.</b> Version 1 of a single-author preprint, not yet refereed. The paper acknowledges that Claude, the AI model, contributed to the development of the proofs and the preparation of the manuscript, with the author taking full responsibility for the content.</p>
+      <p><b>Why it is worth knowing.</b> It is rare to see a resource trade-off pinned down exactly rather than up to constants, and here the whole curve between 9 and 4.5911 is one formula with a clean meaning: m plans interleave on a geometric grid of ratio ρ<sub>k</sub>, and each extra bit halves the distance to the continuum. The method, merging the turn points of all plans and reducing optimality to a linear recurrence inequality, is the standard engine of search lower bounds and is worth learning in this small, fully worked case.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>D. Krizanc, <a href="https://arxiv.org/abs/2612.17040" target="_blank" rel="noopener">A time-randomness trade-off for search on a line</a>, arXiv:2612.17040 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.17040" target="_blank" rel="noopener">HTML version</a> is about ten pages and reads easily after this chapter.</p>
+        <p>S. Angelopoulos, <a href="https://arxiv.org/abs/2008.13729" target="_blank" rel="noopener">Online search with a hint</a>, arXiv:2008.13729, published in Inform. and Comput. 295 (2023). A careful introduction to the cow path problem and competitive ratios, in a model where the searcher gets k bits of possibly wrong advice about the target instead of k random bits.</p>
+        <p>P. Bose and J.-L. De Carufel, <a href="https://arxiv.org/abs/1408.6812" target="_blank" rel="noopener">Towards a general framework for searching on a line and searching on m rays</a>, arXiv:1408.6812. A unified treatment of line-search variants such as turn costs, with the same style of recurrence lower bounds.</p>
+        <p>M.-Y. Kao, J. H. Reif and S. R. Tate, Searching in an unknown environment: an optimal randomized algorithm for the cow-path problem, Inform. and Comput. 131 (1996) 63–79. The source of SmartCow and R*.</p>
+        <p class="note">We opened the abstract pages of the second and third references to confirm their content. We could not open the Kao, Reif and Tate paper from our environment and list it as cited by the paper. Examples A and B, the cobweb picture of Lemma 3.4, the derivation of the doubling ratio and the check of Lemma 3.3 on the doubling pair are our own.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.17040v1. Theorem, lemma, corollary, definition, remark and equation numbers match the paper; the section numbers of this chapter are our own (paper Section 2 is our Sections 1 and 2, Section 3.1 our Section 3, Section 3.2 our Section 4, Sections 4.1 and 4.2 our Section 5, and Section 4.3 our Section 6). Examples A and B and the cobweb animation are ours.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-17040',date:'2026-12-11',title:'A Time-Randomness Trade-off for Search on a Line',authors:'Krizanc',field:'cs.DS',tags:['online search','randomized algorithms','recurrence inequalities'],mins:40,
+     dek:'Searching for a target on a line without knowing which way to go costs 9 times its distance in the worst case, one fair coin flip lowers that to 4 + 2\u221a2 \u2248 6.83, and with k flips the best possible ratio is exactly one explicit formula that approaches 4.5911 while each extra flip roughly halves the gap. The algorithm spends one bit on the starting side and the rest on one of 2<sup>k\u22121</sup> evenly spaced offsets of a geometric search, and the matching lower bound merges every plan\u2019s turn points into one recurrence inequality.'},
     {id:'2612-14414',date:'2026-12-10',title:'Rank-Two Scalar Compressions and the Dimension Threshold for a Correctable Qubit',authors:'Liu',field:'quant-ph',tags:['error correction','Hermitian matrices','quaternions'],mins:40,
      dek:'Any m Hermitian matrices of size n share a two-dimensional subspace on which they all act as plain numbers once n \u2265 m + 2, so noise whose Kraus products span at most n \u2212 1 dimensions always leaves a perfectly correctable qubit, and complete dephasing shows n dimensions can destroy every code. The proof minimizes how far a candidate code is from working and shows that at any stationary point four rotations built from the Pauli matrices have curvatures summing to \u22124 times the loss, so a positive minimum cannot exist.'},
     {id:'2612-12349',date:'2026-12-09',title:'On Shadow Prices and Regularity in Linear Programming',authors:'Im, Wolkowicz',field:'math.OC',tags:['LP duality','shadow prices','facial reduction'],mins:40,
@@ -17465,6 +17915,163 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       }
       root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
       build('g');
+    })();
+  })();
+
+  // ================= 2612.17040: search on a line with k random bits =================
+  (function(){
+    const fx=(v,d)=>{const s=Math.abs(v).toFixed(d==null?2:d);return v<0?'−'+s:s};
+    // run one deterministic plan (ratio r, offset eps, first direction D = +1 right / -1 left) against target t
+    function runPlan(r,eps,D,t){const side=t>0?1:-1,rounds=[];let s=0;
+      for(let i=0;i<400;i++){const x=Math.pow(r,i+eps),dir=i%2===0?D:-D;
+        if(dir===side&&x>=Math.abs(t)){rounds.push({i,x,dir,before:s,found:true});return{rounds,cost:s+Math.abs(t),found:i}}
+        rounds.push({i,x,dir,before:s,found:false});s+=2*x}
+      return{rounds,cost:Infinity,found:-1}}
+    const avgCost=(r,plans,t)=>plans.reduce((a,p)=>a+runPlan(r,p.eps,p.D,t).cost,0)/plans.length;
+
+    // ---------- player 1: one coin ----------
+    (function(){
+      const root=document.getElementById('pCwOne');if(!root)return;const P=Player(root);
+      const R1=1+Math.SQRT2;
+      const STR={det:{r:2,name:'doubling',plans:[{D:1,eps:0}]},coin:{r:2,name:'coin + doubling',plans:[{D:1,eps:0},{D:-1,eps:0}]},one:{r:R1,name:'1BitCow',plans:[{D:1,eps:0},{D:-1,eps:0}]}};
+      let strat='one',tgt='a';
+      function build(){
+        const S=STR[strat],r=S.r,t=tgt==='a'?5:r*r+0.001,tl=tgt==='a'?'t = 5':'t just past r² = '+fx(r*r,3);
+        const runs=S.plans.map(p=>runPlan(r,p.eps,p.D,t));
+        const maxR=Math.max(...runs.map(u=>u.found)),X=Math.max(...runs.map(u=>Math.max(...u.rounds.map(q=>q.x)))),W=Math.max(...runs.map(u=>u.cost));
+        const avg=runs.reduce((a,u)=>a+u.cost,0)/runs.length,bound=S.plans.length===1?9:1+r*(r+1)/(r-1);
+        const nm=j=>S.plans.length===1?'The plan':(S.plans[j].D>0?'Plan S₊':'Plan S₋');
+        const F=[];
+        F.push({upto:-1,t:'Setup: '+S.name+', '+tl,c:`${S.plans.length===1?'One deterministic plan, starting right.':'A fair coin picks one of two plans: S₊ starts right, S₋ starts left.'} Trips grow by the factor r = ${fx(r,4)}, so the turn points are ${[0,1,2,3,4].map(i=>fx(Math.pow(r,i),3)).join(', ')}, … The target is at ${tl.replace('t just past','just past')}${tgt==='b'?', a right turn point of S₊':''}.`});
+        for(let i=0;i<=maxR;i++){
+          const parts=runs.map((u,j)=>{const q=u.rounds[i];if(!q)return `${nm(j)} already found it.`;
+            const side=q.dir>0?'right':'left';
+            if(q.found)return `${nm(j)}, round ${i}: walks ${side} toward ${fx(q.x,3)} and meets the target at ${fx(t,3)}. Cost ${fx(q.before,3)} + ${fx(t,3)} = ${fx(u.cost,3)}.`;
+            const miss=q.dir>0?(q.x<t?' It turns back short of the target.':''):' Wrong side.';
+            return `${nm(j)}, round ${i}: ${side} to ${fx(q.x,3)} and back, ${fx(2*q.x,3)} more, ${fx(q.before+2*q.x,3)} so far.${miss}`});
+          F.push({upto:i,t:'Round '+i,c:parts.join(' ')});
+        }
+        F.push({upto:maxR,end:true,t:'Expected cost',c:`${S.plans.length===1?`The cost is ${fx(avg,3)}`:`The expected cost is (${runs.map(u=>fx(u.cost,3)).join(' + ')})/2 = ${fx(avg,3)}`}, a ratio of ${fx(avg/t,3)} to the distance ${fx(t,3)}. The guaranteed worst-case ratio of this strategy is ${fx(bound,3)}${strat==='one'?' = 4 + 2√2':''}${tgt==='b'?'; targets just past r<sup>j</sup> for larger j push the ratio up toward it':''}.`});
+        F.delay=5600;
+        const px=v=>170+v*(150/X),py=w=>34+w*(176/W);
+        P.load(F,(fr,el)=>{
+          el('line',{x1:14,y1:34,x2:326,y2:34,stroke:'var(--muted)','stroke-width':1});
+          el('line',{x1:170,y1:28,x2:170,y2:40,stroke:'var(--muted)'});el('text',{x:170,y:22,class:'lab'}).textContent='0';
+          el('text',{x:20,y:22,class:'lab',style:'text-anchor:start'}).textContent='left';el('text',{x:320,y:22,class:'lab',style:'text-anchor:end'}).textContent='right';
+          el('line',{x1:px(t),y1:34,x2:px(t),y2:214,stroke:'var(--bad)','stroke-dasharray':'3 4','stroke-width':1});
+          el('path',{d:`M${px(t)} 27 l5 8 l-10 0 z`,fill:'var(--bad)'});el('text',{x:px(t),y:22,class:'lab',fill:'var(--bad)',style:'fill:var(--bad)'}).textContent='t';
+          el('text',{x:16,y:48,class:'lab',style:'text-anchor:start'}).textContent='↓ distance walked';
+          runs.forEach((u,j)=>{const col=S.plans[j].D>0?'var(--accent)':'var(--cool)',off=j?1.5:-1.5;let d=`M${px(0)+off} ${py(0)}`;
+            u.rounds.forEach(q=>{if(q.i>fr.upto)return;
+              if(q.found){d+=` L${px(t)+off} ${py(q.before+Math.abs(t))}`}
+              else{d+=` L${px(q.dir*q.x)+off} ${py(q.before+q.x)} L${px(0)+off} ${py(q.before+2*q.x)}`}});
+            if(fr.upto>=0)el('path',{d,fill:'none',stroke:col,'stroke-width':2,'stroke-linejoin':'round'});
+            const last=u.rounds[Math.min(fr.upto,u.rounds.length-1)];
+            if(fr.upto>=0&&last){const done=fr.upto>=u.found;const yy=done?py(u.cost):py(last.before+2*last.x);
+              el('circle',{cx:done?px(t)+off:px(0)+off,cy:yy,r:3.5,fill:col});
+              if(!done&&last.i===fr.upto)el('text',{x:px(last.dir*last.x),y:py(last.before+last.x)+(last.dir>0?-6:-6),class:'lab',style:'fill:'+col}).textContent=fx(last.x,2);
+              if(done){el('text',{x:px(t)+(j?-8:8),y:py(u.cost)+4,class:'lab',style:'text-anchor:'+(j?'end':'start')+';fill:'+col}).textContent=fx(u.cost,2)}}
+          });
+          if(fr.end)el('text',{x:320,y:240,class:'lab',style:'text-anchor:end;fill:var(--fg)'}).textContent='average '+fx(avg,2)+' = '+fx(avg/t,2)+' × t';
+        });
+      }
+      root.querySelectorAll('[data-strat]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-strat]').forEach(x=>x.setAttribute('aria-pressed',x===b));strat=b.dataset.strat;build()}));
+      root.querySelectorAll('[data-tgt]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-tgt]').forEach(x=>x.setAttribute('aria-pressed',x===b));tgt=b.dataset.tgt;build()}));
+      build();
+    })();
+
+    // ---------- player 2: cobweb for Lemma 3.4, h = 1, c = 0 ----------
+    (function(){
+      const root=document.getElementById('pCwRec');if(!root)return;const P=Player(root);
+      const MU=3+2*Math.SQRT2;
+      const SC={lo:{g:5,n:4},mu:{g:MU,n:8},hi:{g:7,n:6}};
+      function build(key){
+        const G=SC[key].g,g=x=>G-1-G/x,disc=(G-1)*(G-1)-4*G;
+        const fps=disc>=-1e-9?[((G-1)-Math.sqrt(Math.max(0,disc)))/2,((G-1)+Math.sqrt(Math.max(0,disc)))/2]:[];
+        const it=[3];for(let i=0;i<SC[key].n;i++){const v=g(it[it.length-1]);it.push(v);if(v<1)break}
+        const F=[];
+        F.push({k:0,t:'γ = '+fx(G,3)+(key==='mu'?' = 3 + 2√2':''),c:`The curve is g(τ) = γ − 1 − γ/τ, the largest growth ratio allowed after ratio τ when h = 1 and c = 0. ${fps.length?(Math.abs(fps[0]-fps[1])<1e-6?`It touches the diagonal at τ = ${fx(fps[0],4)} = 1 + √2: exactly one steady growth ratio is allowed.`:`It crosses the diagonal at τ = ${fx(fps[0],3)} and ${fx(fps[1],3)}: steady growth at any ratio between them is allowed.`):'It lies entirely below the diagonal: no steady growth ratio is allowed, since (γ − 1)² &lt; 4γ.'} The sequence starts with ratio τ = 3.`});
+        for(let i=1;i<it.length;i++){const v=it[i];
+          let c=`τ = ${fx(it[i-1],4)} allows at most ${fx(v,4)} next.`;
+          if(v<1)c+=` That is below 1, so T would have to decrease, which a non-decreasing sequence cannot do. With γ = ${fx(G,3)}, inequality (4) cannot hold forever, so γ ≥ μ₁ is forced.`;
+          else if(key==='lo')c+=' Every step pushes the ratio down, because the curve is below the diagonal.';
+          else if(key==='mu')c+=` The ratios creep down toward 1 + √2 ≈ 2.4142 and never go below it: the doubling-type pair with ratio 1 + √2 is exactly what γ = μ₁ permits.`;
+          else c+=` The ratios settle at the larger fixed point ${fx(fps[1],4)}, a steady growth that satisfies (4) with room to spare.`;
+          F.push({k:i,t:'Step '+i,c});}
+        F.delay=4400;
+        const sx=v=>40+v*(280/5.5),sy=v=>220-v*(200/5.5);
+        P.load(F,(fr,el)=>{
+          el('line',{x1:sx(0),y1:sy(0),x2:sx(5.5),y2:sy(0),stroke:'var(--muted)'});el('line',{x1:sx(0),y1:sy(0),x2:sx(0),y2:sy(5.5),stroke:'var(--muted)'});
+          [1,2,3,4,5].forEach(v=>{el('text',{x:sx(v),y:sy(0)+13,class:'lab'}).textContent=v;el('text',{x:sx(0)-6,y:sy(v)+3,class:'lab',style:'text-anchor:end'}).textContent=v});
+          el('text',{x:sx(5.5),y:sy(0)+24,class:'lab',style:'text-anchor:end'}).textContent='current ratio τₙ';
+          el('text',{x:sx(0)+4,y:sy(5.5)+4,class:'lab',style:'text-anchor:start'}).textContent='next ratio τₙ₊₁';
+          el('line',{x1:sx(1),y1:sy(0),x2:sx(1),y2:sy(5.5),stroke:'var(--bad)','stroke-dasharray':'2 4',opacity:.7});
+          el('line',{x1:sx(0),y1:sy(0),x2:sx(5.5),y2:sy(5.5),stroke:'var(--line)','stroke-width':1.5});
+          let d='';for(let i=0;i<=200;i++){const x=1+i*(4.5/200),y=g(x);if(y<0||y>5.5)continue;d+=(d?' L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)}
+          el('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':2});
+          fps.forEach(f=>{if(f>=1&&f<=5.5)el('circle',{cx:sx(f),cy:sy(f),r:3,fill:'none',stroke:'var(--fg)'})});
+          let w=`M${sx(it[0])} ${sy(it[0])}`;
+          for(let i=1;i<=fr.k;i++){const a=it[i-1],b=Math.max(it[i],0);w+=` L${sx(a)} ${sy(b)} L${sx(b)} ${sy(b)}`}
+          el('path',{d:w,fill:'none',stroke:'var(--cool)','stroke-width':1.6});
+          el('circle',{cx:sx(Math.max(it[fr.k],0)),cy:sy(Math.max(it[fr.k],0)),r:3.5,fill:'var(--cool)'});
+          el('text',{x:sx(5.5),y:sy(0.6),class:'lab',style:'text-anchor:end;fill:var(--fg)'}).textContent='τ = '+fx(it[fr.k],4);
+        });
+      }
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+      build('lo');
+    })();
+
+    // ---------- player 3: kBitCow ----------
+    (function(){
+      const root=document.getElementById('pCwK');if(!root)return;const P=Player(root);
+      function bis(f,a,b){for(let i=0;i<200;i++){const c=(a+b)/2;if((f(a)<0)===(f(c)<0))a=c;else b=c}return(a+b)/2}
+      function build(k){
+        const m=1<<k,h=m/2,rho=bis(x=>h*Math.pow(x,h+1)-(h+1)*Math.pow(x,h)-1,1+1e-12,10),r=Math.pow(rho,h),f=1+(2/m)*rho*(Math.pow(rho,h)+1)/(rho-1);
+        const plans=[];for(const D of [1,-1])for(let j=0;j<h;j++)plans.push({D,eps:j/h,j,n0:D>0?j:h+j});
+        plans.sort((a,b)=>a.n0-b.n0);
+        const T=5,nT=Math.ceil(Math.log(T)/Math.log(rho)-1e-12);
+        const N=Math.max(nT+m+1,2*m+2);
+        const costs=plans.map(p=>runPlan(r,p.eps,p.D,T)),avg=costs.reduce((a,u)=>a+u.cost,0)/m;
+        // sweep
+        const ts=[];const tmax=Math.pow(rho,N);for(let i=0;i<=500;i++)ts.push(Math.pow(tmax,i/500));for(let n=0;n<=N;n++)ts.push(Math.pow(rho,n)*(1+1e-9));
+        ts.sort((a,b)=>a-b);const sw=ts.map(t=>[t,avgCost(r,plans,t)/t]);const worst=Math.max(...sw.map(q=>q[1]));
+        const pn=p=>`${p.D>0?'R':'L'}${p.j}`;
+        const F=[
+          {k:'ladder',t:'k = '+k+': '+m+' plans',c:`One bit picks the side and ${k-1} bit${k-1===1?'':'s'} pick the offset ε ∈ {${plans.filter(p=>p.D>0).map(p=>fx(p.eps,3)).join(', ')}}. Here ρ<sub>${k}</sub> = ${fx(rho,6)} and r<sub>${k}</sub> = ρ<sup>${h}</sup> = ${fx(r,6)}. Each row is one plan; its dots are its right turn points ρ<sup>n</sup>. Every exponent n has exactly one dot: Fact (∗).`},
+          {k:'target',t:'A target at t = 5',c:`The smallest n with ρ<sup>n</sup> ≥ 5 is n = ${nT}, since ρ<sup>${nT-1}</sup> = ${fx(Math.pow(rho,nT-1),3)} &lt; 5 ≤ ρ<sup>${nT}</sup> = ${fx(Math.pow(rho,nT),3)}. The ringed dots ρ<sup>${nT}</sup>, …, ρ<sup>${nT+m-1}</sup> belong to the ${m} different plans, and each plan finds the target on the trip to its ringed dot.`},
+          {k:'costs',t:'The cost of each plan',c:`Costs by formula (2): ${plans.map((p,i)=>pn(p)+' '+fx(costs[i].cost,2)).join(', ')}. Their average is ${fx(avg,3)}, a ratio of ${fx(avg/T,3)}, below the guarantee f(${k}) · 5 = ${fx(f*5,3)}. (Plan names: R or L for the first side, then the offset index j.)`},
+          {k:'sweep',t:'Every target',c:`The curve is expected cost divided by distance for ${ts.length} targets from 1 to ${fx(tmax,0)}, on a logarithmic axis. It jumps just past each ρ<sup>n</sup>, where one plan barely misses. The largest value found is ${fx(worst,4)}, just under f(${k}) = ${fx(f,4)}, the red line: Theorem 4.1 is never violated, and the sawtooth peaks approach the line.`}
+        ];
+        F.delay=6200;
+        const lx=n=>36+n*(290/N),rowY=i=>24+i*(108/Math.max(1,m-1)),rad=Math.max(2.4,Math.min(4,70/m/2.2));
+        P.load(F,(fr,el)=>{
+          plans.forEach((p,i)=>{const y=rowY(i),col=p.D>0?'var(--accent)':'var(--cool)';
+            el('line',{x1:lx(0),y1:y,x2:lx(N),y2:y,stroke:'var(--line)','stroke-width':1});
+            el('text',{x:lx(0)-6,y:y+3,class:'lab',style:'text-anchor:end;fill:'+col}).textContent=pn(p);
+            for(let n=p.n0;n<=N;n+=m){el('circle',{cx:lx(n),cy:y,r:rad,fill:col});
+              if(fr.k!=='ladder'&&n>=nT&&n<nT+m)el('circle',{cx:lx(n),cy:y,r:rad+3,fill:'none',stroke:'var(--fg)','stroke-width':1.2})}});
+          const ay=rowY(m-1)+14;
+          el('line',{x1:lx(0),y1:ay,x2:lx(N),y2:ay,stroke:'var(--muted)'});
+          const step=Math.ceil(N/8);for(let n=0;n<=N;n+=step){el('text',{x:lx(n),y:ay+11,class:'lab'}).textContent='ρ'+String(n).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')}
+          if(fr.k!=='ladder'){const xt=lx(Math.log(T)/Math.log(rho));el('line',{x1:xt,y1:14,x2:xt,y2:ay,stroke:'var(--bad)','stroke-width':1.5,'stroke-dasharray':'3 3'});el('text',{x:xt,y:10,class:'lab',style:'fill:var(--bad)'}).textContent='t = 5'}
+          const B0=238,Bh=70;
+          if(fr.k==='costs'){const mx=Math.max(...costs.map(u=>u.cost),f*T),bw=Math.min(28,250/m-4);
+            plans.forEach((p,i)=>{const x=40+i*(270/m),hgt=costs[i].cost/mx*Bh;el('rect',{x,y:B0-hgt,width:bw,height:hgt,rx:2,fill:p.D>0?'var(--accent)':'var(--cool)'})});
+            const ya=B0-avg/mx*Bh,yb=B0-f*T/mx*Bh;
+            el('line',{x1:36,y1:ya,x2:320,y2:ya,stroke:'var(--fg)','stroke-dasharray':'4 3'});
+            el('line',{x1:36,y1:yb,x2:320,y2:yb,stroke:'var(--bad)','stroke-width':1.5});
+            el('text',{x:36,y:yb-4,class:'lab',style:'text-anchor:start;fill:var(--bad)'}).textContent='guarantee '+fx(f*T,2);
+            el('text',{x:320,y:ya-4,class:'lab',style:'text-anchor:end;fill:var(--fg)'}).textContent='average '+fx(avg,2)}
+          if(fr.k==='sweep'){const sx=t=>36+Math.log(t)/Math.log(tmax)*284,sy=v=>B0-(v-1)/(7.5-1)*Bh;
+            el('line',{x1:36,y1:B0,x2:320,y2:B0,stroke:'var(--muted)'});
+            el('line',{x1:36,y1:sy(f),x2:320,y2:sy(f),stroke:'var(--bad)','stroke-width':1.5});
+            el('text',{x:36,y:sy(f)-4,class:'lab',style:'text-anchor:start;fill:var(--bad)'}).textContent='f('+k+') = '+fx(f,3);
+            el('path',{d:'M'+sw.map(q=>sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' L'),fill:'none',stroke:'var(--cool)','stroke-width':1.4});
+            el('text',{x:36,y:B0+10,class:'lab',style:'text-anchor:start'}).textContent='t = 1';el('text',{x:320,y:B0+10,class:'lab',style:'text-anchor:end'}).textContent='t = '+fx(tmax,0)}
+        });
+      }
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
+      build(2);
     })();
   })();
 
