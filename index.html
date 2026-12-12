@@ -13576,10 +13576,449 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-17059" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Sat, Dec 12</span></div>
+  <div class="paperhead">
+    <h1>A Tilted Entropy Lemma for Union-Closed Families</h1>
+    <p class="meta">Sepehr Jahangiri · submitted Dec 10, 2026 · math.CO · <a href="https://arxiv.org/abs/2612.17059" target="_blank" rel="noopener">arXiv 2612.17059</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">In any finite collection of sets that is closed under unions, some element lies in at least a fraction (3 − √5)/2 ≈ 0.382 of the sets, and the proof of that fact needs nothing more than a coin-flip definition of information and one inequality about the union of two random sets. Frankl's conjecture says the true fraction is one half, and no fixed fraction at all was known until Justin Gilmer showed in 2022 that entropy, the quantity that measures how unpredictable a random object is, does the job. In Gilmer's argument one draws two sets independently and uniformly from the family and compares the entropy of their union with the entropy of one draw. This paper by Sepehr Jahangiri notices that the uniform draw is not the only one that works. Pick one element as a pivot, and draw from the sets containing it with any probability β instead of its natural share: as long as one explicit function D<sub>r</sub>(β) is not negative, the same contradiction goes through and produces an element that is frequent under the tilted draw. The paper maps out which tilts are allowed, reads the conclusion as a statement about correlations, turns the leftover entropy into a small improvement for finite families, and explains why this family of arguments cannot move the constant 0.382 itself. Everything in the chapter rests on logarithms, conditional probability and one or two derivatives.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a union-closed family and the frequency of an element are, and what Frankl's conjecture claims;</li>
+        <li>Shannon entropy, the binary entropy h, why a uniform distribution has the largest entropy, and the chain rule;</li>
+        <li>the Gilmer-Sawin argument: why the union of two independent uniform draws cannot gain entropy, why Sawin's Theorem 1 says it must gain entropy when every element is rare, and why the threshold is exactly α = (3 − √5)/2;</li>
+        <li>the tilted measure μ<sub>β</sub>, the upper bound of Lemma 2, the entropy surplus D<sub>r</sub>(β) of equation (3), and the tilted lemma, Theorem 3;</li>
+        <li>which tilts are admissible (Lemma 4, Propositions 6 and 7, Table 1), and what a tilt below the natural share says about covariances (equation (4), Corollary 8);</li>
+        <li>the finite-size correction α + 0.0702/ln N of Corollary 10, the several-pivot version, and why independent sampling can never beat α.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>𝓕, N</dt><dd>a finite union-closed family of sets, and its number of members N = |𝓕|</dd>
+        <dt>X</dt><dd>a uniformly random member of 𝓕</dd>
+        <dt>ℙ(j ∈ X)</dt><dd>the frequency of element j: the fraction of members of 𝓕 that contain j</dd>
+        <dt>α</dt><dd>(3 − √5)/2 ≈ 0.381966, the constant of Gilmer's method in Sawin's sharp form</dd>
+        <dt>log, ln</dt><dd>natural logarithm; entropies are measured in nats</dd>
+        <dt>H(Y)</dt><dd>Shannon entropy of a random variable Y with finitely many values</dd>
+        <dt>h(x)</dt><dd>binary entropy −x log x − (1 − x) log(1 − x)</dd>
+        <dt>A, B, C</dt><dd>two independent random sets with the same law, and their union C = A ∪ B</dd>
+        <dt>λ(u)</dt><dd>the factor in Sawin's inequality, Theorem 1</dd>
+        <dt>i, r</dt><dd>the pivot element and its frequency r = ℙ(i ∈ X), with 0 &lt; r ≤ ½</dd>
+        <dt>𝓕<sub>i</sub>, 𝓕<sub>0</sub></dt><dd>the fibres: members of 𝓕 that contain i, and those that do not</dd>
+        <dt>β, μ<sub>β</sub></dt><dd>the tilt, and the tilted measure: fibre 𝓕<sub>i</sub> with probability β, then uniform inside the fibre</dd>
+        <dt>q</dt><dd>2β − β<sup>2</sup>, the chance that i lies in the union of two tilted draws</dd>
+        <dt>a<sub>j</sub>, b<sub>j</sub></dt><dd>ℙ(j ∈ X | i ∈ X) and ℙ(j ∈ X | i ∉ X)</dd>
+        <dt>p<sub>j</sub>(β)</dt><dd>the marginal ℙ(j ∈ A) under μ<sub>β</sub>, equation (1)</dd>
+        <dt>H<sub>β</sub>, U<sub>β</sub>, D<sub>r</sub>(β)</dt><dd>entropy of μ<sub>β</sub> (equation (2)), the upper bound of Lemma 2, and their difference (equation (3))</dd>
+        <dt>g, ρ, β<sub>0</sub>(r)</dt><dd>the functions of Section 4 of the paper that describe the admissible tilts</dd>
+        <dt>Cov(i, j)</dt><dd>covariance of the indicators of i ∈ X and j ∈ X</dd>
+        <dt>c<sub>0</sub></dt><dd>D<sub>α</sub>(α) ≈ 0.1136, the constant of the finite-size correction</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: five sets.</b> The family 𝓕 = {∅, {1}, {2}, {1,2}, {1,2,3}} on the ground set {1, 2, 3}. It is union-closed, element 3 has frequency 1/5 and serves as the pivot, and every distribution in the chapter can be computed for it by hand: its uniform entropy is ln 5 ≈ 1.6094, the union of two uniform draws has entropy about 1.3732, and the entropy surplus at the natural tilt is D<sub>1/5</sub>(1/5) ≈ 0.0688.</li>
+        <li><b>Example B: two sets.</b> The family {∅, {1}}, where element 1 lies in exactly half of the members. It shows that the conjectured ½ cannot be raised, and the paper uses it as a consistency check of Corollary 10.</li>
+      </ul>
+      <p class="note">Example A is ours, and every number for it was computed by hand and checked in floating point; the animations recompute them in your browser. Example B is the paper's.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Frankl's conjecture">
+      <span class="num">1 · THE UNION-CLOSED SETS CONJECTURE</span>
+      <h2>If a family of sets is closed under unions, must some element be in many of them?</h2>
+      <p>Think of a family of sets as a list of clubs, each club being a set of people. Suppose the list has the property that whenever two clubs are on it, the club formed by merging their members is also on it. The question is whether some single person must then belong to a large share of the clubs. Merging pushes the same people into more and more sets, so it is natural to expect a popular person, and the surprise is how hard it has been to prove.</p>
+      <div class="def"><span class="label">Definition · union-closed family and frequency</span>
+        <p>A finite family 𝓕 of sets is <span class="term">union-closed</span> if S ∪ T ∈ 𝓕 whenever S, T ∈ 𝓕. For a uniformly random member X of 𝓕, the <span class="term">frequency</span> of an element j is ℙ(j ∈ X), the number of members containing j divided by N = |𝓕|.</p>
+        <p>In words: merging any two sets in the family gives a set already in the family, and the frequency of j is the fraction of the family that j belongs to.</p>
+      </div>
+      <div class="fact"><span class="label">Frankl's conjecture</span>
+        <p>A union-closed family containing a nonempty set has an element lying in at least half of its members.</p>
+      </div>
+      <p>The condition about a nonempty set excludes the family {∅}, which has no elements at all. Example B shows that "half" would be best possible: in {∅, {1}} the only element lies in exactly one of the two members. The paper calls the conjecture tight there.</p>
+      <p><b>Example A by hand.</b> Take 𝓕 = {∅, {1}, {2}, {1,2}, {1,2,3}}. Every union of two members is again a member: {1} ∪ {2} = {1,2}, anything united with {1,2,3} gives {1,2,3}, and the remaining unions are of a set with a subset of itself. Element 1 lies in {1}, {1,2} and {1,2,3}, so its frequency is 3/5; element 2 also has frequency 3/5; element 3 lies only in {1,2,3}, so its frequency is 1/5. Elements 1 and 2 satisfy the conjecture with room to spare.</p>
+      <p>In every example in this chapter some element has frequency at least ½, so the examples can only show the machinery at work and never test the conjecture. The difficulty is to prove a guarantee for every union-closed family, however large and however strangely built.</p>
+      <p><b>The state of the art.</b> According to the paper's survey of related work, Gilmer's entropy method gave the first constant bound, 0.01, and the sharp form of its key estimate, due to Sawin and found independently by Alweiss, Huang and Sellke, by Chase and Lovett, and by Pebody, gives the constant</p>
+      <div class="math" data-tex="\alpha=\frac{3-\sqrt5}{2}\approx 0.381966."></div>
+      <p>Later work with dependent rather than independent samples has pushed the constant slightly higher, to about 0.38288525 in two 2026 preprints. The paper under study does not improve the constant. Its contribution is a flexible family of entropy arguments attached to a chosen element, which refines how the α bound is obtained.</p>
+      <div class="fact"><span class="label">Corollary 5 · Sawin's bound</span>
+        <p>Every finite union-closed family containing a nonempty set has an element of frequency at least α.</p>
+      </div>
+      <p class="short"><b>In short:</b> a union-closed family is closed under merging, the frequency of an element is the share of members containing it, Frankl conjectured that some element has frequency at least ½, and the entropy method proves at least α ≈ 0.382; this paper reworks that method around a pivot element.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Entropy">
+      <span class="num">2 · ENTROPY IN THREE FACTS</span>
+      <h2>How do you measure the amount of randomness in a random set?</h2>
+      <p>The whole proof compares how unpredictable two random sets are. The tool for that is Shannon entropy, and three facts about it carry the entire argument: what it is for a coin, that uniform distributions maximize it, and that it can be computed in stages.</p>
+      <div class="def"><span class="label">Definition · Shannon entropy</span>
+        <p>For a random variable Y taking finitely many values y with probabilities ℙ(Y = y), its entropy is</p>
+        <div class="math" data-tex="\mathsf H(Y)=-\sum_{y}\mathbb P(Y=y)\,\log\mathbb P(Y=y),"></div>
+        <p>with the convention 0 log 0 = 0 and natural logarithms throughout, as in the paper.</p>
+        <p>In words: the entropy is the average of log(1/probability), the average surprise of seeing the outcome. A sure outcome has entropy 0; an outcome spread over many equally likely values has large entropy.</p>
+      </div>
+      <p>For a coin that shows heads with probability x, the entropy is the <span class="term">binary entropy</span></p>
+      <div class="math" data-tex="h(x)=-x\log x-(1-x)\log(1-x)."></div>
+      <p>It satisfies h(x) = h(1 − x), it is 0 at x = 0 and x = 1, and it rises to its maximum ln 2 ≈ 0.6931 at x = ½. Its derivative is h′(x) = log((1 − x)/x), which is positive below ½ and negative above, so h strictly increases on [0, ½] and strictly decreases on [½, 1]. Two values used later: h(0.2) ≈ 0.5004 and h(0.36) ≈ 0.6534.</p>
+      <div class="fact"><span class="label">Fact 1 · uniform is the most random</span>
+        <p>If Y takes at most n different values, then H(Y) ≤ log n, with equality exactly when Y is uniform on n values.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">our derivation</span><span class="q">Why can no distribution on n values beat the uniform one?</span></summary><div class="pfbody">
+        <p>This standard argument is ours; the paper uses the fact without proof. Write p<sub>y</sub> = ℙ(Y = y) over the values with p<sub>y</sub> &gt; 0. Then H(Y) is the average of log(1/p<sub>y</sub>) with weights p<sub>y</sub>. The logarithm is concave, so by Jensen's inequality an average of logarithms is at most the logarithm of the average:</p>
+        <div class="math" data-tex="\mathsf H(Y)=\sum_y p_y\log\frac1{p_y}\le\log\Bigl(\sum_y p_y\cdot\frac1{p_y}\Bigr)=\log\bigl(\#\{y:p_y>0\}\bigr)\le\log n."></div>
+        <p>Equality in Jensen's inequality for the strictly concave logarithm needs all the numbers 1/p<sub>y</sub> to be equal, that is, a uniform distribution, and equality in the last step needs all n values to be used.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The third fact lets one compute an entropy in two stages: first reveal a coarse piece of information W, then the rest. The conditional entropy H(Y | W) is the average, over the values w of W, of the entropy of Y given W = w, weighted by ℙ(W = w).</p>
+      <div class="fact"><span class="label">Fact 2 · chain rule</span>
+        <p>If W is determined by Y, then H(Y) = H(W) + H(Y | W).</p>
+        <p>In words: the surprise of the whole outcome is the surprise of the coarse label plus the average surprise of the details once the label is known.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">our derivation</span><span class="q">Why does the entropy split this way?</span></summary><div class="pfbody">
+        <p>Also standard and ours. If W is a function of Y, then for each value y with label w = W(y) we have ℙ(Y = y) = ℙ(W = w) ℙ(Y = y | W = w). Taking −log turns the product into a sum,</p>
+        <div class="math" data-tex="\log\frac{1}{\mathbb P(Y=y)}=\log\frac{1}{\mathbb P(W=w)}+\log\frac{1}{\mathbb P(Y=y\mid W=w)},"></div>
+        <p>and averaging both sides over Y gives H(Y) on the left, H(W) for the first term on the right, and the weighted average of the conditional entropies, which is H(Y | W), for the second.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A with the chain rule.</b> Let X be uniform on the five members, so H(X) = ln 5 ≈ 1.6094 by Fact 1. Now compute it in stages with the label W = 1 if 3 ∈ X and W = 0 otherwise. The label is a coin with ℙ(W = 1) = 1/5, contributing h(0.2) ≈ 0.5004. Given W = 1, X is the single set {1,2,3}, with entropy ln 1 = 0. Given W = 0, X is uniform on four sets, with entropy ln 4 ≈ 1.3863. The chain rule gives 0.5004 + (1/5)·0 + (4/5)·1.3863 ≈ 1.6094, as it must. This two-stage computation, with a label recording whether a pivot element is present, is exactly how the paper computes every entropy in Sections 4 to 7.</p>
+      <p class="short"><b>In short:</b> entropy is average surprise, the binary entropy h peaks at ½ and is symmetric about it, a distribution on n values has entropy at most log n with equality only for the uniform one, and the chain rule computes an entropy by first revealing a label.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Gilmer's idea">
+      <span class="num">3 · THE GILMER-SAWIN ARGUMENT</span>
+      <h2>Why does the union of two random sets know about frequent elements?</h2>
+      <p>Draw two members A and B of 𝓕 independently and uniformly, and look at C = A ∪ B. Two forces pull its entropy in opposite directions, and the proof of Corollary 5 is a collision between them.</p>
+      <p><b>The first force: the union cannot gain.</b> Because 𝓕 is union-closed, C is again a member of 𝓕, so it takes at most N values. By Fact 1,</p>
+      <div class="math" data-tex="\mathsf H(A\cup B)\le\log|\mathcal F|=\mathsf H(A)."></div>
+      <p>In words: the union is a random member of the same family, and nothing on that family is more random than the uniform draw A.</p>
+      <p><b>Example A.</b> Of the 25 equally likely pairs (A, B), the 16 in which neither draw is {1,2,3} behave like two independent fair coins for each of the elements 1 and 2, so within them the union contains each of those elements with probability ¾, independently. Counting, the union is ∅ with probability 1/25, {1} or {2} with probability 3/25 each, {1,2} with probability 9/25, and {1,2,3} with probability 1 − (4/5)<sup>2</sup> = 9/25. Its entropy is about 1.3732, well below ln 5 ≈ 1.6094. The union is lopsided toward the big sets, because merging only adds elements.</p>
+      <p><b>The second force: rare elements make the union gain.</b> Now forget union-closedness and think about any distribution on subsets of a finite set. If every element is rare in A, then a union of two independent copies includes each element about twice as often, and a rare event that becomes twice as likely is more uncertain, not less. Sawin turned this into a sharp inequality.</p>
+      <div class="fact"><span class="label">Theorem 1 · Sawin</span>
+        <p>Let A and B be independent samples from a distribution on subsets of a finite set, and suppose ℙ(k ∈ A) ≤ u for every element k, where u ∈ (0, 1). Then H(A ∪ B) ≥ λ(u) H(A), where</p>
+        <div class="math" data-tex="\lambda(u)=\frac{h(2u-u^{2})}{h(u)}\ \ \text{for } u\le\alpha,\qquad \lambda(u)=\frac{1-u}{1-\alpha}\ \ \text{for } u\ge\alpha."></div>
+        <p>In words: if no element is in A with probability more than u, the union carries at least λ(u) times as much entropy as A. Nothing is assumed about A beyond this bound on marginals; it need not be uniform.</p>
+      </div>
+      <p>The two branches meet at u = α, where λ = 1. The paper does not reprove Theorem 1; it is imported from Sawin's paper, and its proof is the hard analytic core of the method. What matters here is when λ(u) exceeds 1.</p>
+      <p><b>Where the golden ratio comes in.</b> The number α is a root of α<sup>2</sup> − 3α + 1 = 0, which rearranges to 2α − α<sup>2</sup> = 1 − α. So if every element is in A with probability exactly α, it is in the union with probability 1 − α, and by the symmetry of h the two coins have the same entropy, h(2α − α<sup>2</sup>) = h(α). Below α the union's coin is strictly more uncertain.</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Why is λ(u) &gt; 1 exactly when u &lt; α?</span></summary><div class="pfbody">
+        <p>The paper states that for 0 &lt; u &lt; α one has u &lt; 2u − u<sup>2</sup> &lt; 1 − u, hence h(2u − u<sup>2</sup>) &gt; h(u). The two inequalities are quick: 2u − u<sup>2</sup> − u = u(1 − u) &gt; 0, and (1 − u) − (2u − u<sup>2</sup>) = u<sup>2</sup> − 3u + 1, which is positive exactly for u below the smaller root α.</p>
+        <p>The step to h is ours to spell out. Since h is symmetric about ½, increasing before it and decreasing after it, every point strictly between u and 1 − u has larger binary entropy than u when u &lt; ½. Applying this to 2u − u<sup>2</sup> gives h(2u − u<sup>2</sup>) &gt; h(u), so λ(u) &gt; 1. For u &gt; α the second branch gives λ(u) = (1 − u)/(1 − α) &lt; 1.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Why the threshold cannot be better.</b> The paper explains, following Sawin, that Theorem 1 is sharp. Take the family of all subsets of {1, …, n}, which is union-closed, and let A contain each element independently with probability u. Then H(A) = n h(u), and the union contains each element independently with probability 2u − u<sup>2</sup>, so H(A ∪ B) = n h(2u − u<sup>2</sup>). For u &gt; α this is smaller than H(A): the union loses entropy even though no element has marginal above u. So the threshold at which "rare elements force a gain" kicks in can never be pushed past α by this route. The animation steps through this one-element computation for several u.</p>
+      <div class="player" id="pUcProd">
+        <div class="ptitle"><span class="label">Animation · one element, union of two coins</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Binary entropy curve with the marginal u and the union marginal 2u minus u squared marked, and their entropies compared."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>one draw: u</span><span><i class="sw" style="background:var(--accent)"></i>union: 2u − u²</span><span><i class="sw" style="background:var(--muted)"></i>h(x)</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p><b>The collision.</b> Put the two forces together for a union-closed family with N ≥ 2 members and uniform draws. If every element had frequency below α, Theorem 1 with u equal to the largest frequency would give H(A ∪ B) &gt; H(A), while union-closedness gives H(A ∪ B) ≤ H(A). That is impossible, so some element has frequency at least α. The uniform draw was used in exactly one place: to make H(A ∪ B) ≤ H(A) automatic. That observation is where the paper starts.</p>
+      <p class="short"><b>In short:</b> union-closedness keeps A ∪ B inside 𝓕, so it cannot have more entropy than a uniform draw; Sawin's Theorem 1 says the union must have more entropy whenever every marginal is below α; the two together force an element of frequency at least α, and the product example shows α is the limit of this argument.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · The tilted lemma">
+      <span class="num">4 · THE TILTED MEASURE AND THEOREM 3</span>
+      <h2>Which other ways of drawing sets still make the union lose entropy?</h2>
+      <p>Theorem 1 holds for any distribution, so the contradiction works for any way of drawing A from 𝓕 for which one can still certify H(A ∪ B) ≤ H(A). Each such distribution then yields an element whose marginal under that distribution is at least α. The paper studies the simplest family of alternatives, obtained by changing how often one chosen element appears.</p>
+      <p><b>The setting.</b> Let X be uniform on 𝓕 and fix a <span class="term">pivot</span> element i with</p>
+      <div class="math" data-tex="0\lt r:=\mathbb P(i\in X)\le\tfrac12."></div>
+      <p>Split the family into the two <span class="term">fibres</span> 𝓕<sub>i</sub> = {S ∈ 𝓕 : i ∈ S} and 𝓕<sub>0</sub> = {S ∈ 𝓕 : i ∉ S}. Then r = |𝓕<sub>i</sub>|/|𝓕|, both fibres are nonempty, and |𝓕<sub>i</sub>| ≤ |𝓕<sub>0</sub>|. In Example A with pivot 3, r = 1/5, 𝓕<sub>3</sub> = {{1,2,3}} and 𝓕<sub>0</sub> = {∅, {1}, {2}, {1,2}}.</p>
+      <div class="def"><span class="label">Definition · tilted measure</span>
+        <p>For β ∈ (0, 1), let</p>
+        <div class="math" data-tex="\mu_\beta=\beta\,\mathrm{Unif}(\mathcal F_i)+(1-\beta)\,\mathrm{Unif}(\mathcal F_0)."></div>
+        <p>In words: flip a coin that comes up "contains i" with probability β; then pick a member uniformly from the fibre the coin selected.</p>
+      </div>
+      <p>At β = r this is the uniform measure on 𝓕, since each member of 𝓕<sub>i</sub> then gets probability r/|𝓕<sub>i</sub>| = 1/N, and likewise for 𝓕<sub>0</sub>. Other values of β tilt the draw toward one fibre or the other. In Example A, μ<sub>β</sub> gives {1,2,3} probability β and each of the other four sets (1 − β)/4.</p>
+      <p><b>Marginals under the tilt.</b> Let A ∼ μ<sub>β</sub>, and write a<sub>j</sub> = ℙ(j ∈ X | i ∈ X) and b<sub>j</sub> = ℙ(j ∈ X | i ∉ X) for the conditional frequencies of j in the two fibres. Conditioning on the coin,</p>
+      <div class="math" data-tex="p_j(\beta):=\mathbb P(j\in A)=\beta\,a_j+(1-\beta)\,b_j,\qquad p_i(\beta)=\beta."></div>
+      <p class="eqn">(1)</p>
+      <p>In words: the chance that A contains j is the tilt-weighted average of j's frequency inside each fibre. In Example A, a<sub>1</sub> = 1 and b<sub>1</sub> = ½, so p<sub>1</sub>(β) = β + (1 − β)/2 = (1 + β)/2, the same for element 2, and p<sub>3</sub>(β) = β.</p>
+      <p><b>Entropy of one tilted draw.</b> Reveal first which fibre was chosen, then the member. By the chain rule and Fact 1,</p>
+      <div class="math" data-tex="\mathsf H(A)=h(\beta)+\beta\log|\mathcal F_i|+(1-\beta)\log|\mathcal F_0|=:H_\beta."></div>
+      <p class="eqn">(2)</p>
+      <p>In words: one coin's worth of entropy for the fibre, plus the entropy of a uniform choice inside whichever fibre came up. In Example A, H<sub>β</sub> = h(β) + (1 − β) ln 4, which at β = 0.2 is the ln 5 computed in Section 2.</p>
+      <p><b>The union of two tilted draws.</b> Let A, B be independent with law μ<sub>β</sub>, and put q = 2β − β<sup>2</sup>. The union contains i exactly when A or B does, which has probability 1 − (1 − β)<sup>2</sup> = q, larger than β. So the union is pushed toward the fibre 𝓕<sub>i</sub>. The uniform structure inside the fibres makes the union's entropy easy to bound.</p>
+      <div class="fact"><span class="label">Lemma 2</span>
+        <div class="math" data-tex="\mathsf H(A\cup B)\le U_\beta:=h(q)+q\log|\mathcal F_i|+(1-q)\log|\mathcal F_0|."></div>
+        <p>In words: the union is at most as random as a draw that picks fibre 𝓕<sub>i</sub> with probability q and is then uniform inside the fibre.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where is union-closedness used?</span></summary><div class="pfbody">
+        <p>Let C = A ∪ B and let W be 1 if i ∈ C and 0 otherwise. Since 𝓕 is union-closed, C ∈ 𝓕, and so W = 1 exactly when C ∈ 𝓕<sub>i</sub>. By the chain rule H(C) = H(W) + H(C | W). Here H(W) = h(q). Given W = 1 the union lies in 𝓕<sub>i</sub>, so by Fact 1 its conditional entropy is at most log |𝓕<sub>i</sub>|; given W = 0 it lies in 𝓕<sub>0</sub>, with conditional entropy at most log |𝓕<sub>0</sub>|. Adding up with weights q and 1 − q gives U<sub>β</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper points out that this is the only place where union-closedness enters: it guarantees that A ∪ B again lies in one of the two fibres.</p>
+      <p><b>The entropy surplus.</b> The certificate H(A ∪ B) ≤ H(A) holds whenever U<sub>β</sub> ≤ H<sub>β</sub>. Subtracting, and using q − β = β(1 − β) and |𝓕<sub>0</sub>|/|𝓕<sub>i</sub>| = (1 − r)/r,</p>
+      <div class="math" data-tex="H_\beta-U_\beta=h(\beta)-h(2\beta-\beta^{2})+\beta(1-\beta)\log\frac{1-r}{r}=:D_r(\beta)."></div>
+      <p class="eqn">(3)</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">How do the fibre sizes collapse into a single ratio?</span></summary><div class="pfbody">
+        <p>Subtract U<sub>β</sub> from H<sub>β</sub> term by term. The coin terms give h(β) − h(q). The log |𝓕<sub>i</sub>| terms have coefficient β − q, and the log |𝓕<sub>0</sub>| terms have coefficient (1 − β) − (1 − q) = q − β. Since q − β = 2β − β<sup>2</sup> − β = β(1 − β), the fibre terms combine to</p>
+        <div class="math" data-tex="\beta(1-\beta)\bigl(\log|\mathcal F_0|-\log|\mathcal F_i|\bigr)=\beta(1-\beta)\log\frac{|\mathcal F_0|}{|\mathcal F_i|}=\beta(1-\beta)\log\frac{1-r}{r},"></div>
+        <p>because |𝓕<sub>i</sub>| = rN and |𝓕<sub>0</sub>| = (1 − r)N. The family has disappeared except through r.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>In words: D<sub>r</sub>(β) is the amount of entropy the union is guaranteed to lose. The paper reads it as a cost and a credit. The first two terms are the cost of the union's fibre label: the label of the union is a coin with bias q instead of β, and for β &lt; α that coin is more uncertain, so h(β) − h(q) is negative. The last term is the credit from the imbalance of the fibres: the union moves weight from the big fibre 𝓕<sub>0</sub> to the small fibre 𝓕<sub>i</sub>, where there is less room for randomness, and this credit is positive because r &lt; ½ makes log((1 − r)/r) positive.</p>
+      <p><b>Example A at the natural tilt.</b> With r = β = 0.2 and q = 0.36, equation (3) gives D = h(0.2) − h(0.36) + 0.16 ln 4 ≈ 0.5004 − 0.6534 + 0.2218 = 0.0688. Directly: H<sub>0.2</sub> = ln 5 ≈ 1.6094 and U<sub>0.2</sub> = h(0.36) + 0.64 ln 4 ≈ 1.5406, whose difference is again 0.0688. The true entropy of the union, 1.3732 from Section 3, sits below both.</p>
+      <div class="fact"><span class="label">Theorem 3 · tilted lemma</span>
+        <p>Let 𝓕, i and r be as above and let β ∈ (0, 1) satisfy D<sub>r</sub>(β) ≥ 0. Then there is an element j with</p>
+        <div class="math" data-tex="\beta\,\mathbb P(j\in X\mid i\in X)+(1-\beta)\,\mathbb P(j\in X\mid i\notin X)\ \ge\ \alpha."></div>
+        <p>In words: whenever the surplus is not negative, some element appears with probability at least α in a tilted draw.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does the contradiction go through for a tilted draw?</span></summary><div class="pfbody">
+        <p>Suppose not. Then u := max<sub>j</sub> p<sub>j</sub>(β) &lt; α, and u ≥ p<sub>i</sub>(β) = β &gt; 0. Also H(A) &gt; 0, since μ<sub>β</sub> gives positive probability to two distinct sets (one from each fibre). Theorem 1 then gives H(A ∪ B) ≥ λ(u)H(A) &gt; H(A), since λ(u) &gt; 1 for u &lt; α. But Lemma 2 and equation (3) give</p>
+        <div class="math" data-tex="\mathsf H(A\cup B)\le U_\beta=H_\beta-D_r(\beta)\le H_\beta=\mathsf H(A),"></div>
+        <p>a contradiction.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>At β = r the left side of Theorem 3 is r a<sub>j</sub> + (1 − r) b<sub>j</sub> = ℙ(j ∈ X), the ordinary frequency, so Theorem 3 contains Sawin's bound as the single point β = r. Section 5 checks that this point is admissible.</p>
+      <p>The animation runs the whole computation on Example A for four tilts. For each, it draws μ<sub>β</sub>, lists the marginals, builds the exact law of A ∪ B from all 25 pairs, and compares three entropies: H(A), the true H(A ∪ B), and the bound U<sub>β</sub>. The tilt β = 0.1 is chosen to show a failed certificate.</p>
+      <div class="player" id="pUcTilt">
+        <div class="ptitle"><span class="label">Animation · tilting Example A</span>
+          <div class="scen"><button class="chip" data-beta="0.1" aria-pressed="false">β = 0.10</button><button class="chip" data-beta="0.15" aria-pressed="false">β = 0.15</button><button class="chip" data-beta="0.2" aria-pressed="true">β = r = 0.20</button><button class="chip" data-beta="0.3" aria-pressed="false">β = 0.30</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Bar chart of the tilted distribution and of the law of the union over the five sets of Example A, with three entropy bars below."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>μ<sub>β</sub>: one draw A</span><span><i class="sw" style="background:var(--accent)"></i>law of A ∪ B</span><span><i class="sw" style="background:var(--deep)"></i>bound U<sub>β</sub></span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The β = 0.1 run makes a point worth keeping. There D<sub>0.2</sub>(0.1) ≈ −0.0364, so Lemma 2 cannot certify the comparison, yet the true union entropy 1.3972 is still below H(A) ≈ 1.5727. Lemma 2 treats the union as uniform inside each fibre, and in Example A it is not: inside 𝓕<sub>0</sub> the union favours {1,2}. A negative surplus means the certificate fails, not that the conclusion is false; the lemma trades sharpness for a bound that depends on 𝓕 only through r.</p>
+      <p class="short"><b>In short:</b> the tilted measure μ<sub>β</sub> picks the pivot's fibre with probability β and is uniform inside fibres; a tilted draw has entropy H<sub>β</sub> by (2), its union has entropy at most U<sub>β</sub> by Lemma 2, and whenever the surplus D<sub>r</sub>(β) of (3) is not negative, Sawin's inequality forces an element with tilted marginal at least α (Theorem 3).</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Admissible tilts">
+      <span class="num">5 · WHICH TILTS ARE ADMISSIBLE</span>
+      <h2>For a given pivot, how far can the tilt move away from its natural value?</h2>
+      <p>Theorem 3 is only as useful as the set of β with D<sub>r</sub>(β) ≥ 0, called the admissible tilts. The paper first checks the natural tilt β = r, which recovers Sawin's bound, and then describes the whole admissible set, first by fixing β and varying the pivot, then by fixing the pivot and varying β.</p>
+      <div class="fact"><span class="label">Lemma 4</span>
+        <p>For 0 &lt; r ≤ ½,</p>
+        <div class="math" data-tex="D_r(r)=(1-r)^{2}\log(1-r)+r(2-r)\log(2-r),"></div>
+        <p>and r ↦ D<sub>r</sub>(r) is strictly increasing and positive on (0, ½].</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do the log r terms cancel, and why is the result increasing?</span></summary><div class="pfbody">
+        <p>Put β = r in (3). Expanding h(r) and h(2r − r<sup>2</sup>), using 1 − (2r − r<sup>2</sup>) = (1 − r)<sup>2</sup> and 2r − r<sup>2</sup> = r(2 − r), and writing log((1 − r)/r) = log(1 − r) − log r, the paper notes that the terms in log r combine to −r(2 − r) log r and cancel against the matching terms of h(2r − r<sup>2</sup>), which leaves the displayed formula.</p>
+        <p>For monotonicity, substitute t = 1 − r ∈ [½, 1). The derivative of the right side with respect to r equals 2t log(1 + 1/t) − 1. The function t ↦ 2t log(1 + 1/t) is increasing, since its derivative is 2(log(1 + 1/t) − 1/(t + 1)) &gt; 0, and at t = ½ it equals log 3 &gt; 1. So the derivative is positive on (0, ½], and since the formula tends to 0 as r → 0, D<sub>r</sub>(r) is positive there.</p>
+        <p>The positivity of log(1 + 1/t) − 1/(t + 1) is the inequality log(1 + x) &gt; x/(1 + x) with x = 1/t, which (our remark) follows because both sides vanish at x = 0 and the left side has the larger derivative, 1/(1 + x) against 1/(1 + x)<sup>2</sup>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>For Example A, the formula gives D<sub>0.2</sub>(0.2) = 0.64 ln 0.8 + 0.36 ln 1.8 ≈ −0.1428 + 0.2116 = 0.0688, matching Section 4. Now Sawin's bound follows in two lines.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does Corollary 5 follow from Theorem 3?</span></summary><div class="pfbody">
+        <p>If some element has frequency at least ½ we are done. Otherwise take any element i with 0 &lt; r &lt; ½, which exists because some member is nonempty. By Lemma 4, D<sub>r</sub>(r) &gt; 0, so Theorem 3 applies with β = r, where p<sub>j</sub>(r) = r a<sub>j</sub> + (1 − r) b<sub>j</sub> = ℙ(j ∈ X). So some element has frequency at least α.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Fixing the tilt.</b> For fixed β ∈ (0, α), only the credit term of (3) depends on r, through log((1 − r)/r), which decreases in r, and its coefficient β(1 − β) is positive. So D<sub>r</sub>(β) is strictly decreasing in r, and the admissible pivots for this tilt are those with r below some cutoff. Setting D<sub>r</sub>(β) = 0 and solving for r gives the cutoff. Define</p>
+      <div class="math" data-tex="g(\beta)=\frac{h(2\beta-\beta^{2})-h(\beta)}{\beta(1-\beta)}\qquad\text{and}\qquad\rho(\beta)=\frac{1}{1+e^{g(\beta)}}."></div>
+      <p>In words: g(β) is the cost per unit of credit coefficient, and ρ(β) is the largest pivot frequency whose fibre imbalance pays that cost. For 0 &lt; β &lt; α one has β &lt; 2β − β<sup>2</sup> &lt; 1 − β, hence g(β) &gt; 0 and ρ(β) &lt; ½; at β = α, g(α) = 0 and ρ(α) = ½.</p>
+      <div class="fact"><span class="label">Proposition 6</span>
+        <p>Let β ∈ (0, α) and r ∈ (0, ½]. Then D<sub>r</sub>(β) ≥ 0 if and only if r ≤ ρ(β). Moreover ρ(β) &gt; β.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is the cutoff exactly ρ(β), and why is it above β?</span></summary><div class="pfbody">
+        <p>Dividing (3) by β(1 − β) &gt; 0, D<sub>r</sub>(β) ≥ 0 if and only if log((1 − r)/r) ≥ g(β), if and only if (1 − r)/r ≥ e<sup>g(β)</sup>, if and only if r ≤ ρ(β). For the last claim, Lemma 4 gives D<sub>β</sub>(β) &gt; 0, which by the first part says β ≤ ρ(β), and the inequality is strict because D<sub>β</sub>(β) &gt; 0 is strict.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>So a tilt β serves every pivot with frequency up to ρ(β), which is larger than β itself. The first half of Table 1 lists ρ(β). For example, ρ(0.2) ≈ 0.2776, so the tilt 0.2 would still be admissible for a pivot of frequency 0.27.</p>
+      <p><b>Fixing the pivot.</b> Now fix r ∈ (0, ½). The paper notes that g(β) = −log β + O(1) as β ↓ 0, so ρ(β) → 0 and very small tilts are not admissible. Combined with the admissibility of β = r, this pins down an interval reaching strictly below r.</p>
+      <div class="fact"><span class="label">Proposition 7</span>
+        <p>For 0 &lt; r &lt; ½ define β<sub>0</sub>(r) as the infimum of those β′ ∈ (0, r] such that D<sub>r</sub> ≥ 0 on all of [β′, r]. Then 0 &lt; β<sub>0</sub>(r) &lt; r, D<sub>r</sub>(β<sub>0</sub>(r)) = 0, and D<sub>r</sub> ≥ 0 on [β<sub>0</sub>(r), r]; so Theorem 3 holds for every tilt β ∈ [β<sub>0</sub>(r), r].</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the admissible interval start strictly between 0 and r?</span></summary><div class="pfbody">
+        <p>D<sub>r</sub>(r) &gt; 0 by Lemma 4 and D<sub>r</sub> is continuous, so D<sub>r</sub> &gt; 0 near r and β<sub>0</sub>(r) &lt; r. As β ↓ 0, ρ(β) → 0, so for small β we have r &gt; ρ(β), which by Proposition 6 means D<sub>r</sub>(β) &lt; 0; hence β<sub>0</sub>(r) &gt; 0. Continuity gives D<sub>r</sub>(β<sub>0</sub>) = 0.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper adds that numerically g is decreasing on (0, α), and in that case the admissible tilts below α form exactly the interval [β<sub>0</sub>(r), α). The second half of Table 1 lists β<sub>0</sub>(r), and the ratio β<sub>0</sub>(r)/r lies between 0.68 and 0.76 on the listed range: the tilt can go down to roughly 70 percent of its natural value. For Example A, β<sub>0</sub>(0.2) ≈ 0.1416, so β = 0.15 is admissible, with the small surplus 0.0089, and β = 0.1 is not.</p>
+      <p>The animation plots the two pieces of (3) and their sum as functions of β for several pivot frequencies, then locates β<sub>0</sub>(r) by bisection.</p>
+      <div class="player" id="pUcD">
+        <div class="ptitle"><span class="label">Animation · cost, credit and surplus</span>
+          <div class="scen"><button class="chip" data-r="0.1" aria-pressed="false">r = 0.10</button><button class="chip" data-r="0.2" aria-pressed="true">r = 0.20 (A)</button><button class="chip" data-r="0.3" aria-pressed="false">r = 0.30</button><button class="chip" data-r="0.45" aria-pressed="false">r = 0.45</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Curves of the cost term, the credit term and the surplus D as functions of the tilt beta, with the smallest admissible tilt marked."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--bad)"></i>cost h(β) − h(q)</span><span><i class="sw" style="background:var(--cool)"></i>credit</span><span><i class="sw" style="background:var(--accent)"></i>D<sub>r</sub>(β)</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> the natural tilt β = r is always admissible because D<sub>r</sub>(r) &gt; 0 (Lemma 4), which recovers Sawin's bound; a tilt β below α is admissible exactly for pivots with r ≤ ρ(β) (Proposition 6); and for a fixed pivot the admissible tilts reach down to β<sub>0</sub>(r), roughly 0.68r to 0.76r (Proposition 7, Table 1).</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Tilts and correlations">
+      <span class="num">6 · WHAT A SMALLER TILT MEANS</span>
+      <h2>What does the tilted conclusion say about the family itself?</h2>
+      <p>Theorem 3 at β ≠ r speaks about a weighted average of conditional frequencies, not about the frequencies themselves. The paper translates it into a statement about how elements are correlated with the pivot. The covariance of two elements is Cov(i, j) = Cov(1<sub>{i ∈ X}</sub>, 1<sub>{j ∈ X}</sub>), which is positive when j tends to appear together with i and negative when it tends to appear without it. From ℙ(j ∈ X) = r a<sub>j</sub> + (1 − r) b<sub>j</sub> and (1),</p>
+      <div class="math" data-tex="p_j(\beta)=\mathbb P(j\in X)+(\beta-r)(a_j-b_j)=\mathbb P(j\in X)+\frac{\beta-r}{r(1-r)}\operatorname{Cov}(i,j)."></div>
+      <p class="eqn">(4)</p>
+      <details class="pf"><summary><span class="tagd">our derivation</span><span class="q">Why is a<sub>j</sub> − b<sub>j</sub> the covariance divided by r(1 − r)?</span></summary><div class="pfbody">
+        <p>The paper states (4) directly; the algebra is ours. The first equality is (1) minus the uniform case: p<sub>j</sub>(β) − ℙ(j ∈ X) = (β − r)a<sub>j</sub> + (r − β)b<sub>j</sub>. For the second, the covariance of two indicators is ℙ(both) − ℙ(i ∈ X)ℙ(j ∈ X). Here ℙ(both) = r a<sub>j</sub>, so</p>
+        <div class="math" data-tex="\operatorname{Cov}(i,j)=r\,a_j-r\bigl(r\,a_j+(1-r)\,b_j\bigr)=r(1-r)\,(a_j-b_j)."></div>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>In words: tilting by β &lt; r lowers the marginals of elements positively correlated with the pivot and raises those of negatively correlated elements, by an amount proportional to the covariance.</p>
+      <p><b>Example A.</b> With pivot 3, element 1 has a<sub>1</sub> = 1 and b<sub>1</sub> = ½. Its covariance with the pivot is ℙ(1 and 3) − ℙ(3)ℙ(1) = 1/5 − (1/5)(3/5) = 2/25, and r(1 − r) = 4/25, so the coefficient in (4) is ½: p<sub>1</sub>(β) = 3/5 + (β − 0.2)/2 = (1 + β)/2, as found in Section 4. Element 1 rides along with the pivot, so tilting below r costs it marginal; at β<sub>0</sub> ≈ 0.1416 it still has p<sub>1</sub> ≈ 0.571 ≥ α.</p>
+      <div class="fact"><span class="label">Corollary 8 · dichotomy</span>
+        <p>Let β ≠ r be admissible with β &lt; α, and let j be the element given by Theorem 3. Then j ≠ i, and</p>
+        <div class="math" data-tex="(\beta-r)(a_j-b_j)\ \ge\ \alpha-\mathbb P(j\in X)."></div>
+        <p>Hence if ℙ(j ∈ X) &lt; α, then Cov(i, j) &lt; 0 when β &lt; r and Cov(i, j) &gt; 0 when β &gt; r, and quantitatively |a<sub>j</sub> − b<sub>j</sub>| ≥ (α − ℙ(j ∈ X))/|β − r|.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can the witness not be the pivot itself?</span></summary><div class="pfbody">
+        <p>The pivot has p<sub>i</sub>(β) = β &lt; α, so it cannot be the element with p<sub>j</sub>(β) ≥ α; hence j ≠ i. The displayed inequality is (4) combined with p<sub>j</sub>(β) ≥ α. If ℙ(j ∈ X) &lt; α the right side is positive, so (β − r) and (a<sub>j</sub> − b<sub>j</sub>) have the same sign, and a<sub>j</sub> − b<sub>j</sub> has the sign of Cov(i, j).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Since |a<sub>j</sub> − b<sub>j</sub>| ≤ 1, a witness with ℙ(j ∈ X) &lt; α forces |β − r| ≥ α − ℙ(j ∈ X). So each admissible tilt produces either an element that is already α-frequent, or an element whose shortfall below α is made up by a correlation with the pivot, with a sign dictated by the direction of the tilt. In Example A the witness is element 1 or 2, which are already frequent, the first branch.</p>
+      <p>The paper's Remark 12 adds a combinatorial reading: applying Theorem 3 to every pivot of frequency below ½ and every admissible tilt gives a directed graph on the ground set in which each such pivot points to a witness j ≠ i, with the correlation structure of Corollary 8. The paper makes no claim about what this graph gives.</p>
+      <p class="short"><b>In short:</b> by (4) the tilted marginal is the true frequency plus (β − r)/(r(1 − r)) times the covariance with the pivot, so a witness from a tilted draw is either already frequent or correlated with the pivot in a direction fixed by the tilt (Corollary 8).</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · A finite-size gain">
+      <span class="num">7 · THE QUANTITATIVE VERSION</span>
+      <h2>Can the leftover entropy D<sub>r</sub>(β) be turned into a better bound?</h2>
+      <p>Theorem 3 uses the surplus only through its sign. But Sawin's Theorem 1 has a second branch, for u ≥ α, which says how much entropy the union keeps even when some marginal is large. Combining it with Lemma 2 turns a positive surplus into a quantitative gain.</p>
+      <div class="fact"><span class="label">Theorem 9</span>
+        <p>In the setting of Theorem 3, if D<sub>r</sub>(β) ≥ 0 then</p>
+        <div class="math" data-tex="\max_j p_j(\beta)\ \ge\ \alpha+(1-\alpha)\,\frac{D_r(\beta)}{H_\beta},"></div>
+        <p>where H<sub>β</sub> is the entropy of μ<sub>β</sub> from (2).</p>
+        <p>In words: the larger the surplus is compared with the entropy of the draw, the more the guaranteed marginal exceeds α.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does the second branch of Sawin's inequality give the gain?</span></summary><div class="pfbody">
+        <p>Let u = max<sub>j</sub> p<sub>j</sub>(β). By Theorem 3, u ≥ α. Theorem 1 with its second branch, and Lemma 2, give</p>
+        <div class="math" data-tex="\frac{1-u}{1-\alpha}\,H_\beta\ \le\ \mathsf H(A\cup B)\ \le\ U_\beta=H_\beta-D_r(\beta)."></div>
+        <p>(If u = 1 there is nothing to prove, since D<sub>r</sub>(β) ≤ H<sub>β</sub> because U<sub>β</sub> ≥ 0.) Dividing by H<sub>β</sub> &gt; 0 and rearranging gives u ≥ 1 − (1 − α)(1 − D<sub>r</sub>(β)/H<sub>β</sub>) = α + (1 − α)D<sub>r</sub>(β)/H<sub>β</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>At β = r the measure is uniform, H<sub>r</sub> = ln N and p<sub>j</sub>(r) is the frequency. Choosing the pivot to be a most frequent element is natural, because Lemma 4 says the surplus D<sub>r</sub>(r) grows with r. Put</p>
+      <div class="math" data-tex="c_0:=D_\alpha(\alpha)=(1-\alpha)^{2}\ln(1-\alpha)+\alpha(2-\alpha)\ln(2-\alpha)\approx 0.1136,\qquad (1-\alpha)\,c_0\approx 0.0702."></div>
+      <div class="fact"><span class="label">Corollary 10 · finite-size correction</span>
+        <p>Every union-closed family with N ≥ 2 members has an element of frequency at least</p>
+        <div class="math" data-tex="\alpha+\frac{(1-\alpha)\,c_0}{\ln N}\ \approx\ 0.38197+\frac{0.0702}{\ln N}."></div>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can the surplus be bounded below by c<sub>0</sub>?</span></summary><div class="pfbody">
+        <p>Let f be the maximal frequency. For N ≥ 2 the bound is below α + 0.1013 &lt; ½, so we may assume f &lt; ½; also f &gt; 0. Take i attaining f, so r = f, and β = r. Theorem 9 gives f ≥ α + (1 − α)D<sub>f</sub>(f)/ln N. By Corollary 5, f ≥ α, and since D<sub>r</sub>(r) is increasing in r by Lemma 4, D<sub>f</sub>(f) ≥ D<sub>α</sub>(α) = c<sub>0</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The mechanism, in the paper's words, is that the union of two independent uniform samples is not uniform on 𝓕, since it falls in 𝓕<sub>i</sub> with probability 2r − r<sup>2</sup> &gt; r, and Theorem 9 converts this entropy defect into a gain over α. The gain decays like 1/ln N, so it vanishes for large families and does not change the asymptotic constant. For a family of a million sets, ln N ≈ 13.8 and the gain is about 0.005 (our arithmetic).</p>
+      <p><b>Example B.</b> For {∅, {1}}, with N = 2 and f = ½, Corollary 10 gives about 0.38197 + 0.0702/0.6931 ≈ 0.483 ≤ ½, and Theorem 9 with the exact value D<sub>1/2</sub>(½) gives 0.4986 ≤ ½. Both are consistent with the true frequency ½, and the second comes within 0.0014 of it.</p>
+      <p><b>Example A.</b> Our numbers. With the pivot 3 at β = r = 0.2, Theorem 9 gives α + 0.618 × 0.0688/1.6094 ≈ 0.4084, and Corollary 10 with N = 5 gives about 0.38197 + 0.0702/1.6094 ≈ 0.4256. The corollary's bound is larger because it uses a most frequent element as pivot; here that element has frequency 0.6 ≥ ½, so the corollary's proof stops at its first line. The true maximum frequency is 0.6.</p>
+      <p class="short"><b>In short:</b> the second branch of Sawin's inequality turns a surplus D<sub>r</sub>(β) into the bound α + (1 − α)D<sub>r</sub>(β)/H<sub>β</sub> (Theorem 9), and with the most frequent element as pivot this gives every family of N ≥ 2 sets an element of frequency at least α + 0.0702/ln N (Corollary 10).</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · More pivots, and the barrier">
+      <span class="num">8 · SEVERAL PIVOTS AND THE LIMITS OF THE METHOD</span>
+      <h2>Does the idea extend, and why can it not beat α?</h2>
+      <p><b>Several pivots.</b> Nothing in the argument needs a single pivot. Let T = {i<sub>1</sub>, …, i<sub>k</sub>} be a set of pivots, and split 𝓕 by the membership pattern σ = S ∩ T: let 𝓕<sub>σ</sub> = {S ∈ 𝓕 : S ∩ T = σ} and let Σ be the set of patterns σ with 𝓕<sub>σ</sub> nonempty. Union-closedness gives σ ∪ σ′ ∈ Σ for σ, σ′ ∈ Σ, and S ∪ S′ ∈ 𝓕<sub>σ ∪ σ′</sub> for S ∈ 𝓕<sub>σ</sub>, S′ ∈ 𝓕<sub>σ′</sub>.</p>
+      <div class="def"><span class="label">Definition · pattern-tilted measure</span>
+        <p>For a probability vector w on Σ, let</p>
+        <div class="math" data-tex="\mu_w=\sum_{\sigma\in\Sigma}w_\sigma\,\mathrm{Unif}(\mathcal F_\sigma),"></div>
+        <p>and let w<sup>(2)</sup> be the law of σ ∪ σ′ for independent σ, σ′ ∼ w, that is, w<sup>(2)</sup><sub>τ</sub> = Σ<sub>σ ∪ σ′ = τ</sub> w<sub>σ</sub>w<sub>σ′</sub>. Set</p>
+        <div class="math" data-tex="H_w=\mathsf H(w)+\sum_\sigma w_\sigma\log|\mathcal F_\sigma|,\qquad U_w=\mathsf H(w^{(2)})+\sum_\tau w^{(2)}_\tau\log|\mathcal F_\tau|,\qquad \Delta_w=H_w-U_w."></div>
+        <p>In words: choose a membership pattern for the pivots with probabilities w, then a uniform member with that pattern. H<sub>w</sub> is the entropy of this draw, U<sub>w</sub> is the entropy of the fibre-uniform draw whose patterns follow the law of a union of two patterns, and Δ<sub>w</sub> is the surplus.</p>
+      </div>
+      <p>For k = 1 and w = (1 − β, β) this is the earlier setting and Δ<sub>w</sub> = D<sub>r</sub>(β).</p>
+      <div class="fact"><span class="label">Theorem 11</span>
+        <p>Let μ<sub>w</sub> be a measure as above with H(μ<sub>w</sub>) &gt; 0 and Δ<sub>w</sub> ≥ 0. Then there is an element j with</p>
+        <div class="math" data-tex="\sum_\sigma w_\sigma\,\mathbb P(j\in X\mid X\in\mathcal F_\sigma)\ \ge\ \alpha+(1-\alpha)\frac{\Delta_w}{H_w}\ \ge\ \alpha."></div>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Does the one-pivot proof carry over unchanged?</span></summary><div class="pfbody">
+        <p>Let A, B be independent with law μ<sub>w</sub> and C = A ∪ B. The pattern C ∩ T equals σ<sub>A</sub> ∪ σ<sub>B</sub> and has law w<sup>(2)</sup>; conditioned on it being τ, C ∈ 𝓕<sub>τ</sub>. By the chain rule and Fact 1, H(C) ≤ U<sub>w</sub> = H<sub>w</sub> − Δ<sub>w</sub>. Let u be the maximal marginal of μ<sub>w</sub>. If u &lt; α, Theorem 1 gives H(C) &gt; H<sub>w</sub>, contradicting Δ<sub>w</sub> ≥ 0. So u ≥ α, and the second branch of Theorem 1 gives ((1 − u)/(1 − α))H<sub>w</sub> ≤ H<sub>w</sub> − Δ<sub>w</sub>, which is the claim (if u = 1 it is trivial, as Δ<sub>w</sub> ≤ H<sub>w</sub>).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Theorems 3 and 9 are the case k = 1. For w<sub>σ</sub> = |𝓕<sub>σ</sub>|/|𝓕| the measure μ<sub>w</sub> is uniform on 𝓕 and Δ<sub>w</sub> ≥ 0 automatically, since U<sub>w</sub> is the entropy of a measure on 𝓕. Other choices of w have to be checked, but the check is a finite computation with the 2<sup>k</sup> numbers w<sub>σ</sub> and |𝓕<sub>σ</sub>|.</p>
+      <p><b>The barrier.</b> Section 3 showed, with the product family, that Theorem 1 is sharp: for marginals above α the union of independent copies can lose entropy. Theorem 9 makes the consequence precise. The gain over α is proportional to D<sub>r</sub>(β)/H<sub>β</sub>, and for a fixed pivot frequency r this ratio is O(1/ln |𝓕|), since D<sub>r</sub>(β) stays bounded while H<sub>β</sub> grows. That is why Corollary 10 is only a finite-size effect, and why, the paper argues, no argument of this kind based on independent sampling can improve the constant α.</p>
+      <p><b>Where a gain could come from.</b> The paper names two regimes that escape the barrier. (a) Very unbalanced fibres: if |𝓕<sub>i</sub>| = |𝓕|<sup>c</sup> with c &lt; 1, then log((1 − r)/r) ≈ (1 − c) ln |𝓕| and D<sub>r</sub>(β)/H<sub>β</sub> is of constant order. But then 𝓕<sub>i</sub> is tiny compared with 𝓕<sub>0</sub>, which is itself union-closed, and the author does not see how to turn this regime into a bound for 𝓕. (b) Dependent couplings: the improvements beyond α all replace independent sampling by a coupling of A with an auxiliary copy, and whether the tilt β can serve as an extra parameter in those optimizations is left open. Sawin asked whether every measure with all marginals below ½ admits a (not necessarily independent) coupling with H(A ∪ B) &gt; H(A); a positive answer would imply Frankl's conjecture.</p>
+      <p><b>Related bounds.</b> As listed in the paper: Gilmer proved 0.01; α was obtained independently by Alweiss, Huang and Sellke, Chase and Lovett, Sawin, and Pebody; Yu and Cambie made Sawin's dependent-coupling sketch explicit and obtained about 0.38234; Liu reported about 0.38271 under numerically verified hypotheses; and two 2026 preprints, by Costa and Sadhu and by Jiang, report about 0.38288525. Non-uniform measures on union-closed families appeared earlier in work of Zargar, with weights depending on the size of a set rather than on a pivot.</p>
+      <p class="short"><b>In short:</b> the argument works for any pattern of several pivots (Theorem 11), but because Sawin's inequality is sharp, independent sampling caps the method at α, and the paper's gain is a 1/ln N effect; beating α needs dependent couplings, and whether tilts help there is open.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The statements and numbers</h2>
+      <p>The paper is theoretical, with one table of numerical values computed in double precision. The first two tables below reproduce its Table 1; we recomputed every entry from the definitions of ρ and β<sub>0</sub> and found agreement to the digits shown. The third lists the statements, and the fourth collects our running example.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>β</th><th>0.05</th><th>0.10</th><th>0.15</th><th>0.20</th><th>0.25</th><th>0.30</th><th>0.35</th><th>α</th></tr></thead>
+        <tbody><tr><td>ρ(β)</td><td class="n">0.0725</td><td class="n">0.1430</td><td class="n">0.2114</td><td class="n">0.2776</td><td class="n">0.3417</td><td class="n">0.4035</td><td class="n">0.4631</td><td class="n">0.5</td></tr></tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>r</th><th>0.05</th><th>0.10</th><th>0.20</th><th>0.30</th><th>0.40</th><th>0.45</th><th>0.50</th></tr></thead>
+        <tbody><tr><td>β<sub>0</sub>(r)</td><td class="n">0.0343</td><td class="n">0.0693</td><td class="n">0.1416</td><td class="n">0.2173</td><td class="n">0.2971</td><td class="n">0.3388</td><td class="n">α</td></tr></tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Statement</th><th>Conclusion</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>Union of tilted draws</td><td class="n">H(A ∪ B) ≤ U<sub>β</sub></td><td>Lemma 2</td></tr>
+          <tr><td>Tilted lemma, D<sub>r</sub>(β) ≥ 0</td><td class="n">βa<sub>j</sub> + (1 − β)b<sub>j</sub> ≥ α</td><td>Thm 3</td></tr>
+          <tr><td>Natural tilt</td><td class="n">D<sub>r</sub>(r) &gt; 0, increasing</td><td>Lemma 4</td></tr>
+          <tr><td>Sawin's bound</td><td class="n">frequency ≥ α ≈ 0.381966</td><td>Cor 5</td></tr>
+          <tr><td>Admissible pivots for tilt β &lt; α</td><td class="n">r ≤ ρ(β), ρ(β) &gt; β</td><td>Prop 6</td></tr>
+          <tr><td>Admissible tilts for pivot r</td><td class="n">[β<sub>0</sub>(r), r], β<sub>0</sub>/r ≈ 0.68 to 0.76</td><td>Prop 7</td></tr>
+          <tr><td>Witness of a tilt</td><td class="n">frequent, or correlated with i</td><td>Cor 8</td></tr>
+          <tr><td>Quantitative form</td><td class="n">α + (1 − α)D<sub>r</sub>(β)/H<sub>β</sub></td><td>Thm 9</td></tr>
+          <tr><td>Finite-size correction</td><td class="n">α + 0.0702/ln N</td><td>Cor 10</td></tr>
+          <tr><td>Example B check</td><td class="n">0.483 and 0.4986 ≤ ½</td><td>Sec 5</td></tr>
+          <tr><td>Several pivots</td><td class="n">α + (1 − α)Δ<sub>w</sub>/H<sub>w</sub></td><td>Thm 11</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Example A (ours), pivot 3, r = 0.2</th><th>β = 0.10</th><th>β = 0.15</th><th>β = 0.20</th><th>β = 0.30</th></tr></thead>
+        <tbody>
+          <tr><td>H(A) = H<sub>β</sub></td><td class="n">1.5727</td><td class="n">1.6011</td><td class="n">1.6094</td><td class="n">1.5813</td></tr>
+          <tr><td>true H(A ∪ B)</td><td class="n">1.3972</td><td class="n">1.4032</td><td class="n">1.3732</td><td class="n">1.2440</td></tr>
+          <tr><td>bound U<sub>β</sub></td><td class="n">1.6091</td><td class="n">1.5922</td><td class="n">1.5406</td><td class="n">1.3722</td></tr>
+          <tr><td>surplus D<sub>0.2</sub>(β)</td><td class="n">−0.0364</td><td class="n">0.0089</td><td class="n">0.0688</td><td class="n">0.2090</td></tr>
+          <tr><td>p<sub>1</sub>(β) = p<sub>2</sub>(β)</td><td class="n">0.550</td><td class="n">0.575</td><td class="n">0.600</td><td class="n">0.650</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Proved in the paper.</b> Lemma 2, Theorem 3, Lemma 4, Corollary 5, Propositions 6 and 7, Corollary 8, Theorem 9, Corollary 10 and Theorem 11, each with a complete short argument that we followed step by step. All of them rest on Sawin's Theorem 1, which is quoted, not reproved; that inequality carries the real analytic difficulty, and the paper cites independent proofs of it by three other groups.</p>
+      <p><b>Numerical only.</b> Table 1, the range 0.68 to 0.76 for β<sub>0</sub>(r)/r, and the statement that g is decreasing on (0, α), which the paper uses to describe the admissible set exactly as an interval. We checked all of these numerically and they hold on a fine grid, but the monotonicity of g is not proved.</p>
+      <p><b>What it does and does not achieve.</b> The paper says plainly that it does not improve the universal constant α, and its own Section 7 explains why independent sampling cannot. Its new content is the one-parameter family of certificates, the correlation reading of Corollary 8, and the finite-size correction of Corollary 10, which is real but small: it is visible for families with a handful of members and fades like 1/ln N. The barrier argument is a heuristic explanation built on the sharpness of Theorem 1 and the O(1/ln |𝓕|) size of the gain, not a formal impossibility theorem about all possible uses of tilts. Whether tilts help inside the dependent-coupling methods that do beat α is left open.</p>
+      <p><b>Status.</b> Version 1 of a single-author preprint, not yet refereed. The paper states that the main lemma and its proof are the author's, that ChatGPT was used to produce an initial LaTeX draft and Claude to revise the exposition and run numerical sanity checks, and that the author verified all statements and takes full responsibility for the content.</p>
+      <p><b>Why it is worth knowing.</b> Gilmer's entropy proof is one of the most striking recent arguments in combinatorics, and this short paper is a good way into it: it isolates exactly where the uniform distribution and union-closedness are used, shows that both can be loosened with a computation one can do on a calculator, and makes visible why the constant (3 − √5)/2 is a wall for this method.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>S. Jahangiri, <a href="https://arxiv.org/abs/2612.17059" target="_blank" rel="noopener">A tilted entropy lemma for union-closed families</a>, arXiv:2612.17059 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.17059" target="_blank" rel="noopener">HTML version</a> is eight short sections.</p>
+        <p>J. Gilmer, <a href="https://arxiv.org/abs/2211.09055" target="_blank" rel="noopener">A constant lower bound for the union-closed sets conjecture</a>, arXiv:2211.09055 (2022). The breakthrough that introduced the entropy method and the constant 0.01, through the inequality H(A ∪ B) &gt; H(A) for distributions with small marginals.</p>
+        <p>W. Sawin, <a href="https://arxiv.org/abs/2211.11504" target="_blank" rel="noopener">An improved lower bound for the union-closed set conjecture</a>, arXiv:2211.11504. The sharp estimate used here as Theorem 1, the constant (3 − √5)/2, and a sketch of how dependent coupling could go beyond it.</p>
+        <p>R. Alweiss, B. Huang and M. Sellke, <a href="https://arxiv.org/abs/2211.11731" target="_blank" rel="noopener">Improved lower bound for Frankl's union-closed sets conjecture</a>, arXiv:2211.11731, Electron. J. Combin. 31(3) (2024). An independent proof of the same constant by verifying an inequality Gilmer had conjectured.</p>
+        <p>H. Bruhn and O. Schaudt, <a href="https://arxiv.org/abs/1309.3297" target="_blank" rel="noopener">The journey of the union-closed sets conjecture</a>, arXiv:1309.3297, Graphs Combin. 31 (2015). A survey of the conjecture before the entropy method.</p>
+        <p class="note">We opened the abstract pages of the last four references to confirm their content. Example A, the entropy derivations marked as ours, the step from u &lt; 2u − u<sup>2</sup> &lt; 1 − u to λ(u) &gt; 1, and the derivation of (4) are our own additions.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.17059v1. Theorem, lemma, corollary, proposition, remark, table and equation numbers match the paper; the section numbers of this chapter are our own (paper Sections 1 and 2 are our Sections 1 to 3, Section 3 our Section 4, Sections 4.1 and 4.2 our Section 5, Section 4.3 our Section 6, Section 5 our Section 7, and Sections 6 to 8 our Section 8). Example A and the three animations are ours.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-17059',date:'2026-12-12',title:'A Tilted Entropy Lemma for Union-Closed Families',authors:'Jahangiri',field:'math.CO',tags:['union-closed sets','entropy','Frankl\u2019s conjecture'],mins:40,
+     dek:'In any family of sets closed under unions some element lies in at least (3 \u2212 \u221a5)/2 \u2248 0.382 of the sets, because the union of two random members would otherwise have to be both more and less random than one member. This paper shows the two random members need not be drawn uniformly: tilting how often a chosen pivot element appears keeps the argument alive whenever one explicit entropy surplus is not negative, and the leftover surplus gives every family of N sets an element of frequency at least 0.382 + 0.0702/ln N.'},
     {id:'2612-17040',date:'2026-12-11',title:'A Time-Randomness Trade-off for Search on a Line',authors:'Krizanc',field:'cs.DS',tags:['online search','randomized algorithms','recurrence inequalities'],mins:40,
      dek:'Searching for a target on a line without knowing which way to go costs 9 times its distance in the worst case, one fair coin flip lowers that to 4 + 2\u221a2 \u2248 6.83, and with k flips the best possible ratio is exactly one explicit formula that approaches 4.5911 while each extra flip roughly halves the gap. The algorithm spends one bit on the starting side and the rest on one of 2<sup>k\u22121</sup> evenly spaced offsets of a geometric search, and the matching lower bound merges every plan\u2019s turn points into one recurrence inequality.'},
     {id:'2612-14414',date:'2026-12-10',title:'Rank-Two Scalar Compressions and the Dimension Threshold for a Correctable Qubit',authors:'Liu',field:'quant-ph',tags:['error correction','Hermitian matrices','quaternions'],mins:40,
@@ -18076,6 +18515,140 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   })();
 
   route();
+
+  // ================= 2612.17059: tilted entropy lemma for union-closed families =================
+  (function(){
+    const AL=(3-Math.sqrt(5))/2;
+    const hb=x=>(x<=0||x>=1)?0:-x*Math.log(x)-(1-x)*Math.log(1-x);
+    const Hd=ps=>ps.reduce((s,p)=>p>0?s-p*Math.log(p):s,0);
+    const fx=(v,d)=>{const s=Math.abs(v).toFixed(d==null?4:d);return v<0?'−'+s:s};
+    const Dr=(r,b)=>hb(b)-hb(2*b-b*b)+b*(1-b)*Math.log((1-r)/r);
+
+    // ---------- player 1: why alpha (one element, union of two coins) ----------
+    (function(){
+      const root=document.getElementById('pUcProd');if(!root)return;const P=Player(root);
+      const US=[0.1,0.2,0.3,AL,0.45];
+      const X0=34,X1=318,Y0=196,YT=40,px=x=>X0+x*(X1-X0),py=y=>Y0-y/Math.LN2*(Y0-YT);
+      const F=[{u:null,t:'The binary entropy curve',c:`The grey curve is h(x), the entropy of a coin with heads probability x. It is symmetric about ½, where it peaks at ln 2 ≈ 0.6931. For a random set A containing each of n elements independently with probability u, H(A) = n·h(u); the union of two independent copies contains each element with probability 1 − (1 − u)² = 2u − u², so H(A ∪ B) = n·h(2u − u²). Everything comes down to comparing two points on this curve.`}];
+      US.forEach(u=>{const v=2*u-u*u,hu=hb(u),hv=hb(v),gain=hv-hu,isA=Math.abs(u-AL)<1e-9;
+        let c=`One draw contains the element with probability u = ${fx(u,isA?6:2)}, so h(u) = ${fx(hu)}. The union contains it with probability 2u − u² = ${fx(v,isA?6:4)}, so h(2u − u²) = ${fx(hv)}. `;
+        if(isA)c+=`This is the threshold α = (3 − √5)/2. Here 2α − α² = 1 − α exactly, the two points are mirror images about ½, and the entropies are equal: the union neither gains nor loses.`;
+        else if(gain>0)c+=`The union's coin is ${v<=0.5?'closer to ½':'between u and 1 − u = '+fx(1-u,2)}, so it is more uncertain: the union gains ${fx(gain)} nats per element, a factor λ(u) = ${fx(hv/hu,4)}.`;
+        else c+=`Now 2u − u² is past 1 − u = ${fx(1-u,2)}, so the union's coin is nearly sure to be heads and less uncertain: the union loses ${fx(-gain)} nats per element. This is the paper's sharpness example: above α, independent unions can lose entropy.`;
+        F.push({u,v,t:isA?'u = α':'u = '+u.toFixed(2),c});});
+      F.push({u:AL,v:1-AL,end:true,t:'The threshold',c:`Gain happens exactly when 2u − u² lies strictly between u and 1 − u, which means u² − 3u + 1 &gt; 0, that is u &lt; α ≈ 0.381966. Sawin's Theorem 1 says that for every distribution whose marginals are all at most u &lt; α the union still gains, by at least the factor λ(u), and this product example shows no such gain can be guaranteed past α. That is why α is the constant of the method.`});
+      F.delay=6000;
+      P.load(F,(fr,el)=>{
+        el('line',{x1:X0,y1:Y0,x2:X1,y2:Y0,stroke:'var(--line)','stroke-width':1});
+        el('line',{x1:X0,y1:Y0,x2:X0,y2:YT-8,stroke:'var(--line)','stroke-width':1});
+        [0,0.25,0.5,0.75,1].forEach(x=>{el('line',{x1:px(x),y1:Y0,x2:px(x),y2:Y0+4,stroke:'var(--muted)'});el('text',{x:px(x),y:Y0+15,class:'lab'}).textContent=x});
+        el('text',{x:X0-4,y:py(Math.LN2)+3,class:'lab',style:'text-anchor:end'}).textContent='ln2';
+        el('line',{x1:X0,y1:py(Math.LN2),x2:X1,y2:py(Math.LN2),stroke:'var(--line)','stroke-dasharray':'2 4'});
+        let d='';for(let k=0;k<=120;k++){const x=k/120;d+=(k?' L':'M')+px(x).toFixed(1)+' '+py(hb(x)).toFixed(1)}
+        el('path',{d,fill:'none',stroke:'var(--muted)','stroke-width':1.6});
+        el('line',{x1:px(AL),y1:Y0,x2:px(AL),y2:YT-6,stroke:'var(--deep)','stroke-dasharray':'3 3','stroke-width':1});
+        el('line',{x1:px(1-AL),y1:Y0,x2:px(1-AL),y2:YT-6,stroke:'var(--deep)','stroke-dasharray':'3 3','stroke-width':1});
+        el('text',{x:px(AL),y:YT-12,class:'lab',style:'fill:var(--deep)'}).textContent='α';
+        el('text',{x:px(1-AL),y:YT-12,class:'lab',style:'fill:var(--deep)'}).textContent='1 − α';
+        if(fr.u!=null){const u=fr.u,v=fr.v;
+          [[u,'var(--cool)'],[v,'var(--accent)']].forEach(([x,col])=>{
+            el('line',{x1:px(x),y1:Y0,x2:px(x),y2:py(hb(x)),stroke:col,'stroke-width':2});
+            el('line',{x1:X0,y1:py(hb(x)),x2:px(x),y2:py(hb(x)),stroke:col,'stroke-width':1,'stroke-dasharray':'4 3'});
+            el('circle',{cx:px(x),cy:py(hb(x)),r:4.5,fill:col});});
+          el('text',{x:px(u),y:Y0+28,class:'lab',style:'fill:var(--cool)'}).textContent='u';
+          el('text',{x:px(v),y:Y0+28,class:'lab',style:'fill:var(--accent)'}).textContent='2u−u²';
+          const g=hb(v)-hb(u);
+          el('text',{x:170,y:244,class:'lab',style:'fill:'+(Math.abs(g)<1e-9?'var(--fg)':g>0?'var(--ok)':'var(--bad)')}).textContent=fr.end?'gain for u < α, loss for u > α':(Math.abs(g)<1e-9?'h(2u−u²) = h(u): no change':g>0?'union gains '+fx(g)+' per element':'union loses '+fx(-g)+' per element');}
+      });
+    })();
+
+    // ---------- player 2: tilting Example A ----------
+    (function(){
+      const root=document.getElementById('pUcTilt');if(!root)return;const P=Player(root);
+      const FAM=[[],[1],[2],[1,2],[1,2,3]],NAMES=['∅','{1}','{2}','{1,2}','{1,2,3}'],R=0.2;
+      const key=S=>FAM.findIndex(T=>T.length===S.length&&T.every(x=>S.includes(x)));
+      function build(b){
+        const mu=[0,1,2,3].map(()=>(1-b)/4).concat([b]);
+        const law=[0,0,0,0,0];
+        for(let i=0;i<5;i++)for(let j=0;j<5;j++){const U=[...new Set([...FAM[i],...FAM[j]])].sort();law[key(U)]+=mu[i]*mu[j];}
+        const q=2*b-b*b,HA=Hd(mu),HC=Hd(law),U=hb(q)+(1-q)*Math.log(4),D=Dr(R,b);
+        const marg=[1,2,3].map(e=>FAM.reduce((s,S,k)=>S.includes(e)?s+mu[k]:s,0));
+        const nat=Math.abs(b-R)<1e-9;
+        const F=[
+          {k:1,t:'One tilted draw',c:`The pivot is element 3, with frequency r = 1/5. The tilted measure gives the fibre 𝓕₃ = {{1,2,3}} probability β = ${fx(b,2)} and splits 1 − β = ${fx(1-b,2)} evenly over the four sets without 3, ${fx((1-b)/4)} each.${nat?' At β = r this is the uniform measure, 0.2 on every set.':''}`},
+          {k:2,t:'Marginals p<sub>j</sub>(β)',c:`By (1), p₃(β) = β = ${fx(b,2)}, and p₁(β) = p₂(β) = β·1 + (1 − β)·½ = (1 + β)/2 = ${fx(marg[0])}, read off the bars as μ({1}) + μ({1,2}) + μ({1,2,3}). The largest marginal is ${fx(Math.max(...marg))}, ${Math.max(...marg)>=AL?'at least α ≈ 0.3820, as Theorem 3 would predict when it applies':'below α'}.`},
+          {k:3,t:'Law of the union',c:`Running over all 25 pairs (A, B) with weights μ(A)μ(B): the union is {1,2,3} whenever either draw is, with probability q = 2β − β² = ${fx(q)}. Otherwise both draws are among the four small sets, and the union is ∅, {1}, {2}, {1,2} in proportions 1 : 3 : 3 : 9. The orange bars are ${law.map(x=>fx(x)).join(', ')}.`},
+          {k:4,t:'Entropy of one draw',c:`H(A) = −Σ μ log μ = ${fx(HA)}. By (2) this is h(β) + (1 − β) ln 4 = ${fx(hb(b))} + ${fx((1-b)*Math.log(4))}${nat?', which equals ln 5 at the natural tilt':''}.`},
+          {k:5,t:'Entropy of the union',c:`H(A ∪ B) = −Σ (law) log (law) = ${fx(HC)}, ${HC<HA?'below':'above'} H(A) by ${fx(Math.abs(HA-HC))}. The union piles weight onto the large sets {1,2} and {1,2,3}, so it is less spread out.`},
+          {k:6,t:'Lemma 2’s bound',c:`Lemma 2 does not know the union's law inside the fibres and bounds it by uniform: U<sub>β</sub> = h(q) + q·ln 1 + (1 − q)·ln 4 = ${fx(hb(q))} + ${fx((1-q)*Math.log(4))} = ${fx(U)}. The surplus is D = H(A) − U<sub>β</sub> = ${fx(D)}, the same number as formula (3): h(β) − h(q) + β(1 − β) ln 4 = ${fx(hb(b))} − ${fx(hb(q))} + ${fx(b*(1-b)*Math.log(4))}.`},
+          {k:7,end:true,t:D>=0?'Certificate holds':'Certificate fails',c:D>=0?`Since D ≥ 0, the chain H(A ∪ B) ≤ U<sub>β</sub> ≤ H(A) is certified using only r, so Theorem 3 applies at β = ${fx(b,2)} and guarantees some tilted marginal of at least α. Here elements 1 and 2 have ${fx(marg[0])}.${nat?' At β = r this is exactly Sawin’s argument.':''}`:`Since D &lt; 0, U<sub>β</sub> exceeds H(A) and Lemma 2 cannot certify the comparison: β = ${fx(b,2)} lies below β₀(0.2) ≈ 0.1416. Yet the true H(A ∪ B) = ${fx(HC)} is still below H(A) = ${fx(HA)}, because the union is far from uniform inside 𝓕₀. A failed certificate is not a false conclusion.`}];
+        F.delay=6200;
+        const BASE=140,SC=150,gx=i=>44+i*62,EMAX=1.75,EX=104,EW=200,ew=v=>v/EMAX*EW;
+        P.load(F,(fr,el)=>{
+          el('line',{x1:10,y1:BASE,x2:330,y2:BASE,stroke:'var(--line)','stroke-width':1});
+          for(let i=0;i<5;i++){const x=gx(i);
+            el('text',{x:x,y:BASE+14,class:'lab',style:i===4?'fill:var(--fg)':''}).textContent=NAMES[i];
+            const h1=mu[i]*SC;el('rect',{x:x-19,y:BASE-h1,width:17,height:Math.max(h1,1),rx:2,fill:'var(--cool)'});
+            el('text',{x:x-10.5,y:BASE-h1-4,class:'lab'}).textContent=mu[i].toFixed(2);
+            if(fr.k>=3){const h2=law[i]*SC;el('rect',{x:x+2,y:BASE-h2,width:17,height:Math.max(h2,1),rx:2,fill:'var(--accent)'});
+              el('text',{x:x+10.5,y:BASE-h2-4,class:'lab'}).textContent=law[i].toFixed(2);}}
+          el('text',{x:278,y:20,class:'lab',style:'text-anchor:end'}).textContent='β = '+b.toFixed(2)+', q = '+q.toFixed(4);
+          if(fr.k===2){el('text',{x:12,y:20,class:'lab',style:'text-anchor:start;fill:var(--fg)'}).textContent='p₁ = p₂ = '+marg[0].toFixed(3)+'   p₃ = '+marg[2].toFixed(2);}
+          const rows=[];if(fr.k>=4)rows.push(['H(A)',HA,'var(--cool)']);if(fr.k>=5)rows.push(['H(A∪B)',HC,'var(--accent)']);if(fr.k>=6)rows.push(['Uᵦ',U,'var(--deep)']);
+          rows.forEach(([nm,v,col],j)=>{const y=172+j*22;el('text',{x:EX-6,y:y+9,class:'lab',style:'text-anchor:end'}).textContent=nm;
+            el('rect',{x:EX,y:y,width:ew(v),height:12,rx:3,fill:col});el('text',{x:EX+ew(v)+4,y:y+10,class:'lab',style:'text-anchor:start'}).textContent=v.toFixed(4);});
+          if(fr.k>=4){el('line',{x1:EX+ew(HA),y1:166,x2:EX+ew(HA),y2:240,stroke:'var(--cool)','stroke-dasharray':'3 3'});}
+          if(fr.k>=6){el('text',{x:12,y:20,class:'lab',style:'text-anchor:start;fill:'+(D>=0?'var(--ok)':'var(--bad)')}).textContent='D = '+fx(D)+(fr.end?(D>=0?'  certified':'  not certified'):'');}
+        });
+      }
+      root.querySelectorAll('[data-beta]').forEach(btn=>btn.addEventListener('click',()=>{root.querySelectorAll('[data-beta]').forEach(x=>x.setAttribute('aria-pressed',x===btn));build(parseFloat(btn.dataset.beta))}));
+      build(0.2);
+    })();
+
+    // ---------- player 3: cost, credit and surplus ----------
+    (function(){
+      const root=document.getElementById('pUcD');if(!root)return;const P=Player(root);
+      const BMAX=0.6,X0=40,X1=322,px=b=>X0+b/BMAX*(X1-X0);
+      const cost=b=>hb(b)-hb(2*b-b*b);
+      function beta0(r){ // smallest beta with D>=0 on [beta, r]: walk down from r, then bisect the sign change
+        let lo=r,step=r/400;while(lo-step>0&&Dr(r,lo-step)>=0)lo-=step;let a=Math.max(lo-step,1e-9),c=lo;
+        for(let k=0;k<60;k++){const m=(a+c)/2;if(Dr(r,m)>=0)c=m;else a=m;}return c}
+      function build(r){
+        const L=Math.log((1-r)/r),cred=b=>b*(1-b)*L,B0=beta0(r),Drr=Dr(r,r);
+        const samp=[];for(let k=1;k<=120;k++)samp.push(k/120*BMAX);
+        const vals=samp.flatMap(b=>[cost(b),cred(b),Dr(r,b)]);let lo=Math.min(...vals,0),hi=Math.max(...vals,0);const pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+        const Y0=200,YT=36,py=v=>Y0-(v-lo)/(hi-lo)*(Y0-YT);
+        const curve=f=>samp.map((b,k)=>(k?'L':'M')+px(b).toFixed(1)+' '+py(f(b)).toFixed(1)).join(' ');
+        const F=[
+          {s:1,t:'The cost term',c:`The red curve is h(β) − h(2β − β²), the change in entropy of the fibre label when two draws are united. It does not depend on r. It is negative for every β below α ≈ 0.382, where the union's label is the more uncertain coin, and crosses zero exactly at α.`},
+          {s:2,t:'The credit term',c:`The blue curve is β(1 − β)·log((1 − r)/r) with r = ${r.toFixed(2)}, so log((1 − r)/r) = ${fx(L)}. The union moves weight from the big fibre to the small one, and this term measures the entropy that costs. ${r>=0.45?'For r close to ½ the fibres are nearly balanced and the credit is small.':'The more unbalanced the fibres, the steeper this parabola.'}`},
+          {s:3,t:'The surplus D<sub>r</sub>(β)',c:`The orange curve is their sum, D<sub>r</sub>(β) from (3). Theorem 3 needs D<sub>r</sub>(β) ≥ 0. ${r===0.2?'For Example A: D(0.10) = '+fx(Dr(r,0.1))+', D(0.15) = '+fx(Dr(r,0.15))+', D(0.20) = '+fx(Dr(r,0.2))+', D(0.30) = '+fx(Dr(r,0.3))+'.':'It is negative for tiny β, where the cost wins, and positive once the credit catches up.'}`},
+          {s:4,t:'The natural tilt',c:`At β = r = ${r.toFixed(2)} the surplus is D<sub>r</sub>(r) = ${fx(Drr)}, which matches Lemma 4: (1 − r)² ln(1 − r) + r(2 − r) ln(2 − r) = ${fx((1-r)*(1-r)*Math.log(1-r)+r*(2-r)*Math.log(2-r))}. It is positive, so the uniform draw always works: this is Sawin's bound.`},
+          {s:5,end:true,t:'The smallest admissible tilt',c:`Walking down from β = r and bisecting the sign change gives β₀(${r.toFixed(2)}) ≈ ${fx(B0)}, so every tilt in [${fx(B0)}, ${r.toFixed(2)}] is admissible (Proposition 7). The ratio β₀/r is ${fx(B0/r,3)}, inside the paper's range 0.68 to 0.76.${r===0.2?' Table 1 lists 0.1416.':''}`}];
+        F.delay=5600;
+        P.load(F,(fr,el)=>{
+          el('line',{x1:X0,y1:py(0),x2:X1,y2:py(0),stroke:'var(--muted)','stroke-width':1});
+          el('line',{x1:X0,y1:Y0,x2:X0,y2:YT,stroke:'var(--line)','stroke-width':1});
+          [0,0.1,0.2,0.3,0.4,0.5,0.6].forEach(b=>{el('line',{x1:px(b),y1:Y0,x2:px(b),y2:Y0+4,stroke:'var(--muted)'});el('text',{x:px(b),y:Y0+15,class:'lab'}).textContent=b.toFixed(1)});
+          el('text',{x:X1,y:Y0+28,class:'lab',style:'text-anchor:end'}).textContent='tilt β →';
+          el('text',{x:X0-4,y:py(0)+3,class:'lab',style:'text-anchor:end'}).textContent='0';
+          el('text',{x:X0-4,y:YT+4,class:'lab',style:'text-anchor:end'}).textContent=hi.toFixed(2);
+          el('text',{x:X0-4,y:Y0,class:'lab',style:'text-anchor:end'}).textContent=lo.toFixed(2);
+          el('line',{x1:px(AL),y1:Y0,x2:px(AL),y2:YT,stroke:'var(--deep)','stroke-dasharray':'3 3'});el('text',{x:px(AL),y:YT-6,class:'lab',style:'fill:var(--deep)'}).textContent='α';
+          el('path',{d:curve(cost),fill:'none',stroke:'var(--bad)','stroke-width':fr.s===1?2.4:1.4,opacity:fr.s===1?1:.7});
+          if(fr.s>=2)el('path',{d:curve(cred),fill:'none',stroke:'var(--cool)','stroke-width':fr.s===2?2.4:1.4,opacity:fr.s===2?1:.7});
+          if(fr.s>=3)el('path',{d:curve(b=>Dr(r,b)),fill:'none',stroke:'var(--accent)','stroke-width':2.6});
+          if(fr.s>=4){el('line',{x1:px(r),y1:Y0,x2:px(r),y2:py(Drr),stroke:'var(--fg)','stroke-width':1,'stroke-dasharray':'2 3'});el('circle',{cx:px(r),cy:py(Drr),r:4.5,fill:'var(--fg)'});
+            el('text',{x:px(r)+6,y:py(Drr)-6,class:'lab',style:'text-anchor:start;fill:var(--fg)'}).textContent='β = r';}
+          if(fr.s>=5){el('rect',{x:px(B0),y:py(0)-3,width:px(r)-px(B0),height:6,fill:'var(--ok)',opacity:.85});el('circle',{cx:px(B0),cy:py(0),r:4.5,fill:'var(--ok)'});
+            el('text',{x:px(B0),y:py(0)+16,class:'lab',style:'fill:var(--ok)'}).textContent='β₀ = '+B0.toFixed(4);}
+          el('text',{x:330,y:22,class:'lab',style:'text-anchor:end'}).textContent='r = '+r.toFixed(2);
+        });
+      }
+      root.querySelectorAll('[data-r]').forEach(btn=>btn.addEventListener('click',()=>{root.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===btn));build(parseFloat(btn.dataset.r))}));
+      build(0.2);
+    })();
+  })();
 })();
 </script>
 
