@@ -14013,10 +14013,458 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-16774" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Sun, Dec 13</span></div>
+  <div class="paperhead">
+    <h1>Unidirectional Spreading on Random Networks</h1>
+    <p class="meta">Gadi Fibich, Guy Rothmann, Yonatan Warman · submitted Dec 10, 2026 · math.PR · <a href="https://arxiv.org/abs/2612.16774" target="_blank" rel="noopener">arXiv 2612.16774</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">On a huge random network where an infection or a new product spreads one way only, from those who have it to those who do not, the expected share of people reached by time t obeys one ordinary differential equation in one unknown, even though the underlying random process has 2<sup>M</sup> states for M people. The unknown is θ(t), the chance that a single link has not yet passed the infection along, and the whole network enters only through the probability generating function Ψ of its degree distribution. Gadi Fibich, Guy Rothmann and Yonatan Warman derive this equation, first found by Miller with a different argument, by starting from finite networks node by node and proving that cycles stop mattering as the network grows. From the single equation they read off the final size of an epidemic in closed form, show that a tiny initial seed infects exactly the giant connected component, find three possible shapes for how the final size depends on the seed, and identify what they describe as the first phase transition in the Bass model of product adoption. They also track how spreading depends on the mean number of contacts, and turn the choice of an advertising budget into four coupled differential equations. The mathematics is probability, power series and first-order differential equations.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>the Bass/SI model on a network (3.1), its classical one-population version (3.3) and its explicit solution (3.4);</li>
+        <li>degree distributions, the generating function Ψ (2.3a), the size-biased degree of a neighbor (Condition C4) and the mean excess degree ν (2.5);</li>
+        <li>why a node of degree d survives with probability [S<sup>isolated</sup>]θ<sup>d</sup> (4.3), how that gives the single equation (4.1), and why cycles contribute nothing in the limit;</li>
+        <li>the final infection level (7.4) as the root of a convex function, and why the root moves to the giant-component equation (2.4) as the initial seed shrinks (Lemma 7.5);</li>
+        <li>the three scenarios of Theorem 7.1 and the phase transitions at λ<sub>c</sub> = 1 for Erdős–Rényi networks and λ<sub>c</sub> = r/(r + 1) for negative binomial ones;</li>
+        <li>why an advertising campaign of total strength P<sup>∞</sup> acts like seeding a fraction 1 − e<sup>−P<sup>∞</sup></sup> of the population (Lemma 8.2), and how the mean degree shapes the dynamics (Theorems 6.1 and 9.1 to 9.3, Lemma 6.2).</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>M, 𝓜</dt><dd>number of people (nodes) and the node set {1, …, M}</dd>
+        <dt>X<sub>j</sub>(t)</dt><dd>1 if node j is an adopter or infected at time t, 0 if still susceptible</dd>
+        <dt>p(t), q</dt><dd>rate of external influence (advertising) and total rate of internal influence (word of mouth or contagion)</dd>
+        <dt>i<sup>0</sup></dt><dd>probability that a node is infected at time 0, independently of the others</dd>
+        <dt>f(t)</dt><dd>expected fraction of adopters or infected at time t</dd>
+        <dt>[S]</dt><dd>a susceptibility probability, the chance of still being susceptible; [S] = 1 − f</dd>
+        <dt>[S<sup>isolated</sup>](t)</dt><dd>(1 − i<sup>0</sup>)e<sup>−P(t)</sup>, the chance that a node with no neighbors is still susceptible</dd>
+        <dt>P(t), P<sup>∞</sup></dt><dd>cumulative external influence ∫<sub>0</sub><sup>t</sup>p(τ)dτ, and its limit as t → ∞</dd>
+        <dt>ρ<sub>d</sub></dt><dd>probability that a random node has degree d, in the limit of infinitely many nodes</dd>
+        <dt>λ, μ<sub>2</sub>, ν</dt><dd>mean degree Σdρ<sub>d</sub>, second factorial moment Σd(d − 1)ρ<sub>d</sub>, and mean excess degree μ<sub>2</sub>/λ</dd>
+        <dt>Ψ(θ)</dt><dd>probability generating function Σρ<sub>d</sub>θ<sup>d</sup> of the degree distribution</dd>
+        <dt>θ(t)</dt><dd>probability that a degree-one node, which can only be infected by its single neighbor, is still susceptible</dd>
+        <dt>q/λ</dt><dd>the infection rate carried by each edge</dd>
+        <dt>X, x<sub>⋆</sub></dt><dd>relative size of the giant component, and the smallest root of x = Ψ′(x)/λ in [0, 1]</dd>
+        <dt>𝒢<sup>M</sup>, 𝒢<sup>∞</sup></dt><dd>a random graph on M nodes, and its limit as M → ∞</dd>
+        <dt>ER, NB, CM</dt><dd>Erdős–Rényi, negative binomial and configuration-model networks</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: ones and threes.</b> A configuration-model network in which half the nodes have degree 1 and half have degree 3, so ρ<sub>1</sub> = ρ<sub>3</sub> = ½. Its generating function is Ψ(θ) = (θ + θ<sup>3</sup>)/2, its mean degree is λ = 2, and every quantity in the chapter reduces to a quadratic equation: the giant component holds exactly 22/27 ≈ 0.8148 of the nodes, and an epidemic seeded in 10% of them ends at about 86.60%.</li>
+        <li><b>Example B: the 3-regular network.</b> Every node has exactly three neighbors, Ψ(θ) = θ<sup>3</sup>. Its single equation can be solved in closed form, and any positive seed eventually infects everyone.</li>
+      </ul>
+      <p class="note">Both examples, their closed forms and all their numbers are ours, computed by hand and checked in floating point; the animations recompute them in your browser. The paper's own examples are the regular, Erdős–Rényi and negative binomial families, which appear from Section 2 on. Unless stated otherwise the examples use the SI model with q = 1 and i<sup>0</sup> = 0.1.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The model">
+      <span class="num">1 · THE BASS/SI MODEL</span>
+      <h2>What exactly spreads, and at what rate?</h2>
+      <p>Two classical models describe something that spreads through a population and never retreats. In the Bass model of 1969 a new product is adopted, either because of advertising or because a friend already has it. In the susceptible-infected (SI) model of epidemiology a disease passes from the infected to their contacts, and the infected stay contagious forever. In both, each person is in one of two states and can only move from the first to the second. The paper treats them as one model with two kinds of pressure, outside pressure and peer pressure, and asks how the shape of the social network changes the speed and the extent of spreading.</p>
+      <div class="def"><span class="label">Definition · the Bass/SI model on a network (3.1)</span>
+        <p>Each node j has a state X<sub>j</sub>(t) ∈ {0, 1}. At time 0 the states are independent with ℙ(X<sub>j</sub>(0) = 1) = i<sub>j</sub><sup>0</sup>. While j is susceptible it becomes infected at rate</p>
+        <div class="math" data-tex="\eta_j(t)=p_j(t)+\sum_{k\in\mathcal M}q_{k\to j}\,X_k(t),"></div>
+        <p class="eqn">(3.1d)</p>
+        <p>meaning ℙ(X<sub>j</sub>(t + Δt) = 1 | current states) = η<sub>j</sub>(t)Δt as Δt → 0, independently across nodes given the current states (3.1e, 3.1f). Infected nodes stay infected. The quantity of interest is the expected infected fraction f(t) = (1/M)Σ<sub>j</sub>ℙ(X<sub>j</sub>(t) = 1), equation (3.2).</p>
+        <p>In words: each susceptible person feels a background push p from outside plus a push q<sub>k→j</sub> from every neighbor k who already has it, and converts at the total rate of those pushes.</p>
+      </div>
+      <p>The Bass model is the case i<sup>0</sup> = 0 with p &gt; 0: nobody owns the product at launch. The SI model is the case p = 0 with 0 &lt; i<sup>0</sup> &lt; 1: there is no outside source, only a seed of initially infected people.</p>
+      <p><b>The classical version ignores the network.</b> If everyone meets everyone, a susceptible person feels peer pressure proportional to the infected fraction, and the fraction f obeys the compartmental Bass/SI equation</p>
+      <div class="math" data-tex="\frac{df}{dt}=(1-f)\bigl(p(t)+qf\bigr),\qquad f(0)=i^0."></div>
+      <p class="eqn">(3.3)</p>
+      <p>For constant p the paper gives the explicit solution (3.4). In the SI case p = 0 it is the logistic curve</p>
+      <div class="math" data-tex="f^{\rm compart}(t)=\frac{i^0}{i^0+(1-i^0)e^{-qt}}."></div>
+      <p class="eqn">(3.4), p = 0</p>
+      <details class="pf"><summary><span class="tagd">our derivation</span><span class="q">How does the logistic curve come out of (3.3)?</span></summary><div class="pfbody">
+        <p>With p = 0, equation (3.3) reads df/dt = qf(1 − f). Separate variables and use partial fractions, 1/(f(1 − f)) = 1/f + 1/(1 − f):</p>
+        <div class="math" data-tex="\ln\frac{f}{1-f}=qt+\ln\frac{i^0}{1-i^0}\quad\Longrightarrow\quad\frac{f}{1-f}=\frac{i^0}{1-i^0}e^{qt}."></div>
+        <p>Solving for f and dividing top and bottom by e<sup>qt</sup> gives the displayed formula. As t → ∞ it tends to 1: in a population where everyone meets everyone, any seed eventually infects all.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>At the other extreme are isolated nodes with no neighbors at all. Then only the outside push acts, each node is on its own, and the chance of still being susceptible at time t is</p>
+      <div class="math" data-tex="[S^{\rm isolated}](t)=(1-i^0)\,e^{-\int_0^t p(\tau)\,d\tau},\qquad f^{\rm isolated}=1-[S^{\rm isolated}]."></div>
+      <p class="eqn">(3.5)</p>
+      <details class="pf"><summary><span class="tagd">our derivation</span><span class="q">Why is the survival probability an exponential of the integral?</span></summary><div class="pfbody">
+        <p>Let s(t) be the probability that an isolated node is still susceptible. In a short interval it converts with probability p(t)Δt, so s(t + Δt) = s(t)(1 − p(t)Δt), that is ds/dt = −p(t)s. The solution with s(0) = 1 − i<sup>0</sup> is (1 − i<sup>0</sup>)exp(−∫<sub>0</sub><sup>t</sup>p). This is the same computation as the survival function of a waiting time with hazard rate p(t).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>The network version.</b> The paper puts the model on a random graph with adjacency matrix (e<sub>k,j</sub>) and gives every edge the same weight q/λ, where λ is the mean degree:</p>
+      <div class="math" data-tex="\eta_j(t)=p(t)+\frac{q}{\lambda}\sum_{k\in\mathcal M}e_{k,j}X_k(t)."></div>
+      <p class="eqn">(3.9b)</p>
+      <p>Dividing by λ keeps the total peer pressure per person equal to q on average, whatever the mean degree, so networks with few strong ties and networks with many weak ties can be compared fairly. A consequence the paper points out is that well-connected nodes feel more pressure and tend to convert early.</p>
+      <p><b>Example A by hand.</b> Here λ = 2 and q = 1, so each edge carries rate ½. A degree-3 node with two infected neighbors converts at rate 0 + ½ + ½ = 1 in the SI model, and a degree-1 node whose only neighbor is infected converts at rate ½. A degree-1 node whose neighbor is healthy cannot convert at all until that neighbor does.</p>
+      <p class="short"><b>In short:</b> each susceptible node converts at the rate p(t) plus q/λ per infected neighbor (3.9b); the compartmental equation (3.3) is the everyone-meets-everyone limit with the logistic solution (3.4), and isolated nodes survive with probability (3.5).</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Random networks">
+      <span class="num">2 · RANDOM NETWORKS AND GENERATING FUNCTIONS</span>
+      <h2>How can a whole network be summarized by one function?</h2>
+      <p>The networks in the paper are random and sparse: each node has a handful of neighbors no matter how large M is. What survives in the limit M → ∞ is the degree distribution, and it is most convenient to package it as a power series.</p>
+      <div class="def"><span class="label">Definition · degree distribution and its generating function (2.1), (2.3a)</span>
+        <p>Let ρ<sub>d</sub> be the limiting probability that a node has degree d, with mean and second factorial moment</p>
+        <div class="math" data-tex="\lambda=\sum_{d\ge1}d\rho_d,\qquad \mu_2=\sum_{d\ge2}d(d-1)\rho_d,\qquad \Psi(\theta)=\sum_{d\ge0}\rho_d\theta^d."></div>
+        <p>In words: Ψ(θ) is the chance that a random node's neighbors all pass an independent test that each passes with probability θ.</p>
+      </div>
+      <p>The second sentence is the reason Ψ appears in the main theorem, and it is our phrasing: if a node has degree d and each neighbor independently does something with probability θ, all d do it with probability θ<sup>d</sup>, and averaging over d gives Ψ(θ). Derivatives at 1 return the moments,</p>
+      <div class="math" data-tex="\Psi(1)=1,\qquad \Psi'(1)=\lambda,\qquad \Psi''(1)=\mu_2."></div>
+      <p class="eqn">(2.3b)</p>
+      <p><b>Example A by hand.</b> With ρ<sub>1</sub> = ρ<sub>3</sub> = ½, Ψ(θ) = (θ + θ<sup>3</sup>)/2, Ψ′(θ) = (1 + 3θ<sup>2</sup>)/2 and Ψ″(θ) = 3θ. So λ = Ψ′(1) = 2 and μ<sub>2</sub> = Ψ″(1) = 3, matching 1·½ + 3·½ = 2 and 3·2·½ = 3.</p>
+      <p><b>The paper's three families.</b> For a λ-regular network Ψ = θ<sup>λ</sup> (9.2). For a sparse Erdős–Rényi network, where each pair is joined independently with probability λ/M, the degree is Poisson in the limit, ρ<sub>d</sub> = λ<sup>d</sup>e<sup>−λ</sup>/d! (9.7), and</p>
+      <div class="math" data-tex="\Psi^{\rm ER}(\theta)=e^{-\lambda(1-\theta)},\qquad \mu_2^{\rm ER}=\lambda^2,\qquad \nu^{\rm ER}=\lambda."></div>
+      <p class="eqn">(9.8)</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Why is the Poisson generating function an exponential?</span></summary><div class="pfbody">
+        <p>Sum the series: Σ<sub>d</sub>e<sup>−λ</sup>(λθ)<sup>d</sup>/d! = e<sup>−λ</sup>e<sup>λθ</sup>. The paper's Appendix A computes the moments directly: Σd·λ<sup>d</sup>e<sup>−λ</sup>/d! = λe<sup>−λ</sup>Σλ<sup>d−1</sup>/(d − 1)! = λ, and in the same way μ<sub>2</sub> = λ<sup>2</sup>. Both also follow from differentiating e<sup>−λ(1−θ)</sup> once and twice at θ = 1.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The negative binomial family, with a parameter r &gt; 0 controlling how spread out the degrees are, has</p>
+      <div class="math" data-tex="\Psi^{\rm NB}(\theta)=\Bigl(\frac{r}{r+\lambda(1-\theta)}\Bigr)^{r},\qquad \nu^{\rm NB}=\lambda\Bigl(1+\frac1r\Bigr)."></div>
+      <p class="eqn">(9.13)</p>
+      <p><b>Your friends have more friends.</b> If you walk along a random edge, the node you arrive at is not a typical node: a node with d edges is d times as likely to be reached. Condition C4 of the paper makes this precise.</p>
+      <div class="def"><span class="label">Definition · neighbor degree distribution (Condition C4) and mean excess degree (2.5)</span>
+        <div class="math" data-tex="\rho_{{\rm nbr},d}=\frac{d\rho_d}{\lambda},\qquad \nu=\frac{\mu_2}{\lambda}=\frac{\Psi''(1)}{\Psi'(1)}."></div>
+        <p>In words: a random neighbor has degree d with probability proportional to dρ<sub>d</sub>, and ν is the expected number of further edges at the end of a random edge, not counting the edge you came along.</p>
+      </div>
+      <p><b>Example A by hand.</b> A random neighbor has degree 1 with probability 1·½/2 = ¼ and degree 3 with probability 3·½/2 = ¾, even though the two degrees are equally common among nodes. The excess degree is 0 or 2, so its mean is ¼·0 + ¾·2 = 1.5, which is μ<sub>2</sub>/λ = 3/2 as (2.5) says. For Example B every neighbor has degree 3 and ν = 2.</p>
+      <p><b>What the theory needs from the graph.</b> The paper states four conditions on the random graphs 𝒢<sup>M</sup>: C1, the probability of a graph does not depend on how its nodes are labeled; C2, the degree distribution converges, with finite λ and μ<sub>2</sub>; C3, short cycles are rare,</p>
+      <div class="math" data-tex="C_L^d\le\alpha_d\,\frac{(\beta_\lambda)^L}{M},\qquad L=3,4,\dots,"></div>
+      <p class="eqn">(2.2)</p>
+      <p>where C<sub>L</sub><sup>d</sup> is the expected number of cycles of length L through a node of degree d; and C4, the neighbor degree law above. Lemma 2.1 says random regular graphs, Erdős–Rényi graphs and configuration-model graphs all satisfy C1 to C4. A configuration-model graph is built by giving node j exactly d<sub>j</sub> "half-edges" and pairing all half-edges uniformly at random, discarding the result if it has a loop or a double edge.</p>
+      <details class="pf"><summary><span class="tagd">proof sketch</span><span class="q">Why are cycles rare in an Erdős–Rényi graph?</span></summary><div class="pfbody">
+        <p>The paper's Appendix A counts. Fix node j of degree d and an ordered list of L − 1 other nodes; there are (M − 1)(M − 2)⋯(M − L + 1) such lists. For them to close a cycle through j, two of j's d edges must go to the first and last nodes, with probability d(d − 1)/((M − 1)(M − 2)), and each of the L − 2 middle links must be present, each with probability λ/M. Dividing by 2 for the two directions gives</p>
+        <div class="math" data-tex="C_L^d=d(d-1)\frac{\lambda^{L-2}}{M^{L-2}}\frac12\prod_{i=3}^{L-1}(M-i)\le\frac{d(d-1)}{2}\frac{\lambda^{L-2}}{M}."></div>
+        <p class="eqn">(A.1)</p>
+        <p>The number of possible cycles grows like M<sup>L−2</sup> after the factors from j are removed, but each needs L − 2 independent rare links, and the two cancel up to one leftover factor 1/M. For the configuration model the paper proves a similar bound with β<sub>λ</sub> = 8e·max{ν, 1/λ}.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p class="short"><b>In short:</b> a sparse random network is summarized by its degree distribution and the generating function Ψ; a random neighbor has the size-biased degree dρ<sub>d</sub>/λ, with mean excess degree ν = μ<sub>2</sub>/λ; and in the graphs studied the expected number of short cycles through a node is only of order 1/M.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · One equation">
+      <span class="num">3 · THE EXACT REDUCTION, THEOREM 4.1</span>
+      <h2>Why does a random process on millions of nodes reduce to one differential equation?</h2>
+      <p>The state of the network is a string of M bits, so the exact evolution of its probabilities is a linear system with 2<sup>M</sup> unknowns. The paper notes that the optimal advertising problem on a general network with M nodes leads to 2<sup>M</sup> − 2 equations. Mean-field shortcuts that replace each neighbor by the population average are known to be inaccurate on sparse networks. The way out is that a sparse random network looks like a tree near any node, and on a tree the different branches do not talk to each other.</p>
+      <p><b>The factorization.</b> A node of degree d stays susceptible exactly when three things all happen: it was not infected at the start, the outside push never fired, and none of its d neighbors passed the infection to it. The first two together have probability [S<sup>isolated</sup>]. If the node lies on no cycle, the d neighbors sit in separate branches, and the paper's funnel equality (11.4), quoted from earlier work of Fibich, Levin and Schochet, says the d events are independent:</p>
+      <div class="math" data-tex="[S_j]=[S^{\rm isolated}]\prod_{i=1}^{d_j}\bigl[S_j^{\mathcal N^{k_i}}\bigr]."></div>
+      <p class="eqn">(11.4)</p>
+      <p>Here [S<sub>j</sub><sup>𝒩<sup>k<sub>i</sub></sup></sup>] is the chance that j would still be susceptible in a modified network where j has no outside push, no initial infection, and only its edge to neighbor k<sub>i</sub>. In the infinite random network all these factors have the same expected value, which the paper calls θ(t).</p>
+      <div class="def"><span class="label">Definition · θ(t), equation (11.14)</span>
+        <p>Pick a random node with at least one edge, switch off its outside push and initial infection, keep one random edge and delete the rest. The function θ(t) is the limit, as M → ∞, of the expected probability that this node is still susceptible at time t.</p>
+        <p>In words: θ(t) is the chance that one particular link has not yet carried the infection to its endpoint, when that endpoint can only be reached through the link.</p>
+      </div>
+      <p>With this definition a degree-d node survives with probability [S<sup>isolated</sup>]θ<sup>d</sup>, equation (4.3), and averaging over degrees produces the generating function: [S] = Σρ<sub>d</sub>[S<sup>isolated</sup>]θ<sup>d</sup> = [S<sup>isolated</sup>]Ψ(θ).</p>
+      <div class="fact"><span class="label">Theorem 4.1 · the single equation</span>
+        <p>For random graphs satisfying C1 to C4, the expected adoption or infection level is</p>
+        <div class="math" data-tex="f^{\mathcal G^\infty}(t)=1-[S^{\rm isolated}](t)\,\Psi\bigl(\theta(t)\bigr),"></div>
+        <p class="eqn">(4.1a)</p>
+        <p>where θ solves</p>
+        <div class="math" data-tex="\frac{d\theta}{dt}=\frac{q}{\lambda}\Bigl(-\theta+[S^{\rm isolated}]\,\frac{\Psi'(\theta)}{\lambda}\Bigr),\qquad \theta(0)=1."></div>
+        <p class="eqn">(4.1b)</p>
+      </div>
+      <p>The paper notes that this equation was first obtained by Miller for SIR epidemics and later justified rigorously by several groups using edge-based arguments; the new contribution is a node-based derivation from finite networks, extended to a time-dependent advertising rate p(t).</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where does the equation for θ come from?</span></summary><div class="pfbody">
+        <p>Condition on the degree d of the neighbor at the other end of the kept edge, and call θ<sub>d</sub> the survival probability given that degree. By C4 the neighbor has degree d with probability dρ<sub>d</sub>/λ, so</p>
+        <div class="math" data-tex="\theta=\sum_{d\ge1}\frac{d\rho_d}{\lambda}\,\theta_d."></div>
+        <p class="eqn">(4.4)</p>
+        <p>The modified node converts at rate q/λ while its neighbor is infected. Writing z<sub>d</sub> for the neighbor's susceptibility probability, the paper's reduced master equation is</p>
+        <div class="math" data-tex="\frac{d\theta_d}{dt}+\frac{q}{\lambda}\theta_d=\frac{q}{\lambda}z_d,\qquad \theta_d(0)=1."></div>
+        <p class="eqn">(4.5)</p>
+        <p>A way to see this form (our gloss): the node is lost from the susceptible state at rate q/λ times the probability that it is susceptible while its neighbor is infected. If the neighbor is still susceptible, the node, which can only be reached through it, must be susceptible too, so that probability is θ<sub>d</sub> − z<sub>d</sub>. The paper cites this reduced equation from earlier work on the discrete Bass model and justifies the conditioning with its "indifference principle".</p>
+        <p>The key observation: the modified node is only ever infected by its neighbor, so it can never infect the neighbor back. The neighbor therefore behaves like a node of degree d − 1 in the infinite network, and by (4.3) z<sub>d</sub> = [S<sup>isolated</sup>]θ<sup>d−1</sup>. Multiply (4.5) by dρ<sub>d</sub>/λ and sum over d:</p>
+        <div class="math" data-tex="\frac{d}{dt}\sum_d\frac{d\rho_d}{\lambda}\theta_d=-\frac{q}{\lambda}\sum_d\frac{d\rho_d}{\lambda}\theta_d+\frac{q}{\lambda}[S^{\rm isolated}]\sum_d\frac{d\rho_d}{\lambda}\theta^{d-1}."></div>
+        <p class="eqn">(4.6)</p>
+        <p>The left sum is θ by (4.4), and Σdρ<sub>d</sub>θ<sup>d−1</sup> = Ψ′(θ). That is (4.1b). At time 0 the modified node is susceptible for sure, so θ(0) = 1.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <details class="pf"><summary><span class="tagd">proof sketch</span><span class="q">Real random graphs do have cycles. Why don't they spoil the factorization?</span></summary><div class="pfbody">
+        <p>The paper's funnel inequality (11.5) says that if j lies on cycles C<sub>1</sub>, …, C<sub>N</sub>, the product formula is off by less than Σ<sub>n</sub>E(t; L<sub>n</sub> + 1), where L<sub>n</sub> is the number of nodes in the cycle and</p>
+        <div class="math" data-tex="E(t;L)\le2\left(\frac{e\frac{q}{\lambda}t}{\lfloor\frac{L+1}{2}\rfloor}\right)^{\lfloor\frac{L+1}{2}\rfloor}\quad\text{for }t\lt\tfrac{\lambda}{q}\lfloor\tfrac{L+1}{2}\rfloor,\qquad E\le2\text{ always}."></div>
+        <p class="eqn">(11.5b), (11.5c)</p>
+        <p>For a cycle to create dependence between two branches, influence has to travel about halfway around it, and the chance of that many successive transmissions in time t decays like L<sup>−L/2</sup>, faster than any exponential. By Condition C3 the expected number of cycles of length L grows at most like (β<sub>λ</sub>)<sup>L</sup>/M. In Lemma 11.2 the paper splits the sum over L at a cutoff L<sub>0</sub>(t) that does not depend on M: the short cycles contribute O(1/M) because there are few of them, and the long ones contribute O(1/M) because the super-exponential decay beats the exponential growth. So the error in (4.3) for fixed d and t is O(1/M). Lemma 11.3 then shows that the d factors become independent as M → ∞, which turns the expectation of the product into the product of expectations, θ<sup>d</sup>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example B in closed form (ours).</b> For the 3-regular network in the SI model, Ψ′(θ)/λ = θ<sup>2</sup> and [S<sup>isolated</sup>] = 1 − i<sup>0</sup> =: a, so (4.1b) becomes dθ/dt = (q/3)(−θ + aθ<sup>2</sup>). Substituting u = 1/θ turns it into the linear equation du/dt = (q/3)(u − a), whose solution gives</p>
+      <div class="math" data-tex="\theta(t)=\frac{1}{a+i^0e^{qt/3}},\qquad f^{\rm reg}(t)=1-a\,\theta(t)^3."></div>
+      <p>With q = 1 and i<sup>0</sup> = 0.1, θ(3) = 1/(0.9 + 0.1e) ≈ 0.8534 and f(3) ≈ 0.4407, while the compartmental curve (3.4) is already at 0.6906: on the sparse network the infection has to travel link by link, and it is slower, consistent with the bounds of Theorem 9.1 in Section 7. As t → ∞, θ → 0 and f → 1.</p>
+      <details class="pf"><summary><span class="tagd">our derivation</span><span class="q">How does the substitution u = 1/θ linearize the equation?</span></summary><div class="pfbody">
+        <p>If u = 1/θ then du/dt = −θ′/θ<sup>2</sup> = −(q/3)(−θ + aθ<sup>2</sup>)/θ<sup>2</sup> = (q/3)(1/θ − a) = (q/3)(u − a). So u − a grows like e<sup>qt/3</sup>, and u(0) − a = 1 − a = i<sup>0</sup> gives u = a + i<sup>0</sup>e<sup>qt/3</sup>. This is the standard trick for Bernoulli equations θ′ = αθ + βθ<sup>n</sup>; for λ-regular networks with general λ the substitution u = θ<sup>2−λ</sup> works the same way.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A.</b> Here Ψ′(θ)/λ = (1 + 3θ<sup>2</sup>)/4, so in the SI model</p>
+      <div class="math" data-tex="\frac{d\theta}{dt}=\frac{q}{2}\Bigl(-\theta+a\,\frac{1+3\theta^2}{4}\Bigr),\qquad f=1-a\,\frac{\theta+\theta^3}{2},\qquad a=1-i^0."></div>
+      <p>The animation below tests Theorem 4.1 the honest way. It builds random networks with 2000 nodes, 1000 of degree 1 and 1000 of degree 3, by pairing half-edges at random and dropping the rare loops and double edges (a slight simplification of the paper's construction, ours). It seeds each node with probability 0.1 and runs the exact stochastic SI process, with every infected-susceptible edge firing at rate q/λ = ½, using the Gillespie method: wait an exponential time with the total rate, then pick which edge fires. Eight independent networks are averaged and compared with the single equation solved numerically.</p>
+      <div class="player" id="pNetSim">
+        <div class="ptitle"><span class="label">Animation · 2000 nodes versus one equation</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Infected fraction against time: stochastic simulations on random networks compared with the single equation and the compartmental model."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>equation (4.1)</span><span><i class="sw" style="background:var(--cool)"></i>simulation</span><span><i class="sw" style="background:var(--muted)"></i>compartmental (3.4)</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p><b>How fast is the limit reached?</b> The paper's Section 5 leaves a rigorous rate open, but its proof of Lemma 11.2 suggests that finite networks differ from the limit by O(1/M). Figure 2 supports this numerically: fitting the maximum error over 0 ≤ t ≤ 5 (with p = 0.1, q = 1, i<sup>0</sup> = 0, λ = 3) against M on a log-log plot gives slopes of about −1.04 for regular networks, −1.01 for Erdős–Rényi and −0.999 for negative binomial networks with r = 2. For comparison the paper recalls known rates of O(1/M) on complete networks, exponentially fast convergence on circles, and O(M<sup>−1/n</sup>) on n-dimensional grids.</p>
+      <p class="short"><b>In short:</b> a degree-d node survives with probability [S<sup>isolated</sup>]θ<sup>d</sup> because its branches are independent on a tree, which gives f = 1 − [S<sup>isolated</sup>]Ψ(θ); the link-survival probability θ obeys the single equation (4.1b) because a node infected only through one link cannot infect back; cycles change the answer only by O(1/M).</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Final size">
+      <span class="num">4 · HOW FAR AN EPIDEMIC GOES</span>
+      <h2>What fraction is eventually infected?</h2>
+      <p>In the SI model nobody recovers, so on a complete network everybody is eventually infected. On a sparse network that need not happen: a node whose only neighbor never gets sick is safe forever. The single equation answers the question exactly, because in the SI model it is autonomous: with p = 0 the factor [S<sup>isolated</sup>] is the constant 1 − i<sup>0</sup>.</p>
+      <div class="math" data-tex="\frac{d\theta}{dt}=\frac{q}{\lambda}\,h(\theta),\qquad h(\theta)=-\theta+(1-i^0)\frac{\Psi'(\theta)}{\lambda},\qquad \theta(0)=1."></div>
+      <p class="eqn">(7.2b), (E.2)</p>
+      <p>An autonomous equation θ′ = g(θ) is understood by its phase line: θ moves left wherever g &lt; 0 and right wherever g &gt; 0, and comes to rest at a root of g. Everything therefore depends on the roots of h.</p>
+      <div class="fact"><span class="label">Lemma E.1 · one root</span>
+        <p>For 0 &lt; a &lt; 1 the function h(θ) = −θ + aΨ′(θ)/λ is convex on [0, 1], with h(0) = aρ<sub>1</sub>/λ ≥ 0 and h(1) = a − 1 &lt; 0. It has a unique root θ<sub>0</sub> in [0, 1], this root is below 1, and h′(θ<sub>0</sub>) &lt; 0.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why convex, and why only one root?</span></summary><div class="pfbody">
+        <p>The third derivative Ψ‴(θ) = Σ<sub>d≥3</sub>d(d − 1)(d − 2)ρ<sub>d</sub>θ<sup>d−3</sup> has only nonnegative terms, so h″ = aΨ‴/λ ≥ 0. At the ends, Ψ′(0) = ρ<sub>1</sub> and Ψ′(1) = λ give the two values. A convex function that is nonnegative at 0 and negative at 1 crosses zero exactly once in [0, 1): if it had two roots θ<sub>0</sub> &lt; θ<sub>1</sub> &lt; 1, convexity would keep it nonnegative to the right of θ<sub>1</sub>, contradicting h(1) &lt; 0, and the same argument shows that h is decreasing where it crosses.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>At the start h(1) = −i<sup>0</sup> &lt; 0, so θ begins to fall, and by the phase-line picture it decreases monotonically towards the root. Substituting the limit into (7.2a) gives the paper's closed form, which it notes was already obtained by Miller.</p>
+      <div class="fact"><span class="label">Lemma 7.1 · final infection level</span>
+        <p>For 0 &lt; i<sup>0</sup> &lt; 1,</p>
+        <div class="math" data-tex="f^{\rm final}_{\rm SI}(i^0)=1-(1-i^0)\,\Psi\bigl(\theta^{\rm final}_{\rm SI}\bigr),\qquad \theta^{\rm final}_{\rm SI}=(1-i^0)\,\frac{\Psi'(\theta^{\rm final}_{\rm SI})}{\lambda},"></div>
+        <p class="eqn">(7.4a), (7.4b)</p>
+        <p>where θ<sup>final</sup><sub>SI</sub> is the unique solution of the second equation in [0, 1).</p>
+      </div>
+      <p><b>Example A by hand.</b> With a = 1 − i<sup>0</sup>, equation (7.4b) reads θ = a(1 + 3θ<sup>2</sup>)/4, the quadratic 3aθ<sup>2</sup> − 4θ + a = 0, whose root in [0, 1) is</p>
+      <div class="math" data-tex="\theta^{\rm final}=\frac{4-\sqrt{16-12a^2}}{6a}."></div>
+      <p>For i<sup>0</sup> = 0.1, a = 0.9 and θ<sup>final</sup> = (4 − √6.28)/5.4 ≈ 0.2767, so Ψ(θ<sup>final</sup>) ≈ (0.2767 + 0.0212)/2 ≈ 0.1490 and f<sup>final</sup> ≈ 1 − 0.9 × 0.1490 ≈ 0.8660. About 13.4% of the nodes are never infected.</p>
+      <p><b>Example B by hand.</b> Here h(θ) = −θ + aθ<sup>2</sup> has roots 0 and 1/a &gt; 1, so θ<sup>final</sup> = 0 and f<sup>final</sup> = 1: everybody, in agreement with the closed form of Section 3.</p>
+      <p>The animation draws the convex function h for Example A and moves θ(t) along the axis, using the numerical solution of (7.2b). The arrow on the axis shows the direction of motion, and the readout converts θ into the infected fraction with (7.2a). The second button switches to Example B.</p>
+      <div class="player" id="pNetPhase">
+        <div class="ptitle"><span class="label">Animation · the phase line of θ</span>
+          <div class="scen"><button class="chip" data-net="A" aria-pressed="true">Example A</button><button class="chip" data-net="B" aria-pressed="false">Example B</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="The convex function h of theta on the unit interval, with the current value of theta moving left towards the root."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>h(θ), seed 0.1</span><span><i class="sw" style="background:var(--muted)"></i>h(θ), seed → 0</span><span><i class="sw" style="background:var(--cool)"></i>θ(t)</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p><b>Who escapes.</b> Three short lemmas pin down the final level. Lemma 7.2: i<sup>0</sup> ≤ f<sup>final</sup> ≤ 1, with f<sup>final</sup> = i<sup>0</sup> only if every node is isolated (ρ<sub>0</sub> = 1). Lemma 7.3: f<sup>final</sup> = 1 exactly when ρ<sub>0</sub> = ρ<sub>1</sub> = 0, that is when no node has degree 0 or 1. Lemma 7.4: if ρ<sub>0</sub> + ρ<sub>1</sub> &gt; 0, the final level is strictly increasing in i<sup>0</sup>.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does everyone get infected exactly when there are no leaves and no isolated nodes?</span></summary><div class="pfbody">
+        <p>By (7.4a), f<sup>final</sup> = 1 means Ψ(θ<sup>final</sup>) = ρ<sub>0</sub> + Σ<sub>d≥1</sub>ρ<sub>d</sub>(θ<sup>final</sup>)<sup>d</sup> = 0, which requires ρ<sub>0</sub> = 0 and θ<sup>final</sup> = 0. By (7.4b), θ = 0 is a root exactly when Ψ′(0) = ρ<sub>1</sub> = 0. So both conditions are needed and together they suffice.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does a larger seed always help when ρ<sub>0</sub> + ρ<sub>1</sub> &gt; 0?</span></summary><div class="pfbody">
+        <p>Differentiate (7.4a) and (7.4b) in i<sup>0</sup>, solve the second for dθ<sup>final</sup>/di<sup>0</sup>, and substitute:</p>
+        <div class="math" data-tex="\frac{df^{\rm final}_{\rm SI}}{di^0}=\Psi(\theta^{\rm final})+\frac1\lambda\,\frac{1-i^0}{1-(1-i^0)\frac{\Psi''(\theta^{\rm final})}{\lambda}}\bigl(\Psi'(\theta^{\rm final})\bigr)^2."></div>
+        <p class="eqn">(E.5)</p>
+        <p>The denominator equals −h′(θ<sup>final</sup>), positive by Lemma E.1. Both terms are then nonnegative, and Ψ + Ψ′ ≥ ρ<sub>0</sub> + ρ<sub>1</sub> &gt; 0 at any point of [0, 1], so at least one of them is positive.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p class="short"><b>In short:</b> in the SI model θ falls monotonically to the unique root of the convex function h, giving the final level (7.4); everyone is infected exactly when there are no nodes of degree 0 or 1, as in Example B, while in Example A a seed of 10% ends at about 86.60%.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Giant component">
+      <span class="num">5 · TINY SEEDS, GIANT COMPONENTS AND PHASE TRANSITIONS</span>
+      <h2>What happens when the epidemic starts from almost nobody?</h2>
+      <p>Real outbreaks start from a handful of cases among millions, so the interesting limit is i<sup>0</sup> → 0. Setting i<sup>0</sup> = 0 exactly gives nothing, since nobody is infected. The limit is a different matter, and it turns out to be a classical object of random graph theory.</p>
+      <div class="def"><span class="label">Definition · giant component (2.4)</span>
+        <p>A connected component is a maximal set of nodes joined by paths. In the infinite limit a sparse random graph may contain a giant component, holding a positive fraction of all nodes. Its relative size is</p>
+        <div class="math" data-tex="X=1-\Psi(x_\star),\qquad x_\star=\min\Bigl\{x\in[0,1]\ \Big|\ x=\frac{\Psi'(x)}{\lambda}\Bigr\}."></div>
+        <p>In words: x<sub>⋆</sub> is the chance that following one edge leads into a finite piece, and a node is outside the giant component when all its edges do.</p>
+      </div>
+      <p>The "in words" line is our reading of (2.4), which the paper quotes from van der Hofstad's book. It also explains the equation: an edge leads into a finite piece when every one of the excess edges at its far end does, and averaging x<sup>k</sup> over the excess degree k, whose law is (k + 1)ρ<sub>k+1</sub>/λ by C4, gives exactly Ψ′(x)/λ.</p>
+      <div class="aside"><span class="label">A connection (ours, not the paper's)</span>The equation x = Ψ′(x)/λ is the extinction equation of a Galton–Watson branching process whose offspring number is the excess degree. Exploring a sparse random graph from one edge looks like a family tree in which each individual has a random number of children, and the giant component is where the tree survives forever. The process can survive only if the mean number of children exceeds 1, which is why the threshold below is ν = 1.</div>
+      <div class="fact"><span class="label">Lemma 2.2 · when a giant component exists</span>
+        <p>If ν &lt; 1 (or ν = 1 and ρ<sub>0</sub> + ρ<sub>2</sub> &lt; 1) there is no giant component, X = 0. If ν &gt; 1 and ρ<sub>0</sub> + ρ<sub>1</sub> &gt; 0, then 0 &lt; X &lt; 1. If ν &gt; 1 and ρ<sub>0</sub> = ρ<sub>1</sub> = 0, then X = 1. (The paper also lists the borderline cases with ν = 1 and only degrees 0 and 2.)</p>
+      </div>
+      <p><b>Example A by hand.</b> The equation x = (1 + 3x<sup>2</sup>)/4 is 3x<sup>2</sup> − 4x + 1 = 0, with roots 1/3 and 1. The smaller one is x<sub>⋆</sub> = 1/3, so X = 1 − (1/3 + 1/27)/2 = 1 − 5/27 = 22/27 ≈ 0.8148. This agrees with ν = 1.5 &gt; 1 and ρ<sub>1</sub> = ½ &gt; 0.</p>
+      <p><b>Erdős–Rényi.</b> Here Ψ′(x)/λ = e<sup>−λ(1−x)</sup> = Ψ(x), so x<sub>⋆</sub> = Ψ(x<sub>⋆</sub>) and X = 1 − x<sub>⋆</sub> solves the famous equation</p>
+      <div class="math" data-tex="X=1-e^{-\lambda X},"></div>
+      <p class="eqn">(9.11)</p>
+      <p>whose only solution is X = 0 for λ ≤ 1 and which has a unique positive solution for λ &gt; 1; for λ = 2 it is X ≈ 0.7968. The step from (2.4) to (9.11) is ours; the paper cites the equation.</p>
+      <div class="fact"><span class="label">Lemma 7.5 · tiny seeds infect the giant component</span>
+        <p>For random graphs satisfying C1 to C4, lim<sub>i<sup>0</sup>→0</sub> f<sup>final</sup><sub>SI</sub>(i<sup>0</sup>) = X.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the root of h slide to x<sub>⋆</sub>?</span></summary><div class="pfbody">
+        <p>Write h(θ; i<sup>0</sup>) = −θ + (1 − i<sup>0</sup>)Ψ′(θ)/λ. If ρ<sub>1</sub> = 0, then h(0; i<sup>0</sup>) = 0, so the unique root is θ<sup>final</sup> = 0 for every i<sup>0</sup>, and x<sub>⋆</sub> = 0 as well. If ρ<sub>1</sub> &gt; 0, then h(0; i<sup>0</sup>) &gt; 0 while at x<sub>⋆</sub></p>
+        <div class="math" data-tex="h(x_\star;i^0)=-x_\star+(1-i^0)x_\star=-i^0x_\star\lt0,"></div>
+        <p>so the root lies in (0, x<sub>⋆</sub>), and lim sup θ<sup>final</sup> ≤ x<sub>⋆</sub>. For any y &lt; x<sub>⋆</sub>, h(y; 0) &gt; 0 because x<sub>⋆</sub> is the smallest root of h(·; 0) and h(0; 0) &gt; 0; by continuity h(y; i<sup>0</sup>) &gt; 0 for small i<sup>0</sup>, which forces the root above y. Hence θ<sup>final</sup> → x<sub>⋆</sub>, and (7.4a) gives f<sup>final</sup> → 1 − Ψ(x<sub>⋆</sub>) = X.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper's interpretation: an infinite giant component contains an initially infected node with probability one for any positive seed, and from there the infection reaches all of it, while the small fragments outside it almost surely contain no seed when i<sup>0</sup> is tiny. The paper presents this as a new way of computing the size of the giant component, through an epidemic rather than through graph exploration. In Example A the table of the final level makes the convergence visible.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Example A (ours)</th><th>i<sup>0</sup> = 0.5</th><th>0.1</th><th>0.01</th><th>0.001</th><th>→ 0</th></tr></thead>
+        <tbody>
+          <tr><td>θ<sup>final</sup></td><td class="n">0.1315</td><td class="n">0.2767</td><td class="n">0.3268</td><td class="n">0.3327</td><td class="n">1/3</td></tr>
+          <tr><td>f<sup>final</sup></td><td class="n">0.9666</td><td class="n">0.8660</td><td class="n">0.8210</td><td class="n">0.8154</td><td class="n">22/27 ≈ 0.8148</td></tr>
+        </tbody>
+      </table></div>
+      <div class="fact"><span class="label">Theorem 7.1 · three scenarios</span>
+        <p>Always f<sup>final</sup>(0) = 0 and f<sup>final</sup>(1) = 1. (I) Without a giant component (ν &lt; 1, or the borderline case), f<sup>final</sup> is continuous at i<sup>0</sup> = 0 and increases to 1. (II) With a giant component that misses some nodes (ν &gt; 1 and ρ<sub>0</sub> + ρ<sub>1</sub> &gt; 0), f<sup>final</sup> jumps at 0 from 0 to X, then increases to 1. (III) With ν &gt; 1 and ρ<sub>0</sub> = ρ<sub>1</sub> = 0, f<sup>final</sup> = 1 for every i<sup>0</sup> &gt; 0.</p>
+      </div>
+      <p>Example A is scenario II, with a jump to 22/27. Example B, and every λ-regular network with λ ≥ 3, is scenario III (Lemma 9.1). The paper's Figure 4 shows scenario I with an Erdős–Rényi network at λ = 0.9 and scenario II at λ = 1.1.</p>
+      <p><b>Phase transitions.</b> Now fix the seed and vary the mean degree. The paper calls it a phase transition at λ<sub>c</sub> when the final level is identically 0 for λ ≤ λ<sub>c</sub> and positive above. Lemma 7.7 says that for any fixed i<sup>0</sup> &gt; 0 there is none: the final level is at least i<sup>0</sup> and depends smoothly on λ, by the implicit function theorem, since h′ ≠ 0 at the root. Only the limit i<sup>0</sup> → 0, which equals X(λ), has a phase transition, and it occurs exactly where ν(λ) crosses 1. For Erdős–Rényi networks ν = λ, so λ<sub>c</sub> = 1 (Lemma 9.2). For negative binomial networks ν = λ(1 + 1/r), so</p>
+      <div class="math" data-tex="\lambda_c^{\rm NB}=\frac{r}{r+1},\qquad \lambda(1-X)^{1+\frac2r}-(\lambda+r)(1-X)^{\frac1r}+r=0,"></div>
+      <p class="eqn">(9.16), (9.17)</p>
+      <p>where the second equation determines X above the threshold (Lemma 9.4, proved in Appendix K by a sign analysis of its derivative). For r = 1 the threshold is λ<sub>c</sub> = 0.5, as in the paper's Figure 8.</p>
+      <p>The animation computes, for Erdős–Rényi networks, the giant component X(λ) from (9.11) by bisection and the final infection level for a fixed seed from (7.4) by bisection on the convex function h, at several mean degrees. The chips change the seed; as it shrinks, the smooth curve hugs the kinked curve X(λ) ever more closely, as in the paper's Figure 6.</p>
+      <div class="player" id="pNetGiant">
+        <div class="ptitle"><span class="label">Animation · Erdős–Rényi final size against mean degree</span>
+          <div class="scen"><button class="chip" data-seed="0.1" aria-pressed="false">i⁰ = 0.1</button><button class="chip" data-seed="0.01" aria-pressed="true">i⁰ = 0.01</button><button class="chip" data-seed="0.0001" aria-pressed="false">i⁰ = 0.0001</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Final infection level and giant component size of Erdős–Rényi networks plotted against the mean degree."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>final level f<sup>final</sup>(λ)</span><span><i class="sw" style="background:var(--accent)"></i>giant component X(λ)</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> as the seed shrinks, the final infection level tends to the size X of the giant component (Lemma 7.5); this produces three scenarios set by ν and by ρ<sub>0</sub>, ρ<sub>1</sub> (Theorem 7.1), and a phase transition in λ only in the limit of a vanishing seed, at λ<sub>c</sub> = 1 for Erdős–Rényi and r/(r + 1) for negative binomial networks.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Bass model">
+      <span class="num">6 · ADVERTISING THAT STOPS</span>
+      <h2>What if adoption is driven by a campaign that runs out?</h2>
+      <p>In the Bass model nobody starts as an adopter, and new adopters come from outside influence p(t) plus word of mouth. Most studies take p constant; the paper considers campaigns that fade, so that the cumulative influence P<sup>∞</sup> = ∫<sub>0</sub><sup>∞</sup>p is finite. With i<sup>0</sup> = 0, Theorem 4.1 reads</p>
+      <div class="math" data-tex="f_{\rm Bass}(t)=1-e^{-P(t)}\Psi\bigl(\theta(t)\bigr),\qquad \frac{d\theta}{dt}=\frac{q}{\lambda}\Bigl(-\theta+e^{-P(t)}\frac{\Psi'(\theta)}{\lambda}\Bigr),\quad \theta(0)=1."></div>
+      <p class="eqn">(8.2a), (8.2b)</p>
+      <p>Lemma 8.1 says that if P<sup>∞</sup> = ∞, for instance for constant p &gt; 0, everyone adopts eventually. If 0 &lt; P<sup>∞</sup> &lt; ∞, the final adoption level is</p>
+      <div class="math" data-tex="f^{\rm final}_{\rm Bass}=1-e^{-P^\infty}\Psi(\theta^{\rm final}),\qquad \theta^{\rm final}=e^{-P^\infty}\frac{\Psi'(\theta^{\rm final})}{\lambda}."></div>
+      <p class="eqn">(8.5a), (8.5b)</p>
+      <details class="pf"><summary><span class="tagd">proof sketch</span><span class="q">The Bass equation is not autonomous. Why does θ still settle at the root?</span></summary><div class="pfbody">
+        <p>Write F(t) = e<sup>−P(t)</sup>, which decreases to F<sup>∞</sup> = e<sup>−P<sup>∞</sup></sup>. The right side of (8.2b) is (q/λ)h(θ; t) with h(θ; t) = −θ + F(t)Ψ′(θ)/λ, and because Ψ′ ≤ λ on [0, 1] it differs from the limiting h<sup>∞</sup> by at most |F(t) − F<sup>∞</sup>| uniformly in θ. The limiting h<sup>∞</sup> is the convex function of Lemma E.1 with a = F<sup>∞</sup>, with a unique root. Outside an ε-window around that root, |h<sup>∞</sup>| is at least some η &gt; 0, so after a time T(ε) the velocity of θ has a fixed sign of size at least (q/λ)η/2 on each side. Since θ stays in [0, 1], it cannot keep moving at a fixed speed forever, so it enters the window, and the signs at its edges keep it there (Appendix F).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Comparing (8.5) with (7.4) gives a clean dictionary.</p>
+      <div class="fact"><span class="label">Lemma 8.2 · a campaign is a seed</span>
+        <div class="math" data-tex="f^{\rm final}_{\rm Bass}(P^\infty)=f^{\rm final}_{\rm SI}\bigl(i^0_{\rm eff}\bigr),\qquad i^0_{\rm eff}=1-e^{-P^\infty}."></div>
+        <p class="eqn">(8.6)</p>
+      </div>
+      <p>Our reading of why: e<sup>−P<sup>∞</sup></sup> is the probability that a node is never reached by the campaign itself, by (3.5). For the final count it does not matter when the campaign converts a node, only whether it does, and on a network where infection never reverses, every node converted early or late eventually passes the infection to the same set of nodes. So a campaign acts on the final level exactly like seeding each node independently with probability 1 − e<sup>−P<sup>∞</sup></sup>.</p>
+      <p><b>Example A by hand.</b> A campaign with P<sup>∞</sup> = ln(10/9) ≈ 0.1054 has i<sup>0</sup><sub>eff</sub> = 1 − 9/10 = 0.1, so it ends with the same 86.60% adoption as the SI epidemic seeded at 10%. A campaign so weak that it reaches nobody directly in the limit still reaches 22/27 of the market, by Lemma 8.3.</p>
+      <p>Everything in Section 5 transfers through (8.6). Theorem 8.1 gives the same three scenarios with P<sup>∞</sup> in place of i<sup>0</sup>; Lemma 8.3 gives lim<sub>P<sup>∞</sup>→0</sub>f<sup>final</sup><sub>Bass</sub> = X; and Lemma 8.4 gives a phase transition in λ for that limit exactly when ν crosses 1. The paper states that, to the best of its authors' knowledge, this is the first identification of a phase transition in the Bass model.</p>
+      <p class="short"><b>In short:</b> with a campaign of finite total strength P<sup>∞</sup>, adoption stops at the level (8.5), which equals the SI final level with seed 1 − e<sup>−P<sup>∞</sup></sup>; so the Bass model inherits the giant-component limit and the phase transition.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Mean degree">
+      <span class="num">7 · MANY WEAK TIES OR FEW STRONG ONES</span>
+      <h2>Does spreading get faster as people have more contacts?</h2>
+      <p>Because each edge carries q/λ, raising the mean degree gives each person more contacts but weaker ones, with the same total pressure. It is not obvious which way this pushes. The single equation lets the paper study one-parameter families 𝒢<sup>∞</sup>(λ) indexed by the mean degree.</p>
+      <div class="fact"><span class="label">Theorem 6.1 · the two ends</span>
+        <p>As λ → 0, f tends to the isolated-node level f<sup>isolated</sup>. If ν(λ)/λ → 1 as λ → ∞, then f tends to the compartmental solution f<sup>compart</sup> of (3.3).</p>
+      </div>
+      <p>The condition ν/λ → 1 means the degrees concentrate around their mean. Writing Y = D/λ for the degree divided by its mean, the paper computes</p>
+      <div class="math" data-tex="\operatorname{Var}(Y_\lambda)=\frac{\operatorname{Var}(D_\lambda)}{\lambda^2}=\frac{\mu_2+\lambda-\lambda^2}{\lambda^2}=\frac{\nu(\lambda)}{\lambda}-1+\frac1\lambda,"></div>
+      <p>which tends to 0. So in the limit every node has close to λ neighbors and the network behaves like a regular one with huge degree. For Erdős–Rényi, ν/λ = 1 exactly; for regular networks ν = λ − 1; for negative binomial ν/λ = 1 + 1/r &gt; 1, and the condition fails.</p>
+      <details class="pf"><summary><span class="tagd">proof sketch</span><span class="q">How is the limit λ → ∞ taken?</span></summary><div class="pfbody">
+        <p>The paper substitutes θ = e<sup>−x/λ</sup>, so x<sub>λ</sub> = −λ ln θ, and rewrites Ψ(e<sup>−x/λ</sup>) = 𝔼[e<sup>−xY<sub>λ</sub></sup>]. Since |e<sup>−a</sup> − e<sup>−b</sup>| ≤ |a − b|, this differs from e<sup>−x</sup> by at most x𝔼|Y<sub>λ</sub> − 1|, which tends to 0 by Cauchy–Schwarz and the variance above. The equation for x<sub>λ</sub> then approaches dx/dt = q(1 − [S<sup>isolated</sup>]e<sup>−x</sup>), a Grönwall argument shows x<sub>λ</sub> → x<sub>∞</sub> uniformly on [0, T], and a direct differentiation shows that 1 − [S<sup>isolated</sup>]e<sup>−x<sub>∞</sub></sup> satisfies (3.3) (Lemmas B.1 to B.4).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Monotonicity.</b> Lemma 6.1 gives a sufficient condition for f to increase with λ at every time: Ψ(θ; λ) can be written as Φ(z) with z = λ(1 − θ), for a function Φ decreasing in z. Erdős–Rényi (Φ = e<sup>−z</sup>) and negative binomial networks (Φ = (r/(r + z))<sup>r</sup>) satisfy it. Combined with Theorem 6.1 this gives the lower bound f<sup>isolated</sup> &lt; f for t &gt; 0, and, when also ν/λ → 1, the upper bound f &lt; f<sup>compart</sup> (Theorem 6.2). The paper notes that the upper bound was known only for networks in which every node feels the same total pressure, while here the pressure (q/λ)·deg(j) varies from node to node.</p>
+      <p>For λ-regular networks Theorem 9.1 adds that λ = 2 reproduces the infinite line, and that f<sup>1D</sup> &lt; f<sup>reg</sup> &lt; f<sup>compart</sup> for 2 &lt; λ &lt; ∞ (9.5), with f<sup>reg</sup> increasing in λ. Example B sits inside these bounds: at t = 3 its 0.4407 is below the compartmental 0.6906.</p>
+      <p><b>More contacts can slow spreading.</b> Monotonicity fails in general. The paper's Example 6.1 makes a fraction 1 − 1/λ of the nodes isolated and the rest a regular network of degree λ<sup>2</sup>, so the mean degree is λ:</p>
+      <div class="math" data-tex="\rho_d=\Bigl(1-\frac1\lambda\Bigr)\mathbb 1_{\{d=0\}}+\frac1\lambda\,\mathbb 1_{\{d=\lambda^2\}}."></div>
+      <p class="eqn">(6.3)</p>
+      <p>For the Bass model with constant p and i<sup>0</sup> = 0, Lemma 6.2 says f increases with λ for small t but decreases with λ for large t. The small-time half comes from the Taylor coefficients</p>
+      <div class="math" data-tex="f'(0)=p,\qquad f''(0)=p(q-p),\qquad f'''(0)=p^3-4qp^2+q^2p\Bigl(\lambda-\frac2\lambda\Bigr),"></div>
+      <p class="eqn">(D.3)</p>
+      <p>where only the third depends on λ and it increases with λ. For large times the regular part is saturated, and the paper's footnote gives f ≈ (1/λ)(1 − f<sup>isolated</sup>) + f<sup>isolated</sup>, which decreases in λ because more of the population sits in the isolated part. Its Figure 3 shows the reversal with p = 0.1 and q = 20.</p>
+      <p><b>Heterogeneous degrees beat the compartmental model early.</b> Negative binomial degrees do not concentrate, and Theorem 9.3 shows that as λ → ∞ the level tends to a new limit f<sup>NB</sup><sub>∞</sub> that solves</p>
+      <div class="math" data-tex="\frac{df}{dt}=(1-f)\bigl(p(t)+qA(t)\bigr),\quad A=B-(1-f)B^2,\quad B=\Bigl(\frac{1-f}{[S^{\rm isolated}]}\Bigr)^{1/r}."></div>
+      <p class="eqn">(9.15)</p>
+      <p>Lemma 9.3 compares it with (3.3): for 0 ≤ i<sup>0</sup> &lt; ½, f<sup>NB</sup><sub>∞</sub> is above f<sup>compart</sup> at small times and below it at large times. In the proof (Appendix J), the early lead comes from the second derivative at 0, which exceeds the compartmental one by (1 − i<sup>0</sup>)i<sup>0</sup>q<sup>2</sup>(1 − 2i<sup>0</sup>)/r, and the late lag from the bound 1 − f<sup>NB</sup><sub>∞</sub> ≥ (1 − i<sup>0</sup>)e<sup>−pt</sup>(r/(r + qt))<sup>r</sup>, which decays far more slowly than the compartmental 1 − f ≤ Ce<sup>−(p+q)t</sup>. Our reading is that high-degree nodes are reached early, while nodes of very low degree hold out long. So f<sup>compart</sup> is not a universal upper bound on infinite random networks.</p>
+      <p class="short"><b>In short:</b> with the total pressure fixed, more but weaker ties speed spreading for Erdős–Rényi, regular and negative binomial networks, squeezing f between the isolated and compartmental curves when degrees concentrate; a two-part network reverses the effect at late times, and widely spread degrees beat the compartmental model early and lose late.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Advertising">
+      <span class="num">8 · OPTIMAL ADVERTISING</span>
+      <h2>How should a firm spend on advertising when customers talk to each other?</h2>
+      <p>Because the whole adoption curve is driven by one equation in which p(t) appears explicitly, the paper can optimize over p(t). Spending s(t) per consumer raises the outside influence with diminishing returns,</p>
+      <div class="math" data-tex="p\bigl(s(t)\bigr)=p_0+b_p\sqrt{s(t)},"></div>
+      <p class="eqn">(10.1)</p>
+      <p>and the firm maximizes discounted profit, revenue γ per sale minus spending:</p>
+      <div class="math" data-tex="\Pi[s]=\int_0^Te^{-\alpha t}\Bigl(\gamma\frac{df}{dt}-s(t)\Bigr)dt."></div>
+      <p class="eqn">(10.2)</p>
+      <p>Theorem 10.1 applies Pontryagin's maximum principle with the two state variables θ and y = ∫p, plus two adjoint variables Φ<sub>1</sub>, Φ<sub>2</sub> that run backward from Φ<sub>1</sub>(T) = Φ<sub>2</sub>(T) = 0. Setting ∂H/∂s = 0 gives the optimal spending rate</p>
+      <div class="math" data-tex="s^{\rm opt}(t)=\frac{b_p^2}{4}\Bigl(\gamma e^{-y(t)}\Psi\bigl(\theta(t)\bigr)+\Phi_2(t)e^{\alpha t}\Bigr)^2,"></div>
+      <p class="eqn">(10.3a)</p>
+      <p>and the problem becomes a boundary-value problem for four ordinary differential equations (10.3b), whatever the size of the network. The first term in the bracket has a direct reading: γe<sup>−y</sup>Ψ(θ) is the revenue per sale times the expected number of customers still available, so spending is high while the pool is large. Numerically (Figure 12, with λ = 3, p<sub>0</sub> = b<sub>p</sub> = 0.01, q = 0.5, α = 0.01, γ = 1000, T = 50), the optimal spending rate decreases over time on all four networks studied. The relative gain from optimal promotion over no promotion (10.4) decreases with λ on regular, Erdős–Rényi and negative binomial networks, where more contacts already speed adoption, and increases with λ on the isolated/regular network, where they mostly slow it (Figure 13).</p>
+      <p class="short"><b>In short:</b> the one-equation reduction turns optimal advertising on an infinite random network into four ordinary differential equations with boundary conditions, and the computed optimal spending is front-loaded.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The paper's results at a glance</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Result</th><th>Statement</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Theorem 4.1</td><td>f = 1 − [S<sup>isolated</sup>]Ψ(θ), with θ from (4.1b), on graphs with C1 to C4</td><td>proved; equation known from Miller</td></tr>
+          <tr><td>Lemma 2.1</td><td>regular, Erdős–Rényi and configuration-model graphs satisfy C1 to C4</td><td>proved</td></tr>
+          <tr><td>Section 5</td><td>error of finite networks ∝ M<sup>β</sup> with β ≈ −1.04 (regular), −1.01 (ER), −0.999 (NB, r = 2)</td><td>numerical</td></tr>
+          <tr><td>Theorems 6.1, 6.2</td><td>the limit λ → 0 gives isolated nodes, and λ → ∞ gives (3.3) when ν/λ → 1; bounds between them</td><td>proved</td></tr>
+          <tr><td>Lemma 6.2</td><td>isolated/regular network: f increasing in λ early, decreasing late</td><td>proved</td></tr>
+          <tr><td>Lemma 7.1</td><td>final SI level (7.4) from the unique root in [0, 1)</td><td>proved; form known from Miller</td></tr>
+          <tr><td>Lemma 7.5, Theorem 7.1</td><td>i<sup>0</sup> → 0 gives the giant component X; three scenarios set by ν, ρ<sub>0</sub>, ρ<sub>1</sub>, ρ<sub>2</sub></td><td>proved</td></tr>
+          <tr><td>Lemmas 8.2, 8.4</td><td>Bass with finite P<sup>∞</sup> equals SI with i<sup>0</sup> = 1 − e<sup>−P<sup>∞</sup></sup>; phase transition as P<sup>∞</sup> → 0</td><td>proved</td></tr>
+          <tr><td>Lemma 9.2</td><td>Erdős–Rényi threshold λ<sub>c</sub> = 1, X = 1 − e<sup>−λX</sup></td><td>proved</td></tr>
+          <tr><td>Lemma 9.4</td><td>negative binomial threshold λ<sub>c</sub> = r/(r + 1), X from (9.17)</td><td>proved</td></tr>
+          <tr><td>Theorem 9.3, Lemma 9.3</td><td>NB limit (9.15) above (3.3) early, below late, for i<sup>0</sup> &lt; ½</td><td>proved</td></tr>
+          <tr><td>Theorem 10.1</td><td>optimal advertising as a four-equation boundary-value problem</td><td>derived; solved numerically</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Our running examples (SI, q = 1)</th><th>Example A</th><th>Example B</th></tr></thead>
+        <tbody>
+          <tr><td>Ψ(θ), λ, ν</td><td>(θ + θ<sup>3</sup>)/2, 2, 1.5</td><td>θ<sup>3</sup>, 3, 2</td></tr>
+          <tr><td>giant component X</td><td class="n">22/27 ≈ 0.8148</td><td class="n">1</td></tr>
+          <tr><td>final level, i<sup>0</sup> = 0.1</td><td class="n">0.8660</td><td class="n">1</td></tr>
+          <tr><td>scenario of Theorem 7.1</td><td>II</td><td>III</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Proved in the paper.</b> The reduction to one equation (Theorem 4.1), with a node-based proof whose central steps are the funnel inequality, a bound on cycles, and an asymptotic independence lemma; the limits and monotonicity results of Section 6; the complete description of the SI and Bass final levels in Sections 7 and 8; and the computations for the three network families in Section 9. The funnel theorems themselves are imported from an earlier paper by Fibich, Levin and Schochet and are not reproved here, and the proof of Lemma 11.3, the asymptotic independence of the d branches, is an argument in words rather than a quantitative estimate.</p>
+      <p><b>Not new, and the paper says so.</b> The single equation was first obtained by Miller and given rigorous edge-based justifications by several groups, and the final-size formula (7.4) is also Miller's. The size of the giant component (2.4) and the thresholds λ<sub>c</sub> = 1 and ν = 1 are classical random graph theory; what is new is reaching them through the epidemic limit. The paper's claimed novelties are the node-based derivation from finite networks, the extension to time-dependent advertising p(t), the role of P<sup>∞</sup> and the Bass phase transition, the monotonicity and bounds in λ, and the four-equation advertising problem.</p>
+      <p><b>Numerical only.</b> The O(1/M) convergence rate (Section 5) is a conjecture supported by slopes near −1 in Figure 2, explicitly left open. The optimal advertising profiles and the trends in Figure 13 come from solving (10.3) numerically.</p>
+      <p><b>Scope.</b> The theory covers locally tree-like random graphs. Real social networks have many triangles, which Condition C3 rules out, and in which the funnel inequality says the product formula overestimates survival. The infection is unidirectional: there is no recovery, so SIR or SIS epidemics are outside the scope, although Miller's equation itself was written for SIR.</p>
+      <p><b>Why it is worth knowing.</b> The paper is a clean, self-contained route from a stochastic process on a graph to calculus: generating functions summarize the graph, independence on trees gives a product, a convexity argument controls the long-time behavior, and the giant component of random graph theory reappears as the endpoint of an epidemic started from nothing.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>G. Fibich, G. Rothmann and Y. Warman, <a href="https://arxiv.org/abs/2612.16774" target="_blank" rel="noopener">Unidirectional spreading on random networks</a>, arXiv:2612.16774 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.16774" target="_blank" rel="noopener">HTML version</a> has the proofs in Section 11 and Appendices A to L.</p>
+        <p>J. C. Miller, <a href="https://arxiv.org/abs/0909.4485" target="_blank" rel="noopener">A note on a paper by Erik Volz: SIR dynamics in random networks</a>, arXiv:0909.4485, J. Math. Biol. 62 (2011). The edge-based derivation of the single equation and of final-size formulas, with recovery included.</p>
+        <p>E. Volz, <a href="https://arxiv.org/abs/0705.2092" target="_blank" rel="noopener">SIR dynamics in random networks with heterogeneous connectivity</a>, arXiv:0705.2092, J. Math. Biol. 56 (2008). The first low-dimensional description of epidemics on configuration-model networks.</p>
+        <p class="note">We opened the abstract pages of the Miller and Volz papers to confirm their content. Examples A and B, their closed forms, the derivations marked as ours, the reading of (2.4) through excess degrees, the step from (2.4) to (9.11), the branching-process connection and the explanation of Lemma 8.2 are our own additions.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.16774v1. Theorem, lemma, condition, figure and equation numbers match the paper; the section numbers of this chapter are our own (paper Section 3 is our Section 1, Section 2 our Section 2, Sections 4, 5 and 11 our Section 3, Section 7 our Sections 4 and 5, Section 8 our Section 6, Sections 6 and 9 our Sections 5 and 7, and Section 10 our Section 8). The running examples and the three animations are ours.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-16774',date:'2026-12-13',title:'Unidirectional Spreading on Random Networks',authors:'Fibich, Rothmann, Warman',field:'math.PR',tags:['epidemics on networks','generating functions','phase transitions'],mins:40,
+     dek:'On a large sparse random network, an epidemic or a new product that spreads one way only is described exactly by one differential equation for the chance that a single link has not yet carried it, with the network entering only through the generating function of its degrees. From that equation follow the final size in closed form, the fact that a vanishing seed infects exactly the giant component, and a phase transition in the Bass model of adoption once an advertising campaign runs out.'},
     {id:'2612-17059',date:'2026-12-12',title:'A Tilted Entropy Lemma for Union-Closed Families',authors:'Jahangiri',field:'math.CO',tags:['union-closed sets','entropy','Frankl\u2019s conjecture'],mins:40,
      dek:'In any family of sets closed under unions some element lies in at least (3 \u2212 \u221a5)/2 \u2248 0.382 of the sets, because the union of two random members would otherwise have to be both more and less random than one member. This paper shows the two random members need not be drawn uniformly: tilting how often a chosen pivot element appears keeps the argument alive whenever one explicit entropy surplus is not negative, and the leftover surplus gives every family of N sets an element of frequency at least 0.382 + 0.0702/ln N.'},
     {id:'2612-17040',date:'2026-12-11',title:'A Time-Randomness Trade-off for Search on a Line',authors:'Krizanc',field:'cs.DS',tags:['online search','randomized algorithms','recurrence inequalities'],mins:40,
@@ -18647,6 +19095,147 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       }
       root.querySelectorAll('[data-r]').forEach(btn=>btn.addEventListener('click',()=>{root.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===btn));build(parseFloat(btn.dataset.r))}));
       build(0.2);
+    })();
+  })();
+
+  // ================= 2612.16774: spreading on random networks =================
+  (function(){
+    const fx=(v,d)=>{const s=Math.abs(v).toFixed(d==null?4:d);return v<0&&+s!==0?'−'+s:s};
+    const pc=(v,d)=>(v*100).toFixed(d==null?1:d)+'%';
+    function rk4(F,y0,T,n){let y=y0;const h=T/n,out=[y];for(let k=0;k<n;k++){const t=k*h,k1=F(t,y),k2=F(t+h/2,y+h/2*k1),k3=F(t+h/2,y+h/2*k2),k4=F(t+h,y+h*k3);y+=h/6*(k1+2*k2+2*k3+k4);out.push(y)}return out}
+    function bisect(g,a,b){let ga=g(a);for(let k=0;k<80;k++){const m=(a+b)/2,gm=g(m);if((gm>0)===(ga>0)){a=m;ga=gm}else b=m}return(a+b)/2}
+    // Example A: rho1 = rho3 = 1/2, lambda = 2.  Example B: 3-regular.
+    const NETS={
+      A:{lam:2,Psi:t=>(t+t*t*t)/2,dPsiL:t=>(1+3*t*t)/4,name:'Example A'},
+      B:{lam:3,Psi:t=>t*t*t,dPsiL:t=>t*t,name:'Example B'}};
+
+    // ---------- player 1: 2000 nodes versus one equation ----------
+    (function(){
+      const root=document.getElementById('pNetSim');if(!root)return;const P=Player(root);
+      const N=NETS.A,q=1,i0=0.1,a=1-i0,TMAX=20,STEP=0.25,M=2000,R=8;
+      const grid=[];for(let t=0;t<=TMAX+1e-9;t+=STEP)grid.push(+t.toFixed(2));
+      const th=rk4((t,x)=>q/N.lam*(-x+a*N.dPsiL(x)),1,TMAX,TMAX*100);
+      const ode=grid.map(t=>1-a*N.Psi(th[Math.round(t*100)]));
+      const comp=grid.map(t=>i0/(i0+(1-i0)*Math.exp(-q*t)));
+      function mulberry32(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+      const rnd=mulberry32(20261213);
+      function build(){const stubs=[];for(let i=0;i<M;i++){const d=i<M/2?1:3;for(let k=0;k<d;k++)stubs.push(i)}
+        for(let i=stubs.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const x=stubs[i];stubs[i]=stubs[j];stubs[j]=x}
+        const adj=Array.from({length:M},()=>new Set());let drop=0;
+        for(let k=0;k<stubs.length;k+=2){const u=stubs[k],v=stubs[k+1];if(u===v||adj[u].has(v)){drop++;continue}adj[u].add(v);adj[v].add(u)}
+        let E=0;adj.forEach(s=>E+=s.size);return{adj:adj.map(s=>[...s]),drop,edges:E/2}}
+      function run(adj){const inf=new Uint8Array(M),pr=new Float64Array(M);let n=0,tot=0,t=0,gi=0;const out=[];const beta=q/N.lam;
+        for(let i=0;i<M;i++)if(rnd()<i0){inf[i]=1;n++}
+        for(let i=0;i<M;i++)if(inf[i])for(const j of adj[i])if(!inf[j]){pr[j]++;tot++}
+        const seed=n;
+        while(gi<grid.length){const rate=tot*beta,dt=rate>0?-Math.log(1-rnd())/rate:Infinity;
+          while(gi<grid.length&&grid[gi]<=t+dt){out.push(n/M);gi++}
+          if(!isFinite(dt))break;t+=dt;let r=rnd()*tot,j=0;
+          for(;j<M;j++){if(!inf[j]&&pr[j]>0){r-=pr[j];if(r<0)break}}if(j>=M)j=M-1;
+          inf[j]=1;n++;tot-=pr[j];pr[j]=0;for(const k of adj[j])if(!inf[k]){pr[k]++;tot++}}
+        while(out.length<grid.length)out.push(n/M);return{out,seed}}
+      const runs=[];let g0=null,drops=0,seed0=0;
+      for(let r=0;r<R;r++){const g=build();if(!g0)g0=g;drops+=g.drop;const o=run(g.adj);if(r===0)seed0=o.seed;runs.push(o.out)}
+      const avg=grid.map((_,i)=>runs.reduce((s,o)=>s+o[i],0)/R);
+      let mx=0,at=0;grid.forEach((t,i)=>{const e=Math.abs(avg[i]-ode[i]);if(e>mx){mx=e;at=t}});
+      const iAt=t=>Math.round(t/STEP),F1=1-a*N.Psi((4-Math.sqrt(16-12*a*a))/(6*a));
+      const F=[
+        {k:1,t:'One equation',c:`The orange curve solves the single equation for Example A: dθ/dt = ½(−θ + 0.9(1 + 3θ²)/4) with θ(0) = 1, then f = 1 − 0.9(θ + θ³)/2 by (4.1a). It starts at the seed 0.1, reaches ${fx(ode[iAt(5)],3)} at t = 5 and ${fx(ode[iAt(10)],3)} at t = 10, and levels off near ${fx(F1,3)}.`},
+        {k:2,t:'One network, one epidemic',c:`A random network: 1000 nodes of degree 1 and 1000 of degree 3, joined by pairing 4000 half-edges at random. Here ${g0.edges} edges survive after dropping ${g0.drop===1?'1 loop or double edge':g0.drop+' loops or double edges'}. The exact stochastic SI process, seeded in ${seed0} nodes, gives the blue path: ${pc(runs[0][iAt(5)])} infected at t = 5, ${pc(runs[0][iAt(20)])} at t = 20.`},
+        {k:3,t:'Eight networks averaged',c:`Averaging eight independent networks and epidemics gives the blue dots, the estimate of the expected level f(t). The largest gap to the equation on the grid is ${fx(mx,3)}, at t = ${at}. Theorem 4.1 says the gap vanishes as M → ∞, and the paper's numerics suggest it shrinks like 1/M.`},
+        {k:4,t:'The everyone-meets-everyone answer',c:`The grey curve is the compartmental logistic (3.4) with the same q and seed. It is far too fast, ${fx(comp[iAt(5)],3)} against ${fx(ode[iAt(5)],3)} at t = 5, and it tends to 1, while on the network the infection must travel edge by edge and the degree-1 nodes hanging off healthy neighbors can stay safe forever.`},
+        {k:5,t:'Where it ends',c:`The dashed line is the final level from (7.4): ${fx(F1,4)}, so ${pc(1-F1,1)} of the nodes are never infected. At t = 20 the simulations average ${pc(avg[iAt(20)])} and the equation gives ${pc(ode[iAt(20)])}. Section 4 explains where the number ${fx(F1,4)} comes from.`}];
+      F.delay=6200;
+      const X0=36,X1=328,Y0=212,YT=20,sx=t=>X0+t/TMAX*(X1-X0),sy=v=>Y0-v*(Y0-YT);
+      const path=arr=>arr.map((v,i)=>(i?'L':'M')+sx(grid[i]).toFixed(1)+' '+sy(v).toFixed(1)).join(' ');
+      P.load(F,(fr,el)=>{
+        el('line',{x1:X0,y1:Y0,x2:X1,y2:Y0,stroke:'var(--line)'});el('line',{x1:X0,y1:Y0,x2:X0,y2:YT,stroke:'var(--line)'});
+        [0,5,10,15,20].forEach(t=>{el('line',{x1:sx(t),y1:Y0,x2:sx(t),y2:Y0+4,stroke:'var(--muted)'});el('text',{x:sx(t),y:Y0+15,class:'lab'}).textContent=t});
+        [0,0.5,1].forEach(v=>{el('text',{x:X0-5,y:sy(v)+3,class:'lab',style:'text-anchor:end'}).textContent=v;el('line',{x1:X0,y1:sy(v),x2:X1,y2:sy(v),stroke:'var(--line)','stroke-dasharray':'2 4'})});
+        el('text',{x:X1,y:Y0+30,class:'lab',style:'text-anchor:end'}).textContent='time t →';
+        el('text',{x:X0+4,y:YT-6,class:'lab',style:'text-anchor:start'}).textContent='infected fraction f';
+        if(fr.k>=4)el('path',{d:path(comp),fill:'none',stroke:'var(--muted)','stroke-width':1.8,'stroke-dasharray':'5 3'});
+        if(fr.k>=5){el('line',{x1:X0,y1:sy(F1),x2:X1,y2:sy(F1),stroke:'var(--ok)','stroke-dasharray':'4 3'});el('text',{x:X1-2,y:sy(F1)+13,class:'lab',style:'text-anchor:end;fill:var(--ok)'}).textContent='final '+F1.toFixed(4);}
+        if(fr.k===2)el('path',{d:path(runs[0]),fill:'none',stroke:'var(--cool)','stroke-width':1.6});
+        if(fr.k>=3)avg.forEach((v,i)=>{if(i%2===0)el('circle',{cx:sx(grid[i]),cy:sy(v),r:2.3,fill:'var(--cool)'})});
+        el('path',{d:path(ode),fill:'none',stroke:'var(--accent)','stroke-width':2.2});
+      });
+    })();
+
+    // ---------- player 2: the phase line ----------
+    (function(){
+      const root=document.getElementById('pNetPhase');if(!root)return;const P=Player(root);
+      const q=1,i0=0.1,a=1-i0;
+      function build(key){const N=NETS[key];const h=(x,aa)=>-x+aa*N.dPsiL(x);
+        const TMAX=60,th=rk4((t,x)=>q/N.lam*h(x,a),1,TMAX,TMAX*100);
+        const root0=key==='A'?(4-Math.sqrt(16-12*a*a))/(6*a):0,root1=key==='A'?1/3:0,ffin=1-a*N.Psi(root0);
+        const TS=key==='A'?[0,2,4,8,12,20,40]:[0,2,5,10,20,40];
+        const F=[];
+        F.push({t:'The function h',c:key==='A'?`For Example A with seed 0.1, h(θ) = −θ + 0.9(1 + 3θ²)/4. It is convex, positive at 0 (h(0) = ${fx(h(0,a),3)} = aρ₁/λ) and negative at 1 (h(1) = −0.1 = −i⁰), so it crosses zero once, at θ = ${fx(root0)}. The equation is dθ/dt = (q/λ)h(θ) = h(θ)/2.`:`For the 3-regular network h(θ) = −θ + 0.9θ², which vanishes at θ = 0 and at θ = 1/0.9 ≈ 1.111, outside the interval. So the only root in [0, 1) is 0, and h is negative on all of (0, 1]: θ can only fall towards 0. The equation is dθ/dt = h(θ)/3.`,mode:0});
+        TS.forEach((T,j)=>{const x=th[T*100],f=1-a*N.Psi(x),v=q/N.lam*h(x,a);
+          let c=`At t = ${T}: θ = ${fx(x)}, moving at dθ/dt = ${fx(v)}. The infected fraction is f = 1 − 0.9Ψ(θ) = ${fx(f)}.`;
+          if(j===0)c=`At t = 0 every link is intact, θ = 1, and f = 1 − 0.9Ψ(1) = 0.1, just the seed. Since h(1) &lt; 0, θ starts to fall.`;
+          else if(j===TS.length-1)c+=key==='A'?` The value of θ is now within ${fx(Math.abs(x-root0),5)} of the root, and it can never cross it: at the root the velocity is zero.`:` The value of θ keeps sliding to 0, and f to 1. The closed form θ = 1/(0.9 + 0.1e<sup>t/3</sup>) gives ${fx(1/(a+i0*Math.exp(T/3)))}, matching.`;
+          F.push({t:'t = '+T,c,mode:1,x,f});});
+        F.push({t:key==='A'?'Shrinking the seed':'Everyone',mode:2,x:root0,f:ffin,c:key==='A'?`The final level is ${fx(ffin)} by (7.4). As the seed shrinks to 0, h tends to the grey curve −θ + (1 + 3θ²)/4, whose smaller root is x⋆ = 1/3. The root of h slides up to 1/3 and the final level falls to 1 − Ψ(1/3) = 22/27 ≈ 0.8148, the size of the giant component (Lemma 7.5).`:`Here ρ₀ = ρ₁ = 0, so by Lemma 7.3 the final level is 1 for every positive seed: the grey curve for a vanishing seed, −θ + θ², also has its only root in [0, 1) at 0.`});
+        F.delay=5200;
+        const X0=34,X1=326,sx=x=>X0+x*(X1-X0);
+        const vals=[];for(let k=0;k<=100;k++){vals.push(h(k/100,a),h(k/100,1))}
+        const lo=Math.min(...vals,0),hi=Math.max(...vals,0),pad=(hi-lo)*0.1,YT=30,Y0=180,sy=v=>Y0-(v-(lo-pad))/((hi+pad)-(lo-pad))*(Y0-YT);
+        const curve=aa=>{let d='';for(let k=0;k<=120;k++){const x=k/120;d+=(k?'L':'M')+sx(x).toFixed(1)+' '+sy(h(x,aa)).toFixed(1)}return d};
+        P.load(F,(fr,el)=>{
+          el('line',{x1:X0,y1:sy(0),x2:X1,y2:sy(0),stroke:'var(--muted)'});
+          [0,0.25,0.5,0.75,1].forEach(x=>{el('line',{x1:sx(x),y1:sy(0)-3,x2:sx(x),y2:sy(0)+3,stroke:'var(--muted)'});el('text',{x:sx(x),y:Y0+16,class:'lab'}).textContent=x});
+          el('text',{x:X1,y:Y0+30,class:'lab',style:'text-anchor:end'}).textContent='θ →';
+          el('text',{x:X0,y:YT-12,class:'lab',style:'text-anchor:start'}).textContent='h(θ)';
+          if(fr.mode===2||key==='A'&&fr.mode===0)el('path',{d:curve(1),fill:'none',stroke:'var(--muted)','stroke-width':1.4,'stroke-dasharray':'4 3'});
+          el('path',{d:curve(a),fill:'none',stroke:'var(--accent)','stroke-width':2.2});
+          el('circle',{cx:sx(root0),cy:sy(0),r:4,fill:'none',stroke:'var(--ok)','stroke-width':2});
+          el('text',{x:sx(root0)+(key==='A'?0:10),y:sy(0)-10,class:'lab',style:'fill:var(--ok)'}).textContent='root '+root0.toFixed(4);
+          if(fr.mode===2&&key==='A'){el('circle',{cx:sx(root1),cy:sy(0),r:3.5,fill:'var(--muted)'});el('text',{x:sx(root1),y:sy(0)+14,class:'lab'}).textContent='x⋆ = 1/3';}
+          if(fr.mode===1){const x=fr.x;el('line',{x1:sx(x),y1:sy(0),x2:sx(x),y2:sy(h(x,a)),stroke:'var(--cool)','stroke-dasharray':'2 2'});
+            el('circle',{cx:sx(x),cy:sy(0),r:6,fill:'var(--cool)'});
+            if(x-root0>0.02){const xa=sx(x)-10;el('path',{d:`M${xa} ${sy(0)} l-9 0`,stroke:'var(--cool)','stroke-width':2});el('path',{d:`M${xa-12} ${sy(0)} l6 -4 l0 8 z`,fill:'var(--cool)'});}}
+          if(fr.mode>=1){el('text',{x:X1,y:236,class:'lab',style:'text-anchor:end;fill:var(--fg)'}).textContent='θ = '+fr.x.toFixed(4)+'   f = '+fr.f.toFixed(4);}
+        });}
+      root.querySelectorAll('[data-net]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-net]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.net)}));
+      build('A');
+    })();
+
+    // ---------- player 3: Erdős–Rényi final size against mean degree ----------
+    (function(){
+      const root=document.getElementById('pNetGiant');if(!root)return;const P=Player(root);
+      const Xer=l=>l<=1?0:bisect(X=>1-Math.exp(-l*X)-X,1e-12,1);
+      const fin=(l,i0)=>{const a=1-i0,th=bisect(x=>-x+a*Math.exp(-l*(1-x)),0,1);return{th,f:1-a*Math.exp(-l*(1-th))}};
+      const LS=[0.5,0.9,1.1,1.5,2,3],LMAX=3.2;
+      function build(i0){
+        const F=LS.map(l=>{const X=Xer(l),r=fin(l,i0),sc=l<1?'I':'II';
+          let c=`At λ = ${l} the giant component is X = ${l<=1?'0, since ν = λ ≤ 1':fx(X)+', the positive root of X = 1 − e<sup>−λX</sup>'}. With seed ${i0}, the root of h(θ) = −θ + ${1-i0}e<sup>−λ(1−θ)</sup> is θ = ${fx(r.th)}, so f<sup>final</sup> = 1 − ${1-i0}e<sup>−λ(1−θ)</sup> = ${fx(r.f)}. `;
+          c+=l<1?`Scenario I: there is no giant component, so the final level shrinks to 0 together with the seed.`:`Scenario II: the final level exceeds X by ${fx(r.f-X)}, the extra coming from seeded nodes and their small fragments outside the giant component.`;
+          return{l,X,f:r.f,t:'λ = '+l,c}});
+        F.push({l:null,t:'The whole picture',c:`The curves join many such computations. For any fixed seed the blue curve is smooth and positive (Lemma 7.7). The orange curve X(λ) is 0 up to λ = 1 and then rises with a kink: that is the phase transition, and the blue curve approaches it as the seed shrinks. Try the other seeds.`});
+        F.delay=5600;
+        const X0=34,X1=326,Y0=196,YT=24,sx=l=>X0+l/LMAX*(X1-X0),sy=v=>Y0-v*(Y0-YT);
+        const ls=[];for(let k=1;k<=160;k++)ls.push(k/160*LMAX);
+        const pXd=ls.map((l,k)=>(k?'L':'M')+sx(l).toFixed(1)+' '+sy(Xer(l)).toFixed(1)).join(' ');
+        const pFd=ls.map((l,k)=>(k?'L':'M')+sx(l).toFixed(1)+' '+sy(fin(l,i0).f).toFixed(1)).join(' ');
+        P.load(F,(fr,el)=>{
+          el('line',{x1:X0,y1:Y0,x2:X1,y2:Y0,stroke:'var(--line)'});el('line',{x1:X0,y1:Y0,x2:X0,y2:YT,stroke:'var(--line)'});
+          [0,1,2,3].forEach(l=>{el('line',{x1:sx(l),y1:Y0,x2:sx(l),y2:Y0+4,stroke:'var(--muted)'});el('text',{x:sx(l),y:Y0+15,class:'lab'}).textContent=l});
+          [0,0.5,1].forEach(v=>{el('text',{x:X0-5,y:sy(v)+3,class:'lab',style:'text-anchor:end'}).textContent=v;el('line',{x1:X0,y1:sy(v),x2:X1,y2:sy(v),stroke:'var(--line)','stroke-dasharray':'2 4'})});
+          el('text',{x:X1,y:Y0+30,class:'lab',style:'text-anchor:end'}).textContent='mean degree λ →';
+          el('line',{x1:sx(1),y1:Y0,x2:sx(1),y2:YT,stroke:'var(--deep)','stroke-dasharray':'3 3'});el('text',{x:sx(1)+4,y:YT+8,class:'lab',style:'text-anchor:start;fill:var(--deep)'}).textContent='λc = 1';
+          const k=fr.l==null?F.length-1:F.indexOf(fr);
+          if(fr.l==null){el('path',{d:pXd,fill:'none',stroke:'var(--accent)','stroke-width':2.2,'stroke-dasharray':'5 3'});el('path',{d:pFd,fill:'none',stroke:'var(--cool)','stroke-width':2});}
+          F.slice(0,fr.l==null?LS.length:k+1).forEach((g,j)=>{const cur=j===k;
+            el('circle',{cx:sx(g.l),cy:sy(g.X),r:cur?5:3.5,fill:'var(--accent)'});el('circle',{cx:sx(g.l),cy:sy(g.f),r:cur?5:3.5,fill:'var(--cool)'});
+            if(cur){const dx=g.l>2.5?-8:8,an='text-anchor:'+(g.l>2.5?'end':'start'),close=Math.abs(g.f-g.X)<0.08,yf=sy(Math.max(g.f,g.X))-(close?22:8);
+              el('text',{x:sx(g.l)+dx,y:yf,class:'lab',style:an+';fill:var(--cool)'}).textContent='f = '+g.f.toFixed(4);
+              el('text',{x:sx(g.l)+dx,y:close?yf+12:sy(g.X)+14,class:'lab',style:an+';fill:var(--accent)'}).textContent='X = '+g.X.toFixed(4);}});
+          el('text',{x:X0+4,y:YT-8,class:'lab',style:'text-anchor:start;fill:var(--fg)'}).textContent='seed i⁰ = '+i0;
+        });}
+      root.querySelectorAll('[data-seed]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-seed]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(parseFloat(b.dataset.seed))}));
+      build(0.01);
     })();
   })();
 })();
