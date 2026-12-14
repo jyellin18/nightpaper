@@ -14459,10 +14459,532 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-19024" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Mon, Dec 14</span></div>
+  <div class="paperhead">
+    <h1>Optimal Bounds on Permutation-Invariant Quantum Error-Correcting Codes</h1>
+    <p class="meta">Thomas van Meer, Vladyslav Visnevskyi, Liam J. Bond, Jiří Minář, Maris Ozols, Arghavan Safavi-Naini · submitted Dec 11, 2026 · quant-ph · <a href="https://arxiv.org/abs/2612.19024" target="_blank" rel="noopener">arXiv 2612.19024</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">If every codeword of a quantum code looks the same after any shuffle of its particles, then losing t particles does the same damage whichever t are lost, and the paper determines, up to a constant factor, how many particles such a code needs: n<sub>min</sub>(K, q, t) = Θ((1 + t/(q − 1))·S<sub>q</sub>(K, t)), where K is the number of logical states, q the number of levels per particle, and S<sub>q</sub>(K, t) the smallest length allowed by a counting argument inside the symmetric subspace. Thomas van Meer, Vladyslav Visnevskyi, Liam J. Bond, Jiří Minář, Maris Ozols and Arghavan Safavi-Naini get the lower bound from three ingredients: a Singleton bound in which the dimensions q<sup>r</sup> of ordinary qudit spaces are replaced by the much smaller dimensions of symmetric subspaces; a "Casimir bound" which measures how far operators reach across the particles with the quadratic Casimir of SU(q), an operator familiar to physicists as the squared total angular momentum; and a packing bound that counts how many error patterns fit into the symmetric subspace. The upper bound is a greedy counting argument in a triangle of occupation numbers, fed into an existing construction of Aydin, Albert and Barg. Two consequences stand out. For qubits the length must grow like t<sup>2</sup>K, quadratically in the number of losses, whereas ordinary quantum codes need only linear growth. And a symmetric code can correct a fixed fraction of losses only if the number of levels per particle grows in proportion to the number of particles. The mathematics is linear algebra on tensor products, a little entropy, counting with binomial coefficients, and one idea from representation theory that the chapter builds from scratch for qubits.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>the symmetric subspace Sym<sup>n</sup>(ℂ<sup>q</sup>), its Dicke-state basis labelled by compositions, and why its dimension is D<sub>q</sub>(r) = C(r + q − 1, q − 1) (Definitions 2.1, 4.1);</li>
+        <li>why a permutation-invariant (PI) code treats deletions like erasures (Theorem 2.3), and the test that the deleted particles carry no information (Lemma 4.1, equation (22));</li>
+        <li>the symmetric Singleton bound KD<sub>q</sub>(t) ≤ D<sub>q</sub>(n − t) (23) and its entropy proof (Lemmas B.1, B.2);</li>
+        <li>the weight of an operator on the symmetric subspace (Lemmas 2.1, 3.1), the weight gap of a code (Lemma 3.3), and how the Casimir eigenvalue ℓ(ℓ + q − 1) (12) turns it into the exact identity (20) and the Casimir bound (21);</li>
+        <li>the packing bound (26), its eigenvalue recurrence (28) and the lower bound (31) with its factor K<sup>1/(q−1)</sup>;</li>
+        <li>ℓ<sup>1</sup> codes, the greedy argument (37), the ball estimates (38) and (39), and how they give the matching upper bound (42) and the scaling law (44);</li>
+        <li>the two regimes (45) and (46), and why linear distance forces q = Ω(n) (48).</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>q</dt><dd>local dimension: the number of levels of one physical particle (q = 2 for qubits, 3 for qutrits)</dd>
+        <dt>n</dt><dd>blocklength: the number of physical particles</dd>
+        <dt>K</dt><dd>logical dimension: the number of orthogonal states the code protects (K = 2 is one logical qubit)</dd>
+        <dt>t</dt><dd>the number of deletions the code corrects; the code then has distance d = t + 1</dd>
+        <dt>(n, K, q, d)</dt><dd>a PI code of blocklength n, logical dimension K, local dimension q and distance at least d (Definition 2.6)</dd>
+        <dt>Sym<sup>n</sup>(ℂ<sup>q</sup>), P<sub>n</sub></dt><dd>the symmetric subspace of n qudits and the projector onto it</dd>
+        <dt>D<sub>q</sub>(r)</dt><dd>dim Sym<sup>r</sup>(ℂ<sup>q</sup>) = C(r + q − 1, q − 1); for qubits D<sub>2</sub>(r) = r + 1</dd>
+        <dt>W, Π</dt><dd>the codespace, a K-dimensional subspace of Sym<sup>n</sup>(ℂ<sup>q</sup>), and its projector</dd>
+        <dt>λ = (λ<sub>0</sub>, …, λ<sub>q−1</sub>)</dt><dd>a composition of n: how many particles sit in each level; it labels a Dicke basis state (in Section 7 only; elsewhere λ<sub>ℓ</sub> is a Casimir eigenvalue)</dd>
+        <dt>𝒩<sub>ℓ,n</sub><sup>q</sup></dt><dd>the operators on Sym<sup>n</sup>(ℂ<sup>q</sup>) of weight ℓ, an irreducible piece of the operator space</dd>
+        <dt>ι<sub>t</sub><sup>n</sup></dt><dd>the map that takes an operator X on t particles to P<sub>n</sub>(X ⊗ I<sup>⊗(n−t)</sup>)P<sub>n</sub></dd>
+        <dt>C, ℰ(A), ‖·‖<sub>∗</sub></dt><dd>the quadratic Casimir acting on operators, the Dirichlet energy ⟨A, C(A)⟩<sub>∗</sub>, and the star norm</dd>
+        <dt>S<sub>q</sub>(K, t)</dt><dd>the symmetric Singleton length (32), the smallest n the symmetric Singleton bound allows</dd>
+        <dt>n<sub>min</sub>(K, q, t)</dt><dd>the smallest blocklength of a PI code with these parameters</dd>
+        <dt>Θ, Ω</dt><dd>equal up to constant factors, and at least a constant times</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: a four-qubit code.</b> One logical qubit (K = 2) in n = 4 qubits, with codewords</li>
+      </ul>
+      <div class="math" data-tex="\lvert 0_L\rangle=\tfrac{1}{\sqrt2}\bigl(\lvert0000\rangle+\lvert1111\rangle\bigr),\qquad \lvert 1_L\rangle=\tfrac{1}{\sqrt6}\bigl(\lvert0011\rangle+\lvert0101\rangle+\lvert0110\rangle+\lvert1001\rangle+\lvert1010\rangle+\lvert1100\rangle\bigr)."></div>
+      <ul>
+        <li style="list-style:none">It corrects one deletion (t = 1) and meets both the symmetric Singleton bound and the Casimir bound with n = 4, the smallest length possible.</li>
+        <li><b>Example B: twelve qutrits.</b> Particles with q = 3 levels, n = 12 of them, and t = 2 deletions. The symmetric subspace has D<sub>3</sub>(12) = 91 dimensions, one for each way of writing 12 = λ<sub>0</sub> + λ<sub>1</sub> + λ<sub>2</sub>, and these 91 points form a triangle in which the paper's upper bound becomes a picture.</li>
+      </ul>
+      <p class="note">Both examples are ours. The paper cites four-qubit and seven-qubit codes from the literature as meeting its bound for t = 1 and t = 2 without writing them out; Example A is a four-qubit code we built from the paper's ingredients and checked numerically, and we do not claim it is the cited one. All numbers for the examples were computed by us; the animations recompute them in your browser.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Symmetric states">
+      <span class="num">1 · THE SYMMETRIC SUBSPACE</span>
+      <h2>What does it mean for a quantum state not to care about the order of its particles?</h2>
+      <p>A quantum error-correcting code spreads a small amount of quantum information over many physical particles so that damage to a few of them can be undone. The usual codes, such as the surface code, rely on knowing which particle is which. The codes in this paper make the opposite choice: every codeword is unchanged by any reshuffling of the particles. That symmetry makes some errors harmless in a new way, and also limits how much room the code has.</p>
+      <p><b>Qudits and tensor products.</b> One particle with q levels is described by a unit vector in ℂ<sup>q</sup>, written in the basis |0⟩, |1⟩, …, |q − 1⟩. Several particles together live in the tensor product (ℂ<sup>q</sup>)<sup>⊗n</sup>, a space of dimension q<sup>n</sup> whose basis vectors are the strings |i<sub>1</sub>i<sub>2</sub>…i<sub>n</sub>⟩. A general state is a complex combination of all q<sup>n</sup> strings. A permutation π of the n positions acts on strings by moving the letters around,</p>
+      <div class="math" data-tex="\pi\lvert i_1\dots i_n\rangle=\lvert i_{\pi^{-1}(1)}\dots i_{\pi^{-1}(n)}\rangle,"></div>
+      <p class="eqn">(1)</p>
+      <p>and extends linearly to all states.</p>
+      <div class="def"><span class="label">Definition 2.1 and 2.2 · symmetric subspace, PI code</span>
+        <p>The symmetric subspace Sym<sup>n</sup>(ℂ<sup>q</sup>) consists of all vectors |v⟩ in (ℂ<sup>q</sup>)<sup>⊗n</sup> with π|v⟩ = |v⟩ for every permutation π ∈ S<sub>n</sub>. A permutation-invariant (PI) code encoding a logical system of dimension K into n qudits of local dimension q is a K-dimensional subspace of Sym<sup>n</sup>(ℂ<sup>q</sup>).</p>
+        <p>In words: a symmetric state gives the same amplitude to any two strings that are rearrangements of each other, and a PI code is any K-dimensional family of such states.</p>
+      </div>
+      <p><b>A basis of Dicke states.</b> Since a symmetric state cannot tell rearrangements apart, its amplitude on a string can depend only on how many letters of each kind the string contains. For qubits that is the number of 1s, the Hamming weight w, and the natural basis is the Dicke states</p>
+      <div class="math" data-tex="\lvert D^n_w\rangle=\binom{n}{w}^{-1/2}\sum_{|s|=w}\lvert s\rangle,\qquad w=0,1,\dots,n,"></div>
+      <p>the uniform superposition of all strings with exactly w ones (our notation; the paper labels the same states by compositions). For q levels, a basis state is labelled by a composition λ = (λ<sub>0</sub>, …, λ<sub>q−1</sub>) of n into q nonnegative parts, λ<sub>i</sub> being the number of particles in level i, and is the uniform superposition of all strings with those counts (Section 5 of the paper).</p>
+      <div class="def"><span class="label">Definition 4.1 · the dimension D<sub>q</sub>(r)</span>
+        <div class="math" data-tex="D_q(r):=\dim\operatorname{Sym}^r(\mathbb C^q)=\binom{r+q-1}{q-1}."></div>
+        <p>In words: the number of ways to share r identical particles among q levels.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">standard argument</span><span class="q">Why is the count a binomial coefficient?</span></summary><div class="pfbody">
+        <p>This is the stars-and-bars count. Write the r particles as r stars in a row and separate the q levels with q − 1 bars; for example, with r = 4 and q = 3 the row ★★|★| ★ means λ = (2, 1, 1). Every composition corresponds to exactly one arrangement of r stars and q − 1 bars in r + q − 1 slots, and an arrangement is fixed by choosing which q − 1 slots hold bars. Hence C(r + q − 1, q − 1).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>This is the source of every difficulty in the paper. The full space has dimension q<sup>n</sup>, exponential in n, but the symmetric subspace has dimension D<sub>q</sub>(n), which for fixed q grows only like n<sup>q−1</sup>/(q − 1)!. For qubits it is tiny, D<sub>2</sub>(n) = n + 1: four qubits have 16 dimensions in all and only 5 symmetric ones.</p>
+      <p><b>Example A by hand.</b> The two codewords are symmetric, since |0_L⟩ = (|D<sup>4</sup><sub>0</sub>⟩ + |D<sup>4</sup><sub>4</sub>⟩)/√2 and |1_L⟩ = |D<sup>4</sup><sub>2</sub>⟩, and they are orthogonal because they use different Hamming weights. So they span a PI code with n = 4, q = 2, K = 2. Written as compositions, the code uses only the three labels (4, 0), (2, 2) and (0, 4).</p>
+      <p><b>Example B by hand.</b> For twelve qutrits, D<sub>3</sub>(12) = C(14, 2) = 91, compared with 3<sup>12</sup> = 531441 for the full space. The 91 compositions (λ<sub>0</sub>, λ<sub>1</sub>, λ<sub>2</sub>) with sum 12 fill a triangle with 13 points along each side.</p>
+      <p class="short"><b>In short:</b> PI codes live in the symmetric subspace, whose basis states are labelled by occupation counts and whose dimension D<sub>q</sub>(r) = C(r + q − 1, q − 1) is polynomial in r rather than exponential.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Deletions">
+      <span class="num">2 · DELETIONS AND THE KNILL–LAFLAMME CONDITIONS</span>
+      <h2>When can a lost particle be recovered without knowing which one it was?</h2>
+      <p>The error this paper targets is the loss of particles. An atom escapes a trap, a photon is absorbed. If the location of a loss is known, the loss is called an erasure; if not, a deletion. Deletions are usually much harder: the paper's example is that an erasure on the third qubit maps 1001 to 10s1, with a flag s marking the hole, while a deletion on the second or third qubit maps 1001 to 101, and nobody can tell which. Symmetry removes that difference.</p>
+      <p><b>Density matrices and partial traces.</b> To describe what is left after a loss we need mixed states. A density matrix ρ is a positive semidefinite matrix of trace one; a pure state |ψ⟩ corresponds to ρ = |ψ⟩⟨ψ|. If a system consists of parts A and B, the state of B alone is the partial trace Tr<sub>A</sub>ρ, obtained by summing out the A indices: for a pure state with amplitudes ψ<sub>a,b</sub>, the entries of the reduced state are (ρ<sub>B</sub>)<sub>b,b′</sub> = Σ<sub>a</sub>ψ<sub>a,b</sub>ψ̄<sub>a,b′</sub>. Losing a particle means the rest of the world keeps it, so the surviving particles are described by tracing it out.</p>
+      <div class="def"><span class="label">Definitions 2.4 and 2.5 · deletion map and deletion channel</span>
+        <div class="math" data-tex="\mathrm{Tr}_I(\rho)=\mathrm{Tr}_{i_1}\circ\mathrm{Tr}_{i_2}\circ\dots\circ\mathrm{Tr}_{i_t}(\rho),\qquad \mathrm{Del}^n_t(\rho)=\sum_{I:\,|I|=t}p(I)\,\mathrm{Tr}_I(\rho)."></div>
+        <p class="eqn">(4), (5)</p>
+        <p>In words: a weight-t deletion traces out the particles in a set I of size t, and the t-deletion channel does this for a random set I drawn from some probability distribution p.</p>
+      </div>
+      <p>For a symmetric state every set I of the same size gives the same reduced state, because the state does not distinguish positions. So the random choice of I in (5) does nothing, and a deletion acts exactly like an erasure at a fixed, known place. This is the proof of the next fact, which the paper attributes to Ouyang and to Aydin, Alekseyev and Barg.</p>
+      <div class="fact"><span class="label">Theorem 2.3 · deletions are erasures for PI codes</span>
+        <p>A PI code can correct arbitrary t-qudit errors if and only if it can correct up to 2t deletion errors.</p>
+      </div>
+      <p>The factor 2 comes from the general fact (Corollary 2.1) that any quantum code correcting arbitrary errors on t unknown qudits corrects 2t erasures and conversely. From here on, as in the paper, t counts deletions, and a code correcting t deletions has distance d = t + 1.</p>
+      <p><b>When is a code correctable?</b> The general answer is the Knill–Laflamme theorem.</p>
+      <div class="fact"><span class="label">Theorem 2.1 · Knill–Laflamme conditions</span>
+        <p>A code 𝒞 corrects the error set ℰ if and only if, for all codewords |ψ⟩, |φ⟩ and all errors E<sub>a</sub>, E<sub>b</sub> in ℰ,</p>
+        <div class="math" data-tex="\langle\psi\rvert E_a^\dagger E_b\lvert\phi\rangle=C_{ab}\langle\psi|\phi\rangle,"></div>
+        <p class="eqn">(2)</p>
+        <p>with constants C<sub>ab</sub> that depend on the errors but not on the codewords.</p>
+      </div>
+      <p>The paper's reading: orthogonal codewords must stay orthogonal after errors, so that they remain distinguishable, and each error must act on the code like a multiple of a unitary, so that it can be undone. For deletions the Kraus operators are E<sub>x</sub> = ⟨x| ⊗ I<sup>⊗(n−t)</sup>, which project the deleted particles onto a basis string x, and their products E<sub>x</sub><sup>†</sup>E<sub>y</sub> = |x⟩⟨y| ⊗ I span all operators acting on t particles. The paper converts (2) into a statement that is easy to test.</p>
+      <div class="fact"><span class="label">Lemma 4.1 · the deleted particles must learn nothing</span>
+        <p>Let V : ℂ<sup>K</sup> → W be an isometry onto the codespace. The PI code W corrects t deletions if and only if there is one fixed state σ on t qudits such that for every logical state ρ,</p>
+        <div class="math" data-tex="\mathrm{Tr}_{n-t}\bigl[V\rho V^\dagger\bigr]=\sigma."></div>
+        <p class="eqn">(22)</p>
+        <p>In words: the state of the t particles that will be lost is the same, whatever was encoded. Then σ = Tr<sub>n−t</sub>[Π/K].</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is "the lost particles carry no information" equivalent to (2)?</span></summary><div class="pfbody">
+        <p>The paper first rewrites the Knill–Laflamme conditions as Lemma 3.2: the code corrects t deletions exactly when Πι<sub>t</sub><sup>n</sup>(X)Π = λ<sub>X</sub>Π for every operator X on t particles, where ι<sub>t</sub><sup>n</sup>(X) = P<sub>n</sub>(X ⊗ I<sup>⊗(n−t)</sup>)P<sub>n</sub>; this is (2) with E<sub>x</sub><sup>†</sup>E<sub>y</sub> replaced by a general combination X. With ΠP<sub>n</sub> = Π and Π = VV<sup>†</sup> this becomes</p>
+        <div class="math" data-tex="V^\dagger\bigl(X\otimes I^{\otimes(n-t)}\bigr)V=\lambda_X I_K."></div>
+        <p class="eqn">(69)</p>
+        <p>The reduced state of the first t particles is fixed by its expectation values, and</p>
+        <div class="math" data-tex="\mathrm{Tr}\bigl[X\,\mathrm{Tr}_{n-t}[V\rho V^\dagger]\bigr]=\mathrm{Tr}\bigl[V^\dagger(X\otimes I^{\otimes(n-t)})V\rho\bigr]."></div>
+        <p class="eqn">(70)</p>
+        <p>If (69) holds, the right side is λ<sub>X</sub> for every ρ, so the reduced state does not depend on ρ. Conversely, if the reduced state is always σ, then V<sup>†</sup>(X ⊗ I)V has the expectation value Tr[Xσ] in every state ρ, and a matrix whose expectation is the same number in every state is that number times the identity. Choosing ρ = I<sub>K</sub>/K identifies σ = Tr<sub>n−t</sub>[Π/K]. In the paper's words this says the complementary channel, what the environment receives, is constant.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A by hand.</b> Deleting the last qubit of a Dicke state splits it according to the deleted bit. Counting strings that end in 0 or in 1 gives (our computation)</p>
+      <div class="math" data-tex="\lvert D^n_w\rangle=\sqrt{\tfrac{n-w}{n}}\,\lvert D^{n-1}_w\rangle\lvert0\rangle+\sqrt{\tfrac{w}{n}}\,\lvert D^{n-1}_{w-1}\rangle\lvert1\rangle."></div>
+      <p>For a logical state a|0_L⟩ + b|1_L⟩ of Example A this gives</p>
+      <div class="math" data-tex="\tfrac{a}{\sqrt2}\lvert D^3_0\rangle\lvert0\rangle+\tfrac{a}{\sqrt2}\lvert D^3_3\rangle\lvert1\rangle+\tfrac{b}{\sqrt2}\lvert D^3_2\rangle\lvert0\rangle+\tfrac{b}{\sqrt2}\lvert D^3_1\rangle\lvert1\rangle."></div>
+      <p>The deleted qubit is 0 with probability |a|<sup>2</sup>/2 + |b|<sup>2</sup>/2 = ½ and 1 with probability ½. Its off-diagonal entry pairs a remaining state next to |0⟩ (weights 0 or 2) with one next to |1⟩ (weights 3 or 1); these are orthogonal Dicke states, so the entry is 0. Hence σ = I/2 for every logical state, and by (22) the code corrects one deletion. The trick is that the codewords use Hamming weights 0, 2, 4, spaced two apart, so the two branches of the deleted bit never overlap. Section 7 shows this spacing idea is enough to build optimal codes in general.</p>
+      <p>The animation below does the partial trace numerically on the 16 amplitudes. It shows, for several states, the distribution over Hamming weights on top and the reduced state σ of the deleted qubits underneath. The last two frames show the two ways the test can fail: the repetition code {|0000⟩, |1111⟩}, whose deleted qubit reveals the logical bit, and Example A under two deletions instead of one.</p>
+      <div class="player" id="pPiDel">
+        <div class="ptitle"><span class="label">Animation · what the deleted qubits see</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Weight distributions of logical states of a four-qubit code and the reduced density matrices of the deleted qubits."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>probability by Hamming weight</span><span><i class="sw" style="background:var(--cool)"></i>entries of σ</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> for a symmetric code only the number of lost particles matters (Theorem 2.3), and t deletions are correctable exactly when the reduced state of t particles is the same for every encoded state (22); Example A passes this test for one deletion because its codewords sit on Hamming weights two apart.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Symmetric Singleton">
+      <span class="num">3 · THE SYMMETRIC SINGLETON BOUND</span>
+      <h2>How much does symmetry cost in the simplest counting bound?</h2>
+      <p>Every family of codes has counting limits. For ordinary quantum codes the most basic is the quantum Singleton bound of Knill and Laflamme and of Bennett, DiVincenzo, Smolin and Wootters, extended to all q by Rains:</p>
+      <div class="math" data-tex="K\le\frac{q^{\,n-d+1}}{q^{\,d-1}}."></div>
+      <p class="eqn">(6)</p>
+      <p>The paper writes it as a fraction on purpose, to make the symmetric version look the same, and recalls the quantum Hamming bound (7), which needs an extra nondegeneracy assumption. Since a distance-d code corrects t = d − 1 erasures, (6) reads Kq<sup>t</sup> ≤ q<sup>n−t</sup>. The symmetric version replaces each full dimension by a symmetric one.</p>
+      <div class="fact"><span class="label">Theorem 4.1 · symmetric Singleton bound</span>
+        <p>A PI code correcting t deletions with blocklength n satisfies</p>
+        <div class="math" data-tex="K\,D_q(t)\le D_q(n-t)."></div>
+        <p class="eqn">(23)</p>
+        <p>The paper notes that the same bound appeared as Proposition 26 of a preprint by Kreindel and Zabokritskiy.</p>
+      </div>
+      <p>The proof uses entropy, which we import. The von Neumann entropy of a density matrix ρ with eigenvalues p<sub>1</sub>, p<sub>2</sub>, … is S(ρ) = −Σp<sub>i</sub>log p<sub>i</sub>, the Shannon entropy of its eigenvalues. A state supported on a space of dimension D has S ≤ log D, with equality exactly for the maximally mixed state I/D. The relative entropy D(ρ‖σ) = Tr[ρ log ρ] − Tr[ρ log σ] is nonnegative and obeys the data processing inequality: applying the same channel to both arguments, such as a partial trace, cannot increase it. Finally, a pure state of a composite system has equal entropies on its two halves.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can the surviving particles not hold less than the lost ones plus log K?</span></summary><div class="pfbody">
+        <p><b>Step 1, Lemma B.1.</b> Take ρ = Π/K, the maximally mixed state on the code, and split the particles into A, the first n − t, and B, the last t. Then</p>
+        <div class="math" data-tex="S(\rho_A)-S(\rho_B)=\log K."></div>
+        <p class="eqn">(71)</p>
+        <p>To see it, purify: with an orthonormal code basis |c<sub>i</sub>⟩ and a reference system R of dimension K, the pure state |ψ⟩ = K<sup>−1/2</sup>Σ<sub>i</sub>|c<sub>i</sub>⟩|i⟩ has ρ on AB. Purity gives S(ρ<sub>A</sub>) = S(ρ<sub>BR</sub>). Now ρ<sub>BR</sub> = K<sup>−1</sup>Σ<sub>i,j</sub>Tr<sub>A</sub>[|c<sub>i</sub>⟩⟨c<sub>j</sub>|] ⊗ |i⟩⟨j|, and by Lemma 4.1 and linearity Tr<sub>A</sub>[|c<sub>i</sub>⟩⟨c<sub>j</sub>|] = δ<sub>ij</sub>σ. So ρ<sub>BR</sub> = ρ<sub>B</sub> ⊗ I<sub>R</sub>/K, whose entropy is S(ρ<sub>B</sub>) + log K.</p>
+        <p><b>Step 2, Lemma B.2.</b> For a state ρ supported on Sym<sup>n</sup>(ℂ<sup>q</sup>) and π<sub>n</sub> = P<sub>n</sub>/D<sub>q</sub>(n) the maximally mixed state there,</p>
+        <div class="math" data-tex="D(\rho\,\|\,\pi_n)=\log D_q(n)-S(\rho),"></div>
+        <p class="eqn">(72)</p>
+        <p>because log π<sub>n</sub> is −log D<sub>q</sub>(n) times the identity on that subspace.</p>
+        <p><b>Step 3.</b> Because ρ is symmetric, ρ<sub>A</sub> lives on Sym<sup>n−t</sup> and ρ<sub>B</sub> on Sym<sup>t</sup>. Trace out all but t particles of A. By symmetry this turns ρ<sub>A</sub> into ρ<sub>B</sub>, and it turns π<sub>n−t</sub> into π<sub>t</sub> (the paper argues this with Schur's lemma). The usual Singleton bound gives n &gt; 2t, so this is possible. Data processing then gives D(ρ<sub>A</sub>‖π<sub>n−t</sub>) ≥ D(ρ<sub>B</sub>‖π<sub>t</sub>), and with (72) twice and (71),</p>
+        <div class="math" data-tex="\log D_q(n-t)-\log D_q(t)\ \ge\ S(\rho_A)-S(\rho_B)=\log K."></div>
+        <p>Exponentiating gives (23).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>In plain words: the survivors must hold the logical information on top of whatever randomness the lost particles carry, but they only have the symmetric room D<sub>q</sub>(n − t). For qubits, D<sub>2</sub>(r) = r + 1, and with d = t + 1 the bound becomes</p>
+      <div class="math" data-tex="n\ \ge\ d(K+1)-2,"></div>
+      <p>which for one logical qubit grows like 3d instead of the 2d of ordinary codes, as the paper points out.</p>
+      <p><b>Example A by hand.</b> With K = 2, t = 1, q = 2: KD<sub>2</sub>(1) = 2 · 2 = 4 and D<sub>2</sub>(3) = 4, so (23) holds with equality. Our computation in Section 2 shows why: the three surviving qubits end up in the state ¼(|D<sup>3</sup><sub>0</sub>⟩⟨D<sup>3</sup><sub>0</sub>| + |D<sup>3</sup><sub>1</sub>⟩⟨D<sup>3</sup><sub>1</sub>| + |D<sup>3</sup><sub>2</sub>⟩⟨D<sup>3</sup><sub>2</sub>| + |D<sup>3</sup><sub>3</sub>⟩⟨D<sup>3</sup><sub>3</sub>|), maximally mixed on all four symmetric dimensions, so the entropy equation (71), log 4 − log 2 = log 2, uses every bit of room. No four-qubit PI code can hold more than one qubit against one deletion, and no three-qubit one can hold even that.</p>
+      <div class="def"><span class="label">Definition 4.4 · symmetric Singleton length</span>
+        <div class="math" data-tex="S_q(K,t):=t+\min\{r\in\mathbb N\mid D_q(r)\ge K\,D_q(t)\}."></div>
+        <p class="eqn">(32)</p>
+        <p>In words: the smallest blocklength that (23) permits. Every PI code correcting t deletions has n ≥ S<sub>q</sub>(K, t).</p>
+      </div>
+      <p>The paper bounds it on both sides (Theorem 4.4's proof):</p>
+      <div class="math" data-tex="t+t\,K^{1/(q-1)}\ \le\ S_q(K,t)\ \le\ t+(t+q-1)\,K^{1/(q-1)}."></div>
+      <p class="eqn">(35)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where does the root K<sup>1/(q−1)</sup> come from?</span></summary><div class="pfbody">
+        <p>Write D<sub>q</sub>(s) as a product of q − 1 ratios,</p>
+        <div class="math" data-tex="D_q(s)=\prod_{i=1}^{q-1}\frac{s+i}{i},\qquad\text{so}\qquad \frac{D_q(n-t)}{D_q(t)}=\prod_{i=1}^{q-1}\frac{n-t+i}{t+i}\le\Bigl(\frac{n-t}{t}\Bigr)^{q-1}"></div>
+        <p class="eqn">(109), (97)</p>
+        <p>when n − t ≥ t. With (23), K ≤ ((n − t)/t)<sup>q−1</sup>, which is n ≥ t + tK<sup>1/(q−1)</sup> (98), the left side of (35). For the right side, minimality of S means D<sub>q</sub>(S − t − 1) &lt; KD<sub>q</sub>(t), so K exceeds a product of q − 1 factors each at least (S − t)/(t + q − 1), which rearranges to (105).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A and B by hand.</b> For qubits S<sub>2</sub>(K, t) = t + K(t + 1) − 1 (our simplification), so S<sub>2</sub>(2, 1) = 4. For Example B with K = 3: KD<sub>3</sub>(2) = 3 · 6 = 18, and D<sub>3</sub>(4) = 15 &lt; 18 ≤ 21 = D<sub>3</sub>(5), so S<sub>3</sub>(3, 2) = 2 + 5 = 7. No PI code on fewer than seven qutrits holds three logical states against two deletions.</p>
+      <p class="short"><b>In short:</b> the survivors must store log K more entropy than the lost particles, inside a space of only D<sub>q</sub>(n − t) symmetric dimensions, which gives KD<sub>q</sub>(t) ≤ D<sub>q</sub>(n − t) (23) and the length S<sub>q</sub>(K, t) of (32); Example A meets it with equality.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Weights">
+      <span class="num">4 · THE WEIGHT OF AN OPERATOR</span>
+      <h2>How many particles does an operator on the symmetric subspace really touch?</h2>
+      <p>For ordinary codes the weight of a Pauli operator is the number of qubits it acts on, and a code of distance d has no nontrivial logical operator of weight below d. On the symmetric subspace the particles have no identity, so this definition needs replacing. The paper replaces it by a grading of the whole space of operators, and that grading is what the Casimir will measure.</p>
+      <p><b>Operators that act on t particles.</b> Take any operator X on t particles and let it act on the first t of n, then project back to the symmetric subspace:</p>
+      <div class="math" data-tex="\iota^n_t(X):=P_n\bigl(X\otimes I^{\otimes(n-t)}\bigr)P_n."></div>
+      <p>Which t particles we chose does not matter after the projection. These are the operators "of weight at most t", and they are exactly what a t-deletion error can produce.</p>
+      <div class="fact"><span class="label">Lemma 2.1 and Lemma 3.1 · the weight decomposition</span>
+        <p>The space of all operators on Sym<sup>n</sup>(ℂ<sup>q</sup>) splits into n + 1 pieces,</p>
+        <div class="math" data-tex="\operatorname{End}\bigl(\operatorname{Sym}^n(\mathbb C^q)\bigr)\cong\bigoplus_{\ell=0}^{n}\mathscr N^q_{\ell,n},\qquad \operatorname{im}(\iota^n_t)=\bigoplus_{\ell=0}^{t}\mathscr N^q_{\ell,n}."></div>
+        <p class="eqn">(9), (10)</p>
+        <p>Here 𝒩<sub>ℓ,n</sub><sup>q</sup> is the irreducible piece generated by P<sub>n</sub>(|0<sup>ℓ</sup>⟩⟨1<sup>ℓ</sup>| ⊗ I<sup>⊗(n−ℓ)</sup>)P<sub>n</sub> under the rotations U<sup>⊗n</sup>, U ∈ SU(q). The pieces are mutually orthogonal in the Hilbert–Schmidt inner product ⟨A, B⟩ = Tr[A<sup>†</sup>B], so every operator splits uniquely as A = Σ<sub>ℓ</sub>A<sub>ℓ</sub>, and ℓ is called the weight. The operators acting on t particles are exactly those of weight at most t.</p>
+      </div>
+      <p>The language here is representation theory. The group SU(q) of q × q unitaries of determinant one acts on the symmetric subspace by rotating every particle the same way, |ψ⟩ ↦ U<sup>⊗n</sup>|ψ⟩, and on operators by conjugation X ↦ U<sup>⊗n</sup>X(U<sup>†</sup>)<sup>⊗n</sup> (Definition 2.7). An irreducible piece is a subspace that rotations keep inside itself and that has no smaller such subspace. The one tool used again and again is Schur's lemma: a linear map that commutes with all the rotations acts on each irreducible piece as a plain number, provided different pieces are inequivalent, as they are here.</p>
+      <p><b>Qubits, by hand.</b> For n = 1 and q = 2 the operators are 2 × 2 matrices, spanned by I and the Pauli matrices σ<sub>x</sub>, σ<sub>y</sub>, σ<sub>z</sub>. Rotations fix I and turn the three Paulis into each other like the components of a vector, so the weight-0 piece is span{I} and the weight-1 piece is span{σ<sub>x</sub>, σ<sub>y</sub>, σ<sub>z</sub>}. In general, for qubits the paper notes that 𝒩<sub>ℓ,n</sub><sup>2</sup> is the spin-ℓ representation spanned by the rank-ℓ spherical tensor operators, of dimension 2ℓ + 1 (our count), and indeed Σ<sub>ℓ=0</sub><sup>n</sup>(2ℓ + 1) = (n + 1)<sup>2</sup> fills the (n + 1) × (n + 1) matrices. The operators of weight at most i form a space of dimension D<sub>q</sub>(i)<sup>2</sup> (Definition 4.2), which for qubits is (i + 1)<sup>2</sup>.</p>
+      <p><b>The code condition becomes a weight condition.</b> In this language Lemma 3.2 says that a code corrects t deletions exactly when</p>
+      <div class="math" data-tex="\Pi\,\iota^n_t(X)\,\Pi=\lambda_X\,\Pi\qquad\text{for all operators }X\text{ on }t\text{ particles},"></div>
+      <p class="eqn">(11)</p>
+      <p>that is, no operator on t particles can distinguish the codewords. Combined with (10) it gives the key structural fact.</p>
+      <div class="fact"><span class="label">Lemma 3.3 · weight gap</span>
+        <p>If W corrects t deletions and A is a traceless operator on the codespace (ΠAΠ = A, Tr A = 0), then A<sub>ℓ</sub> = 0 for every ℓ ≤ t. Traceless logical operators have weight at least t + 1.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does correcting t deletions push logical operators above weight t?</span></summary><div class="pfbody">
+        <p>For any X on t particles, Tr[Aι<sub>t</sub><sup>n</sup>(X)] = Tr[AΠι<sub>t</sub><sup>n</sup>(X)Π] = λ<sub>X</sub>Tr[A] = 0, using (11) and ΠAΠ = A. So A is orthogonal to the whole image of ι<sub>t</sub><sup>n</sup>, which is closed under adjoints and by (10) is the sum of the pieces of weight ≤ t. Since the pieces are orthogonal, A has no component there.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>This is the PI counterpart of "a distance-d code has no nontrivial logical operator of weight below d", as the paper puts it.</p>
+      <p><b>Example A, our computation.</b> Decomposing the code projector Π = |0_L⟩⟨0_L| + |1_L⟩⟨1_L| numerically into the five weights of 5 × 5 operators, only weights 0 and 4 appear, with squared Hilbert–Schmidt norms 0.8 and 1.2. The weight-0 part is (K/D<sub>q</sub>(n))P<sub>n</sub> = (2/5)P<sub>4</sub>, whose squared norm is 4/25 · 5 = 0.8. For each of the six logical states |0_L⟩, |1_L⟩, (|0_L⟩ ± |1_L⟩)/√2, (|0_L⟩ ± i|1_L⟩)/√2, the traceless part |ψ⟩⟨ψ| − Π/2 has no weight-0 or weight-1 component, as Lemma 3.3 requires for t = 1.</p>
+      <p class="short"><b>In short:</b> operators on the symmetric subspace split by weight ℓ = 0, …, n (9), the operators touching t particles are exactly those of weight ≤ t (10), and a code correcting t deletions has all its traceless logical operators at weight ≥ t + 1 (Lemma 3.3).</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Casimir bound">
+      <span class="num">5 · THE CASIMIR BOUND</span>
+      <h2>Why must the length grow quadratically in the number of deletions?</h2>
+      <p>The weight gap says logical operators are "far-reaching". To turn that into a bound on n we need a number that is large for operators of high weight, but that can also be computed for pure states, where it turns out to be only linear in n. The quadratic Casimir is that number.</p>
+      <div class="def"><span class="label">Definition 3.1 · the quadratic Casimir on operators</span>
+        <p>Fix a basis T<sub>1</sub>, …, T<sub>q²−1</sub> of traceless Hermitian q × q matrices with Tr[T<sub>i</sub>T<sub>j</sub>] = δ<sub>ij</sub>/2, let J<sub>i</sub> = Σ<sub>j=1</sub><sup>n</sup>T<sub>i</sub><sup>(j)</sup> (T<sub>i</sub> on particle j) restricted to the symmetric subspace, and set</p>
+        <div class="math" data-tex="C(X):=\sum_{i=1}^{q^2-1}\bigl[J_i,[J_i,X]\bigr]."></div>
+        <p>In words: for qubits, T<sub>i</sub> = σ<sub>i</sub>/2, the J<sub>i</sub> are the components of total spin, and C(X) is the squared total angular momentum of the operator X; the paper also calls it a Laplacian on operators.</p>
+      </div>
+      <div class="fact"><span class="label">Lemma A.1 · Casimir eigenvalues</span>
+        <div class="math" data-tex="C\big|_{\mathscr N^q_{\ell,n}}=\ell(\ell+q-1)."></div>
+        <p class="eqn">(12)</p>
+        <p>For qubits this is ℓ(ℓ + 1), the familiar eigenvalue of L<sup>2</sup>.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">check</span><span class="q">Can the eigenvalue be checked on the Pauli matrices?</span></summary><div class="pfbody">
+        <p>The paper's proof shows C commutes with rotations, so by Schur's lemma it is a number on each piece, and computes that number on P<sub>n</sub>(|0<sup>ℓ</sup>⟩⟨1<sup>ℓ</sup>| ⊗ I)P<sub>n</sub> using Σ<sub>i</sub>T<sub>i</sub> ⊗ T<sub>i</sub> = ½(F − I/q) and Σ<sub>i</sub>T<sub>i</sub><sup>2</sup> = ((q² − 1)/(2q))I, equations (55) and (56), where F swaps two particles: two terms give ℓ(q + ℓ)(q − 1)/q, the third ℓ<sup>2</sup>/q, and the sum is ℓ(ℓ + q − 1).</p>
+        <p>Our check for one qubit: the commutators are [σ<sub>x</sub>, σ<sub>z</sub>] = −2iσ<sub>y</sub> and [σ<sub>x</sub>, −2iσ<sub>y</sub>] = 4σ<sub>z</sub>, so [σ<sub>x</sub>/2, [σ<sub>x</sub>/2, σ<sub>z</sub>]] = σ<sub>z</sub>. The same holds with σ<sub>y</sub>, and σ<sub>z</sub> commutes with itself, so C(σ<sub>z</sub>) = 2σ<sub>z</sub> = 1·(1 + 1)σ<sub>z</sub>, while C(I) = 0. Numerically, for the 25-dimensional space of operators on Sym<sup>4</sup>(ℂ<sup>2</sup>) we found exactly the eigenvalues 0, 2, 6, 12, 20, that is ℓ(ℓ + 1) for ℓ = 0, …, 4.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Energy.</b> To average C over an operator's weights, the paper uses an inner product adapted to the symmetric subspace, the star inner product</p>
+      <div class="math" data-tex="\langle A,B\rangle_\ast:=\mathrm{Tr}\bigl[(A^\dagger\otimes B)\,P_{2n}\bigr],\qquad \mathscr E(A):=\langle A,C(A)\rangle_\ast=\sum_{\ell=0}^{n}\ell(\ell+q-1)\,\lVert A_\ell\rVert_\ast^2."></div>
+      <p class="eqn">(57), (60), (13)</p>
+      <p>The star inner product is invariant under rotations and positive (Lemma A.2), so the pieces stay orthogonal and ℰ(A)/‖A‖<sub>∗</sub><sup>2</sup> is a weighted average of the Casimir eigenvalues over the weights present in A. Two computations of this average collide.</p>
+      <div class="fact"><span class="label">Lemmas A.3 and A.4 · two energies</span>
+        <p>For a traceless operator A on the codespace, by the weight gap,</p>
+        <div class="math" data-tex="\mathscr E(A)=(t+1)(t+q)\lVert A\rVert_\ast^2+H(A),\qquad H(A)\ge0,"></div>
+        <p class="eqn">(14)</p>
+        <p>where the Pauli residual H(A) collects the excess from weights above t + 1. For any pure symmetric state ρ<sub>ψ</sub> = |ψ⟩⟨ψ|,</p>
+        <div class="math" data-tex="\mathscr E(\rho_\psi)=\frac{n(q-1)}{2}\,\lVert\rho_\psi\rVert_\ast^2."></div>
+        <p class="eqn">(15)</p>
+      </div>
+      <p>The second statement is the surprising one: the Casimir can be as large as n(n + q − 1) on weight n, yet on a pure state its average is only linear in n, so a pure state cannot sit mostly at high weight. The proof of (15) expands C(Q) for Q = |ψ⟩⟨ψ|, and handles the cross term by writing P<sub>2n</sub> = ½P<sub>2n</sub>(I + F), where F swaps the two blocks of n particles, which turns it into a Casimir on 2n particles.</p>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Does (15) hold for a single qubit?</span></summary><div class="pfbody">
+        <p>For n = 1, P<sub>2</sub> = (I + F)/2 and Tr[(A<sup>†</sup> ⊗ B)F] = Tr[A<sup>†</sup>B], so ⟨A, B⟩<sub>∗</sub> = ½(Tr A<sup>†</sup> Tr B + Tr[A<sup>†</sup>B]). Write ρ = |0⟩⟨0| = I/2 + σ<sub>z</sub>/2, with weight-0 part I/2 and weight-1 part σ<sub>z</sub>/2. Then ‖I/2‖<sub>∗</sub><sup>2</sup> = ½(1 + ½) = ¾ and ‖σ<sub>z</sub>/2‖<sub>∗</sub><sup>2</sup> = ½(0 + ½) = ¼, so ‖ρ‖<sub>∗</sub><sup>2</sup> = 1 and ℰ(ρ) = 2 · ¼ = ½. The ratio is ½ = n(q − 1)/2. For Example A, where n(q − 1)/2 = 2, we computed ℰ(ρ)/‖ρ‖<sub>∗</sub><sup>2</sup> = 2.000000 for all six logical states listed in Section 4.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Bridging with an average.</b> Equation (14) is about traceless operators and (15) about pure states. The paper splits a pure code state as ρ<sub>ψ</sub> = Π/K + A<sub>ψ</sub>, with A<sub>ψ</sub> traceless, and averages over ψ drawn uniformly (Haar-randomly) from the codespace. The cross terms vanish because the average of ρ<sub>ψ</sub> is Π/K, which leaves</p>
+      <div class="math" data-tex="\frac{n(q-1)}{2}\,\mathbb E_\psi\bigl[\lVert\rho_\psi\rVert_\ast^2\bigr]=\mathbb E_\psi\bigl[\mathscr E(A_\psi)\bigr]+\mathscr E\Bigl(\frac{\Pi}{K}\Bigr)."></div>
+      <p class="eqn">(17)</p>
+      <p>The second moment of Haar-random states, E[ρ<sub>ψ</sub><sup>⊗2</sup>] = (Π ⊗ Π)(I + F)/(K(K + 1)) (65), relates the two norms:</p>
+      <div class="math" data-tex="\mathbb E_\psi\Bigl[\Bigl\lVert\rho_\psi-\frac{\Pi}{K}\Bigr\rVert_\ast^2\Bigr]=\frac{K-1}{2K}\,\mathbb E_\psi\bigl[\lVert\rho_\psi\rVert_\ast^2\bigr]."></div>
+      <p class="eqn">(64)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where does (K − 1)/(2K) come from?</span></summary><div class="pfbody">
+        <p>With (65) and FP<sub>2n</sub> = P<sub>2n</sub>, E‖ρ<sub>ψ</sub>‖<sub>∗</sub><sup>2</sup> = E Tr[(ρ<sub>ψ</sub> ⊗ ρ<sub>ψ</sub>)P<sub>2n</sub>] = (2K/(K + 1))‖Π/K‖<sub>∗</sub><sup>2</sup>, equation (66). Expanding the square of ρ<sub>ψ</sub> − Π/K and using Eρ<sub>ψ</sub> = Π/K gives E‖ρ<sub>ψ</sub> − Π/K‖<sub>∗</sub><sup>2</sup> = E‖ρ<sub>ψ</sub>‖<sub>∗</sub><sup>2</sup> − ‖Π/K‖<sub>∗</sub><sup>2</sup> = (2K/(K + 1) − 1)‖Π/K‖<sub>∗</sub><sup>2</sup>. Dividing, (K − 1)/(K + 1) ÷ 2K/(K + 1) = (K − 1)/(2K).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Substituting (14) and (64) into (17) and solving for n gives an exact identity.</p>
+      <div class="fact"><span class="label">Theorem 3.1 · the blocklength identity</span>
+        <div class="math" data-tex="n=\frac{(K-1)(t+1)(t+q)}{K(q-1)}+H_\Pi+\mathscr E_\Pi,"></div>
+        <p class="eqn">(20)</p>
+        <p>where H<sub>Π</sub> = ((K + 1)/(K(q − 1)))·E[H(A<sub>ψ</sub>)]/‖Π/K‖<sub>∗</sub><sup>2</sup> ≥ 0 measures how far logical operators reach above weight t + 1 (18), and ℰ<sub>Π</sub> = ((K + 1)/(K(q − 1)))·ℰ(Π/K)/‖Π/K‖<sub>∗</sub><sup>2</sup> &gt; 0 is the energy of the code projector itself (19).</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is ℰ<sub>Π</sub> strictly positive?</span></summary><div class="pfbody">
+        <p>By (13), ℰ(Π/K) = 0 would force Π to have weight 0 only, that is Π = P<sub>n</sub>, the whole symmetric subspace. But the whole symmetric subspace is no code: the operator ι<sub>1</sub><sup>n</sup>(|0⟩⟨0|), "is a particle in level 0?", has expectation 1 in |0<sup>⊗n</sup>⟩ and 0 in |1<sup>⊗n</sup>⟩, violating (11).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Dropping the two nonnegative residuals gives the paper's first bound.</p>
+      <div class="fact"><span class="label">Corollary 3.1 · Casimir bound</span>
+        <div class="math" data-tex="n>\frac{(K-1)(t+1)(t+q)}{K(q-1)}."></div>
+        <p class="eqn">(21)</p>
+        <p>In particular n &gt; t<sup>2</sup>/(2(q − 1)) for every K ≥ 2: at fixed q, the blocklength grows at least quadratically in the number of deletions.</p>
+      </div>
+      <p><b>Example A, our computation.</b> With K = q = 2 and t = 1 the first term of (20) is 1·2·3/(2·1) = 3, so (21) says n ≥ 4 and Example A is optimal. Computing the residuals of Example A exactly (the six states of Section 4 form a 2-design, so averaging over them gives the Haar average), we found ℰ<sub>Π</sub> = 6/17 ≈ 0.3529 and H<sub>Π</sub> = 11/17 ≈ 0.6471, and indeed 3 + 6/17 + 11/17 = 4 = n.</p>
+      <p><b>One logical qubit in qubits.</b> For K = q = 2, (21) reads n &gt; (t + 1)(t + 2)/2, so n ≥ 4 for t = 1 and n ≥ 7 for t = 2. The paper notes that both are attained, by the four-qubit code of Hagiwara and Nakayama and the seven-qubit code of Pollatsek and Ruskai. For large t the bound is t<sup>2</sup>/2 + O(t), while the best known constructions for qubits have t<sup>2</sup> + O(t). For K = q the paper also recalls the result of Kubischta and Teixeira that the minimum length at distance 2 is always exactly 4.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>K = q = 2, t =</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+        <tbody>
+          <tr><td>Casimir bound (21): n ≥</td><td class="n">4</td><td class="n">7</td><td class="n">11</td><td class="n">16</td></tr>
+          <tr><td>symmetric Singleton S<sub>2</sub>(2, t) = 3t + 1</td><td class="n">4</td><td class="n">7</td><td class="n">10</td><td class="n">13</td></tr>
+          <tr><td>Ouyang's codes, (K − 1)(t + 1)<sup>2</sup>, even t</td><td class="n">–</td><td class="n">9</td><td class="n">–</td><td class="n">25</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">The table is our arithmetic from (21), (32) and the formula for Ouyang's codes quoted in the paper's introduction.</p>
+      <p class="short"><b>In short:</b> logical operators live at weight ≥ t + 1 where the Casimir is at least (t + 1)(t + q), pure states have Casimir energy only n(q − 1)/2, and averaging over the code makes these meet in the exact identity (20), whose leading term is the Casimir bound n &gt; (K − 1)(t + 1)(t + q)/(K(q − 1)) (21).</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Packing bound">
+      <span class="num">6 · THE PACKING BOUND</span>
+      <h2>How does the number of logical states enter?</h2>
+      <p>The Casimir bound depends on K only through (K − 1)/K, which tends to 1. But more logical states should need more room. The paper's second lower bound is a Hamming-style packing argument in the symmetric subspace, in the spirit of Gottesman's quantum Hamming bound, that brings in K properly.</p>
+      <p><b>The idea.</b> Suppose the code corrects all errors acting on u particles, and pick a basis E<sub>1</sub>, …, E<sub>M</sub> of them. By (2), for logical basis states i ≠ j the vectors E<sub>a</sub>|i<sub>L</sub>⟩ and E<sub>b</sub>|j<sub>L</sub>⟩ are orthogonal, so the K subspaces V<sub>i</sub> = span{E<sub>a</sub>|i<sub>L</sub>⟩} are mutually orthogonal inside Sym<sup>n</sup>(ℂ<sup>q</sup>). If each V<sub>i</sub> had the full dimension M we would get MK ≤ D<sub>q</sub>(n). The vectors E<sub>a</sub>|i<sub>L</sub>⟩ can be linearly dependent, though, and the paper measures how much that costs.</p>
+      <p><b>Local operators multiply like weights add.</b> Write 𝒜<sub>i</sub><sup>n</sup> = im ι<sub>i</sub><sup>n</sup> = ⊕<sub>ℓ≤i</sub>𝒩<sub>ℓ,n</sub><sup>q</sup> for the i-local operators (24), of dimension D<sub>q</sub>(i)<sup>2</sup>. Lemma B.3 shows 𝒜<sub>i</sub><sup>n</sup>𝒜<sub>j</sub><sup>n</sup> ⊆ 𝒜<sub>i+j</sub><sup>n</sup>, which is why a code correcting the errors in 𝒜<sub>u</sub><sup>n</sup> must detect those in 𝒜<sub>2u</sub><sup>n</sup>: the conditions (2) involve products E<sub>a</sub><sup>†</sup>E<sub>b</sub>.</p>
+      <div class="def"><span class="label">Definition 4.3 · packing operator</span>
+        <p>For a Hilbert–Schmidt orthonormal basis {B<sub>i</sub>} of 𝒜<sub>j</sub><sup>n</sup>,</p>
+        <div class="math" data-tex="\Phi_j(X):=\frac{D_q(n)}{D_q(j)^2}\sum_i B_iXB_i^\dagger,"></div>
+        <p class="eqn">(25)</p>
+        <p>normalized so that Φ<sub>j</sub>(P<sub>n</sub>) = P<sub>n</sub>. In words: the map Φ<sub>j</sub> spreads an operator around by every j-local error at once, in a way that does not depend on the basis and commutes with rotations (Lemma 4.2).</p>
+      </div>
+      <p>By Schur's lemma Φ<sub>u</sub> multiplies each weight piece by a number. If those numbers are not too small, the packing count survives with a penalty.</p>
+      <div class="fact"><span class="label">Theorem 4.2 · packing bound</span>
+        <p>Let Π be the projector of a PI code correcting 2t deletions, let u ≤ t, and suppose every eigenvalue of Φ<sub>u</sub> on 𝒜<sub>2u</sub><sup>n</sup> has absolute value at least b &gt; 0. Then</p>
+        <div class="math" data-tex="K\,D_q(u)^2\le\frac{D_q(n)}{b^2}."></div>
+        <p class="eqn">(26)</p>
+        <p>For b = 1 this is the ideal count MK ≤ D<sub>q</sub>(n) with M = D<sub>q</sub>(u)<sup>2</sup>; the factor b<sup>2</sup> is the price of linear dependence.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does one norm, computed twice, give the count?</span></summary><div class="pfbody">
+        <p>The paper estimates ‖Φ<sub>u</sub>(Π/K)‖<sub>HS</sub><sup>2</sup> in two ways. Expanding Π = Σ<sub>i</sub>|i<sub>L</sub>⟩⟨i<sub>L</sub>| and using the Knill–Laflamme form ⟨i<sub>L</sub>|B<sub>α</sub><sup>†</sup>B<sub>β</sub>|j<sub>L</sub>⟩ = δ<sub>ij</sub>λ<sub>αβ</sub> (75), the cross terms vanish and the K diagonal terms are equal:</p>
+        <div class="math" data-tex="\Bigl\lVert\Phi_u\Bigl(\frac{\Pi}{K}\Bigr)\Bigr\rVert_{HS}^2=\frac{D_q(n)^2}{D_q(u)^4K}\sum_{\alpha,\beta}\lvert\lambda_{\alpha\beta}\rvert^2."></div>
+        <p>Each λ<sub>αβ</sub> = ⟨B<sub>α</sub>Π<sub>≤2u</sub>/K, B<sub>β</sub>⟩ involves only the part Π<sub>≤2u</sub> of Π of weight ≤ 2u, so Bessel's inequality for the orthonormal B<sub>β</sub> and the identity Σ<sub>α</sub>B<sub>α</sub><sup>†</sup>B<sub>α</sub> = (D<sub>q</sub>(u)<sup>2</sup>/D<sub>q</sub>(n))P<sub>n</sub> (74) give</p>
+        <div class="math" data-tex="K\Bigl\lVert\Phi_u\Bigl(\frac{\Pi}{K}\Bigr)\Bigr\rVert_{HS}^2\le\frac{D_q(n)}{D_q(u)^2}\Bigl\lVert\frac{\Pi_{\le2u}}{K}\Bigr\rVert_{HS}^2."></div>
+        <p class="eqn">(76)</p>
+        <p>On the other hand Φ<sub>u</sub> multiplies each weight piece of Π by a number of absolute value at least b on weights ≤ 2u, so ‖Φ<sub>u</sub>(Π/K)‖<sub>HS</sub><sup>2</sup> ≥ b<sup>2</sup>‖Π<sub>≤2u</sub>/K‖<sub>HS</sub><sup>2</sup>. Comparing and dividing by the nonzero norm (its weight-0 part is (K/D<sub>q</sub>(n))P<sub>n</sub>) gives (26).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>The eigenvalues.</b> Using the MacWilliams-transform machinery of Kubischta and Teixeira, the paper finds that Φ<sub>u</sub> acts on weight ℓ by Q<sub>u</sub>(λ<sub>ℓ</sub>), where λ<sub>ℓ</sub> = ℓ(ℓ + q − 1) is the Casimir eigenvalue (Lemma 4.3) and the polynomials obey the three-term recurrence Q<sub>−1</sub> = 0, Q<sub>0</sub> = 1,</p>
+      <div class="math" data-tex="Q_{j+1}(x)=\Bigl(1-\frac{x}{a_j}\Bigr)Q_j(x)+\frac{c_j}{a_j}\bigl(Q_j(x)-Q_{j-1}(x)\bigr),"></div>
+      <p class="eqn">(28)</p>
+      <div class="math" data-tex="a_j=\frac{(n-j)(n+j+q)(j+q)^2}{(2j+q)(2j+q+1)},\qquad c_j=\frac{(n-j)(n+j+q)\,j^2}{(2j+q)(2j+q-1)}."></div>
+      <p class="eqn">(29)</p>
+      <p>The first step is Q<sub>1</sub>(x) = 1 − (q + 1)x/(qn(n + q)). The paper describes the interpolated recurrence as a damped harmonic oscillator, with j as position and x as time: for small x the Q's stay near 1, for large x they decay. <b>Example A by hand:</b> n = 4, q = 2 gives a<sub>0</sub> = 4·6·4/(2·3) = 16 and Q<sub>1</sub>(x) = 1 − x/16, so Φ<sub>1</sub> multiplies weights 0, 1, 2 by 1, 7/8 and 5/8 (our arithmetic).</p>
+      <div class="fact"><span class="label">Corollary 4.1 · the eigenvalues stay large</span>
+        <p>Set u = ⌊t/8⌋. If q − 1 ≤ u and n ≥ t<sup>2</sup>/(2(q − 1)), then</p>
+        <div class="math" data-tex="Q_u(\lambda_\ell)\ge e^{-(q-1)/2},\qquad 0\le\ell\le2u."></div>
+        <p class="eqn">(30)</p>
+        <p>The assumption on n is exactly what the Casimir bound supplies.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof sketch</span><span class="q">Why can the oscillator not fall far in u steps?</span></summary><div class="pfbody">
+        <p>Lemma B.4: with η = √(8x)/n and η ≤ (q − 1)/(u + q − 1), one has Q<sub>u</sub>(x) ≥ (1 − η)<sup>u</sup>. The recurrence coefficients satisfy a<sub>j</sub> ≥ n<sup>2</sup>/8, so x/a<sub>j</sub> ≤ η<sup>2</sup>, and c<sub>j</sub>/a<sub>j</sub> ≤ j<sup>2</sup>/(j + q − 1)<sup>2</sup> ≤ (1 − η)<sup>2</sup>. An induction then shows Q<sub>j+1</sub> ≥ (1 − η)Q<sub>j</sub> &gt; 0 at every step (90). For the corollary, ℓ ≤ 2u gives λ<sub>ℓ</sub> ≤ t<sup>2</sup>/8, so η ≤ t/n ≤ 2(q − 1)/t ≤ ¼, and (1 − 2(q − 1)/t)<sup>u</sup> ≥ e<sup>−4u(q−1)/t</sup> ≥ e<sup>−(q−1)/2</sup> (96).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Feeding b = e<sup>−(q−1)/2</sup> into (26) gives KD<sub>q</sub>(u)<sup>2</sup> ≤ e<sup>q−1</sup>D<sub>q</sub>(n). Since D<sub>q</sub>(r) is of order r<sup>q−1</sup>/(q − 1)!, taking (q − 1)-th roots turns the factor K into K<sup>1/(q−1)</sup> and u<sup>2</sup> ≈ t<sup>2</sup>/64 into the leading term.</p>
+      <div class="fact"><span class="label">Theorem 4.3 and Theorem 4.4 · the lower bounds</span>
+        <p>Every PI code correcting t deletions satisfies</p>
+        <div class="math" data-tex="n\ge\frac{1}{128e}\,\frac{t^2}{q-1}\,K^{1/(q-1)},"></div>
+        <p class="eqn">(31)</p>
+        <p>and combining this with the symmetric Singleton bound,</p>
+        <div class="math" data-tex="n_{\min}(K,q,t)\ \ge\ \frac{1}{2(1+128e)}\Bigl(1+\frac{t}{q-1}\Bigr)S_q(K,t)."></div>
+        <p class="eqn">(33)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the two bounds combine into (33)?</span></summary><div class="pfbody">
+        <p>For (31), if q − 1 &gt; t/8, then t<sup>2</sup>/(q − 1) &lt; 8t and (98), n ≥ tK<sup>1/(q−1)</sup>, already implies (31). Otherwise u = ⌊t/8⌋ ≥ q − 1, the Casimir bound gives the hypothesis of Corollary 4.1, and the packing bound applies; the estimates D<sub>q</sub>(n) ≤ (n + q − 1)<sup>q−1</sup>/(q − 1)! and D<sub>q</sub>(u) ≥ (u + 1)<sup>q−1</sup>/(q − 1)! (100), (101), u + 1 &gt; t/8, ((q − 1)!)<sup>1/(q−1)</sup> ≤ q − 1 and n + q − 1 ≤ 2n produce the constant 128e.</p>
+        <p>For (33), (35) multiplied by t/(q − 1) gives (t/(q − 1))S ≤ (2t<sup>2</sup>/(q − 1))K<sup>1/(q−1)</sup> + S (106), so (1 + t/(q − 1))S ≤ 2(S + (t<sup>2</sup>/(q − 1))K<sup>1/(q−1)</sup>) (107). Any code has n ≥ S by (23) and (t<sup>2</sup>/(q − 1))K<sup>1/(q−1)</sup> ≤ 128en by (31), so the right side is at most 2(1 + 128e)n.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Neither ingredient is enough alone. The paper's example is the family of Aydin, Albert and Barg with q = n, K = 2<sup>n/2</sup> and t = √n, which has n = Θ(t<sup>2</sup>); for it (31) gives only n = Ω(1), and the symmetric Singleton bound gives the right scaling.</p>
+      <p class="short"><b>In short:</b> K logical states must each own an orthogonal copy of the D<sub>q</sub>(u)<sup>2</sup> errors on u particles, up to a factor b<sup>2</sup> controlled by a damped three-term recurrence (28); with u ≈ t/8 this gives n ≥ t<sup>2</sup>K<sup>1/(q−1)</sup>/(128e(q − 1)) (31), and together with (23) the lower bound (33).</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Matching codes">
+      <span class="num">7 · CODES THAT MEET THE BOUND</span>
+      <h2>Do codes of that length actually exist?</h2>
+      <p>A lower bound is only half of a scaling law. The paper does not construct codes explicitly; it shows they exist by combining a theorem of Aydin, Albert and Barg with a greedy count.</p>
+      <p><b>Codes in the ℓ<sup>1</sup> distance.</b> Label the Dicke basis of Sym<sup>n</sup>(ℂ<sup>q</sup>) by compositions λ = (λ<sub>0</sub>, …, λ<sub>q−1</sub>) of n, a set 𝒮<sub>q,n</sub> of size D<sub>q</sub>(n), and measure distance by</p>
+      <div class="math" data-tex="d(\mu,\nu):=\tfrac12\lVert\mu-\nu\rVert_1=\tfrac12\sum_i\lvert\mu_i-\nu_i\rvert,"></div>
+      <p>the number of particles that must change level to turn μ into ν. A subset 𝒞 ⊆ 𝒮<sub>q,n</sub> is an ℓ<sup>1</sup> code of distance d if any two of its members are at distance at least d.</p>
+      <div class="fact"><span class="label">Aydin, Albert and Barg, Theorem VII.5 (as used in Section 5)</span>
+        <p>An (n, K, q, t + 1) PI code exists as soon as there is an ℓ<sup>1</sup> code 𝒞 ⊆ 𝒮<sub>q,n</sub> of distance t + 1 with</p>
+        <div class="math" data-tex="\lvert\mathscr C\rvert\ \ge\ (K-1)\,D_q(t)+1."></div>
+        <p class="eqn">(36)</p>
+      </div>
+      <p>The paper's description of why this works: codewords are superpositions of Dicke states whose labels are far apart in ℓ<sup>1</sup> distance, which solves many Knill–Laflamme equations automatically, and the remaining equations are solved with convex geometry. <b>Example A fits this mold</b> (our observation): for q = 2 the labels (4, 0), (2, 2), (0, 4) are at mutual distance at least 2 = t + 1, there are 3 = (2 − 1)·D<sub>2</sub>(1) + 1 of them, and in Section 2 we saw the spacing kill the off-diagonal terms while the choice of amplitudes 1/√2, 1/√2 and 1 balanced the diagonal ones at ½ and ½.</p>
+      <p><b>Greedy codes.</b> To find large ℓ<sup>1</sup> codes, pick any composition, delete the ball of radius t around it, pick any remaining composition, and so on until nothing is left. Each pick removes at most V(t, q, n) points, the size of the largest radius-t ball, so the process makes many picks.</p>
+      <div class="fact"><span class="label">Lemma 5.1 · greedy count</span>
+        <p>The largest ℓ<sup>1</sup> code in 𝒮<sub>q,n</sub> of distance greater than t has</p>
+        <div class="math" data-tex="\lvert\mathscr C\rvert\ \ge\ \frac{D_q(n)}{V(t,q,n)}."></div>
+        <p class="eqn">(37)</p>
+      </div>
+      <div class="fact"><span class="label">Lemma 5.2 · ball sizes</span>
+        <div class="math" data-tex="V(t,q,n)\le D_q(t)^2,\qquad V(t,q,n)\le2^{q-1}D_q(2t)\le\Bigl(4e\Bigl(1+\frac{t}{q-1}\Bigr)\Bigr)^{q-1}."></div>
+        <p class="eqn">(38), (39)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why are the balls this small?</span></summary><div class="pfbody">
+        <p>For (38): if d(λ, μ) ≤ t, then μ turns into λ by at most t moves, each taking one particle out of one level and putting it into another. Collect the levels particles were added to into a composition α of t and those they were removed from into β, padding both with the same entries if fewer than t moves are needed. Then μ = λ − α + β is determined by the pair (α, β), and there are at most D<sub>q</sub>(t)<sup>2</sup> pairs.</p>
+        <p>For (39): set x<sub>i</sub> = |λ<sub>i</sub> − μ<sub>i</sub>| for i = 1, …, q − 1 and x<sub>0</sub> = 2t − Σx<sub>i</sub> ≥ 0. Then x is a composition of 2t, at most D<sub>q</sub>(2t) choices; there are at most 2<sup>q−1</sup> choices of signs of λ<sub>i</sub> − μ<sub>i</sub>, and μ<sub>0</sub> is then fixed by the sum. The last inequality in (39) is a standard estimate of the binomial coefficient (108).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example B by hand.</b> In the triangle of 91 compositions of 12 into three parts, a radius-2 ball around an interior point is a hexagon of 1 + 6 + 12 = 19 points, smaller near the edges, so V(2, 3, 12) = 19 (our count), well below the bounds D<sub>3</sub>(2)<sup>2</sup> = 36 and 2<sup>2</sup>D<sub>3</sub>(4) = 60. Lemma 5.1 then promises at least 91/19 ≈ 4.8, so at least 5 codewords. The animation runs the greedy procedure, taking at each step the first available composition in the order λ<sub>0</sub> descending, then λ<sub>1</sub> descending, and counts what it gets; the chips switch between t = 1 and t = 2.</p>
+      <div class="player" id="pPiGreedy">
+        <div class="ptitle"><span class="label">Animation · a greedy ℓ¹ code for 12 qutrits</span>
+          <div class="scen"><button class="chip" data-pit="1" aria-pressed="false">t = 1</button><button class="chip" data-pit="2" aria-pressed="true">t = 2</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="The 91 compositions of 12 into three parts arranged in a triangle, with greedily chosen codewords and the balls they remove."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>codeword</span><span><i class="sw" style="background:var(--bad)"></i>removed by a ball</span><span><i class="sw" style="background:var(--cool)"></i>still available</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>With t = 2 the greedy procedure finds 15 codewords, three times the guarantee, all at mutual distance at least 3. By (36), 15 ≥ (K − 1)·6 + 1 allows K = 3, so a PI code on twelve qutrits holding three logical states against two deletions exists, while the symmetric Singleton length S<sub>3</sub>(3, 2) = 7 from Section 3 rules out fewer than seven qutrits (our application of the paper's theorems).</p>
+      <p><b>The right length.</b> The last step chooses n large enough that the greedy count beats (36).</p>
+      <div class="fact"><span class="label">Lemma 5.3 and Theorem 5.1 · upper bound</span>
+        <p>With n = ⌊16(1 + t/(q − 1))S<sub>q</sub>(K, t)⌋ (40), the ratio D<sub>q</sub>(n)/D<sub>q</sub>(S<sub>q</sub>(K, t) − t) is at least D<sub>q</sub>(t)<sup>2</sup> when t ≤ q − 1 and at least 2<sup>q−1</sup>D<sub>q</sub>(2t) when t &gt; q − 1 (41). Hence</p>
+        <div class="math" data-tex="\frac{D_q(n)}{V(t,q,n)}\ \ge\ D_q\bigl(S_q(K,t)-t\bigr)\ \ge\ K\,D_q(t)\ \ge\ (K-1)D_q(t)+1,"></div>
+        <p class="eqn">(43)</p>
+        <p>and therefore</p>
+        <div class="math" data-tex="n_{\min}(K,q,t)\ \le\ 16\Bigl(1+\frac{t}{q-1}\Bigr)S_q(K,t)."></div>
+        <p class="eqn">(42)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof sketch</span><span class="q">Why is the factor 16 enough?</span></summary><div class="pfbody">
+        <p>Write S = S<sub>q</sub>(K, t). The ratio is a product of q − 1 factors (n + i)/(S − t + i) by (110). For i ≤ t each factor is at least 16(1 + t/(q − 1)) (111). If t ≤ q − 1, the first t factors give at least 16<sup>t</sup> ≥ C(2t, t)<sup>2</sup>, using C(2t, t) ≤ 4<sup>t</sup>, and each factor with i &gt; t is at least 1 + 6t/(t + i) ≥ (1 + t/i)<sup>2</sup>, so the product is at least Π<sub>i</sub>((t + i)/i)<sup>2</sup> = D<sub>q</sub>(t)<sup>2</sup> (114). If t &gt; q − 1, all q − 1 factors exceed 16t/(q − 1), and 2<sup>q−1</sup>D<sub>q</sub>(2t) ≤ (16t/(q − 1))<sup>q−1</sup> by (116) to (118), using D<sub>q</sub>(q − 1) = C(2(q − 1), q − 1) ≤ 4<sup>q−1</sup>. In both cases Lemma 5.2 converts the ratio into the ball bound needed in (43).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Putting (33) and (42) together gives the main result.</p>
+      <div class="fact"><span class="label">Corollary 5.1 · the scaling law</span>
+        <div class="math" data-tex="n_{\min}(K,q,t)=\Theta\Bigl(\Bigl(1+\frac{t}{q-1}\Bigr)S_q(K,t)\Bigr),"></div>
+        <p class="eqn">(44)</p>
+        <p>with constants independent of K, q and t.</p>
+      </div>
+      <p>The paper draws a conclusion about code design from this: since the simple ℓ<sup>1</sup> construction already achieves the optimal scaling, codes that are not of that form can only improve the constant.</p>
+      <p class="short"><b>In short:</b> Dicke labels spaced t + 1 apart in ℓ<sup>1</sup> distance yield PI codes (36), greedy picking yields at least D<sub>q</sub>(n)/V such labels (37), the balls are small (38), (39), and the length 16(1 + t/(q − 1))S<sub>q</sub>(K, t) suffices (42), matching the lower bound up to a constant (44).</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Consequences">
+      <span class="num">8 · WHAT THE SCALING LAW SAYS</span>
+      <h2>What does symmetry cost, and how can the cost be avoided?</h2>
+      <p>The law has two regimes, separated by whether the number of deletions is small or large compared with the number of levels per particle.</p>
+      <div class="math" data-tex="S_q(K,t)\le n_{\min}(K,q,t)\le32\,S_q(K,t)\quad(t\le q-1),\qquad \frac{1}{128e}\frac{t^2}{q-1}K^{1/(q-1)}\le n_{\min}(K,q,t)\le96\,\frac{t^2}{q-1}K^{1/(q-1)}\quad(t\ge q-1)."></div>
+      <p class="eqn">(45), (46)</p>
+      <p>In the first regime the only cost of symmetry is that q<sup>r</sup> becomes D<sub>q</sub>(r) in the Singleton bound. In the second, at fixed q, the length is n<sub>min</sub> = Θ(t<sup>2</sup>K<sup>1/(q−1)</sup>), and for qubits Θ(t<sup>2</sup>K), the scaling of Ouyang's codes of length (t + 1)<sup>2</sup>(K − 1). For larger q Ouyang's codes stay the same length, while the optimal dependence on K improves to K<sup>1/(q−1)</sup>. The contrast the paper draws is with ordinary quantum codes, where the Singleton bound is n ≥ 2t + log<sub>q</sub>K and families with distance and number of logical qubits both linear in n exist even for qubits (Calderbank and Shor). The quadratic overhead is the price of permutation invariance: D<sub>q</sub>(n) ≈ n<sup>q−1</sup>/(q − 1)! must hold K copies of about u<sup>2(q−1)</sup>/((q − 1)!)<sup>2</sup> errors with u proportional to t.</p>
+      <p><b>Linear distance needs many levels.</b> Since (t + 1)(t + q) &gt; t<sup>2</sup> and (K − 1)/K ≥ ½, the Casimir bound can be read as a lower bound on q,</p>
+      <div class="math" data-tex="q-1>\frac{t^2}{2n},\qquad\text{so}\qquad t\ge\delta n\ \Longrightarrow\ q-1>\frac{\delta^2}{2}\,n."></div>
+      <p class="eqn">(47), (48)</p>
+      <p>A family of PI codes correcting a fixed fraction δ of deletions must have local dimension growing at least linearly with n; with (31) the requirement strengthens to (q − 1)/K<sup>1/(q−1)</sup> ≥ δ<sup>2</sup>n/(128e) (49). Conversely, linear growth suffices: for q − 1 ≥ t, D<sub>q</sub>(2t)/D<sub>q</sub>(t) ≥ (3/2)<sup>t</sup>, so S<sub>q</sub>(K, t) ≤ 3t for all K ≤ (3/2)<sup>t</sup>, and by (42) PI codes exist with</p>
+      <div class="math" data-tex="n\le96\,t,\qquad q-1\ge t,\qquad K\le\bigl(\tfrac32\bigr)^t."></div>
+      <p class="eqn">(50)</p>
+      <p>These have distance and logical qubits log<sub>2</sub>K both linear in n. The paper states that, as far as the authors know, this behaviour is unique to PI codes and their bosonic and spin equivalents: elsewhere a large local dimension can help but is never necessary for linear distance.</p>
+      <p><b>Bosons and spins.</b> PI codes are equivalent to Fock-state codes: the Dicke state with composition λ corresponds to q bosonic modes with occupation numbers λ<sub>0</sub>, …, λ<sub>q−1</sub>, the blocklength n becomes the total number of excitations, and a deletion becomes the loss of one excitation. The Casimir bound then says a Fock-state code on q modes correcting t losses needs total excitation number</p>
+      <div class="math" data-tex="n>\frac{(K-1)(t+1)(t+q)}{K(q-1)},"></div>
+      <p class="eqn">(51)</p>
+      <p>so with a fixed number of modes only t = O(√n) losses can be protected against, and asymptotically good Fock-state codes need more modes rather than more excitations per mode. For q = 2 the symmetric subspace is a spin of size n/2, and the bound reads 2J &gt; (K − 1)(t + 1)(t + 2)/K for a spin-J code of distance t + 1.</p>
+      <p class="short"><b>In short:</b> for t ≤ q − 1 the symmetric Singleton bound is right up to a factor 32 (45); for t ≥ q − 1 the length is Θ(t<sup>2</sup>K<sup>1/(q−1)</sup>/(q − 1)) (46); and a constant fraction of correctable losses is possible exactly when the number of levels or modes grows linearly with n (48), (50).</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The paper's results at a glance</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Result</th><th>Statement</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Theorem 3.1</td><td>n = (K − 1)(t + 1)(t + q)/(K(q − 1)) + H<sub>Π</sub> + ℰ<sub>Π</sub>, residuals ≥ 0 and &gt; 0</td><td>proved, exact identity</td></tr>
+          <tr><td>Corollary 3.1</td><td>Casimir bound n &gt; (K − 1)(t + 1)(t + q)/(K(q − 1)); n &gt; t<sup>2</sup>/(2(q − 1))</td><td>proved; same as main bound of Zhang and Chen</td></tr>
+          <tr><td>Theorem 4.1</td><td>KD<sub>q</sub>(t) ≤ D<sub>q</sub>(n − t)</td><td>proved; also in Kreindel and Zabokritskiy</td></tr>
+          <tr><td>Theorem 4.2</td><td>KD<sub>q</sub>(u)<sup>2</sup> ≤ D<sub>q</sub>(n)/b<sup>2</sup></td><td>proved</td></tr>
+          <tr><td>Corollary 4.1</td><td>Q<sub>u</sub>(λ<sub>ℓ</sub>) ≥ e<sup>−(q−1)/2</sup> for ℓ ≤ 2u, u = ⌊t/8⌋</td><td>proved</td></tr>
+          <tr><td>Theorem 4.3</td><td>n ≥ t<sup>2</sup>K<sup>1/(q−1)</sup>/(128e(q − 1))</td><td>proved; constant not optimized</td></tr>
+          <tr><td>Theorem 4.4</td><td>n<sub>min</sub> ≥ (1 + t/(q − 1))S<sub>q</sub>(K, t)/(2(1 + 128e))</td><td>proved</td></tr>
+          <tr><td>Theorem 5.1</td><td>n<sub>min</sub> ≤ 16(1 + t/(q − 1))S<sub>q</sub>(K, t)</td><td>proved, by existence (counting)</td></tr>
+          <tr><td>Corollary 5.1</td><td>n<sub>min</sub> = Θ((1 + t/(q − 1))S<sub>q</sub>(K, t))</td><td>proved</td></tr>
+          <tr><td>(45), (46)</td><td>constants 32 for t ≤ q − 1; 1/(128e) and 96 for t ≥ q − 1</td><td>proved</td></tr>
+          <tr><td>(48), (50)</td><td>linear distance iff q grows linearly; codes with n ≤ 96t, K ≤ (3/2)<sup>t</sup></td><td>proved</td></tr>
+          <tr><td>Section 6.4</td><td>K = q = 2: n ≥ 4 (t = 1), n ≥ 7 (t = 2), both attained by known codes</td><td>bound proved; attainment cited</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Our running examples</th><th>Example A</th><th>Example B</th></tr></thead>
+        <tbody>
+          <tr><td>(n, K, q, t)</td><td class="n">(4, 2, 2, 1)</td><td class="n">(12, 3, 3, 2)</td></tr>
+          <tr><td>D<sub>q</sub>(n)</td><td class="n">5</td><td class="n">91</td></tr>
+          <tr><td>S<sub>q</sub>(K, t)</td><td class="n">4</td><td class="n">7</td></tr>
+          <tr><td>Casimir bound (21): n &gt;</td><td class="n">3</td><td class="n">5</td></tr>
+          <tr><td>residuals ℰ<sub>Π</sub>, H<sub>Π</sub></td><td class="n">6/17, 11/17</td><td>not computed</td></tr>
+          <tr><td>greedy ℓ<sup>1</sup> code, V</td><td class="n">{0, 2, 4}, V = 3</td><td class="n">15 points, V = 19</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Example B's code is shown to exist through (36), not written down; the row values are our arithmetic.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>Proved in the paper.</b> The exact identity (20) and the Casimir bound, the symmetric Singleton bound, the packing bound with its eigenvalue recurrence and estimates, the upper bound by greedy counting, and the scaling law (44) with explicit constants. Several ingredients are imported rather than proved: the Knill–Laflamme theorem and the erasure correspondence (Gottesman's book, Ouyang, Aydin and coauthors), the decomposition (9) from Masanes, Galley and Müller, the twirl eigenvalues of Lemma 4.3 from Teixeira's work on Racah polynomials, and, most importantly for the upper bound, Theorem VII.5 of Aydin, Albert and Barg, which turns an ℓ<sup>1</sup> code into a PI code. The scaling law is only as strong as that imported theorem.</p>
+      <p><b>What is new, and what overlaps.</b> The symmetric Singleton bound had already appeared in Kreindel and Zabokritskiy. Concurrent work of Zhang and Chen proves the same Casimir bound through Husimi Q-functions, which the paper says is equivalent to its argument, and obtains the optimal scaling Θ(t + t<sup>2</sup>/(q − 1)) for each fixed K with K-dependent constants. The paper's claimed advance is the dependence on K, through the packing bound and the factor K<sup>1/(q−1)</sup>, with constants uniform in all three parameters.</p>
+      <p><b>What is not shown.</b> The constants 1/(2(1 + 128e)) and 16 are far apart and the authors say they were not optimized. The upper bound is a counting argument, and explicit families with optimal scaling in all parameters remain to be constructed. For qubits the gap between the lower bound t<sup>2</sup>/2 + O(t) and the best constructions t<sup>2</sup> + O(t) is open; a conjecture of ⌈(3d<sup>2</sup> + 1)/4⌉ under extra symmetry assumptions is cited from other work. The attainment for t = 1, 2 relies on codes from the literature that the paper does not reproduce. The paper's AI disclosure states that language models were used in developing proof strategies and for numerical tests, and that the authors verified and rewrote all such proofs.</p>
+      <p><b>Scope.</b> Deletions are the model of error throughout, which matches particle and photon loss; other noise enters only through the equivalence of t arbitrary errors with 2t deletions (Theorem 2.3). The bounds concern the size of codes, not decoding or fault tolerance.</p>
+      <p><b>Why it is worth knowing.</b> One theme runs through the paper: symmetry protects against not knowing where a loss happened, and it pays by shrinking the available space from exponential to polynomial. Three different tools measure that payment (entropy, a Casimir average and a packing count), and the answer turns out to be sharp up to constants.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>T. van Meer, V. Visnevskyi, L. J. Bond, J. Minář, M. Ozols and A. Safavi-Naini, <a href="https://arxiv.org/abs/2612.19024" target="_blank" rel="noopener">Optimal bounds on permutation-invariant quantum error-correcting codes</a>, arXiv:2612.19024 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.19024" target="_blank" rel="noopener">HTML version</a> has all proofs in Appendices A to C.</p>
+        <p>A. Aydin, V. V. Albert and A. Barg, <a href="https://arxiv.org/abs/2509.20545" target="_blank" rel="noopener">Quantum error correction beyond SU(2): spin, bosonic, and permutation-invariant codes from convex geometry</a>, arXiv:2509.20545. The ℓ<sup>1</sup>-code construction behind the upper bound.</p>
+        <p>Y. Ouyang, <a href="https://arxiv.org/abs/1302.3247" target="_blank" rel="noopener">Permutation-invariant quantum codes</a>, arXiv:1302.3247, Phys. Rev. A 90 (2014). Explicit PI codes with quadratic length.</p>
+        <p>Y. Ouyang, <a href="https://arxiv.org/abs/2102.02494" target="_blank" rel="noopener">Permutation-invariant quantum coding for quantum deletion channels</a>, arXiv:2102.02494. Why PI codes correct deletions.</p>
+        <p>Y.-X. Zhang and J.-L. Chen, <a href="https://arxiv.org/abs/2612.00683" target="_blank" rel="noopener">Optimal lengths of permutation-invariant quantum codes</a>, arXiv:2612.00683. The concurrent work with the same Casimir-type bound.</p>
+        <p class="note">We opened the abstract pages of the four cited works to confirm their content. Examples A and B, the Dicke-state splitting formula, the qubit Pauli checks, the numerical residuals 6/17 and 11/17, the table for K = q = 2, the ball size 19, the greedy runs and the reading of Example A as an ℓ<sup>1</sup> code are our own additions.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.19024v1. Theorem, lemma, definition and equation numbers match the paper; the section numbers of this chapter are our own (paper Section 2 is our Sections 1, 2 and 4, Sections 3 and A our Sections 4 and 5, Section 4 and Appendix B our Sections 3 and 6, Section 5 and Appendix C our Section 7, and Section 6 our Section 8). The running examples and both animations are ours.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-19024',date:'2026-12-14',title:'Optimal Bounds on Permutation-Invariant Quantum Error-Correcting Codes',authors:'van Meer, Visnevskyi, Bond, Min\u00e1\u0159, Ozols, Safavi-Naini',field:'quant-ph',tags:['error correction','symmetric subspace','counting bounds'],mins:45,
+     dek:'A quantum code whose codewords ignore the order of their particles can lose any t of them without knowing which, and this paper pins down how many particles that costs, up to a constant factor, for every number of logical states K, levels per particle q and losses t: for qubits it is of order t<sup>2</sup>K, quadratic where ordinary codes are linear. The lower bound combines a Singleton bound in the symmetric subspace, the Casimir of SU(q) acting on operators, and a packing count, and the matching codes come from spacing Dicke states apart in a triangle of occupation numbers.'},
     {id:'2612-16774',date:'2026-12-13',title:'Unidirectional Spreading on Random Networks',authors:'Fibich, Rothmann, Warman',field:'math.PR',tags:['epidemics on networks','generating functions','phase transitions'],mins:40,
      dek:'On a large sparse random network, an epidemic or a new product that spreads one way only is described exactly by one differential equation for the chance that a single link has not yet carried it, with the network entering only through the generating function of its degrees. From that equation follow the final size in closed form, the fact that a vanishing seed infects exactly the giant component, and a phase transition in the Bass model of adoption once an advertising campaign runs out.'},
     {id:'2612-17059',date:'2026-12-12',title:'A Tilted Entropy Lemma for Union-Closed Families',authors:'Jahangiri',field:'math.CO',tags:['union-closed sets','entropy','Frankl\u2019s conjecture'],mins:40,
@@ -19238,6 +19760,107 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       build(0.01);
     })();
   })();
+
+  // ================= 2612-19024: permutation-invariant codes =================
+  (function(){
+    // ---------- player 1: what the deleted qubits see ----------
+    (function(){
+      const root=document.getElementById('pPiDel');if(!root)return;const P=Player(root);
+      const n=4,N=16,pc=x=>{let c=0;while(x){c+=x&1;x>>=1}return c};
+      const dicke=w=>{let cnt=0;for(let s=0;s<N;s++)if(pc(s)===w)cnt++;const v=[];for(let s=0;s<N;s++)v.push(pc(s)===w?[1/Math.sqrt(cnt),0]:[0,0]);return v};
+      const comb=(a,b,ca,cb)=>a.map((x,i)=>[ca[0]*x[0]-ca[1]*x[1]+cb[0]*b[i][0]-cb[1]*b[i][1],ca[0]*x[1]+ca[1]*x[0]+cb[0]*b[i][1]+cb[1]*b[i][0]]);
+      const r2=Math.SQRT1_2,L0=comb(dicke(0),dicke(4),[r2,0],[r2,0]),L1=dicke(2),Z=dicke(0),O=dicke(4);
+      // reduced state of the last t qubits (the lowest t bits of the basis index)
+      function sigma(psi,t){const d=1<<t,S=[];for(let x=0;x<d;x++){const row=[];for(let y=0;y<d;y++){let re=0,im=0;
+        for(let r=0;r<(N>>t);r++){const a=psi[r*d+x],b=psi[r*d+y];re+=a[0]*b[0]+a[1]*b[1];im+=a[1]*b[0]-a[0]*b[1];}row.push([re,im]);}S.push(row);}return S}
+      const wdist=psi=>{const p=Array(n+1).fill(0);psi.forEach((a,s)=>p[pc(s)]+=a[0]*a[0]+a[1]*a[1]);return p};
+      const diff=(A,B)=>{let m=0;A.forEach((r,i)=>r.forEach((v,j)=>{m=Math.max(m,Math.hypot(v[0]-B[i][j][0],v[1]-B[i][j][1]))}));return m};
+      const num=x=>Math.abs(x)<5e-10?'0':String(+x.toFixed(3));
+      const ent=v=>Math.abs(v[1])<5e-10?num(v[0]):(Math.abs(v[0])<5e-10?'':num(v[0]))+(v[1]<0?'−':'+')+num(Math.abs(v[1]))+'i';
+      const mat=S=>'['+S.map(r=>r.map(ent).join(', ')).join('; ')+']';
+      const cases=[
+        {t:'The code',cols:[['logical 0',L0,0],['logical 1',L1,0]]},
+        {t:'One deletion',cols:[['logical 0',L0,1],['logical 1',L1,1]]},
+        {t:'Superpositions',cols:[['(|0_L⟩+|1_L⟩)/√2',comb(L0,L1,[r2,0],[r2,0]),1],['0.6|0_L⟩+0.8i|1_L⟩',comb(L0,L1,[0.6,0],[0,0.8]),1]]},
+        {t:'A code that fails',cols:[['|0000⟩',Z,1],['|1111⟩',O,1]]},
+        {t:'Two deletions',cols:[['logical 0',L0,2],['logical 1',L1,2]]}];
+      const F=cases.map(cs=>{const cols=cs.cols.map(([name,psi,t])=>({name,psi,t,p:wdist(psi),S:t?sigma(psi,t):null}));
+        const fr={t:cs.t,cols};const[A,B]=cols;
+        if(cs.t==='The code')fr.c=`Logical 0 puts probability ${num(A.p[0])} on Hamming weight 0 and ${num(A.p[4])} on weight 4; logical 1 sits entirely on weight 2. Both are symmetric, and they are orthogonal because their weights never meet. The bars are computed from the 16 amplitudes of each state.`;
+        else if(cs.t==='One deletion')fr.c=`Trace out all but the last qubit, the one that will be lost. Logical 0 leaves σ = ${mat(A.S)} and logical 1 leaves σ = ${mat(B.S)}: ${diff(A.S,B.S)<1e-9?'identical':'different'}. The lost qubit is a fair coin either way, so by (22) its loss reveals nothing.`;
+        else if(cs.t==='Superpositions')fr.c=`Coherent combinations are the real test, since (22) must hold for every logical state. Both give σ = ${mat(A.S)}${diff(A.S,B.S)<1e-9?', equal to machine precision':', yet they differ'}. The off-diagonal entries vanish because the weights next to a deleted 0 (0 and 2) never equal those next to a deleted 1 (3 and 1).`;
+        else if(cs.t==='A code that fails')fr.c=`The repetition code {|0000⟩, |1111⟩} is symmetric too, but deleting one qubit leaves σ = ${mat(A.S)} for logical 0 and ${mat(B.S)} for logical 1. The lost qubit carries the logical bit away, so the code cannot correct even one deletion. This is the paper's argument that ℰ<sub>Π</sub> &gt; 0.`;
+        else fr.c=`Now trace out all but the last two qubits. Logical 0 leaves weight on |00⟩ and |11⟩ only, ${mat(A.S)}, while logical 1 leaves ${mat(B.S)}. They differ by up to ${num(diff(A.S,B.S))}, so two deletions are not correctable: t = 1 exactly, as the Casimir bound (21) predicts for n = 4.`;
+        return fr});
+      F.delay=6400;
+      P.load(F,(fr,el)=>{
+        fr.cols.forEach((col,ci)=>{const cx=ci?255:85;
+          el('text',{x:cx,y:16,class:'lab',style:'fill:var(--fg)'}).textContent=col.name;
+          const BW=18,GAP=27,BASE=84,H=50;
+          for(let w=0;w<=n;w++){const x=cx+(w-2)*GAP,h=col.p[w]*H;
+            el('rect',{x:x-BW/2,y:BASE-Math.max(h,0.8),width:BW,height:Math.max(h,0.8),rx:2,fill:h>0.5?'var(--accent)':'var(--line)'});
+            el('text',{x:x,y:BASE+12,class:'lab'}).textContent=w;
+            if(col.p[w]>1e-9)el('text',{x:x,y:BASE-h-4,class:'lab',style:'fill:var(--fg)'}).textContent=num(col.p[w]);}
+          el('text',{x:cx,y:BASE+23,class:'lab'}).textContent='Hamming weight';
+          if(col.S){const d=col.S.length,cs=d===2?38:25,top=130,left=cx-d*cs/2;
+            el('text',{x:cx,y:top-7,class:'lab',style:'fill:var(--fg)'}).textContent=d===2?'σ, deleted qubit':'σ, two deleted qubits';
+            col.S.forEach((row,i)=>row.forEach((v,j)=>{const m=Math.hypot(v[0],v[1]);
+              el('rect',{x:left+j*cs,y:top+i*cs,width:cs-2,height:cs-2,rx:3,fill:'var(--cool)','fill-opacity':(0.08+0.8*Math.min(1,m)).toFixed(2)});
+              el('text',{x:left+j*cs+cs/2-1,y:top+i*cs+cs/2+3,class:'lab',style:'fill:var(--fg);font-size:'+(d===2?10:8.5)+'px'}).textContent=d===2?ent(v):(Math.abs(v[0])<5e-10?'0':v[0].toFixed(2));}));}
+          else el('text',{x:cx,y:170,class:'lab'}).textContent='no deletion yet';});
+        if(fr.cols[0].S){const same=diff(fr.cols[0].S,fr.cols[1].S)<1e-9;
+          el('text',{x:170,y:247,class:'lab',style:'fill:'+(same?'var(--ok)':'var(--bad)')}).textContent=same?'σ identical: the deletion is correctable':'σ differs: the deletion leaks information';}
+      });
+    })();
+
+    // ---------- player 2: a greedy l1 code in the triangle of compositions ----------
+    (function(){
+      const root=document.getElementById('pPiGreedy');if(!root)return;const P=Player(root);
+      const n=12,q=3,pts=[];
+      for(let a=n;a>=0;a--)for(let b=n-a;b>=0;b--)pts.push([a,b,n-a-b]);
+      const dist=(u,v)=>(Math.abs(u[0]-v[0])+Math.abs(u[1]-v[1])+Math.abs(u[2]-v[2]))/2;
+      const binom=(m,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(m-k+i)/i;return Math.round(r)};
+      const D=r=>binom(r+q-1,q-1);
+      const px=p=>170+(p[2]-p[1])*11,py=p=>20+(n-p[0])*16;
+      const lam=p=>'('+p.join(', ')+')';
+      function build(t){
+        const ball=c=>pts.map((p,i)=>dist(p,c)<=t?i:-1).filter(i=>i>=0);
+        const V=Math.max(...pts.map(p=>ball(p).length));
+        const picks=[],removed=new Set();
+        const state=[];
+        while(removed.size<pts.length){const i=pts.findIndex((p,j)=>!removed.has(j));const b=ball(pts[i]);const before=removed.size;b.forEach(j=>removed.add(j));picks.push(i);state.push({fresh:removed.size-before,left:pts.length-removed.size});}
+        const m=picks.length,Dt=D(t),Kmax=Math.floor((m-1)/Dt)+1;
+        let minD=Infinity;for(let i=0;i<m;i++)for(let j=i+1;j<m;j++)minD=Math.min(minD,dist(pts[picks[i]],pts[picks[j]]));
+        let r=0;while(D(r)<Kmax*Dt)r++;const S=t+r;
+        const mid=pts.findIndex(p=>p[0]===4&&p[1]===4),corner=0,bMid=ball(pts[mid]),bCor=ball(pts[corner]);
+        const F=[];
+        F.push({k:0,t:'The board',c:`Each dot is a composition λ = (λ₀, λ₁, λ₂) of 12, the occupation numbers of a Dicke state of twelve qutrits: λ₀ grows towards the top corner, λ₁ towards the bottom left, λ₂ towards the bottom right. There are D₃(12) = ${pts.length} of them. Moving one particle to another level is one step to a neighbouring dot, and d(μ, ν) = ½‖μ − ν‖₁ counts such steps.`});
+        F.push({k:0,balls:[mid,corner],t:`Balls of radius ${t}`,c:`The ball of radius ${t} around the interior point ${lam(pts[mid])} holds ${bMid.length} points, a hexagon; around the corner ${lam(pts[corner])} only ${bCor.length}. The largest ball has V = ${V} points, within the bounds D₃(${t})² = ${Dt*Dt} and 2²D₃(${2*t}) = ${4*D(2*t)} of (38) and (39). Lemma 5.1 therefore guarantees at least ${pts.length}/${V} ≈ ${(pts.length/V).toFixed(2)} codewords.`});
+        const show=Math.min(4,m);
+        for(let k=1;k<=show;k++){const s=state[k-1];F.push({k,t:`Pick ${k}`,c:`Take the first available point, ${lam(pts[picks[k-1]])}, as a codeword and delete its ball: ${s.fresh} points disappear that were still available${k>1?' (points already removed by earlier balls are not counted again)':''}. ${s.left} points remain.`});}
+        if(m>show)F.push({k:m,t:'Until nothing is left',c:`Continuing the same way, the procedure stops after ${m} picks. Every codeword was chosen outside all earlier balls, so any two are at distance greater than ${t}; the smallest distance between codewords here is ${minD}.`});
+        F.push({k:m,last:true,t:'From ℓ¹ code to quantum code',c:`The greedy code has ${m} points against the guaranteed ${Math.ceil(pts.length/V)}. By (36) a PI code with parameters (12, K, 3, ${t+1}) exists whenever ${m} ≥ (K − 1)·D₃(${t}) + 1 = (K − 1)·${Dt} + 1, so for K up to ${Kmax}. The symmetric Singleton length for that K is S₃(${Kmax}, ${t}) = ${S}, so the shortest such code has between ${S} and 12 qutrits.`});
+        F.delay=5600;
+        P.load(F,(fr,el)=>{
+          const inC=new Set(picks.slice(0,fr.k)),rem=new Set();picks.slice(0,fr.k).forEach(i=>ball(pts[i]).forEach(j=>rem.add(j)));
+          const hi=new Set();(fr.balls||[]).forEach(c=>ball(pts[c]).forEach(j=>hi.add(j)));
+          const cur=fr.k>0&&!fr.last&&fr.k<=show?picks[fr.k-1]:-1;
+          pts.forEach((p,i)=>{let fill='var(--cool)',r=3.2,op=1;
+            if(inC.has(i)){fill='var(--accent)';r=5}else if(rem.has(i)){fill='var(--bad)';op=0.55}
+            if(hi.has(i)){fill='var(--deep)';r=4.2}
+            el('circle',{cx:px(p),cy:py(p),r,fill,'fill-opacity':op});});
+          if(cur>=0)el('circle',{cx:px(pts[cur]),cy:py(pts[cur]),r:9,fill:'none',stroke:'var(--accent)','stroke-width':1.6});
+          (fr.balls||[]).forEach(c=>el('circle',{cx:px(pts[c]),cy:py(pts[c]),r:6.5,fill:'none',stroke:'var(--fg)','stroke-width':1.4}));
+          el('text',{x:170,y:11,class:'lab'}).textContent='(12, 0, 0)';
+          el('text',{x:px([0,12,0])-4,y:py([0,12,0])+16,class:'lab',style:'text-anchor:start'}).textContent='(0, 12, 0)';
+          el('text',{x:px([0,0,12])+4,y:py([0,0,12])+16,class:'lab',style:'text-anchor:end'}).textContent='(0, 0, 12)';
+          el('text',{x:8,y:244,class:'lab',style:'text-anchor:start;fill:var(--fg)'}).textContent=`t = ${t} · codewords ${inC.size} · removed ${[...rem].filter(i=>!inC.has(i)).length} · available ${pts.length-rem.size}`;
+        });}
+      root.querySelectorAll('[data-pit]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-pit]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.pit)}));
+      build(2);
+    })();
+  })();
+
 })();
 </script>
 
