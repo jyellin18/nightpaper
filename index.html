@@ -14979,10 +14979,467 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<!-- ================= PAPER: 2612.19558 ================= -->
+<div class="wrap" id="view-p-2612-19558" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Tue, Dec 15</span></div>
+  <div class="paperhead">
+    <h1>Penalty-Free QUBO for Constrained and Continuous Quantum Optimization using Active Sets</h1>
+    <p class="meta">Deepshika Dutta, M. M. Faruque Hasan · submitted Dec 12, 2026 · math.OC · <a href="https://arxiv.org/abs/2612.19558" target="_blank" rel="noopener">arXiv 2612.19558</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">A quadratic program with m inequality constraints is, underneath its continuous surface, a yes-or-no question asked m times: which constraints are pressed tight at the optimum. Deepshika Dutta and M. M. Faruque Hasan hand exactly that question, and nothing else, to a QUBO solver of the kind quantum annealers run. Instead of chopping every continuous variable into bits and adding each constraint to the objective with a hand-tuned penalty weight, they eliminate the variables, write the problem in terms of the Lagrange multipliers alone, and encode only those multipliers in binary. Multipliers are never negative, and a sum of nonnegative bit weights is never negative either, so the one constraint left over is satisfied by every bit string and no penalty is needed. The solver's answer is used only as a guess of which constraints are tight. The exact solution then comes from one linear solve, and it is accepted only if it passes the Karush–Kuhn–Tucker test, which for a convex problem proves global optimality. On 111 benchmark problems with up to 514 constraints, every problem was certified optimal, with simulated annealing on an ordinary CPU playing the role of the quantum device. The mathematics is linear algebra, the Lagrangian and its dual, and one probabilistic search algorithm, and the chapter builds each from scratch.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a QUBO is and why the usual way of fitting constraints into one, penalty weights and slack bits, is fragile;</li>
+        <li>the convex quadratic program (1), its Lagrangian (2), the KKT conditions (3), and the active set (4), including strongly and weakly active constraints;</li>
+        <li>why a guessed active set turns the problem into the linear system (6), and the two ways a wrong guess is caught;</li>
+        <li>how eliminating x gives the multiplier problem (13), and why its gradient is exactly the slack of the original constraints;</li>
+        <li>the range estimate (17)–(18), the binary encoding (19) and the penalty-free QUBO (20);</li>
+        <li>how simulated annealing samples a QUBO, and how decoding, the reduced solve (21) and the residuals (C.1) turn samples into a certified answer;</li>
+        <li>how the same machine handles nonconvex QPs, nonlinear programs, support vector machines, Lasso and Huber regression;</li>
+        <li>what the experiments establish, including the random and penalty baselines, and what they leave open.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>x ∈ ℝ<sup>n</sup></dt><dd>the continuous decision variables (the primal variables)</dd>
+        <dt>Q, c</dt><dd>the symmetric positive semidefinite n × n matrix and the vector of the objective ½xᵀQx + cᵀx</dd>
+        <dt>A, b</dt><dd>the m × n constraint matrix and right-hand side of Ax ≤ b; A<sub>i:</sub> is row i</dd>
+        <dt>λ ∈ ℝ<sup>m</sup></dt><dd>Lagrange multipliers, one per inequality, required to be ≥ 0</dd>
+        <dt>𝒜(x<sup>⋆</sup>)</dt><dd>the active set: indices i with A<sub>i:</sub>x<sup>⋆</sup> = b<sub>i</sub></dd>
+        <dt>𝒲</dt><dd>a guessed (working) set of constraints treated as equalities; A<sub>𝒲</sub>, b<sub>𝒲</sub>, λ<sub>𝒲</sub> keep the rows or entries indexed by 𝒲</dd>
+        <dt>M, r</dt><dd>the data of the multiplier problem (13): M = AQ<sup>−1</sup>Aᵀ, r = b + AQ<sup>−1</sup>c</dd>
+        <dt>M<sub>s</sub>, r<sub>s</sub>, D, Γ</dt><dd>the Ruiz-scaled multiplier problem (16), with λ = Dμ</dd>
+        <dt>μ, U<sub>i</sub>, B</dt><dd>scaled multipliers, the upper limit of the grid for μ<sub>i</sub>, and the number of bits per multiplier</dd>
+        <dt>z, T</dt><dd>the binary vector of the QUBO and the encoding matrix with μ = Tz</dd>
+        <dt>κ</dt><dd>the cap min{m<sub>r</sub>, n} on the size of a candidate set, m<sub>r</sub> being the number of rows kept after preprocessing</dd>
+        <dt>QP, QUBO, KKT</dt><dd>quadratic program; quadratic unconstrained binary optimization; Karush–Kuhn–Tucker</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: two variables, two walls.</b> The paper's own example (7):</li>
+      </ul>
+      <div class="math" data-tex="\min_{x\in\mathbb R^2}\ \tfrac12\bigl(x_1^2+x_2^2\bigr)-2x_1-x_2\qquad\text{subject to}\qquad x_1\le 1,\quad x_1+x_2\le 2.5."></div>
+      <ul>
+        <li style="list-style:none">Without constraints the minimum would sit at (2, 1). The first constraint cuts that point off; the second does not matter at the optimum. The answer is x<sup>⋆</sup> = (1, 1) with multipliers λ<sup>⋆</sup> = (1, 0).</li>
+        <li><b>Example B: three walls meeting at a corner.</b> The paper's example from Appendix C.2:</li>
+      </ul>
+      <div class="math" data-tex="\min_{x\in\mathbb R^2}\ \tfrac12\lVert x\rVert^2-x_1\qquad\text{subject to}\qquad x_1\le 0,\quad x_2\le 0,\quad x_1+x_2\le 0."></div>
+      <ul>
+        <li style="list-style:none">The optimum is x<sup>⋆</sup> = (0, 0), where all three constraints are tight but only the first one does any work. It is the example of a degenerate solution, where the clean picture of Example A breaks.</li>
+      </ul>
+      <p class="note">Both examples are the paper's. The paper solves Example A with B = 5 bits per multiplier on its benchmark pipeline but does not write out its QUBO; the two-bit QUBO in Section 5, the simulated annealing runs, and all numbers for it are our own and are recomputed in your browser by the animations.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · QUBO and penalties">
+      <span class="num">1 · QUBO AND THE TROUBLE WITH CONSTRAINTS</span>
+      <h2>What can an annealer solve, and why are constraints awkward for it?</h2>
+      <p>Quantum annealers, gate-based variational algorithms and classical "Ising machines" such as digital annealers and coherent Ising machines all accept one kind of problem. The paper's introduction lists them together because they share an input format: a quadratic function of bits, with no constraints at all. Everything else has to be translated into that format first, and the translation is where most of the difficulty lives.</p>
+      <div class="def"><span class="label">Definition · QUBO</span>
+        <p>A quadratic unconstrained binary optimization problem asks for a bit vector z ∈ {0, 1}<sup>N</sup> that minimizes</p>
+        <div class="math" data-tex="E(z)=\tfrac12\,z^\top H z+f^\top z,"></div>
+        <p>for a symmetric matrix H and a vector f. This is the form the paper uses in (20).</p>
+        <p>In words: every bit has a cost of its own and every pair of bits has an interaction cost, and the task is to switch on the cheapest combination.</p>
+      </div>
+      <p>Two small facts make this format flexible. Because z<sub>i</sub><sup>2</sup> = z<sub>i</sub> for a bit, a diagonal entry of H acts exactly like a linear term, so linear and quadratic costs can be traded freely. And substituting z<sub>i</sub> = (1 + s<sub>i</sub>)/2 with spins s<sub>i</sub> = ±1 turns a QUBO into the energy of an Ising model, the language of magnets that annealing hardware is built on (this substitution is standard background, not the paper's). Many combinatorial problems, such as graph partitioning, scheduling and portfolio selection, are QUBOs with no translation needed.</p>
+      <p><b>The usual translation of a continuous problem.</b> A constrained problem with real-valued variables needs two changes before a QUBO solver can see it. Each continuous variable is replaced by a string of bits, a fixed-point number on some grid. Each constraint is moved into the objective as a penalty that is zero when the constraint holds and positive when it is violated, multiplied by a weight ρ. An inequality A<sub>i:</sub>x ≤ b<sub>i</sub> is first made into an equality by a slack variable s<sub>i</sub> ≥ 0, which needs bits of its own, and then penalized; a typical penalized objective (our illustration of the general recipe the paper describes) looks like</p>
+      <div class="math" data-tex="\tfrac12 x^\top Q x+c^\top x+\rho\sum_{i=1}^m\bigl(A_{i:}x+s_i-b_i\bigr)^2,\qquad x,\ s\ \text{written in bits}."></div>
+      <p>The paper lists what goes wrong. The weight ρ must lie in a narrow window that depends on the problem: too small, and the minimizer ignores the constraints; too large, and the actual objective becomes a rounding error next to the penalty, indistinguishable from hardware noise, since physical devices only allow coefficients in a limited range. Existing rules for ρ are either conservative or need information that is not available in advance, and choosing the best weight is itself NP-hard. The number of qubits grows with the number of variables, with the precision of each, and with the slack bits, so modest problems already exceed current devices. Finally, the answer lives on a grid: refinements such as rolling precision and unbalanced penalization reduce the cost but, as the paper puts it, do not achieve exact precision, and the heuristic solvers give no guarantee that what comes back is feasible, let alone optimal.</p>
+      <p><b>Example A in penalty form, our count.</b> Following the recipe of the paper's own penalty baseline in Section 5.1 (five bits per variable and a five-bit slack per inequality), Example A would need 2 · 5 + 2 · 5 = 20 bits, and x<sup>⋆</sup> = (1, 1) would be recovered exactly only if the grid happened to contain it. The approach of this paper needs five bits for each of the two multipliers, 10 in all, and recovers (1, 1) exactly whatever the grid.</p>
+      <div class="fact"><span class="label">The idea of the paper</span>
+        <p>Do not ask the QUBO solver for the solution. Ask it only which inequality constraints are tight at the solution, by encoding the Lagrange multipliers of those constraints in bits. The multipliers need no penalty, their number is m regardless of n, and the exact solution is recovered and checked classically.</p>
+      </div>
+      <p class="short"><b>In short:</b> a QUBO is a quadratic cost on bits with no constraints; the usual way of fitting a constrained continuous problem into one needs bits for every variable, slack bits and a penalty weight that is hard to choose, and still only returns grid points.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · KKT conditions">
+      <span class="num">2 · CONVEX QUADRATIC PROGRAMS AND THE KKT CONDITIONS</span>
+      <h2>How do you recognize the minimum of a constrained quadratic?</h2>
+      <p>To replace "find the minimum" by "find which constraints are tight", we need a test that recognizes the minimum when we see it. For quadratic programs with linear constraints that test exists and is completely checkable by arithmetic.</p>
+      <div class="def"><span class="label">Equation (1) · convex quadratic program</span>
+        <div class="math" data-tex="\min_{x\in\mathbb R^n}\ \tfrac12 x^\top Qx+c^\top x\qquad\text{subject to}\qquad Ax\le b,"></div>
+        <p class="eqn">(1)</p>
+        <p>with Q = Qᵀ ∈ ℝ<sup>n×n</sup> positive semidefinite (written Q ⪰ 0), c ∈ ℝ<sup>n</sup>, A ∈ ℝ<sup>m×n</sup> and b ∈ ℝ<sup>m</sup>. Equality constraints are removed beforehand (Appendix A, Section 6 below).</p>
+        <p>In words: a bowl-shaped quadratic cost, minimized over the region cut out by m flat walls.</p>
+      </div>
+      <p>Positive semidefinite means vᵀQv ≥ 0 for every vector v, which is the same as saying all eigenvalues of Q are nonnegative, and it is what makes the objective convex: along any line it is a parabola that opens upward or is flat. When all eigenvalues are strictly positive, Q is positive definite and invertible, and the bowl has a single lowest point. In Example A, Q is the 2 × 2 identity, c = (−2, −1), the rows of A are (1, 0) and (1, 1), and b = (1, 2.5).</p>
+      <p><b>The Lagrangian.</b> Each inequality gets a multiplier λ<sub>i</sub> ≥ 0, a price for pushing against wall i, and the Lagrangian adds the priced violations to the cost:</p>
+      <div class="math" data-tex="\mathcal L(x,\lambda)=\tfrac12 x^\top Qx+c^\top x+\lambda^\top\bigl(Ax-b\bigr)."></div>
+      <p class="eqn">(2)</p>
+      <div class="fact"><span class="label">Equation (3) · the KKT conditions</span>
+        <p>A point x is optimal for (1) if and only if there is a λ with</p>
+        <div class="math" data-tex="\nabla_x\mathcal L=Qx+c+A^\top\lambda=0,\qquad Ax-b\le 0,\qquad \lambda\ge 0,\qquad \lambda_i\bigl(A_{i:}x-b_i\bigr)=0\ \ (i=1,\dots,m)."></div>
+        <p class="eqn">(3)</p>
+        <p>The four parts are called stationarity, primal feasibility, dual feasibility and complementarity. Because the problem is convex and the constraints are linear, the conditions are both necessary and sufficient for global optimality (the paper cites Nocedal and Wright, and Boyd and Vandenberghe). A pair satisfying them is written (x<sup>⋆</sup>, λ<sup>⋆</sup>).</p>
+      </div>
+      <p>A physical picture helps (ours). Think of x as a ball rolling on the bowl. The force pulling it downhill is −∇f(x) = −(Qx + c). A wall the ball leans on pushes back along its inward normal −A<sub>i:</sub>ᵀ with strength λ<sub>i</sub>, and stationarity, rewritten as −(Qx + c) − Σ<sub>i</sub>λ<sub>i</sub>A<sub>i:</sub>ᵀ = 0, says that the downhill pull and the wall forces cancel. Walls can push but not pull, which is λ ≥ 0, and a wall the ball does not touch exerts no force, which is complementarity: either λ<sub>i</sub> = 0 or the constraint holds with equality.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do the KKT conditions guarantee a global minimum?</span></summary><div class="pfbody">
+        <p>This is the sufficiency half, a standard argument we include for completeness; the paper cites it. Write f(x) = ½xᵀQx + cᵀx. For a convex quadratic, the tangent plane lies below the graph: for any y,</p>
+        <div class="math" data-tex="f(y)-f(x)-\nabla f(x)^\top(y-x)=\tfrac12(y-x)^\top Q(y-x)\ \ge\ 0."></div>
+        <p>Suppose (x, λ) satisfies (3) and y is any feasible point. Stationarity gives ∇f(x) = −Aᵀλ, so</p>
+        <div class="math" data-tex="f(y)\ \ge\ f(x)-\lambda^\top A(y-x)=f(x)-\sum_i\lambda_i\bigl(A_{i:}y-b_i\bigr)+\sum_i\lambda_i\bigl(A_{i:}x-b_i\bigr)."></div>
+        <p>The last sum is zero by complementarity. In the middle sum every λ<sub>i</sub> ≥ 0 and every A<sub>i:</sub>y − b<sub>i</sub> ≤ 0 because y is feasible, so it is a sum of nonpositive terms and subtracting it can only increase the right side. Hence f(y) ≥ f(x) for every feasible y. The necessity half, that every minimizer has such a λ, needs a theorem of the alternative (Farkas' lemma) and is not reproduced here.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="def"><span class="label">Equation (4) · active set</span>
+        <div class="math" data-tex="\mathcal A(x^\star)=\bigl\{\,i:\ A_{i:}x^\star=b_i\,\bigr\}."></div>
+        <p class="eqn">(4)</p>
+        <p>Constraints outside 𝒜(x<sup>⋆</sup>) have zero multipliers. An active constraint is strongly active if λ<sub>i</sub><sup>⋆</sup> &gt; 0 and weakly active if λ<sub>i</sub><sup>⋆</sup> = 0, and a solution with a weakly active constraint is called degenerate. Otherwise the active set equals the set of positive multipliers.</p>
+        <p>In words: the active set is the set of walls the optimum touches; a wall is strongly active if it actually pushes, and weakly active if the optimum merely grazes it.</p>
+      </div>
+      <p><b>Example A by hand.</b> At x<sup>⋆</sup> = (1, 1), the gradient is Qx<sup>⋆</sup> + c = (1 − 2, 1 − 1) = (−1, 0). The first wall has normal (1, 0), so λ = (1, 0) gives Aᵀλ = (1, 0), and stationarity holds: (−1, 0) + (1, 0) = 0. Both constraints hold, since 1 ≤ 1 and 2 ≤ 2.5; the multipliers are nonnegative; and the second constraint has slack 0.5 and multiplier 0, so complementarity holds. The active set is {1}, and it is strongly active.</p>
+      <p><b>Example B by hand.</b> At x<sup>⋆</sup> = (0, 0) the gradient is x<sup>⋆</sup> − (1, 0) = (−1, 0), and λ = (1, 0, 0) balances it with the first wall alone. All three constraints are tight, so 𝒜(x<sup>⋆</sup>) = {1, 2, 3}, but walls 2 and 3 are only weakly active. The solution is degenerate.</p>
+      <p class="short"><b>In short:</b> for the convex QP (1), a point is the global minimum exactly when some nonnegative multipliers make the downhill pull and the wall forces cancel, with no force from walls that are not touched (3); the touched walls form the active set (4).</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Guessing the active set">
+      <span class="num">3 · A GUESSED ACTIVE SET IS A LINEAR SYSTEM</span>
+      <h2>If you knew which walls the optimum touches, how hard would the rest be?</h2>
+      <p>The inequalities in (3) are what make the conditions hard to solve directly. The paper's Section 2 shows that once the inequalities are settled by a guess, everything left is linear, and the guess can be checked afterwards.</p>
+      <p><b>Fixing a guess.</b> Choose a set 𝒲 of constraints and declare it the active set. For i ∉ 𝒲 set λ<sub>i</sub> = 0; for i ∈ 𝒲 impose A<sub>i:</sub>x = b<sub>i</sub>. Either way the product λ<sub>i</sub>(A<sub>i:</sub>x − b<sub>i</sub>) vanishes, so complementarity holds by construction. Only the columns of Aᵀ indexed by 𝒲 survive in stationarity, and the KKT conditions reduce to</p>
+      <div class="math" data-tex="Qx+c+A_{\mathcal W}^\top\lambda_{\mathcal W}=0,\qquad A_{\mathcal W}x=b_{\mathcal W},"></div>
+      <p class="eqn">(5)</p>
+      <p>which, written as one matrix equation, is</p>
+      <div class="math" data-tex="\begin{bmatrix}Q&A_{\mathcal W}^\top\\ A_{\mathcal W}&0\end{bmatrix}\begin{bmatrix}x\\ \lambda_{\mathcal W}\end{bmatrix}=\begin{bmatrix}-c\\ b_{\mathcal W}\end{bmatrix}."></div>
+      <p class="eqn">(6)</p>
+      <p>Two KKT conditions are not part of this system and must be checked afterwards: feasibility of the constraints outside the guess, A<sub>i:</sub>x ≤ b<sub>i</sub> for i ∉ 𝒲, and nonnegativity of the multipliers inside it, λ<sub>𝒲</sub> ≥ 0.</p>
+      <div class="fact"><span class="label">Section 2 · the right guess and the wrong ones</span>
+        <p>If 𝒲 = 𝒜(x<sup>⋆</sup>), both checks pass and (6) delivers the optimal primal and dual solution directly. When the solution is nondegenerate, at least one check fails for every other 𝒲: either a constraint outside 𝒲 is violated, or a multiplier in λ<sub>𝒲</sub> is negative. Since each of the m constraints is either in or out, there are 2<sup>m</sup> possible guesses.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">our argument</span><span class="q">Why can no wrong guess slip through when the solution is nondegenerate?</span></summary><div class="pfbody">
+        <p>The paper states this without proof; here is a short argument under two assumptions we add, that Q is positive definite and that the rows of A indexed by 𝒜(x<sup>⋆</sup>) are linearly independent. Suppose a guess 𝒲 passes both checks. Then the (x, λ) it produces satisfies all of (3), so by the sufficiency proof of Section 2 x is a global minimizer. A positive definite Q has a single minimizer, so x = x<sup>⋆</sup>. Every constraint in 𝒲 is tight at x, so 𝒲 ⊆ 𝒜(x<sup>⋆</sup>). Stationarity reads Aᵀλ = −(Qx<sup>⋆</sup> + c), and λ is supported on 𝒲 ⊆ 𝒜(x<sup>⋆</sup>), where the rows are independent, so λ is the unique such vector, λ = λ<sup>⋆</sup>. Nondegeneracy says λ<sub>i</sub><sup>⋆</sup> &gt; 0 for every i ∈ 𝒜(x<sup>⋆</sup>), and λ vanishes outside 𝒲, so 𝒜(x<sup>⋆</sup>) ⊆ 𝒲. The two inclusions give 𝒲 = 𝒜(x<sup>⋆</sup>).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A, all four guesses.</b> The paper's Table 1 runs through every subset of the two constraints:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>𝒲</th><th>x</th><th>λ</th><th>Outcome</th></tr></thead>
+        <tbody>
+          <tr><td class="n">∅</td><td class="n">(2, 1)</td><td class="n">(0, 0)</td><td>rejected, all violated</td></tr>
+          <tr><td class="n">{1}</td><td class="n">(1, 1)</td><td class="n">(1, 0)</td><td>all KKT conditions hold</td></tr>
+          <tr><td class="n">{2}</td><td class="n">(1.75, 0.75)</td><td class="n">(0, 0.25)</td><td>rejected, x<sub>1</sub> ≤ 1 violated</td></tr>
+          <tr><td class="n">{1, 2}</td><td class="n">(1, 1.5)</td><td class="n">(1.5, −0.5)</td><td>rejected, λ<sub>2</sub> &lt; 0</td></tr>
+        </tbody>
+      </table></div>
+      <p>The rejected rows show the two ways a wrong guess fails. With 𝒲 = ∅ or {2}, the first wall is left out and the resulting point goes through it. With 𝒲 = {1, 2}, the second wall is forced to be tight although it should not be, and the only way to hold the ball against it is to pull, a negative multiplier.</p>
+      <p>The animation below solves (6) for every guess, in the plane of x. The shaded region is feasible, the rings are level curves of the objective around the unconstrained minimum, the orange arrow is the downhill pull −(Qx + c) at the computed point, and the blue arrows are the wall forces −λ<sub>i</sub>A<sub>i:</sub>ᵀ (red if a multiplier is negative, so that the wall would pull). At the correct guess the arrows cancel. The Example B button runs all eight guesses of the degenerate example, where several different guesses produce the same, correct point.</p>
+      <div class="player" id="pQpGuess">
+        <div class="ptitle"><span class="label">Animation · trying every active set</span>
+          <div class="scen"><button class="chip" data-ex="A" aria-pressed="true">Example A</button><button class="chip" data-ex="B" aria-pressed="false">Example B</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Feasible region, level curves, and the point produced by each guessed active set, with force arrows."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--raise);border:1px solid var(--line)"></i>feasible region</span><span><i class="sw" style="background:var(--accent)"></i>downhill pull</span><span><i class="sw" style="background:var(--cool)"></i>wall force −λ<sub>i</sub>A<sub>i:</sub>ᵀ</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p><b>Example B by hand.</b> The guesses {1}, {1, 2} and {1, 3} all give x = (0, 0) with λ<sub>1</sub> = 1 and the other multiplier 0, and all pass. The guess {1, 2, 3} also forces x = (0, 0), but now the matrix in (6) is singular, because three walls through one point in the plane cannot have independent normals, and stationarity only says λ<sub>1</sub> + λ<sub>3</sub> = 1 and λ<sub>2</sub> + λ<sub>3</sub> = 0. The paper's Appendix C.2 notes that the minimum-norm solution of these equations, λ = (2/3, −1/3, 1/3), has a negative entry, while the choice λ = (1, 0, 0) satisfies every KKT condition. So in a degenerate problem several guesses are correct, and a correct guess can still look wrong if its multipliers are chosen carelessly. Section 6 shows how the method handles both.</p>
+      <p><b>How classical methods search.</b> Primal active-set methods start from a feasible point and add or drop one constraint per iteration until (3) holds. The dual method of Goldfarb and Idnani starts from the unconstrained minimizer and adds violated constraints while keeping the multipliers nonnegative. Parametric methods such as qpOASES reuse the active set of a similar earlier problem, which is effective in model predictive control, and multiparametric programming maps out which active set holds over a whole range of parameters. The paper's point is that all of these change the guess one constraint at a time, so they can need many iterations when many constraints are active, and learned predictors need training data from previously solved problems. A QUBO solver can propose a whole set at once.</p>
+      <p class="short"><b>In short:</b> a guessed active set 𝒲 turns the KKT conditions into the linear system (6), and two checks, feasibility outside 𝒲 and nonnegative multipliers inside it, reject every wrong guess when the solution is nondegenerate; the hard part is choosing among the 2<sup>m</sup> guesses.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Multiplier problem">
+      <span class="num">4 · THE MULTIPLIER PROBLEM</span>
+      <h2>Can the search be moved from x to the multipliers?</h2>
+      <p>The active set is encoded in which multipliers are positive. If the problem can be written in terms of λ alone, a solver that finds λ approximately already reveals the active set, and x never needs to be put into bits. Lagrangian duality does exactly that.</p>
+      <p><b>Eliminating x.</b> For a fixed λ ≥ 0, the Lagrangian (2) is a convex quadratic in x, minimized where its gradient vanishes. When Q is nonsingular this gives x as a function of λ:</p>
+      <div class="math" data-tex="x(\lambda)=-Q^{-1}\bigl(c+A^\top\lambda\bigr),\qquad s=c+A^\top\lambda."></div>
+      <p class="eqn">(10)</p>
+      <p>Substituting back gives the dual function</p>
+      <div class="math" data-tex="\mathcal L\bigl(x(\lambda),\lambda\bigr)=\tfrac12 s^\top Q^{-1}s-s^\top Q^{-1}s-b^\top\lambda=-\tfrac12 s^\top Q^{-1}s-b^\top\lambda,"></div>
+      <p class="eqn">(11)</p>
+      <p>which depends on λ only. The dual problem maximizes (11) over λ ≥ 0. For a convex QP with linear constraints strong duality holds and the maximizer is the multiplier λ<sup>⋆</sup> of (3). Maximizing (11) is minimizing its negative,</p>
+      <div class="math" data-tex="\min_{\lambda\ge 0}\ \tfrac12 s^\top Q^{-1}s+b^\top\lambda,"></div>
+      <p class="eqn">(12)</p>
+      <p>and expanding s = c + Aᵀλ and dropping the constant ½cᵀQ<sup>−1</sup>c gives the paper's central object.</p>
+      <div class="def"><span class="label">Equation (13) · the multiplier QP</span>
+        <div class="math" data-tex="\min_{\lambda\ge 0}\ \tfrac12\lambda^\top M\lambda+r^\top\lambda,\qquad M=AQ^{-1}A^\top,\qquad r=b+AQ^{-1}c."></div>
+        <p class="eqn">(13)</p>
+        <p>In words: one unknown per constraint, a quadratic cost whose matrix M records how the constraints interact through Q, and a single requirement, that no multiplier be negative. Its solution is λ<sup>⋆</sup>, whose positive entries identify the active set.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where do the three terms of (11) come from?</span></summary><div class="pfbody">
+        <p>Write the Lagrangian as ½xᵀQx + sᵀx − bᵀλ with s = c + Aᵀλ. Its gradient in x is Qx + s, which vanishes at x = −Q<sup>−1</sup>s, giving (10). Substituting, the quadratic term is ½sᵀQ<sup>−1</sup>QQ<sup>−1</sup>s = ½sᵀQ<sup>−1</sup>s and the linear term is −sᵀQ<sup>−1</sup>s, which together give −½sᵀQ<sup>−1</sup>s, the form in (11). For (13), expand</p>
+        <div class="math" data-tex="\tfrac12(c+A^\top\lambda)^\top Q^{-1}(c+A^\top\lambda)=\tfrac12\lambda^\top AQ^{-1}A^\top\lambda+\lambda^\top AQ^{-1}c+\tfrac12 c^\top Q^{-1}c,"></div>
+        <p>add bᵀλ, and drop the last term, which does not depend on λ. The linear coefficient is b + AQ<sup>−1</sup>c = r.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>A useful identity, our observation.</b> The gradient of the objective in (13) is Mλ + r, and with x = x(λ) from (10),</p>
+      <div class="math" data-tex="M\lambda+r=AQ^{-1}A^\top\lambda+b+AQ^{-1}c=b-A\,x(\lambda)."></div>
+      <p>So the gradient of the multiplier problem is exactly the slack of the original constraints at the point x(λ). This makes the paper's claim, that the solution of (13) is λ<sup>⋆</sup>, checkable without quoting strong duality.</p>
+      <details class="pf"><summary><span class="tagd">our argument</span><span class="q">Why does solving (13) solve the original problem?</span></summary><div class="pfbody">
+        <p>Problem (13) is itself a convex QP, since M = AQ<sup>−1</sup>Aᵀ is positive semidefinite when Q is positive definite (vᵀMv = (Aᵀv)ᵀQ<sup>−1</sup>(Aᵀv) ≥ 0). Its only constraint is λ ≥ 0, so its KKT conditions, by the same reasoning as in Section 2, say: λ ≥ 0, the gradient g = Mλ + r is ≥ 0, and λ<sub>i</sub>g<sub>i</sub> = 0 for every i. Translate with g = b − Ax(λ): g ≥ 0 is primal feasibility Ax ≤ b; λ<sub>i</sub>g<sub>i</sub> = 0 is complementarity; λ ≥ 0 is dual feasibility; and stationarity Qx + c + Aᵀλ = 0 holds by the definition (10) of x(λ). So λ solves (13) exactly when (x(λ), λ) satisfies all of (3).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A by hand.</b> With Q = I, M = AAᵀ and r = b + Ac:</p>
+      <div class="math" data-tex="M=\begin{bmatrix}1&1\\1&2\end{bmatrix},\qquad r=\begin{bmatrix}1\\2.5\end{bmatrix}+\begin{bmatrix}-2\\-3\end{bmatrix}=\begin{bmatrix}-1\\-0.5\end{bmatrix}."></div>
+      <p>Setting the gradient to zero without the sign constraint gives λ = −M<sup>−1</sup>r = (1.5, −0.5), the infeasible guess {1, 2} of Table 1. Keeping λ<sub>2</sub> = 0 and minimizing over λ<sub>1</sub> gives λ<sub>1</sub> = 1, and the gradient there is (1 · 1 − 1, 1 · 1 − 0.5) = (0, 0.5) ≥ 0. So λ<sup>⋆</sup> = (1, 0), and the gradient entry 0.5 is precisely the slack 2.5 − 2 of the second constraint at x<sup>⋆</sup> = (1, 1), as the identity promises. The off-diagonal entry M<sub>12</sub> = 1 is, since Q = I here, the dot product of the two wall normals (1, 0) and (1, 1): leaning on one wall changes how hard the other must push.</p>
+      <p><b>Why this form suits a QUBO.</b> The paper gives two reasons. Its only constraint is λ ≥ 0, which a binary encoding with nonnegative weights satisfies automatically. And the off-diagonal entries of M describe how the multipliers interact, whether one constraint is active depends on whether another is, which is exactly the pairwise structure a QUBO represents. The unknowns number m, one per constraint, independent of the number n of variables. In practice Q<sup>−1</sup> is never formed: the eigendecomposition Q = VΛVᵀ is computed once and products with Q<sup>−1</sup> are evaluated as VΛ<sup>−1</sup>Vᵀ.</p>
+      <p><b>When Q is singular.</b> If Q has a zero eigenvalue, (10) is unavailable. The paper replaces Q by Q<sub>δ</sub> = Q + δI with δ &gt; 0 and forms</p>
+      <div class="math" data-tex="M_\delta=AQ_\delta^{-1}A^\top,\qquad r_\delta=b+AQ_\delta^{-1}c,"></div>
+      <p class="eqn">(14)</p>
+      <p>with δ = 10<sup>−4</sup>max{λ<sub>max</sub>(Q), 1}, and writes (M̄, r̄) for whichever pair is used,</p>
+      <div class="math" data-tex="(\overline M,\overline r)=\begin{cases}(M,r),&Q\ \text{nonsingular},\\(M_\delta,r_\delta),&Q\ \text{singular}.\end{cases}"></div>
+      <p class="eqn">(15)</p>
+      <p>The change matters less than it looks: (14) is used only to generate candidate active sets, and every candidate is later solved with the exact Q and checked against (3). In the paper's words, δ can affect which candidates are generated but never which are accepted. A singular Q also allows the problem to be unbounded below, which a separate test rules out before encoding (Section 6).</p>
+      <p class="short"><b>In short:</b> eliminating x turns (1) into the multiplier QP (13), with one variable per constraint and the single constraint λ ≥ 0; its gradient Mλ + r is the slack b − Ax(λ), so its solution is exactly λ<sup>⋆</sup>, and in Example A it is (1, 0).</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Encoding and annealing">
+      <span class="num">5 · ENCODING WITHOUT PENALTIES, AND ANNEALING</span>
+      <h2>How do you write a nonnegative unknown in bits without adding a constraint?</h2>
+      <p>A QUBO solver can only search over bit strings, so the multipliers must be put on a grid. The grid has to be fine enough to tell zero from nonzero, coarse enough to need few bits, and wide enough to contain the true value, which is not known in advance. The paper's Steps 1 to 3 handle scaling, range and encoding in turn.</p>
+      <p><b>Step 1, rescaling the original problem.</b> If some coefficients are far larger than others they dominate the QUBO and a few-bit grid cannot resolve the rest. The objective is divided by its largest coefficient and each constraint row by its length:</p>
+      <div class="math" data-tex="\alpha=\max\bigl\{\lVert Q\rVert_{\max},\lVert c\rVert_\infty\bigr\},\qquad \widetilde Q=\frac{Q}{\alpha},\qquad \widetilde c=\frac{c}{\alpha},"></div>
+      <p class="eqn">(8)</p>
+      <div class="math" data-tex="\widetilde A_{i:}=\frac{A_{i:}}{\lVert A_{i:}\rVert_2},\qquad \widetilde b_i=\frac{b_i}{\lVert A_{i:}\rVert_2},"></div>
+      <p class="eqn">(9)</p>
+      <p>with ‖Q‖<sub>max</sub> = max<sub>i,j</sub>|Q<sub>ij</sub>| and α = 1 if both terms are zero. Dividing by a positive number changes neither the feasible region nor the minimizer. Rows that are numerically zero, and rows implied by a parallel row with a tighter bound, are removed; m<sub>r</sub> rows remain.</p>
+      <p><b>Ruiz equilibration of the multiplier problem.</b> Forming M through Q<sup>−1</sup> can create new imbalances, so the multiplier QP is rescaled once more with a positive diagonal matrix D and a scalar Γ &gt; 0. With λ = Dμ,</p>
+      <div class="math" data-tex="\min_{\mu\ge 0}\ \tfrac12\mu^\top M_s\mu+r_s^\top\mu,\qquad M_s=\Gamma D\overline M D,\qquad r_s=\Gamma D\overline r."></div>
+      <p class="eqn">(16)</p>
+      <p>Because D is positive and diagonal, λ<sub>i</sub> = 0 exactly when μ<sub>i</sub> = 0, so the pattern of zero and nonzero multipliers, which is all that is needed, is unchanged. Appendix B.1 describes the procedure, following the OSQP solver: ten rounds in which every column of the bordered matrix [M I; I 0] is divided by the square root of its largest absolute entry, with factors limited to [10<sup>−4</sup>, 10<sup>4</sup>], and the objective is rescaled so its largest coefficient is near one. The appendix's example starts from M with rows (400, 0.2) and (0.2, 0.04), r = (−40, 0.02), solution λ = (0.1, 0) and condition number about 10<sup>4</sup>; Ruiz scaling gives D = diag(0.096, 1) and Γ = 0.26, so that</p>
+      <div class="math" data-tex="M_s\approx\begin{bmatrix}0.96&0.005\\0.005&0.010\end{bmatrix},\qquad r_s\approx\begin{bmatrix}-1\\0.005\end{bmatrix},"></div>
+      <p>with condition number about 93 and the same support {1}. The paper reports that equilibration is not required for correctness and does not always help, but that without it two benchmark problems could not be certified at any tested bit depth.</p>
+      <p><b>Step 2, the range of each multiplier.</b> A multiplier is represented on 2<sup>B</sup> evenly spaced values between 0 and a limit U<sub>i</sub>, with spacing U<sub>i</sub>/(2<sup>B</sup> − 1). To guess U<sub>i</sub>, treat each multiplier alone: with all others fixed at zero, (16) reduces to minimizing ½(M<sub>s</sub>)<sub>ii</sub>μ<sub>i</sub><sup>2</sup> + (r<sub>s</sub>)<sub>i</sub>μ<sub>i</sub> over μ<sub>i</sub> ≥ 0, a one-variable parabola whose minimizer is</p>
+      <div class="math" data-tex="\widehat\mu_i=\max\Bigl\{0,\ -\frac{(r_s)_i}{\max\{(M_s)_{ii},\varepsilon_M\}}\Bigr\},"></div>
+      <p class="eqn">(17)</p>
+      <p>with ε<sub>M</sub> &gt; 0 (10<sup>−9</sup> in Table E.1) preventing division by zero. The range is then</p>
+      <div class="math" data-tex="U_i=3\max\bigl\{\widehat\mu_i,\ 10^{-2}\widehat\mu_{\max}\bigr\},\qquad \widehat\mu_{\max}=\max\bigl\{1,\ \max_j\widehat\mu_j\bigr\}."></div>
+      <p class="eqn">(18)</p>
+      <p>Each piece has a job. The estimate ignores interactions, so the true multiplier can be larger, and the factor 3 leaves room; with B = 5 it allows up to three times the estimate at a resolution of about a tenth of it. A constraint with μ̂<sub>i</sub> = 0 would otherwise get a zero range and could never become active, so every range is at least 1% of the largest one. And the floor of 1 in μ̂<sub>max</sub> keeps that minimum from collapsing when all estimates are tiny. The factor 3 was chosen empirically, and Section 8 shows what other factors do.</p>
+      <div class="def"><span class="label">Equations (19) and (20) · binary encoding and the QUBO</span>
+        <div class="math" data-tex="\mu_i=\sum_{k=0}^{B-1}\frac{U_i}{2^B-1}\,2^k z_{ik},\qquad z_{ik}\in\{0,1\},"></div>
+        <p class="eqn">(19)</p>
+        <p>or μ = Tz with z ∈ {0, 1}<sup>m<sub>r</sub>B</sup>, and substituting into (16) gives</p>
+        <div class="math" data-tex="\min_{z\in\{0,1\}^{m_rB}}\ \tfrac12 z^\top T^\top M_s T z+\bigl(T^\top r_s\bigr)^\top z."></div>
+        <p class="eqn">(20)</p>
+        <p>In words: each multiplier becomes a B-bit binary number scaled to [0, U<sub>i</sub>], and the multiplier QP becomes a quadratic in the bits.</p>
+      </div>
+      <div class="fact"><span class="label">Section 3 · no penalty is needed</span>
+        <p>All bit weights in (19) are nonnegative, so every binary vector gives μ ≥ 0. The only constraint of (16) is therefore satisfied automatically, and the QUBO (20) contains no penalty term and no penalty weight. Only a few bits are needed, because the QUBO only has to separate zero from nonzero multipliers; the exact values come later from (6).</p>
+      </div>
+      <p><b>Example A with two bits per multiplier (ours).</b> To keep the QUBO small enough to list completely we skip the two rescalings, which do not change which multipliers are zero, and use B = 2 instead of the paper's default 5. From (17), μ̂ = (−(−1)/1, −(−0.5)/2) = (1, 0.25); then μ̂<sub>max</sub> = max{1, 1} = 1 and (18) gives U = (3 · 1, 3 · 0.25) = (3, 0.75). With spacing U<sub>i</sub>/3 the grids are λ<sub>1</sub> ∈ {0, 1, 2, 3} and λ<sub>2</sub> ∈ {0, 0.25, 0.5, 0.75}, written with bits as λ<sub>1</sub> = z<sub>1</sub> + 2z<sub>2</sub> and λ<sub>2</sub> = 0.25z<sub>3</sub> + 0.5z<sub>4</sub>. Substituting into ½λᵀMλ + rᵀλ and using z<sub>i</sub><sup>2</sup> = z<sub>i</sub>,</p>
+      <div class="math" data-tex="E(z)=-0.5z_1-0.0625z_3+2z_1z_2+0.25z_1z_3+0.5z_1z_4+0.5z_2z_3+z_2z_4+0.25z_3z_4."></div>
+      <p>Its 16 values can be listed by hand. The lowest is E = −0.5 at z = (1, 0, 0, 0), which is λ = (1, 0), exactly λ<sup>⋆</sup> (the grid happens to contain it). The next is −0.3125 at λ = (1, 0.25), whose support {1, 2} is the wrong guess of Table 1. Then come −0.0625 at λ = (0, 0.25) and a five-way tie at 0. So in this example the lowest QUBO state names the correct active set, and the runner-up names a wrong one that the certificate will reject.</p>
+      <p><b>How a QUBO is sampled.</b> The paper solves every QUBO with simulated annealing, using the SimulatedAnnealingSampler of D-Wave's Ocean software, which runs on a classical CPU. Its description of the algorithm is brief, so here is the standard version (background, not from the paper). Start from a random bit string. Repeatedly propose flipping one bit and compute the energy change ΔE. Accept the flip if ΔE ≤ 0; if ΔE &gt; 0, accept it anyway with probability e<sup>−ΔE/T</sup>, where T is a "temperature". At high T almost every move is accepted and the search wanders freely; as T is lowered the search becomes greedy and settles into a low valley. One pass over all bits is a sweep, and one complete run from hot to cold is a read. The benchmark uses 320 reads of 200 sweeps each.</p>
+      <p>The animation runs that procedure on the four-bit QUBO above. The 4 × 4 board holds all 16 bit strings, arranged by the value of λ<sub>1</sub> (columns) and λ<sub>2</sub> (rows) and shaded by energy, with each cell's energy printed. The ring is the current state of one read and the faint path is where it has been. After ten sweeps it shows the end states of twenty independent reads, the candidate list the paper builds from them, and the certificate. The three seeds give three different random runs.</p>
+      <div class="player" id="pQpAnneal">
+        <div class="ptitle"><span class="label">Animation · simulated annealing on Example A</span>
+          <div class="scen"><button class="chip" data-seed="1" aria-pressed="true">seed 1</button><button class="chip" data-seed="2" aria-pressed="false">seed 2</button><button class="chip" data-seed="3" aria-pressed="false">seed 3</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Energy board of the 16 bit strings of a four-bit QUBO with the path of a simulated annealing run."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>low energy</span><span><i class="sw" style="background:var(--bad)"></i>high energy</span><span><i class="sw" style="background:none;border:1.5px solid var(--accent);border-radius:50%"></i>current state</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>One feature of binary encoding shows up even here (our remark). Moving λ<sub>1</sub> from 1 to 2 changes the bits (z<sub>1</sub>, z<sub>2</sub>) from (1, 0) to (0, 1), two flips at once, so neighbouring grid values need not be neighbours for a single-flip search. In this tiny QUBO that does no harm, because the only state no single flip improves is the ground state, as the first frame reports; the paper does not study how often it matters at B = 5 to 11.</p>
+      <p class="short"><b>In short:</b> after rescaling, each multiplier gets a range from a one-variable estimate (17)–(18) and is written as a B-bit number (19); every bit string gives nonnegative multipliers, so the QUBO (20) needs no penalty, and in Example A its lowest of 16 states is exactly λ<sup>⋆</sup> = (1, 0).</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Decode and certify">
+      <span class="num">6 · DECODING AND CERTIFYING</span>
+      <h2>How does a heuristic answer become a guaranteed one?</h2>
+      <p>Annealing offers no promise of finding the lowest state, and even the lowest state is only a grid approximation. The paper never trusts it. Samples are turned into a short list of candidate active sets, each candidate is solved exactly, and the first one that passes the KKT test is returned.</p>
+      <p><b>Step 4, decoding.</b> Each sample z gives scaled multipliers μ = Tz and an energy. Appendix C.1 uses three rules to read off a support: the raw rule {i : μ<sub>i</sub> &gt; 0}; the tolerance rule {i : μ<sub>i</sub> &gt; 10<sup>−4</sup>}; and the threshold rule {i : μ<sub>i</sub>/U<sub>i</sub> &gt; k/(2<sup>B</sup> − 1)} for k = 1, …, 2<sup>B</sup> − 2, which drops multipliers sitting only a few grid levels above zero. A support with more than κ = min{m<sub>r</sub>, n} indices cannot be correct in a nondegenerate solution, since at most n rows of A can be linearly independent, so it keeps only the κ indices with the largest μ<sub>i</sub>D<sub>i</sub>. Each distinct support keeps the lowest energy among its samples; supports are ranked by energy, then by size. The final list is the empty set, the best 8 raw supports, the best 3 new tolerance supports and the best 4 new threshold supports, so at most 16 candidates are tried. The empty set goes first because it costs one solve and catches the case where nothing is active.</p>
+      <p>The paper's example: m<sub>r</sub> = 3, B = 5 and U<sub>i</sub> = 3, so the spacing is 3/31 ≈ 0.097. The sample μ = (2.90, 0, 0.097) has raw and tolerance support {1, 3}. Since μ<sub>3</sub>/U<sub>3</sub> = 1/31 is not above k/31 for any k ≥ 1, the threshold rule gives {1}. If n = 1, then κ = 1 and {1, 3} is cut to {1} as well, because μ<sub>1</sub>D<sub>1</sub> is larger.</p>
+      <p><b>Step 5, solving each candidate.</b> The system (6) is solved with the exact Q, even if the candidate came from the regularized (14). When Q is nonsingular, x can be eliminated first, leaving a system of size |𝒲| instead of n + |𝒲|:</p>
+      <div class="math" data-tex="M_{\mathcal W\mathcal W}\,\lambda_{\mathcal W}=-r_{\mathcal W},\qquad x=-Q^{-1}\bigl(c+A_{\mathcal W}^\top\lambda_{\mathcal W}\bigr)."></div>
+      <p class="eqn">(21)</p>
+      <p><b>Example A by hand.</b> For 𝒲 = {1}, M<sub>𝒲𝒲</sub> = M<sub>11</sub> = 1 and −r<sub>1</sub> = 1, so λ<sub>1</sub> = 1 and x = −(c + (1, 0) · 1) = −(−2 + 1, −1) = (1, 1), a 1 × 1 solve in place of the 3 × 3 system (6).</p>
+      <div class="def"><span class="label">Appendix C.3 · the certificate</span>
+        <p>After undoing the Step 1 scaling, four residuals are computed:</p>
+        <div class="math" data-tex="r_{\mathrm{pri}}=\max_i\max\{0,(Ax-b)_i\},\quad r_{\mathrm{sta}}=\lVert Qx+c+A^\top\lambda\rVert_\infty,\quad r_{\mathrm{dual}}=\max_i\max\{0,-\lambda_i\},\quad r_{\mathrm{comp}}=\max_i\bigl|\lambda_i(Ax-b)_i\bigr|."></div>
+        <p class="eqn">(C.1)</p>
+        <p>Each is evaluated on the row-normalized data of Step 1, over all m original constraints including any removed in preprocessing, and divided componentwise by max{1, s<sub>i</sub>}, where s<sub>i</sub> is the size of the terms that form it (for inequality i, |A<sub>i:</sub>||x| + |b<sub>i</sub>|). The candidate is certified when all residuals are below 10<sup>−7</sup>.</p>
+        <p>In words: each of the four KKT conditions is measured, absolutely when the numbers involved are small and relatively when they are large, and all four must hold to seven digits.</p>
+      </div>
+      <div class="fact"><span class="label">Section 3 · what a certificate means</span>
+        <p>Since the KKT conditions (3) are sufficient for global optimality of a convex QP, an accepted candidate is a certified global solution. If no candidate passes, the algorithm reports that no certified solution was found rather than returning an unverified answer. Neither the regularization δ nor the Ruiz scaling enters the check, so neither can affect the final answer, only how quickly a correct candidate appears.</p>
+      </div>
+      <p><b>Degenerate and rank-deficient candidates.</b> If the matrix in (6) is singular, for instance because rows of A<sub>𝒲</sub> are linearly dependent, a least-squares solution is used; if x is unique but the multipliers are not, a nonnegative λ<sub>𝒲</sub> satisfying stationarity is sought. In both cases the result still has to pass the same certificate, so these repairs cannot produce a wrong answer.</p>
+      <p><b>Example B by hand, from Appendix C.3.</b> The empty candidate gives x = (1, 0), which violates x<sub>1</sub> ≤ 0 with r<sub>pri</sub> = 1, and is rejected. The candidate {1} gives x = 0 and λ<sub>1</sub> = 1, all four residuals are zero, and it is certified. Constraints 2 and 3 also hold with equality there, but with zero multipliers; they are weakly active, which is why {1} and {1, 2, 3} lead to the same solution. Had the candidate {1, 2, 3} come first, the minimum-norm multipliers (2/3, −1/3, 1/3) would fail r<sub>dual</sub>, and the nonnegative choice (1, 0, 0) would pass.</p>
+      <p><b>Equality constraints, Appendix A.</b> A problem with equalities Ex̂ = f as well is first reduced to (1). A pivoted QR factorization of Eᵀ yields a particular solution x<sub>0</sub> and a matrix Z whose orthonormal columns span the null space of E; every point satisfying the equalities is</p>
+      <div class="math" data-tex="\hat x=x_0+Zx,"></div>
+      <p class="eqn">(A.2)</p>
+      <p>and substituting gives a problem of the form (1) in the free coordinates x, with Q = ZᵀQ̂Z, c = Zᵀ(Q̂x<sub>0</sub> + ĉ), A = ÂZ and b = b̂ − Âx<sub>0</sub> (A.3). The paper's example minimizes ½(x̂<sub>1</sub><sup>2</sup> + x̂<sub>2</sub><sup>2</sup>) subject to x̂<sub>1</sub> ≤ 0.5 and x̂<sub>1</sub> + x̂<sub>2</sub> = 2: with x<sub>0</sub> = (1, 1) and Z = (1, −1)ᵀ/√2 the reduced problem is to minimize ½x<sup>2</sup> subject to x/√2 ≤ −0.5, solved by x = −1/√2, giving x̂ = (0.5, 1.5). No equality ever enters the QUBO, which is why no penalty is needed for it.</p>
+      <p><b>Unboundedness, Appendix B.2.</b> With a singular Q, problem (1) can be unbounded below. That happens when some direction d has Qd = 0, Ad ≤ 0 and cᵀd &lt; 0, because walking along d stays feasible, leaves the quadratic part unchanged and lowers the cost forever. An unbounded problem has no KKT point, so before encoding the method searches for such a d. The paper's example minimizes −x<sub>1</sub> + ½x<sub>2</sub><sup>2</sup> subject to x<sub>2</sub> ≤ 1, where d = (1, 0) works; adding x<sub>1</sub> ≤ 3 kills that direction and the solution is (3, 0).</p>
+      <div class="box">
+        <span class="label">Algorithm 1 · QUBO-based active-set identification, in order</span>
+        <ul>
+          <li>Rescale Q, c and the rows of A, b by (8)–(9); remove zero and dominated parallel rows. Stop if Q is not positive semidefinite.</li>
+          <li>Form the multiplier QP (13), with (14) if Q is singular, and Ruiz-scale it to (16).</li>
+          <li>Set the ranges (18) and the encoding (19); build the QUBO (20).</li>
+          <li>Sample the QUBO (R reads of S sweeps) and decode the samples into at most 16 candidates, the empty set first.</li>
+          <li>For each candidate, solve (6) with the exact Q (via (21) if Q is nonsingular) and compute the residuals (C.1) on all m original rows. Return the first candidate with all residuals ≤ 10<sup>−7</sup> as a certified global optimum.</li>
+          <li>If none passes, report "uncertified"; the remedy is more bits B, reads R or sweeps S.</li>
+        </ul>
+      </div>
+      <p class="short"><b>In short:</b> samples become a ranked list of at most 16 candidate supports, each candidate is solved exactly and accepted only if the four KKT residuals (C.1) are below 10<sup>−7</sup>; for a convex QP that certificate is a proof of global optimality, so the annealer affects only how fast the answer is found, never whether it is right.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Extensions">
+      <span class="num">7 · BEYOND THE CONVEX QP</span>
+      <h2>Which other problems can be fed through the same machine?</h2>
+      <p>Algorithm 1 needs a convex QP. The paper's Section 4 shows that many problems are either sequences of convex QPs or convex QPs in disguise, and treats five of them. In three, data points and model parameters appear, and the paper stresses that the model parameters C, γ and η are part of the model, not penalty weights in the QUBO.</p>
+      <p><b>Nonconvex QPs, by difference of convex functions.</b> When Q in (1) has negative eigenvalues, (13) no longer describes the problem. Using the eigendecomposition already computed, Q is split into two positive semidefinite parts,</p>
+      <div class="math" data-tex="Q=Q_+-Q_-,\qquad Q_+=V\max\{\Lambda,0\}V^\top,\qquad Q_-=V\max\{-\Lambda,0\}V^\top,"></div>
+      <p class="eqn">(22)</p>
+      <p>and the concave part −½xᵀQ<sub>−</sub>x is replaced by its tangent at the current iterate x<sup>(t)</sup>. Since a concave function lies below its tangents, this gives a convex QP whose objective lies above the true one and touches it at x<sup>(t)</sup> (the majorization reading is ours):</p>
+      <div class="math" data-tex="\min_x\ \tfrac12 x^\top Q_+x+\bigl(c-Q_-x^{(t)}\bigr)^\top x\qquad\text{subject to}\qquad Ax\le b."></div>
+      <p class="eqn">(23)</p>
+      <p>Each subproblem is solved by Algorithm 1 (Q<sub>+</sub> is singular whenever Q has a negative eigenvalue, so (14) is used), until the step satisfies ‖x<sup>(t+1)</sup> − x<sup>(t)</sup>‖<sub>∞</sub> ≤ τ<sub>DCA</sub>(1 + ‖x<sup>(t)</sup>‖<sub>∞</sub>) (24). The final active set is then re-solved with the original indefinite Q and checked against (3), which for a nonconvex problem is necessary but not sufficient, so a second-order test is added: if the columns of N span the null space of the strongly active rows and</p>
+      <div class="math" data-tex="N^\top QN\succ 0,"></div>
+      <p class="eqn">(25)</p>
+      <p>the point is a strict local minimum. A failed test does not prove a saddle, so local minimality is then reported as not established. The algorithm is run from several starting points and the best certified point is returned, a certified KKT point but not a certified global minimum.</p>
+      <p><b>Nonlinear programs, by sequential quadratic programming.</b> For min f(x) subject to h(x) = 0, g(x) ≤ 0 and l ≤ x ≤ u (26), SQP linearizes the constraints at the iterate x<sup>(k)</sup> and replaces f by a quadratic model, giving a QP for the step p:</p>
+      <div class="math" data-tex="\min_p\ \tfrac12 p^\top B_kp+\nabla f(x^{(k)})^\top p\quad\text{s.t.}\quad J_h p=-h(x^{(k)}),\ \ J_g p\le-g(x^{(k)}),\ \ l-x^{(k)}\le p\le u-x^{(k)}."></div>
+      <p class="eqn">(27)</p>
+      <p>Here J<sub>h</sub>, J<sub>g</sub> are Jacobians at x<sup>(k)</sup> and B<sub>k</sub> approximates the Hessian of the Lagrangian by a damped BFGS update that keeps it positive definite, so (27) is a convex QP, solved by Algorithm 1 after removing the equalities. The iterate moves to x<sup>(k+1)</sup> = x<sup>(k)</sup> + α<sub>k</sub>p<sup>(k)</sup> (28), with α<sub>k</sub> from a backtracking line search on an ℓ<sub>1</sub> merit function. SQP is a local method, so the result is a certified first-order stationary point.</p>
+      <p><b>Support vector machines.</b> Given labelled points (x<sub>i</sub>, y<sub>i</sub>) with y<sub>i</sub> = ±1, the soft-margin SVM without a bias term finds a separating direction w:</p>
+      <div class="math" data-tex="\min_{w,\xi}\ \tfrac12\lVert w\rVert_2^2+C\sum_{i=1}^N\xi_i\qquad\text{subject to}\qquad y_iw^\top x_i\ge 1-\xi_i,\quad \xi_i\ge 0."></div>
+      <p class="eqn">(29)</p>
+      <p>The slack ξ<sub>i</sub> measures how far point i is on the wrong side of its margin, and C trades margin width against violations. Since ξ enters the objective linearly, its block of Q is zero and Q is singular; rather than regularize, the paper derives the dual exactly. With multipliers α ≥ 0 for the margin constraints and π ≥ 0 for ξ ≥ 0, stationarity gives</p>
+      <div class="math" data-tex="w=X^\top Y\alpha,\qquad \alpha+\pi=C\mathbf 1_N,"></div>
+      <p class="eqn">(31)</p>
+      <p>so π can be eliminated at the cost of the upper bound α ≤ C, and</p>
+      <div class="math" data-tex="\min_\alpha\ \tfrac12\alpha^\top H\alpha-\mathbf 1_N^\top\alpha\qquad\text{subject to}\qquad 0\le\alpha\le C\mathbf 1_N,\qquad H=YXX^\top Y."></div>
+      <p class="eqn">(32)</p>
+      <p>Now the range is known exactly, so each α<sub>i</sub> is encoded on [0, C] with B bits (33), and the QUBO (34) again has no penalty. Each multiplier is decoded into one of three sets: 𝓘<sub>0</sub> at the lowest grid level, 𝓘<sub>C</sub> at the highest, 𝓘<sub>F</sub> in between. Fixing α on 𝓘<sub>0</sub> and 𝓘<sub>C</sub>, stationarity on the free set is the linear system</p>
+      <div class="math" data-tex="H_{\mathcal I_F\mathcal I_F}\,\alpha_{\mathcal I_F}=\mathbf 1-C\,H_{\mathcal I_F\mathcal I_C}\mathbf 1,"></div>
+      <p class="eqn">(35)</p>
+      <p>and the candidate is accepted if α<sub>𝓘<sub>F</sub></sub> lies in [0, C] and the gradient Hα − 1 is nonnegative on 𝓘<sub>0</sub> and nonpositive on 𝓘<sub>C</sub>. The points with α<sub>i</sub> &gt; 0 are the support vectors. With a bias term, the extra equality yᵀα = 0 would be removed as in Appendix A, still without a penalty; the earlier D-Wave SVM formulation of Willsch and coauthors, which the paper compares with, added a penalty for it. For K &gt; 2 classes, one classifier is trained per pair of classes, K(K − 1)/2 in all, and they vote.</p>
+      <p><b>Lasso.</b> Lasso fits a linear model while setting irrelevant coefficients exactly to zero:</p>
+      <div class="math" data-tex="\min_{\beta\in\mathbb R^p}\ \tfrac12\lVert X\beta-y\rVert_2^2+\gamma\lVert\beta\rVert_1,\qquad\gamma>0."></div>
+      <p class="eqn">(36)</p>
+      <p>Its dual is a QP with one variable per observation and only two constraints per feature,</p>
+      <div class="math" data-tex="\min_{\alpha\in\mathbb R^N}\ \tfrac12\alpha^\top\alpha+y^\top\alpha\qquad\text{subject to}\qquad\begin{bmatrix}X^\top\\-X^\top\end{bmatrix}\alpha\le\gamma\mathbf 1_{2p},"></div>
+      <p class="eqn">(37)</p>
+      <p>which has the form (1) with Q = I, so no regularization is needed and the QUBO has 2pB bits whatever the number N of observations. If μ<sup>+</sup> and μ<sup>−</sup> are the multipliers of the first and last p constraints, stationarity of (37) gives</p>
+      <div class="math" data-tex="\beta=\mu^--\mu^+,"></div>
+      <p class="eqn">(38)</p>
+      <p>so a coefficient β<sub>j</sub> is nonzero only if one of the two constraints of feature j is active. The active set is the set of selected features.</p>
+      <details class="pf"><summary><span class="tagd">our derivation</span><span class="q">Where do the dual (37) and the formula (38) come from?</span></summary><div class="pfbody">
+        <p>The paper sketches this in two sentences; here are the steps. Introduce the residual ρ = Xβ − y as a variable with multiplier α, so the Lagrangian is ½‖ρ‖<sup>2</sup> + γ‖β‖<sub>1</sub> + αᵀ(Xβ − y − ρ). Minimizing over ρ gives ρ = α and contributes −½‖α‖<sup>2</sup>. Minimizing γ‖β‖<sub>1</sub> + (Xᵀα)ᵀβ over β coordinate by coordinate: γ|β<sub>j</sub>| + (x<sub>:j</sub>ᵀα)β<sub>j</sub> is bounded below, with minimum 0, exactly when |x<sub>:j</sub>ᵀα| ≤ γ, and is −∞ otherwise. The dual function is therefore −½‖α‖<sup>2</sup> − yᵀα on the set |Xᵀα| ≤ γ, and maximizing it is (37). For (38), stationarity of (37) with multipliers μ<sup>+</sup>, μ<sup>−</sup> reads α + y + Xμ<sup>+</sup> − Xμ<sup>−</sup> = 0, that is, α = X(μ<sup>−</sup> − μ<sup>+</sup>) − y. Since α equals the residual Xβ − y at the optimum, β = μ<sup>−</sup> − μ<sup>+</sup> is a consistent choice, which is (38).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Huber regression.</b> The Huber loss is quadratic for small residuals and linear for large ones,</p>
+      <div class="math" data-tex="\ell_\eta(r)=\begin{cases}\tfrac12 r^2,&|r|\le\eta,\\[2pt]\eta|r|-\tfrac12\eta^2,&|r|>\eta,\end{cases}"></div>
+      <p class="eqn">(39)</p>
+      <p>so outliers pull on the fit with bounded force. Minimizing Σℓ<sub>η</sub>(y<sub>i</sub> − x<sub>i</sub>ᵀβ) (40) and using ℓ<sub>η</sub>(r) = max<sub>|a|≤η</sub>{ar − ½a<sup>2</sup>} gives the dual</p>
+      <div class="math" data-tex="\min_{\alpha\in\mathbb R^N}\ \tfrac12\alpha^\top\alpha-y^\top\alpha\qquad\text{subject to}\qquad X^\top\alpha=0,\quad -\eta\mathbf 1_N\le\alpha\le\eta\mathbf 1_N."></div>
+      <p class="eqn">(41)</p>
+      <p>The p equalities are removed as in Appendix A, leaving 2N inequalities, and the multiplier of Xᵀα = 0 is β. The observations whose bounds are active are the ones treated as outliers. Here, unlike Lasso, the QUBO grows with the number of observations.</p>
+      <p class="short"><b>In short:</b> nonconvex QPs (by convex majorization), nonlinear programs (by SQP) and three machine-learning models (SVM, Lasso and Huber, through their duals) all reduce to convex QPs, so the same encode, sample, solve and certify loop applies; for the nonconvex cases the certificate guarantees a KKT point, not a global minimum.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The paper's results at a glance</h2>
+      <p><b>Convex benchmark.</b> 90 problems from CUTEst and 21 from the Maros–Mészáros collection, each QUBO sampled with 320 reads and 200 sweeps from one fixed seed. With B = 5, 98 of the 111 were certified; the other 13 were certified by raising B alone (GOULDQP3_K50 to 7; DUAL1, DUAL2, DUAL3 to 11, 7, 9; the nine TORSION*_Q5 problems to 8). The largest final residual over all 111 was 8.40 × 10<sup>−12</sup>. For 30 problems the empty candidate was already optimal, so the QUBO was not tested there; of the other 81, the first QUBO candidate was certified in 69 and all within the first 11 candidates. The TORSION*_Q5 problems show why bits matter: at B = 5 the best residual grew with the active set, from 8.6 × 10<sup>−4</sup> with 24 active constraints to between 1.1 × 10<sup>−2</sup> and 1.5 × 10<sup>−2</sup> with 52 or 64, and at B = 8 all nine certified below 10<sup>−15</sup>.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Problem</th><th>n</th><th>m</th><th>|𝒜<sup>⋆</sup>|</th><th>B</th><th>KKT residual</th></tr></thead>
+        <tbody>
+          <tr><td>GRIDNETC_L4</td><td class="n">180</td><td class="n">60</td><td class="n">8</td><td class="n">5</td><td class="n">3.76e−14</td></tr>
+          <tr><td>PENTDI_N100</td><td class="n">100</td><td class="n">100</td><td class="n">98</td><td class="n">5</td><td class="n">3.96e−15</td></tr>
+          <tr><td>STCQP2_P8</td><td class="n">257</td><td class="n">514</td><td class="n">2</td><td class="n">5</td><td class="n">3.66e−15</td></tr>
+          <tr><td>TORSION3_Q5</td><td class="n">64</td><td class="n">128</td><td class="n">52</td><td class="n">8</td><td class="n">4.3e−16</td></tr>
+          <tr><td>GOULDQP3_K50</td><td class="n">99</td><td class="n">198</td><td class="n">26</td><td class="n">7</td><td class="n">5.32e−15</td></tr>
+          <tr><td>DUAL1</td><td class="n">85</td><td class="n">170</td><td class="n">22</td><td class="n">11</td><td class="n">1.25e−15</td></tr>
+          <tr><td>DUALC1</td><td class="n">8</td><td class="n">231</td><td class="n">6</td><td class="n">5</td><td class="n">1.4e−12</td></tr>
+          <tr><td>PRIMALC5</td><td class="n">287</td><td class="n">286</td><td class="n">282</td><td class="n">5</td><td class="n">1.3e−16</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">A selection from the paper's Table 2. n is the number of variables, m of inequalities, |𝒜<sup>⋆</sup>| of active inequalities at the certified solution.</p>
+      <p><b>Ablations on the 81 problems with a nonempty active set</b> (Table 3). Random bit strings of the same bit density, decoded and certified identically, certified 28 problems, all with at most 22 variables. The usual penalty QUBO of the primal problem (five bits per variable on a box twice the solution's size, a five-bit slack per inequality, five penalty weights from 10<sup>−1</sup> to 10<sup>3</sup> times the largest objective coefficient) could not be built for 4 problems (over 1600 bits), gave no feasible sample at any weight for 15, had a median relative gap of 13.7% at its best feasible samples, came within 1% of the optimum on 12 problems and within 0.1% on none, and after passing its nearly tight constraints to the same recovery certified 1. Its best weight varied over four orders of magnitude between problems.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Candidate source or setting</th><th>Certified (of 81)</th></tr></thead>
+        <tbody>
+          <tr><td>Multiplier QUBO, range factor 3 (default)</td><td class="n">81</td></tr>
+          <tr><td>Random bit strings, same bit density</td><td class="n">28</td></tr>
+          <tr><td>Random bit strings, equal probability</td><td class="n">28</td></tr>
+          <tr><td>Penalty QUBO of the primal, best of five weights</td><td class="n">1</td></tr>
+          <tr><td>Range factor 1.5 / 2 / 5 / 10 in (18)</td><td class="n">79 / 78 / 72 / 66</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Nonconvex QPs</b> (Table 4). Thirteen CUTEst problems with up to 17 variables and 34 constraints and QUBOs of 50 to 105 bits reached KKT residuals between 5.08 × 10<sup>−17</sup> and 1.92 × 10<sup>−14</sup>. On HS44 all three seeds reached a local minimum with objective −15. On BIGGSC4 one seed reached a local minimum at −24.5 and two reached a stationary point at −24.375 that the paper shows is a saddle.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Application</th><th>Size</th><th>Outcome</th></tr></thead>
+        <tbody>
+          <tr><td>MPC, Van de Vusse reactor, N = 7</td><td>7 variables, 7 inequalities, 5 active</td><td>21/21 certified; objective 143.779 vs published 143.8</td></tr>
+          <tr><td>MPC, quadcopter, N = 10</td><td>172 variables, 132 equalities, 135 inequalities</td><td>45/45 certified; active set matched OSQP; objective gap ≤ 2.1e−14</td></tr>
+          <tr><td>Nonlinear MPC, quadruple tank (SQP)</td><td>20 variables, 60 inequalities</td><td>23 iterations, all 23 QPs certified; agrees with SLSQP to 3e−14</td></tr>
+          <tr><td>Lasso, osmotic power data</td><td>dual (271, 0, 16), 80 bits</td><td>6/6 seeds certified; 6 features selected; test MAE 3.355, RMSE 4.808, R² 0.704</td></tr>
+          <tr><td>Huber, same data</td><td>dual (271, 8, 542), 2710 bits</td><td>6/6 certified; 6 outliers (2.2%); MAE 3.205, RMSE 4.086, R² 0.786</td></tr>
+          <tr><td>SVM, Iris, one-versus-one</td><td>80 multipliers, 400 bits per pair</td><td>18/18 pairwise runs certified; test accuracy 93.3%, same as OSQP</td></tr>
+          <tr><td>SVM, transformer fault data</td><td>73 or 74 multipliers, 365 or 370 bits</td><td>15/15 certified; pooled balanced accuracy 79.95%</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">MAE and RMSE are in W m<sup>−2</sup>. On the random baselines, the Van de Vusse case certified 0 of 21 with random candidates and 3 with random candidates of the correct size; for Lasso, Huber and both SVM studies the random baselines certified none of their runs. In the transformer study the QUBO candidates had a median overlap of 0.96 with the certified support, against 0.46 and 0.43 for the two random baselines.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Our running example A</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>M, r of (13)</td><td class="n">[[1, 1], [1, 2]], (−1, −0.5)</td></tr>
+          <tr><td>μ̂ from (17), U from (18)</td><td class="n">(1, 0.25), (3, 0.75)</td></tr>
+          <tr><td>QUBO bits at B = 2 / B = 5</td><td class="n">4 / 10</td></tr>
+          <tr><td>lowest QUBO energy, state, support</td><td class="n">−0.5, λ = (1, 0), {1}</td></tr>
+          <tr><td>runner-up</td><td class="n">−0.3125, λ = (1, 0.25), {1, 2}, rejected (λ₂ = −0.5)</td></tr>
+          <tr><td>certified solution</td><td class="n">x⋆ = (1, 1), λ⋆ = (1, 0)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is solid.</b> The correctness argument is short and classical: for a convex QP, any candidate that passes the KKT residual test is globally optimal to the stated tolerance, so the method cannot return a wrong answer on convex problems; at worst it returns none. The penalty-free property is equally simple, a sum of nonnegative bit weights is nonnegative. The paper does not claim new theorems, and none are needed; its contribution is the pipeline (which variables to encode, how to set ranges, how to decode, how to certify) and the experiments.</p>
+      <p><b>What the experiments establish.</b> Every one of the 111 convex benchmark problems was certified, 13 of them only after raising B. The 111 are not every problem in the two collections: the limitations paragraph mentions further convex problems from both that were not certified at B = 5, without saying how many. The ablations make the more interesting point, that the QUBO's energy is doing real work: random bit strings decoded and checked the same way certified 28 of 81, and the conventional penalty QUBO certified 1 of 81. The paper's own appendix also adds a sobering comparison. In Table F.1, projected gradient, an ordinary classical method used as a candidate source, certified 55 of the 81 problems with 10 iterations and 77 with 10<sup>4</sup> iterations (our count from the table); the four it missed (DEGENQPC_N10, DEGENQP_N10, PRIMALC5, ZECEVIC2) the multiplier QUBO certified. So the QUBO is a good candidate generator, but not the only one.</p>
+      <p><b>What is claimed but not shown.</b> No quantum hardware was used: every QUBO was sampled by simulated annealing on a CPU, and the authors say plainly that no quantum speedup is claimed. Timing points the other way for now. In Table F.1 the median annealing time over the 81 problems is 1.85 s and the largest 424.28 s (DUAL1), while OSQP solves the same problems in milliseconds, with a median of 1.7 ms and a largest time of 29.8 ms (our reading of the table); the paper notes that annealing was the computational bottleneck. The conclusion's "promising pathway toward scalable quantum optimization" is therefore a direction, not a result. Whether real annealers, with their limited coefficient precision and connectivity, would sample (20) well enough is untested. The QUBOs are also dense in general, since M = AQ<sup>−1</sup>Aᵀ couples most pairs of constraints, which matters for hardware with sparse couplings.</p>
+      <p><b>Limitations the paper states.</b> The QUBO grows with the number of inequalities, which for problems with bounds on every variable grows with n, so the claimed independence from n holds only when constraints are few compared with variables. Some problems close to linear programs (QAFIRO, QSHARE2B) and problems with multipliers far above the estimate (17) (HS118) were not certified at B = 5; when the true multipliers of HS118 and DUAL2 were used to set the ranges, both certified at B = 5 within two candidates, which locates the failure in the range estimate rather than the encoding. Degeneracy, ill-conditioning and singular reduced Hessians remain open issues, and recovery succeeds only if a correct set appears among the at most 16 candidates. For nonconvex QPs and nonlinear programs, the guarantee drops to a certified stationary point.</p>
+      <p><b>Small points.</b> The text says the first QUBO candidate was certified in 69 of the 81 problems, while counting the "MQ cand." column of Table F.1 gives 70; the difference does not affect any conclusion. The code and data are available only on request.</p>
+      <p><b>Why it is worth knowing.</b> The paper isolates the genuinely discrete part of a continuous problem, the active set, and gives only that part to a discrete solver, leaving precision to linear algebra and correctness to a checkable certificate. That division of labour, combinatorial guess then exact verification, is a clean template for using any heuristic, quantum or classical, without having to trust it.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>D. Dutta and M. M. F. Hasan, <a href="https://arxiv.org/abs/2612.19558" target="_blank" rel="noopener">Penalty-free QUBO for constrained and continuous quantum optimization using active sets</a>, arXiv:2612.19558 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.19558" target="_blank" rel="noopener">HTML version</a> has the full benchmark and baseline tables in Appendices D and F.</p>
+        <p>F. Glover, G. Kochenberger and Y. Du, <a href="https://arxiv.org/abs/1811.11538" target="_blank" rel="noopener">A tutorial on formulating and using QUBO models</a>, arXiv:1811.11538. The penalty approach this paper avoids, worked through on small examples.</p>
+        <p>A. Lucas, <a href="https://arxiv.org/abs/1302.5843" target="_blank" rel="noopener">Ising formulations of many NP problems</a>, arXiv:1302.5843, Frontiers in Physics 2, 5 (2014). How combinatorial problems become Ising energies.</p>
+        <p>D. Willsch, M. Willsch, H. De Raedt and K. Michielsen, <a href="https://arxiv.org/abs/1906.06283" target="_blank" rel="noopener">Support vector machines on the D-Wave quantum annealer</a>, arXiv:1906.06283, Comput. Phys. Commun. 248 (2020). The SVM-dual encoding that the paper generalizes.</p>
+        <p class="note">We opened the abstract pages of the three cited works to confirm their content. The penalty-form illustration in Section 1, the physical picture of the KKT conditions, the sufficiency proof, the uniqueness argument in Section 3, the slack identity for (13) and its proof, the two-bit QUBO of Example A and its annealing runs, the binary-flip remark, the Lasso derivation and the counts and medians from Table F.1 are our own additions.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.19558v1, including Appendices A to H. Equation and table numbers match the paper; the section numbers of this chapter are our own (paper Section 1 is our Section 1, Section 2 our Sections 2 and 3, Section 3 our Sections 4 to 6 with Appendices A to C, Section 4 our Section 7, and Section 5 our Results). The two-bit QUBO and both animations are ours.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-19558',date:'2026-12-15',title:'Penalty-Free QUBO for Constrained and Continuous Quantum Optimization using Active Sets',authors:'Dutta, Hasan',field:'math.OC',tags:['QUBO','quadratic programming','KKT conditions'],mins:40,
+     dek:'A quadratic program hides a yes-or-no question for each constraint, namely whether it is tight at the optimum, and this paper hands only that question to a QUBO solver by encoding the Lagrange multipliers in bits, which needs no penalty weights because bits can never make a multiplier negative. The exact answer then comes from one linear solve and is accepted only if it passes the KKT test, which certified all 111 benchmark problems while a conventional penalty QUBO certified 1 of 81.'},
     {id:'2612-19024',date:'2026-12-14',title:'Optimal Bounds on Permutation-Invariant Quantum Error-Correcting Codes',authors:'van Meer, Visnevskyi, Bond, Min\u00e1\u0159, Ozols, Safavi-Naini',field:'quant-ph',tags:['error correction','symmetric subspace','counting bounds'],mins:45,
      dek:'A quantum code whose codewords ignore the order of their particles can lose any t of them without knowing which, and this paper pins down how many particles that costs, up to a constant factor, for every number of logical states K, levels per particle q and losses t: for qubits it is of order t<sup>2</sup>K, quadratic where ordinary codes are linear. The lower bound combines a Singleton bound in the symmetric subspace, the Casimir of SU(q) acting on operators, and a packing count, and the matching codes come from spacing Dicke states apart in a triangle of occupation numbers.'},
     {id:'2612-16774',date:'2026-12-13',title:'Unidirectional Spreading on Random Networks',authors:'Fibich, Rothmann, Warman',field:'math.PR',tags:['epidemics on networks','generating functions','phase transitions'],mins:40,
@@ -19861,6 +20318,172 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
     })();
   })();
 
+
+  // ================= 2612.19558: active sets and a penalty-free QUBO =================
+  (function(){
+    const fx=(v,d=2)=>{const t=Math.abs(v)<5e-10?0:v;let s=(+t.toFixed(d)).toString();return s.replace('-','−')};
+    const vec=a=>'('+a.map(v=>fx(v)).join(', ')+')';
+    const setS=W=>W.length?'{'+W.map(i=>i+1).join(', ')+'}':'∅';
+    // Gaussian elimination; returns null if singular
+    function gsolve(K,y,tol=1e-11){const n=y.length,a=K.map((r,i)=>[...r,y[i]]);
+      for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(a[r][c])>Math.abs(a[p][c]))p=r;
+        if(Math.abs(a[p][c])<tol)return null;[a[c],a[p]]=[a[p],a[c]];
+        for(let r=0;r<n;r++)if(r!==c){const f=a[r][c]/a[c][c];for(let k=c;k<=n;k++)a[r][k]-=f*a[c][k]}}
+      return a.map((r,i)=>r[n]/r[i])}
+    // minimum-norm least squares via K^T(KK^T + eps I)^-1 y
+    function lsq(K,y){const m=K.length,n=K[0].length,G=K.map(r=>K.map(q=>r.reduce((s,v,k)=>s+v*q[k],0)));
+      for(let i=0;i<m;i++)G[i][i]+=1e-10;const w=gsolve(G,y,1e-16);return Array.from({length:n},(_,j)=>K.reduce((s,r,i)=>s+r[j]*w[i],0))}
+    function solveW(P,W){const n=P.c.length,k=W.length,N=n+k,K=Array.from({length:N},()=>Array(N).fill(0)),y=Array(N).fill(0);
+      for(let i=0;i<n;i++){for(let j=0;j<n;j++)K[i][j]=P.Q[i][j];y[i]=-P.c[i]}
+      W.forEach((r,t)=>{for(let j=0;j<n;j++){K[j][n+t]=P.A[r][j];K[n+t][j]=P.A[r][j]}y[n+t]=P.b[r]});
+      let s=gsolve(K,y),sing=false;if(!s){s=lsq(K,y);sing=true}
+      const x=s.slice(0,n),lam=Array(P.b.length).fill(0);W.forEach((r,t)=>lam[r]=s[n+t]);
+      let repaired=null;
+      if(sing&&W.some(r=>lam[r]<-1e-9)){ // seek nonnegative multipliers with the same x
+        const g=P.Q.map((row,i)=>-(row.reduce((s,v,j)=>s+v*x[j],0)+P.c[i]));
+        const subs=[];for(let mask=1;mask<1<<k;mask++)subs.push(W.filter((_,t)=>mask>>t&1));subs.sort((a,b)=>a.length-b.length);
+        for(const S of subs){const AT=Array.from({length:n},(_,i)=>S.map(r=>P.A[r][i]));const l=lsq(AT,g);
+          const res=AT.map((row,i)=>row.reduce((s,v,t)=>s+v*l[t],0)-g[i]);
+          if(l.every(v=>v>-1e-9)&&res.every(v=>Math.abs(v)<1e-8)){repaired=Array(P.b.length).fill(0);S.forEach((r,t)=>repaired[r]=l[t]);break}}}
+      const viol=P.b.map((bb,i)=>P.A[i].reduce((s,v,j)=>s+v*x[j],0)-bb);
+      const lamUse=repaired||lam;
+      const badP=viol.map((v,i)=>v>1e-9?i:-1).filter(i=>i>=0),badD=lamUse.map((v,i)=>v<-1e-9?i:-1).filter(i=>i>=0);
+      return{x,lam,repaired,sing,viol,badP,badD,ok:!badP.length&&!badD.length,lamUse}}
+    window.__np19558={solveW,gsolve};
+
+    // ---------- player 1: every guess ----------
+    const EX={
+      A:{Q:[[1,0],[0,1]],c:[-2,-1],A:[[1,0],[1,1]],b:[1,2.5],box:[-0.5,3.0,-0.5,3.0],
+         order:[[],[1],[0,1],[0]],names:['x₁ ≤ 1','x₁ + x₂ ≤ 2.5']},
+      B:{Q:[[1,0],[0,1]],c:[-1,0],A:[[1,0],[0,1],[1,1]],b:[0,0,0],box:[-1.5,1.5,-1.5,1.5],
+         order:[[],[1],[2],[1,2],[0],[0,1],[0,2],[0,1,2]],names:['x₁ ≤ 0','x₂ ≤ 0','x₁ + x₂ ≤ 0']}};
+    function clipPoly(poly,a,b){const out=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],
+      fp=a[0]*p[0]+a[1]*p[1]-b,fq=a[0]*q[0]+a[1]*q[1]-b;if(fp<=0)out.push(p);
+      if(fp*fq<0){const t=fp/(fp-fq);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}}return out}
+    (function(){
+      const root=document.getElementById('pQpGuess');if(!root)return;const P=Player(root);
+      function load(key){const E=EX[key],[x0,x1,y0,y1]=E.box,L=24,Tp=12,S=196/(x1-x0);
+        const X=v=>L+(v-x0)*S,Y=v=>Tp+(y1-v)*S;
+        let poly=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];E.A.forEach((a,i)=>poly=clipPoly(poly,a,E.b[i]));
+        const xu=E.c.map(v=>-v);
+        const runs=E.order.map(W=>({W,R:solveW(E,W)}));
+        const pass=runs.filter(r=>r.R.ok);
+        const F=[];
+        F.push({t:'The problem',c:key==='A'?`The shaded region satisfies both walls. The rings are level curves of the cost around its unconstrained minimum (2, 1), which lies outside wall 1. With m = 2 walls there are 2² = 4 guesses of the active set, and each one is a small linear system (6).`
+          :`Example B: three walls through the origin, so the feasible region is the quarter-plane x₁ ≤ 0, x₂ ≤ 0 (wall 3 is implied by the other two). The cost is lowest at (1, 0). With m = 3 there are 2³ = 8 guesses.`});
+        runs.forEach(({W,R})=>{const why=[];
+          if(R.badP.length)why.push(`${R.badP.length>1?'walls':'wall'} ${R.badP.map(i=>i+1).join(' and ')} ${R.badP.length>1?'are':'is'} violated (${R.badP.map(i=>'A'+'₁₂₃'[i]+'x − b'+'₁₂₃'[i]+' = '+fx(R.viol[i])).join(', ')})`);
+          if(R.badD.length)why.push(`λ${'₁₂₃'[R.badD[0]]} = ${fx(R.lamUse[R.badD[0]])} is negative: the wall would have to pull`);
+          let c=`Guess 𝒲 = ${setS(W)}. ${W.length?'Treat '+(W.length>1?'walls ':'wall ')+W.map(i=>i+1).join(' and ')+(W.length>1?' as equalities':' as an equality')+' and solve (6)':'No wall is tight, so (6) is just Qx = −c'}: x = ${vec(R.x)}, λ = ${vec(R.lamUse)}. `;
+          if(R.sing)c=`Guess 𝒲 = ${setS(W)}. Three walls through one point in the plane: the matrix in (6) is singular. The point is still forced, x = ${vec(R.x)}, but the multipliers are not. The minimum-norm least-squares choice is λ = ${vec(R.lam)}${R.repaired?`, which has a negative entry; a nonnegative choice with the same stationarity exists, λ = ${vec(R.repaired)}`:''}. `;
+          c+=R.ok?(R.sing?'With that choice every KKT condition holds.':`Every KKT condition holds${R.lamUse.some((v,i)=>Math.abs(v)<1e-9&&Math.abs(R.viol[i])<1e-9)?', and some tight wall has multiplier 0: it is only weakly active':''}. The arrows cancel.`):`Rejected: ${why.join('; ')}.`;
+          F.push({t:`${setS(W)}: ${R.ok?'accepted':'rejected'}`,W,R,c});});
+        F.push({t:'Summary',all:true,c:key==='A'?`Exactly one guess, {1}, passes both checks, and it gives the optimum x⋆ = (1, 1), λ⋆ = (1, 0). The solution is nondegenerate, so every other guess fails one of the two checks, as the paper's Table 1 shows.`
+          :`${pass.length} of 8 guesses pass: ${pass.map(r=>setS(r.W)).join(', ')}. They all give x⋆ = (0, 0) with λ₁ = 1 and the other multipliers 0. Walls 2 and 3 are tight but weakly active, so the solution is degenerate and the active set is no longer the unique passing guess.`});
+        F.delay=5600;
+        P.load(F,(fr,el)=>{
+          const defs=el('defs',{});const cp=el('clipPath',{id:'cpQp'},defs);el('rect',{x:L,y:Tp,width:196,height:196},cp);
+          el('rect',{x:L,y:Tp,width:196,height:196,fill:'none',stroke:'var(--line)'});
+          el('polygon',{points:poly.map(p=>X(p[0])+','+Y(p[1])).join(' '),fill:'var(--raise)'});
+          const g=el('g',{'clip-path':'url(#cpQp)'});
+          [0.5,1,1.5,2,2.5].forEach(r=>el('circle',{cx:X(xu[0]),cy:Y(xu[1]),r:r*S,fill:'none',stroke:'var(--muted)','stroke-opacity':.35,'stroke-dasharray':'2 3'},g));
+          for(let v=Math.ceil(x0);v<=x1;v++){el('line',{x1:X(v),y1:Tp,x2:X(v),y2:Tp+196,stroke:'var(--line)','stroke-opacity':v===0?1:.4},g);el('text',{x:X(v),y:Tp+207,class:'lab'}).textContent=v}
+          for(let v=Math.ceil(y0);v<=y1;v++){el('line',{x1:L,y1:Y(v),x2:L+196,y2:Y(v),stroke:'var(--line)','stroke-opacity':v===0?1:.4},g);el('text',{x:L-8,y:Y(v)+3,class:'lab'}).textContent=v}
+          E.A.forEach((a,i)=>{const pts=[];// line a.x=b inside box
+            [[x0,null],[x1,null],[null,y0],[null,y1]].forEach(([u,w])=>{if(u!=null&&Math.abs(a[1])>1e-9){const yy=(E.b[i]-a[0]*u)/a[1];if(yy>=y0-1e-9&&yy<=y1+1e-9)pts.push([u,yy])}
+              if(w!=null&&Math.abs(a[0])>1e-9){const xx=(E.b[i]-a[1]*w)/a[0];if(xx>=x0-1e-9&&xx<=x1+1e-9)pts.push([xx,w])}});
+            if(pts.length<2)return;const on=fr.W&&fr.W.includes(i);
+            el('line',{x1:X(pts[0][0]),y1:Y(pts[0][1]),x2:X(pts[1][0]),y2:Y(pts[1][1]),stroke:on?'var(--deep)':'var(--fg)','stroke-width':on?2.6:1.4,'stroke-opacity':on?1:.7},g);
+            const hi=Math.abs(pts[0][1]-pts[1][1])<1e-9?(pts[0][0]<pts[1][0]?pts[0]:pts[1]):(pts[0][1]>pts[1][1]?pts[0]:pts[1]);const flat=Math.abs(pts[0][1]-pts[1][1])<1e-9;el('text',{x:X(hi[0])+(flat?4:(hi[0]>=x1-1e-9?-10:6)),y:Y(hi[1])+(flat?-5:12),class:'lab',style:'text-anchor:start;fill:var(--fg)'}).textContent=String(i+1);});
+          el('circle',{cx:X(xu[0]),cy:Y(xu[1]),r:3,fill:'var(--muted)'});
+          const arrow=(px,py,dx,dy,col)=>{const len=Math.hypot(dx,dy);if(len<0.5)return;const ux=dx/len,uy=dy/len,ex=px+dx,ey=py+dy;
+            el('line',{x1:px,y1:py,x2:ex-ux*5,y2:ey-uy*5,stroke:col,'stroke-width':2.2});
+            el('path',{d:`M${ex} ${ey} L${ex-ux*8-uy*4} ${ey-uy*8+ux*4} L${ex-ux*8+uy*4} ${ey-uy*8-ux*4} Z`,fill:col});};
+          const shown=fr.all?pass:(fr.R?[{W:fr.W,R:fr.R}]:[]);
+          shown.forEach(({R})=>{const px=X(R.x[0]),py=Y(R.x[1]),k=S*0.55;
+            const gx=E.Q.map((row,i)=>row.reduce((s,v,j)=>s+v*R.x[j],0)+E.c[i]);
+            if(!fr.all){arrow(px,py,-gx[0]*k,gx[1]*k,'var(--accent)');
+              R.lamUse.forEach((l,i)=>{if(Math.abs(l)>1e-9)arrow(px,py,-l*E.A[i][0]*k,l*E.A[i][1]*k,l<0?'var(--bad)':'var(--cool)')});}
+            el('circle',{cx:px,cy:py,r:5.5,fill:R.ok?'var(--ok)':'var(--bad)',stroke:'var(--bg)','stroke-width':1.5});});
+          // side panel
+          const sx=232;let yy=26;const line=(t,col,sz)=>{el('text',{x:sx,y:yy,class:'lab',style:`text-anchor:start;fill:${col||'var(--muted)'}${sz?';font-size:'+sz+'px':''}`}).textContent=t;yy+=15};
+          line(key==='A'?'Example A':'Example B','var(--accent)');
+          E.names.forEach((n,i)=>line(`${i+1}: ${n}`));
+          yy+=6;
+          if(fr.R){line('𝒲 = '+setS(fr.W),'var(--fg)',11);line('x = '+vec(fr.R.x),'var(--fg)');line('λ = '+vec(fr.R.lamUse),'var(--fg)');
+            yy+=4;line((fr.R.badP.length?'✗':'✓')+' others feasible',fr.R.badP.length?'var(--bad)':'var(--ok)');
+            line((fr.R.badD.length?'✗':'✓')+' λ ≥ 0',fr.R.badD.length?'var(--bad)':'var(--ok)');}
+          else if(fr.all){line('passing guesses:','var(--fg)');pass.forEach(r=>line('✓ '+setS(r.W),'var(--ok)'));line('x = '+vec(pass[0].R.x),'var(--fg)')}
+          else line('grey dot: unconstrained min');
+        });}
+      root.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-ex]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(b.dataset.ex)}));
+      load('A');
+    })();
+
+    // ---------- player 2: annealing the two-bit QUBO ----------
+    (function(){
+      const root=document.getElementById('pQpAnneal');if(!root)return;const P=Player(root);
+      const Ex=EX.A,M=[[1,1],[1,2]],r=[-1,-0.5],B=2,L=2**B-1;
+      const muh=r.map((v,i)=>Math.max(0,-v/Math.max(M[i][i],1e-9))),mmax=Math.max(1,...muh),U=muh.map(v=>3*Math.max(v,0.01*mmax));
+      const lamOf=z=>[U[0]/L*(z[0]+2*z[1]),U[1]/L*(z[2]+2*z[3])];
+      const En=z=>{const l=lamOf(z);return 0.5*(l[0]*(M[0][0]*l[0]+M[0][1]*l[1])+l[1]*(M[1][0]*l[0]+M[1][1]*l[1]))+r[0]*l[0]+r[1]*l[1]};
+      const all=[];for(let s=0;s<16;s++){const z=[s&1,s>>1&1,s>>2&1,s>>3&1];all.push({z,e:En(z),l:lamOf(z)})}
+      const eMin=Math.min(...all.map(a=>a.e)),eMax=Math.max(...all.map(a=>a.e));
+      const ix=z=>z[0]+2*z[1],iy=z=>z[2]+2*z[3],key=z=>z.join('');
+      function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+      const SW=10,T0=1.0,T1=0.02,Tk=k=>T0*Math.pow(T1/T0,k/(SW-1));
+      function read(R){let z=[0,1,2,3].map(()=>R()<0.5?1:0),e=En(z);const hist=[{z:[...z],e,acc:0,up:0}],path=[[...z]];
+        for(let k=0;k<SW;k++){const T=Tk(k);let acc=0,up=0;
+          for(let i=0;i<4;i++){const w=[...z];w[i]^=1;const d=En(w)-e;if(d<=0||R()<Math.exp(-d/T)){z=w;e+=d;acc++;if(d>1e-12)up++;path.push([...z])}}
+          hist.push({z:[...z],e,acc,up,T});}
+        return{hist,path,z,e}}
+      const supp=z=>{const l=lamOf(z);return[0,1].filter(i=>l[i]>0)};
+      function build(seed){const R=rng(seed*1000003+12345),first=read(R),reads=[first];for(let i=1;i<20;i++)reads.push(read(R));
+        const counts={};reads.forEach(q=>counts[key(q.z)]=(counts[key(q.z)]||0)+1);
+        const groundK=key(all.find(a=>Math.abs(a.e-eMin)<1e-12).z),nGround=counts[groundK]||0;
+        const sups={};reads.forEach(q=>{const s=supp(q.z),k=setS(s);if(!(k in sups)||q.e<sups[k].e)sups[k]={W:s,e:q.e}});
+        const cands=[{W:[],e:null,first:true},...Object.values(sups).filter(s=>s.W.length).sort((a,b)=>a.e-b.e||a.W.length-b.W.length)];
+        const tried=[];for(const c of cands){const Rr=solveW(Ex,c.W);tried.push({...c,R:Rr});if(Rr.ok)break}
+        const win=tried[tried.length-1];
+        // single-flip local minima
+        const locmin=all.filter(a=>[0,1,2,3].every(i=>{const w=[...a.z];w[i]^=1;return En(w)>a.e+1e-12}));
+        const F=[];
+        F.push({k:'board',t:'The board',c:`All 2⁴ = 16 bit strings z = (z₁, z₂, z₃, z₄) of the QUBO, placed by λ₁ = z₁ + 2z₂ (columns) and λ₂ = 0.25z₃ + 0.5z₄ (rows), with their energies. The lowest cell, ${fx(eMin,4)}, is λ = (1, 0). ${locmin.length===1?'The only state that no single bit flip improves is λ = '+vec(locmin[0].l)+', the ground state, so this landscape has no traps for single flips.':'States that no single bit flip improves: '+locmin.map(a=>'λ = '+vec(a.l)).join(', ')+'.'}`});
+        const h=first.hist;
+        F.push({k:'run',s:0,t:'Start of read 1',c:`Read 1 starts from a random string, z = ${h[0].z.join('')}, which is λ = ${vec(lamOf(h[0].z))} with energy ${fx(h[0].e,4)}. The temperature starts at T = ${T0} and falls geometrically to ${T1} over ${SW} sweeps; each sweep proposes flipping z₁, z₂, z₃, z₄ in turn.`});
+        for(let k=1;k<=SW;k++){const s=h[k],prev=h[k-1];
+          F.push({k:'run',s:k,t:`Sweep ${k}, T = ${fx(s.T,3)}`,c:`${s.acc} of 4 proposed flips accepted${s.up?`, ${s.up} of them uphill (accepted with probability e^(−ΔE/T))`:''}. ${key(s.z)===key(prev.z)?'The state is unchanged':'Now z = '+s.z.join('')}: λ = ${vec(lamOf(s.z))}, E = ${fx(s.e,4)}. ${k<4?'While T is large, uphill moves are cheap and the search wanders.':k>=SW-1?'At this temperature an uphill flip costing 0.25 is accepted with probability about '+Math.exp(-0.25/s.T).toPrecision(2).replace(/e-(\d+)/,(m,d)=>' × 10^−'+d)+', so the read has frozen.':'As T falls, uphill moves become rare.'}`});}
+        F.push({k:'reads',t:'Twenty reads',counts,c:`The same procedure from 20 random starts. ${nGround} of 20 reads end in the lowest state λ = (1, 0); the numbers on the board count where reads ended. The convex benchmark uses 320 reads of 200 sweeps, on QUBOs of up to 1998 bits (DUAL3 in Table F.1).`});
+        F.push({k:'cands',t:'Candidate list',counts,cands,c:`Each end state is decoded into its support, the constraints with λᵢ > 0 (the raw rule; the threshold and tolerance rules add nothing new at B = 2). Duplicates are merged and ranked by their lowest energy, and the empty set goes first: ${cands.map(c=>setS(c.W)).join(', ')}.`});
+        F.push({k:'cert',t:'Certificate',counts,cands,tried,c:tried.map(t=>`${setS(t.W)} gives x = ${vec(t.R.x)}, λ = ${vec(t.R.lamUse)}: ${t.R.ok?'all KKT residuals are zero, certified':'rejected, '+(t.R.badP.length?(t.R.badP.length>1?'walls ':'wall ')+t.R.badP.map(i=>i+1).join(' and ')+' violated':'λ'+'₁₂'[t.R.badD[0]]+' < 0')}.`).join(' ')+(win.R.ok?` The answer x⋆ = ${vec(win.R.x)} is exact, although the QUBO only saw a two-bit grid.`:' No candidate passed; more reads or bits would be needed.')});
+        F.delay=4800;
+        const CX=40,CY=28,CS=40,sx=222;
+        P.load(F,(fr,el)=>{
+          for(const a of all){const t=(a.e-eMin)/(eMax-eMin),x=CX+ix(a.z)*CS,y=CY+(3-iy(a.z))*CS;
+            const col=t<0.35?'var(--cool)':'var(--bad)',op=t<0.35?0.85-t*2:0.15+(t-0.35)*0.9;
+            el('rect',{x:x+1,y:y+1,width:CS-2,height:CS-2,rx:5,fill:col,'fill-opacity':op.toFixed(2)});
+            el('text',{x:x+CS/2,y:y+CS/2-(fr.counts?3:-3),class:'lab',style:'fill:var(--fg);font-size:9px'}).textContent=fx(a.e,3);
+            if(fr.counts&&fr.counts[key(a.z)])el('text',{x:x+CS/2,y:y+CS/2+10,class:'lab',style:'fill:var(--accent);font-size:10px;font-weight:600'}).textContent='×'+fr.counts[key(a.z)];}
+          [0,1,2,3].forEach(i=>{el('text',{x:CX+i*CS+CS/2,y:CY+4*CS+13,class:'lab'}).textContent=fx(U[0]/L*i);el('text',{x:CX-6,y:CY+(3-i)*CS+CS/2+3,class:'lab',style:'text-anchor:end'}).textContent=fx(U[1]/L*i)});
+          el('text',{x:CX+2*CS,y:CY+4*CS+27,class:'lab',style:'fill:var(--fg)'}).textContent='λ₁';
+          el('text',{x:CX-8,y:CY-8,class:'lab',style:'fill:var(--fg)'}).textContent='λ₂';
+          let yy=34;const line=(t,col)=>{el('text',{x:sx,y:yy,class:'lab',style:`text-anchor:start;fill:${col||'var(--muted)'}`}).textContent=t;yy+=15};
+          if(fr.k==='run'){const s=first.hist[fr.s];
+            const upto=first.path.slice(0,1+first.hist.slice(1,fr.s+1).reduce((n,q)=>n+q.acc,0));
+            if(upto.length>1)el('polyline',{points:upto.map(z=>(CX+ix(z)*CS+CS/2)+','+(CY+(3-iy(z))*CS+CS/2)).join(' '),fill:'none',stroke:'var(--fg)','stroke-opacity':.22,'stroke-width':2});
+            el('circle',{cx:CX+ix(s.z)*CS+CS/2,cy:CY+(3-iy(s.z))*CS+CS/2,r:15,fill:'none',stroke:'var(--accent)','stroke-width':2.4});
+            line('read 1','var(--accent)');line('sweep '+fr.s+' of '+SW);line('T = '+fx(fr.s?s.T:T0,3));
+            const bar=Math.max(2,90*(fr.s?s.T:T0)/T0);el('rect',{x:sx,y:yy-8,width:90,height:6,rx:3,fill:'var(--bg)'});el('rect',{x:sx,y:yy-8,width:bar,height:6,rx:3,fill:'var(--accent)'});yy+=12;
+            line('z = '+s.z.join(''),'var(--fg)');line('λ = '+vec(lamOf(s.z)),'var(--fg)');line('E = '+fx(s.e,4),'var(--fg)');}
+          else if(fr.k==='board'){line('E(z) = ½zᵀHz + fᵀz','var(--fg)');line('B = 2 bits each');line('U = '+vec(U));line('grid step U/3');}
+          else if(fr.k==='reads'){line('20 reads','var(--accent)');line('ended at λ = (1, 0):');line(nGround+' of 20','var(--fg)');}
+          else{line('candidates','var(--accent)');(fr.cands||[]).forEach((c,i)=>{const t=fr.tried&&fr.tried[i];
+              line(`${i+1}. ${setS(c.W)}${t?(t.R.ok?'  ✓ certified':'  ✗'):''}`,t?(t.R.ok?'var(--ok)':'var(--bad)'):'var(--fg)')});}
+        });}
+      root.querySelectorAll('[data-seed]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-seed]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.seed)}));
+      build(1);
+    })();
+  })();
 })();
 </script>
 
