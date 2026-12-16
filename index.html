@@ -15434,10 +15434,423 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-23998" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Wed, Dec 16</span></div>
+  <div class="paperhead">
+    <h1>A Hegselmann–Krause Chain with Cubic Freezing Time</h1>
+    <p class="meta">Qilin Ye, Ashish Goel · submitted Dec 15, 2026 · cs.DS · <a href="https://arxiv.org/abs/2612.23998" target="_blank" rel="noopener">arXiv 2612.23998</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">Put n people on a number line, let each of them repeatedly move to the average opinion of everyone within distance 1, and the motion always stops; since 2013 it has been known that it stops within O(n<sup>3</sup>) rounds, but the slowest example anyone could build took only about n<sup>2</sup>. Qilin Ye and Ashish Goel close that gap. They build a starting position of n agents, a simple chain in which everyone sees only the agents directly beside them, that keeps moving for Ω(n<sup>3</sup>) rounds, so the cubic upper bound is the truth. The engine of the construction is a row of small three-agent "cells" that snap shut one at a time, each snap followed by a wait of order n<sup>2</sup> rounds while a very heavy agent at each end creeps inward to make room for the next. The proof turns averaging into a physical picture, a chain of springs whose tensions obey a simple local rule, and then controls those tensions with weighted averages, a conserved quantity and the eigenvalues of a symmetric matrix. All of it can be followed with linear algebra and careful bookkeeping, and the chapter builds each piece, ending with a scaled-down copy of the chain that your browser simulates round by round.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>the Hegselmann–Krause rule, what freezing means, and why merged agents are counted with mass;</li>
+        <li>tensions (Definition 2.1) and why an agent always steps toward the side with the larger tension (Lemma 2.2);</li>
+        <li>why on a chain each new tension is a weighted average of three old ones (Lemma 5.1);</li>
+        <li>what a cell is, when it settles, and why settling frees exactly 1/(q + 1) of room (Lemmas 2.4 and 3.1);</li>
+        <li>why a heavy endpoint makes each cycle last τ = M(M + 1)/(q(q + 1)) rounds, and why that is Θ(n<sup>2</sup>);</li>
+        <li>the four parts of the half-chain in Table 1, and what the tip, the two buffers and the separators are each for;</li>
+        <li>why the cells settle one at a time (Lemma 5.2) and why errors do not build up from cycle to cycle (Lemma 5.3);</li>
+        <li>how the pieces give Theorem 1.1, and what is proved versus conjectured.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>x<sub>i</sub>(t), x<sub>i</sub></dt><dd>location of agent i at round t; the round is dropped when only one round is in view</dd>
+        <dt>μ<sub>i</sub></dt><dd>mass of agent i: how many original agents have merged into it</dd>
+        <dt>n</dt><dd>number of agents, each counted with its mass</dd>
+        <dt>dist(i, j)</dt><dd>|x<sub>i</sub> − x<sub>j</sub>|; agents see each other when it is at most 1</dd>
+        <dt>σ<sub>j</sub></dt><dd>total mass that agent j sees, itself included</dd>
+        <dt>s<sub>j</sub></dt><dd>how far agent j moves to the right in one round</dd>
+        <dt>cut(i, i+1), F<sub>i</sub></dt><dd>the cut between agents 0..i and i+1 onward, and its tension (Definition 2.1)</dd>
+        <dt>F̂<sub>i</sub></dt><dd>the reference tension of cut i, a fixed baseline (Section 4.3 of the paper)</dd>
+        <dt>q</dt><dd>a large constant; a cell has masses 1, 2q, 1, and tensions stay near q</dd>
+        <dt>m</dt><dd>number of cells in each half of the chain; n = Θ(m)</dd>
+        <dt>M</dt><dd>mass of the endpoint (agent 0)</dd>
+        <dt>s, τ</dt><dd>the endpoint's step per round, q/(M(M + 1)), and the rounds per cycle, M(M + 1)/(q(q + 1))</dd>
+        <dt>d</dt><dd>1/(m(q + 1)), the rise in every tension caused by one settled cell</dd>
+        <dt>w<sub>i</sub>, V</dt><dd>cut weights (1/(μ<sub>i</sub>μ<sub>i+1</sub>) on a plain cut) and their sum</dd>
+        <dt>P, Q</dt><dd>one round with both ends held still, acting on locations (P) and on tensions (Q)</dd>
+        <dt>O, Ω, Θ, o(1)</dt><dd>at most, at least, and both, up to constant factors; o(1) is a quantity made as small as wished by taking q large first and then m large</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: five agents in a row.</b> Unit masses at 0, 0.9, 1.8, 2.7 and 3.6. Neighbours are 0.9 apart, so each agent sees only the ones beside it: a chain, like the paper's starting configuration, but small enough to run by hand. It freezes after 6 rounds with everyone at 1.8.</li>
+        <li><b>Example B: a scaled-down copy of the paper's chain.</b> The construction of Table 1 with q = 15 and m = 2 cells per half: 119 agents with total mass about 2061, an endpoint of mass M ≈ 646.34, and one change, the constant 100 in the reference tensions replaced by 3 (explained in Section 6). Its two cells per half settle at rounds 3990 and 6651, and the system freezes at round 30071.</li>
+      </ul>
+      <p class="note">Example A and Example B are our own. The paper contains no numerical runs; it proves its theorem for q a large constant and m large. Example B is meant to show the mechanism at a size you can watch, and every number quoted for it is recomputed by the animation in Section 7.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The model">
+      <span class="num">1 · THE HEGSELMANN–KRAUSE MODEL</span>
+      <h2>How do agents that only listen to nearby opinions move, and when do they stop?</h2>
+      <p>Models of opinion dynamics ask how a group's views change when each person adjusts toward the people around them. The simplest, the DeGroot model, has each person adopt a fixed weighted average of a fixed set of neighbours. The Hegselmann–Krause (HK) model, introduced in 2002, keeps the averaging but makes the neighbourhood depend on the opinions themselves: you listen only to people whose views are close to yours. That one change makes the dynamics nonlinear, because a small move can bring someone into range or push them out of it.</p>
+      <div class="def"><span class="label">Definition · the HK rule (Section 1)</span>
+        <p>Agents sit on the real line and time runs in rounds 0, 1, 2, and so on. Two agents see each other when they are within distance 1. In each round, every agent simultaneously moves to the average location of all agents it sees, itself included:</p>
+        <div class="math" data-tex="x_i(t+1)=\frac{1}{|N_i(t)|}\sum_{j\in N_i(t)}x_j(t),\qquad N_i(t)=\bigl\{\,j:\ |x_j(t)-x_i(t)|\le 1\,\bigr\}."></div>
+        <p>In words: look at everyone whose opinion is within 1 of yours, and jump to their average.</p>
+      </div>
+      <p><b>Merging and mass.</b> Two agents at the same location see exactly the same agents, so they move to the same place and stay together forever. The paper therefore merges them into one agent whose mass is the number of agents merged into it, and when it counts agents it counts each with its mass. An agent of mass μ then simply counts μ times in every average that includes it. The construction uses this freely: a heavy agent of mass M is M original agents stacked at one point.</p>
+      <div class="def"><span class="label">Definition · freezing</span>
+        <p>The system freezes when no agent moves anymore. The freezing time is the first round from which nothing changes.</p>
+        <p>In words: the clock stops when every agent is already at the average of what it sees.</p>
+      </div>
+      <p><b>Example A by hand.</b> Start at x = (0, 0.9, 1.8, 2.7, 3.6). Agent 0 sees itself and agent 1, so it moves to (0 + 0.9)/2 = 0.45. Agent 1 sees agents 0, 1 and 2 and moves to (0 + 0.9 + 1.8)/3 = 0.9, which is where it already is. The middle three stay put for the same reason, and agent 4 moves to 3.15. After round 1 the positions are (0.45, 0.9, 1.8, 2.7, 3.15). Only the ends moved, because an interior agent with evenly spaced neighbours is already at their average. In round 2 agent 1 sees 0.45, 0.9 and 1.8 and moves to 1.05, so the motion has spread one step inward. After round 3 agent 0 is 0.9375 from agent 2, within reach, so in round 4 it sees the same three agents as agent 1, and the two land together at 1.2792: a merge, into an agent of mass 2. Two rounds later all five meet at 1.8, and the system is frozen after 6 rounds.</p>
+      <p>The animation runs the rule exactly. Circles are agents, with area growing with mass; an arc joins two agents that see each other; the small arrow under an agent shows where it will move next round. The numbers between neighbours are tensions, the quantity Section 2 introduces, so ignore them for now or come back to them. The second button starts from a spread-out line that does not reach consensus.</p>
+      <div class="player" id="pHK">
+        <div class="ptitle"><span class="label">Animation · the HK rule, round by round</span>
+          <div class="scen"><button class="chip" data-hk="A" aria-pressed="true">Example A</button><button class="chip" data-hk="split" aria-pressed="false">two camps</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 200" role="img" aria-label="Agents on a number line with arcs between agents that see each other, step arrows and tensions."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>agent (area ∝ mass)</span><span><i class="sw" style="background:var(--cool)"></i>sees each other</span><span><i class="sw" style="background:var(--muted)"></i>tension of the cut</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p><b>How long can it take?</b> Every HK system on the line freezes, and the question this paper answers is how slowly. Asymptotic notation is the language for this: a function is O(n<sup>3</sup>) if it is at most a constant times n<sup>3</sup> for large n, Ω(n<sup>3</sup>) if it is at least a constant times n<sup>3</sup>, and Θ(n<sup>3</sup>) if both hold.</p>
+      <div class="fact"><span class="label">What was known</span>
+        <p>Every system of n agents on the line freezes within O(n<sup>3</sup>) rounds, shown by Bhattacharyya, Braverman, Chazelle and Nguyen and independently by Mohajer and Touri (2013). Wedin and Hegarty (2015) constructed a system of n agents that takes Ω(n<sup>2</sup>) rounds, which was the best lower bound until this paper. In ℝ<sup>d</sup> the freezing time is O(n<sup>4</sup>) in every dimension (Martinsson, 2016).</p>
+      </div>
+      <div class="fact"><span class="label">Theorem 1.1</span>
+        <p>There is a starting configuration of n agents that takes Ω(n<sup>3</sup>) rounds to freeze. Moreover, the interaction graph of this configuration at round 0 is a chain: every agent sees only its immediate neighbours on the left and on the right.</p>
+      </div>
+      <p>The interaction graph has the agents as vertices and an edge between every two agents that see each other. Since agents that start on a line stay on that line, the bound carries over to HK in ℝ<sup>d</sup>, where the authors conjecture that Θ(n<sup>3</sup>) is tight.</p>
+      <p class="short"><b>In short:</b> in the HK model every agent jumps to the average of everyone within distance 1; merged agents count with their mass; the motion always freezes within O(n<sup>3</sup>) rounds, and Theorem 1.1 shows some chains really do need Ω(n<sup>3</sup>).</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Tensions">
+      <span class="num">2 · TENSIONS</span>
+      <h2>Which way does an agent move, read off from the chain as a whole?</h2>
+      <p>Averaging is hard to follow along a long chain, because each agent's move depends on its whole neighbourhood. The paper's first idea is to think of every pair of agents that see each other as joined by a spring pulling them together. An agent then moves toward the side that pulls harder, and "how hard each side pulls" can be measured across any cut of the chain.</p>
+      <div class="def"><span class="label">Definition 2.1 · tension</span>
+        <p>Number the agents 0, 1, 2, … from left to right (they never overtake each other, so the numbering stays valid). For two neighbours i and i + 1, cut(i, i+1) splits the agents into 0, …, i and i + 1 onward. Its tension is</p>
+        <div class="math" data-tex="F_i=\sum_{\substack{j\le i<k\\ j,\,k\text{ see each other}}}\mu_j\mu_k\operatorname{dist}(j,k)."></div>
+        <p>In words: add up, over every spring that crosses the cut, the product of the two masses times the spring's length.</p>
+      </div>
+      <p>On a chain only one edge crosses each cut, so F<sub>i</sub> = μ<sub>i</sub>μ<sub>i+1</sub> dist(i, i+1). Two extra cuts, left of the first agent and right of the last, have no edge crossing them, so their tensions are 0; the left one is written F<sub>−1</sub> = 0.</p>
+      <p><b>The move in tension form.</b> Write s<sub>j</sub> for how far agent j moves to the right, and σ<sub>j</sub> for the total mass j sees, itself included. The HK rule says</p>
+      <div class="math" data-tex="s_j=\frac{1}{\sigma_j}\sum_{k\text{ sees }j}\mu_k\,(x_k-x_j)."></div>
+      <p>Multiplying by μ<sub>j</sub>σ<sub>j</sub> and splitting the sum by which side k lies on turns it into springs to the right minus springs to the left:</p>
+      <div class="math" data-tex="\mu_j\sigma_j s_j=\sum_{\substack{k>j\\ k\text{ sees }j}}\mu_j\mu_k\operatorname{dist}(j,k)-\sum_{\substack{k<j\\ k\text{ sees }j}}\mu_j\mu_k\operatorname{dist}(j,k)."></div>
+      <div class="fact"><span class="label">Lemma 2.2</span>
+        <p>For every agent j, F<sub>j</sub> − F<sub>j−1</sub> = μ<sub>j</sub>σ<sub>j</sub>s<sub>j</sub>.</p>
+        <div class="math" data-tex="F_j-F_{j-1}=\mu_j\,\sigma_j\,s_j."></div>
+        <p>So an agent steps toward the side with the larger tension, and stands still exactly when the tensions on its two sides are equal.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the difference of two tensions isolate the springs at j?</span></summary><div class="pfbody">
+        <p>Compare the edges counted in F<sub>j</sub> (crossing cut(j, j+1)) with those in F<sub>j−1</sub> (crossing cut(j−1, j)). An edge with one end left of j and the other right of j crosses both cuts, so it appears in both and cancels. An edge with both ends on the same side of j crosses neither. What remains are the edges with one end at j: those going right of j appear in F<sub>j</sub>, those going left in F<sub>j−1</sub>. So F<sub>j</sub> − F<sub>j−1</sub> is exactly the right side of the display above, which is μ<sub>j</sub>σ<sub>j</sub>s<sub>j</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A by hand.</b> At round 0 every neighbour pair is 0.9 apart with unit masses, so F<sub>0</sub> = F<sub>1</sub> = F<sub>2</sub> = F<sub>3</sub> = 0.9, and F<sub>−1</sub> = F<sub>4</sub> = 0. For agent 0, which sees mass σ<sub>0</sub> = 2, the lemma gives 0.9 − 0 = 1 · 2 · s<sub>0</sub>, so s<sub>0</sub> = 0.45, the move computed in Section 1. For agent 1, F<sub>1</sub> − F<sub>0</sub> = 0, so it stays. For agent 4, 0 − 0.9 = 2s<sub>4</sub> gives s<sub>4</sub> = −0.45, a step left.</p>
+      <p>Two consequences follow at once. The first and last agents always step inward when they see anyone, because the tension on their outer side is 0. And the system freezes exactly when no two agents see each other.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does frozen mean that nobody sees anybody?</span></summary><div class="pfbody">
+        <p>If no agent moves, Lemma 2.2 gives F<sub>j</sub> = F<sub>j−1</sub> for every j, so every tension equals F<sub>−1</sub> = 0. A tension is a sum of positive terms, one per crossing edge between agents at different places, so no edge crosses any cut. Hence the agents left at freezing are pairwise more than 1 apart. This is possible because many agents merge on the way, as the two clusters of the second animation show.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p class="short"><b>In short:</b> the tension of a cut sums mass × mass × length over springs crossing it (Definition 2.1); an agent's step is the difference of the tensions on its two sides divided by μ<sub>j</sub>σ<sub>j</sub> (Lemma 2.2), so an agent moves toward the harder pull and the system freezes only when all tensions are 0.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Tensions average">
+      <span class="num">3 · A TENSION IS AN AVERAGE OF ITS NEIGHBOURS</span>
+      <h2>How does one tension change in one round?</h2>
+      <p>The whole proof tracks tensions over time, so it needs an update rule written in tensions alone. On a chain there is a clean one: the new tension of a cut is a weighted average of the old tensions on that cut and its two neighbours. Weighted averages cannot overshoot, and that single fact controls everything from Section 6 on.</p>
+      <div class="fact"><span class="label">Lemma 5.1</span>
+        <p>Suppose the edge between i and i + 1 is the only edge crossing cut(i, i+1), and stays so for the round. Then one round later the tension on this cut is</p>
+        <div class="math" data-tex="\alpha F_{i-1}+(1-\alpha-\beta)F_i+\beta F_{i+1},\qquad \alpha=\frac{\mu_{i+1}}{\sigma_i},\quad \beta=\frac{\mu_i}{\sigma_{i+1}},"></div>
+        <p>and all three weights are nonnegative.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where do the weights come from, and why is the middle one nonnegative?</span></summary><div class="pfbody">
+        <p>Since only one edge crosses the cut, F<sub>i</sub> = μ<sub>i</sub>μ<sub>i+1</sub>dist(i, i+1). In one round the distance grows by s<sub>i+1</sub> − s<sub>i</sub>. Using Lemma 2.2 for both agents, the tension grows by</p>
+        <div class="math" data-tex="\mu_i\mu_{i+1}(s_{i+1}-s_i)=\mu_i\mu_{i+1}\left(\frac{F_{i+1}-F_i}{\mu_{i+1}\sigma_{i+1}}-\frac{F_i-F_{i-1}}{\mu_i\sigma_i}\right)=\beta(F_{i+1}-F_i)-\alpha(F_i-F_{i-1}),"></div>
+        <p>and adding F<sub>i</sub> gives the formula. Agents i and i + 1 see each other, so σ<sub>i</sub> and σ<sub>i+1</sub> are both at least μ<sub>i</sub> + μ<sub>i+1</sub>. Then α + β ≤ μ<sub>i+1</sub>/(μ<sub>i</sub> + μ<sub>i+1</sub>) + μ<sub>i</sub>/(μ<sub>i</sub> + μ<sub>i+1</sub>) = 1, so 1 − α − β ≥ 0.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A by hand.</b> Round 0 has tensions (F<sub>−1</sub>, F<sub>0</sub>, …, F<sub>4</sub>) = (0, 0.9, 0.9, 0.9, 0.9, 0). On cut(0, 1), α = μ<sub>1</sub>/σ<sub>0</sub> = 1/2 and β = μ<sub>0</sub>/σ<sub>1</sub> = 1/3, so the new tension is ½ · 0 + ⅙ · 0.9 + ⅓ · 0.9 = 0.45. Directly: after round 1 agents 0 and 1 sit at 0.45 and 0.9, which is 0.45 apart. On cut(1, 2), α = β = 1/3 and the average of three 0.9's is 0.9, matching the unchanged gap between 0.9 and 1.8.</p>
+      <div class="fact"><span class="label">Consequence</span>
+        <p>As long as the interaction graph near a cut does not change, a tension above some level q stays above q whenever its two neighbouring tensions are above q too. Low tensions can only spread one cut per round, and only by averaging.</p>
+      </div>
+      <p>The paper later packages one round as a matrix acting on the list of tensions (its Lemma A.1), with nonnegative entries in each row summing to 1. Such a matrix keeps order: if one list of tensions is at most another on every cut, the same holds after the round. This is the same idea as Lemma 5.1, written for the whole chain at once.</p>
+      <p class="short"><b>In short:</b> on a chain each new tension is a nonnegative weighted average of the old tensions on the same cut and the two beside it (Lemma 5.1), so tensions cannot overshoot, and a dip below a level has to travel cut by cut.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Cells">
+      <span class="num">4 · CELLS, THE PARTS THAT SNAP</span>
+      <h2>What keeps the chain from freezing, and what happens when it lets go?</h2>
+      <p>A system cannot freeze while two agents still see each other. The construction needs a structure that is guaranteed to keep an edge for a long time and then changes suddenly at a moment the proof can predict. That structure is the cell.</p>
+      <div class="def"><span class="label">Definition 2.3 · cell</span>
+        <p>A cell is three consecutive agents c, c + 1, c + 2 with masses 1, 2q, 1, such that c + 1 sees both c and c + 2. Its span is dist(c, c+2), and its two cuts are cut(c, c+1) and cut(c+1, c+2). The cell settles in the first round in which its span is at most 1, so that c and c + 2 start seeing each other; it is unsettled before and settled from then on.</p>
+        <p>In words: a light, heavy, light triple whose outer agents are just out of each other's reach, and "settling" is the moment they come into reach.</p>
+      </div>
+      <p>Before a cell settles its middle agent sees both outer ones, so an unsettled cell anywhere keeps the system from freezing. Every cell starts with span a little more than 1, so the question becomes when the span comes down to 1, and the span can be read off the tensions.</p>
+      <div class="fact"><span class="label">Lemma 2.4</span>
+        <p>While a cell is unsettled, F<sub>c</sub> + F<sub>c+1</sub> = 2q · dist(c, c+2).</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the span equal the sum of the cell's two tensions over 2q?</span></summary><div class="pfbody">
+        <p>While the cell is unsettled, the only edge across cut(c, c+1) is the one between c and c + 1, and the only edge across cut(c+1, c+2) is the one between c + 1 and c + 2. So F<sub>c</sub> = 1 · 2q · dist(c, c+1) and F<sub>c+1</sub> = 2q · 1 · dist(c+1, c+2). Adding, and using dist(c, c+1) + dist(c+1, c+2) = dist(c, c+2), gives the claim.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>So a cell settles when its two tensions add up to 2q or less. In the construction the middle agent stays almost exactly halfway, so that happens when both tensions come down to about q. That is why the middle mass is 2q: the whole chain is built to keep tensions near q, so every unsettled cell is always close to settling, and a small change in tension decides the moment.</p>
+      <div class="fact"><span class="label">Lemma 3.1</span>
+        <p>Once a cell has settled, F<sub>c</sub> + F<sub>c+1</sub> = (2q + 2) · dist(c, c+2).</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">What changes once the outer agents see each other?</span></summary><div class="pfbody">
+        <p>Each of the two cuts is now crossed by an edge to the middle agent and also by the new edge between c and c + 2, whose length is the span and whose mass product is 1. So</p>
+        <div class="math" data-tex="F_c+F_{c+1}=2q\bigl(\operatorname{dist}(c,c+1)+\operatorname{dist}(c+1,c+2)\bigr)+2\operatorname{dist}(c,c+2)=(2q+2)\operatorname{dist}(c,c+2)."></div>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>The room a cell frees.</b> Combine the two lemmas. Just before settling the span is 1 and both tensions are q. At the settling round nothing has moved yet, but the new edge adds 1 to each tension, which jumps to q + 1. By the end of the cycle the tensions are back near q, and Lemma 3.1 then gives span 2q/(2q + 2) = q/(q + 1). The cell has shrunk by 1 − q/(q + 1) = 1/(q + 1). The paper calls this length the room that the cell frees, and it is the quantity the rest of the construction is designed around.</p>
+      <p><b>Example B by hand (q = 15).</b> A cell has masses 1, 30, 1. Just before settling, with span 1 and the middle agent halfway, each tension is 30 · ½ = 15. At the settling round each tension becomes 15 + 1 = 16. Once the cell has shrunk to span 15/16 = 0.9375, each tension is 30 · (0.9375/2) + 0.9375 = 14.0625 + 0.9375 = 15 again. The room freed is 1/16 = 0.0625.</p>
+      <p>Most of the shrinking happens in one round. In the round after settling, the two outer agents include each other in their averages for the first time and step toward each other a lot, while everyone else sees the same agents at almost the same places as before and barely moves. In Example B the first cell's span goes from 1.0000 to 0.9583 in that single round, two thirds of the way to 0.9375.</p>
+      <p class="short"><b>In short:</b> a cell (masses 1, 2q, 1) keeps the chain from freezing until its span reaches 1, which happens when its two tensions fall to about q (Lemma 2.4); after settling, the same tensions correspond to a span of q/(q + 1) (Lemma 3.1), so each settled cell frees 1/(q + 1) of room.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · One cycle">
+      <span class="num">5 · ONE CYCLE AND THE HEAVY ENDPOINT</span>
+      <h2>Where does the freed room go, and why does the next cell have to wait so long?</h2>
+      <p>The chain is symmetric about a midpoint agent, which therefore never moves, and the analysis follows only the left half, whose left end, agent 0, is called the endpoint. The plan is that the cells of this half settle one after another, nearest the endpoint first, and that each settling starts a cycle that lasts Θ(n<sup>2</sup>) rounds. Section 3 of the paper walks through a cycle informally; this section follows it.</p>
+      <p><b>The freed room stretches the chain.</b> The two ends of the half-chain hardly move: the midpoint never does, and the endpoint is made heavy so that it moves only slowly. So the half-chain keeps nearly its full length, but the settled cell now needs 1/(q + 1) less of it. The other agents spread out to fill that room, and stretching springs raises their tensions. Starting from the cell, the motion spreads outward one agent per round, and once it dies down every tension is a little higher than before, by roughly the same amount everywhere. Those higher tensions are what stop the next cell from settling: its two tensions are now a little above q.</p>
+      <p><b>Only the endpoint can take the extra tension away.</b> The extra tension stays until the half-chain has shortened by 1/(q + 1), and since the midpoint is fixed, only the endpoint can shorten it. The endpoint has mass M and sees only agent 1, which has mass 1. Its tension is F<sub>0</sub> = M · dist(0, 1), and since every tension is near q, dist(0, 1) ≈ q/M. Each round it moves to the average of itself and agent 1, a step of</p>
+      <div class="math" data-tex="\frac{\operatorname{dist}(0,1)}{M+1}\approx s,\qquad s=\frac{q}{M(M+1)}."></div>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Why is the step dist(0, 1)/(M + 1)?</span></summary><div class="pfbody">
+        <p>The endpoint sees mass σ<sub>0</sub> = M + 1, itself and agent 1. Its new location is (M x<sub>0</sub> + 1 · x<sub>1</sub>)/(M + 1), so it moves by (x<sub>1</sub> − x<sub>0</sub>)/(M + 1). The same follows from Lemma 2.2: F<sub>0</sub> − F<sub>−1</sub> = M(M + 1)s<sub>0</sub> with F<sub>0</sub> = M dist(0, 1). Putting dist(0, 1) ≈ q/M gives s.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The step is the same whether or not a cell has just settled, because the settled cell raises F<sub>0</sub> only slightly. To move in by the freed room 1/(q + 1), the endpoint therefore needs about</p>
+      <div class="math" data-tex="\tau=\frac{1/(q+1)}{s}=\frac{M(M+1)}{q(q+1)}"></div>
+      <p>rounds. Meanwhile the rest of the chain follows it in like a slowly compressed spring that stays evenly stretched: the agents take tiny steps, the tensions on their two sides stay nearly equal, and all tensions fall together. When the endpoint has moved in by 1/(q + 1), every tension is back near q, the next cell's tensions reach q, it settles, and the next cycle begins.</p>
+      <p><b>Example B by hand.</b> With q = 15 and M ≈ 646.34, the endpoint's step is s = 15/(646.34 × 647.34) ≈ 3.585 × 10<sup>−5</sup> per round, and τ = (1/16)/s ≈ 1743 rounds. In the simulation the endpoint has moved in by 0.1419 when the first cell settles at round 3990 and by 0.2364 when the second settles at round 6651. The difference, 0.0945, is more than the freed room 0.0625, and the cycle took 2661 rounds rather than 1743, because at q = 15 the "small" corrections the proof neglects are not yet small (Section 7 looks at this).</p>
+      <div class="fact"><span class="label">The count (Section 3)</span>
+        <p>Take M = Θ(n) and put Θ(n) cells in each half. Then each cycle lasts about τ = Θ(n<sup>2</sup>) rounds, and the cycles together last Θ(n<sup>3</sup>) rounds.</p>
+      </div>
+      <p>Two things could break this cycle: several cells could settle at once, and the creeping endpoint could come within reach of a second agent and speed up. The rest of the construction exists to rule both out.</p>
+      <p class="short"><b>In short:</b> a settled cell frees 1/(q + 1) of room, the other agents spread into it and every tension rises a little, which holds the next cell open until the heavy endpoint, moving s = q/(M(M + 1)) per round, has crept in by 1/(q + 1), about τ = M(M + 1)/(q(q + 1)) = Θ(n<sup>2</sup>) rounds later.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Building the chain">
+      <span class="num">6 · BUILDING THE CHAIN</span>
+      <h2>What has to sit between the endpoint and the cells, and why?</h2>
+      <p>The informal cycle needs three guarantees: the endpoint must see only agent 1 throughout, the tensions must rise from a little below q near the endpoint to q at the cells, and the rise caused by a settled cell must be small. Section 4 of the paper meets them by building the half-chain in four parts.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Part</th><th>Masses, from the endpoint toward the midpoint</th></tr></thead>
+        <tbody>
+          <tr><td>Tip</td><td class="n">M, 1, q</td></tr>
+          <tr><td>Outer buffer</td><td class="n">m√(q+1) copies of (1, q+1)</td></tr>
+          <tr><td>Inner buffer</td><td class="n">m(q+1) agents of mass √(q+1)</td></tr>
+          <tr><td>Cells and separators</td><td class="n">m copies of (q+1, 1, 2q, 1), then the midpoint, mass q+1</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Table 1 of the paper: the left half-chain. The right half is its mirror image.</p>
+      <p><b>Everyone sees only their neighbours.</b> In both buffers the masses are chosen so that μ<sub>i</sub>μ<sub>i+1</sub> = q + 1 for every pair of neighbours. Since tensions stay near q, neighbours are then F<sub>i</sub>/(q + 1) ≈ q/(q + 1) &lt; 1 apart, so they see each other, while an agent two steps away is nearly 2q/(q + 1) &gt; 1 away and does not. The separators of mass q + 1 between cells do the same job between consecutive cells: without them two mass-1 agents from neighbouring cells would sit side by side with mass product 1 and their tension could be at most 1, far below q. The midpoint also has mass q + 1, separating the last cell from its mirror image.</p>
+      <p><b>The tip and its window.</b> The tip is agents 0, 1, 2 with masses M, 1, q. The endpoint must not see agent 2, while agent 1 must see agent 2:</p>
+      <div class="math" data-tex="1-\operatorname{dist}(0,1)<\operatorname{dist}(1,2)\le 1."></div>
+      <p>Since dist(0, 1) = F<sub>0</sub>/M is small, F<sub>1</sub> = q · dist(1, 2) must stay in a narrow window between q(1 − dist(0, 1)) and q. So the tip's tensions have to be kept a little below q, below enough that they stay under q even after a settled cell raises every tension.</p>
+      <p><b>The two buffers' jobs.</b> The cells need tensions near q and the tip needs them a little below, so tensions must increase from the tip toward the cells; this is job (i). And a settled cell's room must be absorbed with only a small rise in tension; this is job (ii). The outer buffer does (i) by moving in along with the endpoint: if every outer-buffer agent j moves in by s each round, Lemma 2.2 gives F<sub>j</sub> − F<sub>j−1</sub> = μ<sub>j</sub>σ<sub>j</sub>s &gt; 0, so the tensions climb across it. The inner buffer does (ii) by being long. When every tension rises by d, each plain gap grows by d/(μ<sub>i</sub>μ<sub>i+1</sub>), so more agents means more length per unit of tension.</p>
+      <div class="fact"><span class="label">Lemma 4.1</span>
+        <p>If every tension of the half-chain rises by d while the interaction graph stays the same, the half-chain becomes longer by (1 + o(1))md, and all but an o(1) fraction of the extra length lies in the inner buffer.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the inner buffer take almost all of the stretch?</span></summary><div class="pfbody">
+        <p>Outside settled cells only one edge crosses a cut, so dist(i, i+1) = F<sub>i</sub>/(μ<sub>i</sub>μ<sub>i+1</sub>) grows by d/(μ<sub>i</sub>μ<sub>i+1</sub>). Inside a settled cell the extra edge also crosses both cuts, so those gaps grow by even less than d/(2q).</p>
+        <p>The inner buffer has m(q + 1) agents with μ<sub>i</sub>μ<sub>i+1</sub> = q + 1, so it lengthens by about m(q + 1) · d/(q + 1) = md. The outer buffer, cells and separators have only about 2m√(q+1) + 4m agents, and each of their gaps grows by at most d/(q + 1), so together they lengthen by O(md/√q) = o(md).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper now fixes</p>
+      <div class="math" data-tex="d=\frac{1}{m(q+1)},"></div>
+      <p>so that a rise of d in every tension lengthens the half-chain by about md = 1/(q + 1), exactly the room one cell frees. In other words, after each settling, the tensions end up about d above where they were.</p>
+      <p><b>Reference tensions and round 0.</b> Every cut gets a fixed reference tension F̂<sub>i</sub>, a baseline the tensions return to at the end of every cycle. From the inner buffer to the midpoint F̂<sub>i</sub> = q. Between the endpoint and the inner buffer the reference values are chosen so that every agent moves in by s each round, which by Lemma 2.2 means F̂<sub>j</sub> − F̂<sub>j−1</sub> = μ<sub>j</sub>σ<sub>j</sub>s. At the tip they sit about 100d below q. The endpoint's mass M is then fixed by requiring the climb across the outer buffer to be 100d: sW = 100d, where W is the sum of μ<sub>j</sub>σ<sub>j</sub> over the outer buffer. Finally, round 0 sets every tension to its reference value plus d, so every cell starts unsettled with span 1 + d/q, and the positions are read off the tensions with the midpoint at the origin.</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Why does this make M = Θ(n) and τ = Θ(n²)?</span></summary><div class="pfbody">
+        <p>With q fixed, W = Θ(m) (it is Θ(mq<sup>5/2</sup>), since each copy of (1, q+1) contributes Θ(q<sup>2</sup>)) and d = Θ(1/m). So q/(M(M + 1)) = s = 100d/W = Θ(1/m<sup>2</sup>), which gives M = Θ(m); with the q-dependence kept, Lemma A.4(i) states M = Θ(mq<sup>9/4</sup>). Every part of Table 1 has Θ(m) total mass for fixed q, so n = Θ(m), and then M = Θ(n), m = Θ(n) cells per half, and τ = M(M + 1)/(q(q + 1)) = Θ(n<sup>2</sup>).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example B, built.</b> With q = 15 and m = 2: the tip has masses 646.34, 1, 15; the outer buffer is 8 copies of (1, 16); the inner buffer is 32 agents of mass 4; then two copies of (16, 1, 30, 1) and the midpoint of mass 16. That is 60 agents in the left half (agents 0 to 59), 119 in all, with total mass about 2061, and d = 1/32 = 0.03125. Our one change: the margin 100d at the tip is replaced by 3d. With q = 15 a margin of 100d = 3.1 pushes the tip tensions so far below q that the endpoint starts only 0.876 from agent 2, inside its window of vision; we checked, and the two merge within two rounds. With the margin 3d, M comes out as 646.34 (also not a whole number, which the averaging does not mind), the tip's reference tension is q − 0.127, and every cell starts with span 1 + d/q = 1.00208.</p>
+      <p class="short"><b>In short:</b> the half-chain is a tip (M, 1, q) whose tensions sit a little below q, an outer buffer that climbs to q while moving in with the endpoint, a long inner buffer that absorbs each cell's room with a rise of only d = 1/(m(q + 1)), and cells separated by mass-(q + 1) agents; this gives M = Θ(n), Θ(n) cells and τ = Θ(n<sup>2</sup>).</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · One cell at a time">
+      <span class="num">7 · THE CELLS SETTLE ONE AT A TIME</span>
+      <h2>Could two cells snap together and shorten the clock?</h2>
+      <p>If several cells settled in the same cycle, the count of Θ(n) cycles would collapse. The danger is that the tip's tensions are below q, and by averaging they could pull down tensions further along. Lemma 5.1 says low tensions spread only cut by cut, so they would have to pass through the unsettled cell nearest the endpoint, and the paper shows they never get past it.</p>
+      <div class="fact"><span class="label">Lemma 5.2</span>
+        <p>In every round until the last cell settles, the tension is above q on the inner cut of the unsettled cell closest to the endpoint, and on every cut between that cell and the midpoint. Therefore the cells settle one at a time, closer to the endpoint first.</p>
+      </div>
+      <p>Here a cell's outer cut is the one nearer the endpoint and its inner cut the one nearer the midpoint. A cell other than the nearest unsettled one has both cuts in the protected region, so by Lemma 2.4 its span stays above 1 and it cannot settle.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can a low tension on the outer cut never reach the inner cut?</span></summary><div class="pfbody">
+        <p>Induction on rounds. At round 0 all the relevant tensions are q + d. Assume the claims up to some round and let c, c + 1, c + 2 be the unsettled cell nearest the endpoint. Since cells have settled in order, no cell from this one to the midpoint has settled, so each relevant cut is crossed by one edge and Lemma 5.1 applies.</p>
+        <p>On a cut strictly between this cell and the midpoint, the new tension is a weighted average of three old tensions that are all above q, so it is above q.</p>
+        <p>The inner cut needs care, because its update uses F<sub>c</sub> on the outer cut, which may be at or below q. But the cell is unsettled, so F<sub>c</sub> + F<sub>c+1</sub> &gt; 2q by Lemma 2.4. On the inner cut α = 1/(2q + 2) and β = 2q/(3q + 2) &lt; 2/3, so the weight 1 − 2α − β is greater than 1/3 − 1/(q + 1) &gt; 0. Pairing F<sub>c</sub> with F<sub>c+1</sub>:</p>
+        <div class="math" data-tex="\alpha F_c+(1-\alpha-\beta)F_{c+1}+\beta F_{c+2}=\alpha(F_c+F_{c+1})+(1-2\alpha-\beta)F_{c+1}+\beta F_{c+2}>\alpha\cdot 2q+(1-2\alpha-\beta)q+\beta q=q."></div>
+        <p>So the claims hold one round later, and only this cell can settle in that round. If it does settle, the next cell becomes the nearest unsettled one; the new edge crosses only the two cuts of the settled cell and raises their tensions, so the claims hold for the next cell too.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example B by hand.</b> With q = 15 the inner-cut weights are α = 1/32 ≈ 0.031 and β = 30/47 ≈ 0.638, so 1 − 2α − β ≈ 0.299, comfortably positive. In the simulation the outer cut of the first cell is close to q just before it settles while every tension from its inner cut to the midpoint stays above q, as the lemma says.</p>
+      <p>The animation below is Example B, computed live in your browser: 30071 rounds of the exact HK rule on all 119 agents. The upper panel plots F<sub>i</sub> − q on each of the 59 cuts of the left half, endpoint on the left and midpoint on the right, with the reference tensions F̂<sub>i</sub> − q dashed; values beyond ±0.4 are clipped and printed. The coloured strip under it marks the tip and outer buffer, the inner buffer, and the cells. The lower panel shows the left half's agents at their true positions, cells in orange.</p>
+      <div class="player" id="pChainHK">
+        <div class="ptitle"><span class="label">Animation · Example B, the scaled-down chain</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Tension profile along the left half-chain and positions of its agents at selected rounds of an HK simulation."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>tension − q</span><span><i class="sw" style="background:var(--muted)"></i>reference − q</span><span><i class="sw" style="background:var(--cool)"></i>inner buffer</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> because each tension is an average of its neighbours and an unsettled cell's two tensions sum to more than 2q, a low tension can reach the outer cut of the nearest unsettled cell but never its inner cut (Lemma 5.2), so cells settle strictly one at a time, nearest the endpoint first.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Errors do not build up">
+      <span class="num">8 · ANALYSIS OF ONE CYCLE</span>
+      <h2>Over Θ(n) cycles, could small errors pile up until the timing is lost?</h2>
+      <p>Each cycle may leave the tensions slightly off from where it found them. Over Θ(n) cycles such errors could in principle accumulate. Lemma 5.3, proved in the paper's Appendix A, shows they do not: the state at each settling is always within d/100 of the reference.</p>
+      <div class="fact"><span class="label">Lemma 5.3</span>
+        <p>Suppose a cell other than the last settles, and in that round every tension is within d/100 of its reference value (not counting the new edge). Then (i) the next cell settles at least τ/200 rounds later, and (ii) in the round it settles, every tension is again within d/100 of its reference value. Moreover, (ii) also holds in the round the first cell settles.</p>
+      </div>
+      <p><b>Three effects that add up.</b> Within a cycle the interaction graph is fixed, so each round moves every agent to a fixed weighted average of the old locations: a linear map. Tensions are linear in locations. So the deviation of the tensions from their references is a sum of three separately tracked parts: the new edge, which adds about 1 to the two cuts of the settled cell and then spreads until every tension is up by about d; the leftover errors η from the previous cycle, at most d/100 each, which only average out; and the endpoint, which lowers all tensions together by about d per τ rounds.</p>
+      <p><b>One round as two matrices.</b> The paper splits a round into (i) every agent except the endpoint moving, with both ends held still, and (ii) the endpoint moving alone. Part (i) is a matrix P on locations and, correspondingly, a matrix Q on tensions, F(Py) = QF(y). Three facts about part (i) do most of the work.</p>
+      <div class="fact"><span class="label">Lemmas A.1 to A.3</span>
+        <p>Every tension after the round is a weighted average of the tensions before, with weights not depending on the locations (A.1). With weights w<sub>i</sub> = 1/(μ<sub>i</sub>μ<sub>i+1</sub>) on plain cuts and 1/(2q + 2) on each cut of a settled cell, the length of the half-chain is Σ<sub>i</sub> w<sub>i</sub>F<sub>i</sub>, which part (i) does not change; hence the weighted average Σ<sub>i</sub>(w<sub>i</sub>/V)F<sub>i</sub>, with V = Σ<sub>i</sub>w<sub>i</sub>, is conserved (A.2). If all tensions are equal, nobody moves (A.3).</p>
+      </div>
+      <p>For a settled cell the averaging weights are explicit. With σ<sub>c</sub> = σ<sub>c+2</sub> = 3q + 3 and σ<sub>c+1</sub> = 2q + 2, the outer cut's tension after a round is</p>
+      <div class="math" data-tex="\frac{(4q+2)F_{c-1}+(2q+1)F_c+F_{c+1}+2F_{c+2}}{6q+6},"></div>
+      <p>and the inner cut's is the mirror image. Its four weights are nonnegative and add to 1, so it is an average, as Lemma A.1 requires.</p>
+      <div class="fact"><span class="label">Equation (1) · Lemma A.5</span>
+        <p>Relabel the cycle so it starts at round 0, let T be the round the next cell settles, and let r<sub>i</sub> = F<sub>i</sub> − F̂<sub>i</sub> at round 0. In every round t ≤ min(T, 3τ) and on every cut,</p>
+        <div class="math" data-tex="F_i=\hat F_i-\frac{ts}{V}+(Q^tr)_i+o(d)."></div>
+        <p class="eqn">(1)</p>
+        <p>In words: the endpoint lowers every tension by ts/V, and the initial deviation r evolves as if both ends were held still.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">sketch</span><span class="q">Why does the endpoint lower all tensions by the same amount ts/V?</span></summary><div class="pfbody">
+        <p>One round turns tensions F into F′ with F′<sub>0</sub> = (QF)<sub>0</sub> − Mv and F′<sub>i</sub> = (QF)<sub>i</sub> for i ≥ 1, where v is the endpoint's step: moving the endpoint by v shortens only the edge to agent 1, lowering F<sub>0</sub> by Mv (Equation 2 of the paper). If v were the same every round, there would be a profile of tensions U that falls by the same amount on every cut each round, and since the length Σw<sub>i</sub>F<sub>i</sub> drops by v per round, that amount is v/V. The true step v = sF<sub>0</sub>/q wobbles slightly, so the paper sandwiches the true motion between two motions with constant steps v<sub>±</sub> = s(1 ± 2/q), using that Q keeps order, and shows both give (1) up to o(d) for t ≤ 3τ.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>The new edge keeps the next cell open early on (part (i)).</b> At round 0 the deviation is r = η + ub, where b is 1 on the two cuts of the settled cell and 0 elsewhere, and u = 1 − o(1) is its span. The proof of (i) needs the inner cut of the settled cell to keep enough of that extra tension. Lemma A.8 shows (Q<sup>t</sup>b)<sub>c+1</sub> ≥ d/10 for every t. Then for t ≤ τ/200 the inner cut's tension is at least q − (1 + o(1))d/200 − d/100 + ud/10 − o(d) &gt; q, and by Lemma 5.1 everything beyond it stays above q, so the next cell cannot settle before round τ/200.</p>
+      <details class="pf"><summary><span class="tagd">proof idea</span><span class="q">How can a lower bound hold for every t, when the extra tension keeps spreading?</span></summary><div class="pfbody">
+        <p>The key is that P is symmetric for the inner product ⟨y, z⟩ = Σ<sub>0&lt;j&lt;N</sub> μ<sub>j</sub>σ<sub>j</sub>y<sub>j</sub>z<sub>j</sub> on location lists with y<sub>0</sub> = y<sub>N</sub> = 0 (Lemma A.7): the weight of z<sub>k</sub> in μ<sub>j</sub>σ<sub>j</sub>(Pz)<sub>j</sub> is μ<sub>j</sub>μ<sub>k</sub>, the same as the weight of z<sub>j</sub> in μ<sub>k</sub>σ<sub>k</sub>(Pz)<sub>k</sub>. A symmetric matrix has real eigenvalues and an orthonormal basis of eigenvectors (the spectral theorem of linear algebra), and here every eigenvalue satisfies −1 + 2/n ≤ λ ≤ 1. Lemma A.7 also writes a tension as an inner product, F<sub>i</sub>(z) = ⟨h<sup>(i)</sup>, z − Pz⟩, for a fixed list h<sup>(i)</sup>.</p>
+        <p>Let H be the locations with H<sub>j</sub> = 0 up to c + 1 and 1 from c + 2 on, and h = h<sup>(c+1)</sup>. For even t the paper shows</p>
+        <div class="math" data-tex="(2q+1)(Q^tb)_{c+1}\ \ge\ F_{c+1}(P^tH)=\frac1V+\bigl\langle h,\,P^th-P^{t+1}h\bigr\rangle\ \ge\ \frac1V."></div>
+        <p>The last step uses symmetry to split the rounds evenly, ⟨h, P<sup>t</sup>h − P<sup>t+1</sup>h⟩ = ⟨P<sup>t/2</sup>h, (I − P)P<sup>t/2</sup>h⟩, which is nonnegative because every eigenvalue of I − P is 1 − λ ≥ 0. Odd t loses a factor 3, since Qb ≥ b/3. So (Q<sup>t</sup>b)<sub>c+1</sub> ≥ 1/(3(2q + 1)V) = (1/6 + o(1))d, which is above d/10.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Everything evens out later (part (ii)).</b> After the early rounds, Q<sup>t</sup>r is nearly constant across cuts. Its constant value must be the conserved weighted average r̄ = Σ<sub>i</sub>(w<sub>i</sub>/V)r<sub>i</sub> (Lemma A.2), and Lemma A.9 shows |r̄| ≤ 2d and (Q<sup>t</sup>r)<sub>i</sub> = r̄ + o(d) for t ≥ τ/200. So from then on every tension is F̂<sub>i</sub> + r̄ − ts/V + o(d): all tensions fall together. The next cell settles when its tensions, whose reference is q, come back to q, at which moment Ts/V = r̄ + o(d) and every other tension is within o(d) ≤ d/100 of its reference. That is (ii), and it is exactly the hypothesis needed for the next cycle, so the errors never accumulate. The same computation shows the next cell settles by round 3τ, since by then every tension would be below its reference.</p>
+      <details class="pf"><summary><span class="tagd">proof idea</span><span class="q">Why do the deviations become flat after τ/200 rounds?</span></summary><div class="pfbody">
+        <p>Write the deviation as r̄ (flat, which P leaves alone by Lemma A.3) plus a list z of locations whose tensions are r<sub>i</sub> − r̄. By Lemma A.7 and the Cauchy–Schwarz inequality, |F<sub>i</sub>(P<sup>t</sup>z)| ≤ ‖h<sup>(i)</sup>‖ · ‖P<sup>t</sup>z − P<sup>t+1</sup>z‖. In the eigenbasis, P<sup>t</sup> − P<sup>t+1</sup> multiplies each component by (1 − λ)λ<sup>t</sup>. For 0 ≤ λ ≤ 1 this is at most 1/(t + 1): the maximum of (1 − λ)λ<sup>t</sup> is at λ = t/(t + 1), where it equals (1/(t + 1))(t/(t + 1))<sup>t</sup> ≤ 1/(t + 1) (this calculus step is ours; the paper states the bound). For t ≥ τ/200 that is at most 200/τ; the paper treats negative eigenvalues separately, using λ ≥ −1 + 2/n. Combined with ‖h<sup>(i)</sup>‖<sup>2</sup> = O(τ/m) and ‖z‖<sup>2</sup> = o(md<sup>2</sup>τ), the tension of P<sup>t</sup>z is O(‖z‖/√(mτ)) = o(d).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>What Example B shows.</b> In the animation of Section 7 the tensions on the settled cell's cuts jump to about q + 1, fall to about q + 1/3 one round later (Lemma A.6(i) bounds the spreading part by 1/3 after the first round), and the bump then spreads into the inner buffer and fades while the whole profile sinks, until the second cell settles. At this size the deviations never become completely flat: at round 5500 they still run from about −0.027 near the tip to +0.024 at the cells. In the round just before each settling, the deviations F<sub>i</sub> − F̂<sub>i</sub> lie between −0.026 and +0.003, and between −0.036 and +0.001. Those are of the order of d = 0.031, not within d/100: at q = 15 the o(d) terms are not small, so the toy shows the mechanism, not the lemma's constants.</p>
+      <p class="short"><b>In short:</b> within a cycle the tensions are reference − ts/V + Q<sup>t</sup>r + o(d) (Equation 1); the new edge keeps the inner cut above q for τ/200 rounds (Lemma A.8, from the symmetry of P), after which all deviations flatten to their conserved average and fall together, so each cycle hands the next one the same starting accuracy (Lemma 5.3).</p>
+    </section>
+
+    <!-- 9 -->
+    <section data-sec="9 · The theorem">
+      <span class="num">9 · THE CHAIN STAYS A CHAIN, AND THE THEOREM</span>
+      <h2>Does anyone start or stop seeing anyone unexpectedly, and what does it all add up to?</h2>
+      <p>Everything so far assumed that the interaction graph changes only when a cell settles. The last step checks this from the tensions, which determine all distances.</p>
+      <div class="fact"><span class="label">Lemma 5.4</span>
+        <p>Until the last cell settles, every tension is between q − o(1) and q + ½, except the two tensions of a cell in the round it settles. Moreover F<sub>0</sub>, F<sub>1</sub>, F<sub>2</sub> are always within 10d of their reference values.</p>
+      </div>
+      <div class="fact"><span class="label">Lemma 5.5</span>
+        <p>Until the last cell settles, the interaction graph changes only when a cell settles, and only by that cell's new edge. In particular, the endpoint sees only agent 1.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">sketch</span><span class="q">Which pairs of agents are the delicate ones?</span></summary><div class="pfbody">
+        <p>The tension bounds turn into distance bounds: on a cut with one crossing edge, (q − 2)/(μ<sub>i</sub>μ<sub>i+1</sub>) ≤ dist(i, i+1) ≤ (q + ½)/(μ<sub>i</sub>μ<sub>i+1</sub>) (Equation 5 of the paper). Where μ<sub>i</sub>μ<sub>i+1</sub> ≥ q + 1 neighbours are less than 1 apart.</p>
+        <p>A settled cell keeps its new edge: (2q + 2)dist(c, c+2) = F<sub>c</sub> + F<sub>c+1</sub> ≤ 2q + 1 &lt; 2q + 2, so its span stays below 1.</p>
+        <p>At the tip, agent 1 must see agent 2 and the endpoint must not. The upper end holds because F<sub>1</sub> stays within 10d of a reference about 100d below q, so F<sub>1</sub> &lt; q. For the lower end, dist(0, 2) = F<sub>0</sub>/M + F<sub>1</sub>/q must exceed 1; since F<sub>1</sub> ≥ q − 111d it suffices that q<sup>2</sup>/(2M) &gt; 111d, and with M = Θ(mq<sup>9/4</sup>) and d = 1/(m(q + 1)) the left side is Θ(q<sup>3/4</sup>d), larger than 111d once q is large.</p>
+        <p>Other pairs i, i + 2 are at least (q − 2)/(q + 1) + (q − 2)/(q + 1)<sup>3/2</sup> &gt; 1 apart, and pairs three or more apart are farther still, because separators keep cells from being adjacent.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example B again.</b> The tip condition is the one that fails first in our toy, and it fails exactly when expected: the graph changes only at the four cell settlings until round 29863, long after the last cell settled at round 6651, when the endpoint, which has kept creeping in, finally comes within 1 of agent 2. From then on the chain collapses quickly, and it freezes at round 30071 with 35 separate clusters, all more than 1 apart.</p>
+      <div class="fact"><span class="label">Proof of Theorem 1.1</span>
+        <p>The system cannot freeze while a cell is unsettled. By Lemma 5.3, each of the m cells in a half-chain after the first settles at least τ/200 rounds after the one before. With m = Θ(n) and τ = Θ(n<sup>2</sup>), the last cell settles after at least (m − 1)τ/200 = Ω(n<sup>3</sup>) rounds.</p>
+      </div>
+      <p class="short"><b>In short:</b> tensions stay between q − o(1) and q + ½ (Lemma 5.4), which keeps every gap on the right side of 1 except at a settling (Lemma 5.5); with Θ(n) cells each waiting at least τ/200 = Θ(n<sup>2</sup>) rounds, the chain cannot freeze for Ω(n<sup>3</sup>) rounds.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is a pure proof with no experiments. Its quantitative content is the following.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Quantity</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>freezing time, worst case on the line (this paper)</td><td class="n">Θ(n³)</td></tr>
+          <tr><td>previous lower bound (Wedin–Hegarty)</td><td class="n">Ω(n²)</td></tr>
+          <tr><td>upper bound on the line (BBCN; Mohajer–Touri)</td><td class="n">O(n³)</td></tr>
+          <tr><td>upper bound in ℝ<sup>d</sup> (Martinsson)</td><td class="n">O(n⁴)</td></tr>
+          <tr><td>room freed per settled cell</td><td class="n">1/(q+1)</td></tr>
+          <tr><td>tension rise per cycle, d</td><td class="n">1/(m(q+1))</td></tr>
+          <tr><td>endpoint step s; rounds per cycle τ</td><td class="n">q/(M(M+1)); M(M+1)/(q(q+1))</td></tr>
+          <tr><td>endpoint mass</td><td class="n">M = Θ(mq^{9/4}) = Θ(n)</td></tr>
+          <tr><td>gap between consecutive settlings</td><td class="n">≥ τ/200, ≤ 3τ</td></tr>
+          <tr><td>tensions at each settling</td><td class="n">within d/100 of reference</td></tr>
+          <tr><td>tensions at the tip</td><td class="n">within 10d of reference ≈ q − 100d</td></tr>
+          <tr><td>all other tensions</td><td class="n">in [q − o(1), q + ½]</td></tr>
+          <tr><td>inner cut after settling (Lemma A.8)</td><td class="n">(Qᵗb)_{c+1} ≥ d/10</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our runs of Example B at several sizes.</b> To see the mechanism at different sizes, we ran the scaled-down construction (q = 15, tip margin 3d instead of 100d) for several m. These are our numbers, not the paper's.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>m</th><th>agents</th><th>mass n</th><th>τ</th><th>cells settle at round</th><th>last cell</th><th>freezes</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td class="n">63</td><td class="n">1060</td><td class="n">444</td><td class="n">1048</td><td class="n">1048</td><td class="n">7083</td></tr>
+          <tr><td class="n">2</td><td class="n">119</td><td class="n">2061</td><td class="n">1743</td><td class="n">3990, 6651</td><td class="n">6651</td><td class="n">30071</td></tr>
+          <tr><td class="n">3</td><td class="n">175</td><td class="n">3062</td><td class="n">3899</td><td class="n">8772, 14479, 19699</td><td class="n">19699</td><td class="n">71695</td></tr>
+          <tr><td class="n">4</td><td class="n">231</td><td class="n">4063</td><td class="n">6911</td><td class="n">15393, …, 42840</td><td class="n">42840</td><td class="n">134345</td></tr>
+          <tr><td class="n">6</td><td class="n">343</td><td class="n">6065</td><td class="n">15502</td><td class="n">34157, …, 129720</td><td class="n">129720</td><td class="n">333160</td></tr>
+        </tbody>
+      </table></div>
+      <p>In every run the cells settled one at a time, nearest the endpoint first, and the first change of the interaction graph other than a settling came after the last cell. For m = 6 the gaps between settlings were 21126, 19549, 18844, 18304 and 17740 rounds, each between 1.1τ and 1.4τ. From m = 3 to m = 6 the round of the last settling grew by a factor 6.6, between the 4 of a quadratic law and the 8 of a cubic one. The freezing round itself grew by only 4.6 over the same range, because at these sizes most of the time is spent after the last cell, while the endpoint creeps toward agent 2; the theorem is about the cell phase, which dominates only for large m.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is proved.</b> Theorem 1.1 is proved in full: the main text gives the construction and the structure of the argument, and Appendices A and B prove Lemmas 5.3, 5.4 and 5.5, including a check of every pair of agents. Together with the known O(n<sup>3</sup>) upper bound, this settles the worst-case freezing time of one-dimensional HK at Θ(n<sup>3</sup>), a question open since 2013. The proof is constructive: the starting configuration is written down explicitly in Table 1 and Section 4.3.</p>
+      <p><b>What the constants are.</b> The argument is asymptotic in two stages, q a large constant first and m large afterwards, and every o(1) is with respect to that order. The paper never names a value of q that suffices, so the Ω(n<sup>3</sup>) bound comes with an unspecified, and from the construction probably very small, constant. Our Example B needed its tip margin cut from 100d to 3d before it would run at q = 15 at all, and even then its errors at the settling rounds are of order d rather than d/100. That is no flaw in the proof, which only claims the large-q regime, but it means the construction is not a recipe for a slow small system.</p>
+      <p><b>A detail the text leaves implicit.</b> Masses count merged agents, so they should be whole numbers, yet M is fixed by the equation sW = 100d and need not be an integer (in Example B it is 646.34). The paper does not discuss rounding it; we did not check whether rounding changes anything, though the margins in the proof suggest a change of M by less than 1 is harmless when M = Θ(mq<sup>9/4</sup>) is large.</p>
+      <p><b>What is conjectured.</b> The bound carries over to ℝ<sup>d</sup> because agents on a line stay on it. The authors conjecture Θ(n<sup>3</sup>) is also the truth in higher dimensions, where the best upper bound is O(n<sup>4</sup>); that remains open.</p>
+      <p><b>How it was found.</b> The paper's disclosure says the initial cubic construction is due to an AI system (GPT-6.2 Astra), whose version used a single buffer, and that the authors' work went into separating the buffer's roles into the outer and inner buffers, preserving the bound, and writing a motivated exposition; they take responsibility for the proofs. The exposition is unusually careful about why each design choice is made, which is what made this chapter possible.</p>
+      <p><b>Why it is worth knowing.</b> The proof shows how far simple tools go on a nonlinear system: rewrite the dynamics in conserved, physically meaningful quantities (tensions), notice that the update is an average (so it cannot overshoot), find a conserved weighted sum (the length), and use the symmetry of the averaging matrix to control the long run through its eigenvalues. The same toolkit underlies the analysis of consensus algorithms, random walks and heat flow.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>Q. Ye and A. Goel, <a href="https://arxiv.org/abs/2612.23998" target="_blank" rel="noopener">A Hegselmann–Krause chain with cubic freezing time</a>, arXiv:2612.23998 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.23998" target="_blank" rel="noopener">HTML version</a> has the figures of the chain and of one cycle.</p>
+        <p>E. Wedin and P. Hegarty, <a href="https://arxiv.org/abs/1406.0769" target="_blank" rel="noopener">A quadratic lower bound for the convergence rate in the one-dimensional Hegselmann–Krause bounded confidence dynamics</a>, arXiv:1406.0769, Discrete &amp; Computational Geometry 53 (2015). The "dumbbell" construction with heavy endpoints that this paper builds on.</p>
+        <p>A. Bhattacharyya, M. Braverman, B. Chazelle and H. L. Nguyen, <a href="https://arxiv.org/abs/1211.1909" target="_blank" rel="noopener">On the convergence of the Hegselmann–Krause system</a>, arXiv:1211.1909, ITCS 2013. The O(n<sup>3</sup>) upper bound on the line and the first polynomial bound in every dimension.</p>
+        <p>A. Martinsson, <a href="https://arxiv.org/abs/1501.02183" target="_blank" rel="noopener">An improved energy argument for the Hegselmann–Krause model</a>, arXiv:1501.02183, J. Difference Equations and Applications 22 (2016). The dimension-free O(n<sup>4</sup>) bound.</p>
+        <p class="note">We opened the abstract pages of the three cited works to confirm their content. Examples A and B, all simulations and the table of our runs, the change of the tip margin from 100d to 3d, the physical reading of Lemma 5.1's consequence, the calculus step for (1 − λ)λ<sup>t</sup> ≤ 1/(t + 1), the eigenvalue reading of the symmetric split in Lemma A.8, and the remarks on constants and on rounding M are ours.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.23998v1, including Appendices A and B. Lemma, equation and table numbers match the paper; the section numbers of this chapter are our own (paper Section 1 is our Section 1, Section 2 our Sections 2 to 4 with Lemma 5.1 moved forward to Section 3, Section 3 our Section 5, Section 4 our Section 6, Section 5 with Appendices A and B our Sections 7 to 9).</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-23998',date:'2026-12-16',title:'A Hegselmann\u2013Krause Chain with Cubic Freezing Time',authors:'Ye, Goel',field:'cs.DS',tags:['opinion dynamics','averaging','spectral bounds'],mins:45,
+     dek:'When every agent on a line repeatedly jumps to the average of everyone within distance 1, the motion always stops within O(n\u00b3) rounds, and this paper builds a chain of n agents that really does take that long. Small three-agent cells snap shut one at a time, and after each snap a heavy endpoint must creep inward for about n\u00b2 rounds before the next one can go.'},
     {id:'2612-19558',date:'2026-12-15',title:'Penalty-Free QUBO for Constrained and Continuous Quantum Optimization using Active Sets',authors:'Dutta, Hasan',field:'math.OC',tags:['QUBO','quadratic programming','KKT conditions'],mins:40,
      dek:'A quadratic program hides a yes-or-no question for each constraint, namely whether it is tight at the optimum, and this paper hands only that question to a QUBO solver by encoding the Lagrange multipliers in bits, which needs no penalty weights because bits can never make a multiplier negative. The exact answer then comes from one linear solve and is accepted only if it passes the KKT test, which certified all 111 benchmark problems while a conventional penalty QUBO certified 1 of 81.'},
     {id:'2612-19024',date:'2026-12-14',title:'Optimal Bounds on Permutation-Invariant Quantum Error-Correcting Codes',authors:'van Meer, Visnevskyi, Bond, Min\u00e1\u0159, Ozols, Safavi-Naini',field:'quant-ph',tags:['error correction','symmetric subspace','counting bounds'],mins:45,
@@ -20482,6 +20895,144 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
         });}
       root.querySelectorAll('[data-seed]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-seed]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.seed)}));
       build(1);
+    })();
+  })();
+  // ================= 2612.23998: Hegselmann–Krause =================
+  (function(){
+    const fx=(v,k)=>(v<0?'−':'')+Math.abs(v).toFixed(k);
+    const sg=(v,k)=>(v<0?'−':'+')+Math.abs(v).toFixed(k),sgs=(v,k)=>(v<0?'− ':'+ ')+Math.abs(v).toFixed(k);
+    // ---- small HK runs with unit agents (Example A and two camps) ----
+    (function(){
+      const root=document.getElementById('pHK');if(!root)return;const P=Player(root);
+      const SC={A:[0,0.9,1.8,2.7,3.6],split:[0,0.5,1.4,2.4,3.3,3.8]};
+      const hkStep=x=>x.map(v=>{let s=0,c=0;x.forEach(y=>{if(Math.abs(y-v)<=1+1e-12){s+=y;c++}});return s/c});
+      function groups(x){const g=[];x.forEach(v=>{const h=g.find(G=>Math.abs(G.x-v)<1e-9);if(h)h.mu++;else g.push({x:v,mu:1})});return g.sort((a,b)=>a.x-b.x)}
+      function tensions(g){const F=[];for(let i=0;i<g.length-1;i++){let t=0;for(let a=0;a<=i;a++)for(let b=i+1;b<g.length;b++){const dd=g[b].x-g[a].x;if(dd<=1+1e-12)t+=g[a].mu*g[b].mu*dd}F.push(t)}return F}
+      function load(key){
+        let x=SC[key].slice();const st=[x];
+        for(let t=0;t<40;t++){const y=hkStep(x);if(y.every((v,i)=>Math.abs(v-x[i])<1e-12))break;x=y;st.push(x)}
+        const T=st.length-1,F=[];
+        st.forEach((x,t)=>{const g=groups(x),Fc=tensions(g),nx=t<T?groups(st[t+1]):g;
+          // next position of each group: any member's next position
+          const nxt=g.map(G=>{const i=x.findIndex(v=>Math.abs(v-G.x)<1e-9);return t<T?st[t+1][i]:G.x});
+          const pos=g.map(G=>G.mu>1?fx(G.x,3)+' (mass '+G.mu+')':fx(G.x,3)).join(', ');
+          let c;
+          if(t===0){c=`${['','One','Two','Three','Four','Five','Six','Seven'][x.length]} unit agents at ${pos}. ${key==='A'?'Neighbours are 0.9 apart and agents two apart are 1.8 apart, so the interaction graph is a chain.':'Gaps of 0.5, 0.9, 1.0, 0.9 and 0.5: every agent sees only its neighbours.'} The tensions are ${Fc.map(v=>v.toFixed(2)).join(', ')}.`}
+          else if(t<T||g.length===0){c=`Round ${t}. Positions ${pos}.`}
+          else c='';
+          if(t<T){const L=g[0],sig=g.filter(G=>Math.abs(G.x-L.x)<=1+1e-12).reduce((a,G)=>a+G.mu,0),step=Fc[0]/(L.mu*sig);
+            c+=` Check with Lemma 2.2 at the left end: tension ${Fc[0].toFixed(4)} on its right, 0 on its left, mass ${L.mu}, sees mass ${sig}, so it steps ${Fc[0].toFixed(4)}/(${L.mu}·${sig}) = ${step.toFixed(4)}; the rule moves it from ${fx(L.x,4)} to ${fx(nxt[0],4)}.`;
+            if(t>0&&groups(st[t-1]).length>g.length)c+=` Agents merged in this round: ${g.filter(G=>G.mu>1).map(G=>'mass '+G.mu+' at '+fx(G.x,3)).join(', ')}.`}
+          else{c=`Round ${t}: frozen. ${g.length===1?'All agents sit together at '+fx(g[0].x,3)+', one agent of mass '+g[0].mu+'.':g.length+' clusters at '+g.map(G=>fx(G.x,3)+' (mass '+G.mu+')').join(' and ')+', '+fx(g[1].x-g[0].x,3)+' apart, so they no longer see each other and every tension is 0.'} Nothing moves from here on.`}
+          F.push({t:t===0?'Round 0':t===T?'Frozen':'Round '+t,c,g,Fc,nxt});});
+        F.delay=4800;
+        const X=v=>24+v*78,Y=112;
+        P.load(F,(fr,el)=>{
+          el('line',{x1:10,y1:Y,x2:330,y2:Y,stroke:'var(--line)','stroke-width':1});
+          for(let v=0;v<=4;v++){el('line',{x1:X(v),y1:Y+3,x2:X(v),y2:Y+7,stroke:'var(--line)'});el('text',{x:X(v),y:Y+50,class:'lab'}).textContent=v;}
+          const g=fr.g;
+          for(let a=0;a<g.length;a++)for(let b=a+1;b<g.length;b++){const dd=g[b].x-g[a].x;if(dd<=1+1e-12&&dd>1e-9){const x1=X(g[a].x),x2=X(g[b].x),h=10+dd*34;
+            el('path',{d:`M${x1} ${Y-6} Q${(x1+x2)/2} ${Y-6-2*h} ${x2} ${Y-6}`,fill:'none',stroke:'var(--cool)','stroke-width':1.6})}}
+          g.forEach((G,i)=>{const r=5.5*Math.sqrt(G.mu);el('circle',{cx:X(G.x),cy:Y,r,fill:'var(--accent)',stroke:'var(--bg)','stroke-width':1.5});
+            if(G.mu>1)el('text',{x:X(G.x),y:Y-r-4,class:'lab'}).textContent='×'+G.mu;
+            const dx=X(fr.nxt[i])-X(G.x);if(Math.abs(dx)>0.8){const y=Y+20,d=Math.sign(dx);
+              el('line',{x1:X(G.x),y1:y,x2:X(G.x)+dx-d*3,y2:y,stroke:'var(--accent)','stroke-width':1.6});
+              el('path',{d:`M${X(G.x)+dx} ${y} l${-d*5} -3 l0 6 z`,fill:'var(--accent)'})}});
+          fr.Fc.forEach((v,i)=>{const xm=(X(g[i].x)+X(g[i+1].x))/2;el('text',{x:xm,y:Y+36,class:'lab'}).textContent=v.toFixed(2)});
+          el('text',{x:170,y:192,class:'lab'}).textContent='opinion (number line) · numbers under gaps: tensions';
+        });
+      }
+      root.querySelectorAll('[data-hk]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-hk]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(b.dataset.hk)}));
+      load('A');
+    })();
+
+    // ---- Example B: scaled-down chain of Table 1 ----
+    function buildChain(q,m,c){
+      const r=Math.round(Math.sqrt(q+1)),mass=[0,1,q];
+      for(let k=0;k<m*r;k++)mass.push(1,q+1);const J=mass.length-1;
+      for(let k=0;k<m*(q+1);k++)mass.push(r);
+      const cells=[];for(let k=0;k<m;k++){mass.push(q+1);cells.push(mass.length);mass.push(1,2*q,1)}
+      mass.push(q+1);const N=mass.length-1,d=1/(m*(q+1));
+      const sig=j=>mass[j]+(j>0?mass[j-1]:0)+(j<N?mass[j+1]:0);
+      let W=0;for(let j=3;j<=J;j++)W+=mass[j]*sig(j);
+      const s=c*d/W,M=(-1+Math.sqrt(1+4*q/s))/2;mass[0]=M;
+      const Fh=new Array(N).fill(q);for(let j=J;j>=1;j--)Fh[j-1]=Fh[j]-s*mass[j]*sig(j);
+      const x=[0];for(let i=0;i<N;i++)x.push(x[i]+(Fh[i]+d)/(mass[i]*mass[i+1]));
+      const xN=x[N];for(let i=0;i<=N;i++)x[i]-=xN;
+      const L=2*N+1,X=new Float64Array(L),MU=new Float64Array(L);
+      for(let i=0;i<=N;i++){X[i]=x[i];MU[i]=mass[i];X[L-1-i]=-x[i];MU[L-1-i]=mass[i]}
+      return{q,m,X,MU,cells,N,J,M,s,d,Fh,tau:(1/(q+1))/s};
+    }
+    function runChain(B,snaps){
+      const L=B.X.length,MU=B.MU;let X=Float64Array.from(B.X),Xn=new Float64Array(L);
+      const cm=new Float64Array(L+1);for(let i=0;i<L;i++)cm[i+1]=cm[i]+MU[i];
+      const cmx=new Float64Array(L+1),lo=new Int32Array(L),hi=new Int32Array(L);
+      const ev={settle:[],tip:null,freeze:null},S={};let t=0;
+      while(t<2e6){
+        B.cells.forEach((c0,k)=>{if(ev.settle[k]==null&&X[c0+2]-X[c0]<=1)ev.settle[k]=t});
+        if(ev.tip==null&&X[2]-X[0]<=1)ev.tip=t;
+        if(snaps&&snaps.has(t))S[t]=Float64Array.from(X);
+        let a=0,b=0;for(let i=0;i<L;i++){while(X[a]<X[i]-1-1e-12)a++;if(b<i)b=i;while(b<L&&X[b]<=X[i]+1+1e-12)b++;lo[i]=a;hi[i]=b}
+        for(let i=0;i<L;i++)cmx[i+1]=cmx[i]+MU[i]*X[i];
+        let mv=0;for(let i=0;i<L;i++){Xn[i]=(cmx[hi[i]]-cmx[lo[i]])/(cm[hi[i]]-cm[lo[i]]);mv=Math.max(mv,Math.abs(Xn[i]-X[i]))}
+        t++;if(mv<1e-12){ev.freeze=t;if(snaps&&snaps.has(-1))S[-1]=Float64Array.from(X);break}
+        const tmp=X;X=Xn;Xn=tmp;
+      }
+      return{ev,S};
+    }
+    function chainTensions(B,X){const F=[],L=X.length,MU=B.MU;
+      for(let i=0;i<B.N;i++){let t=0;for(let j=Math.max(0,i-4);j<=i;j++)for(let k=i+1;k<Math.min(L,i+6);k++){const dd=X[k]-X[j];if(dd<=1+1e-12)t+=MU[j]*MU[k]*dd}F.push(t)}return F}
+    (function(){
+      const root=document.getElementById('pChainHK');if(!root)return;const P=Player(root);
+      const B=buildChain(15,2,3),R1=runChain(B,null),E=R1.ev,[T1,T2]=E.settle,TIP=E.tip,FR=E.freeze;
+      const mid=Math.round((T2+TIP)/2),
+        rounds=[0,T1-1,T1,T1+1,T1+12,T1+400,T2-1,T2,T2+40,mid,TIP];
+      const R2=runChain(B,new Set([...rounds,-1])),S=R2.S;S[FR]=S[-1];rounds.push(FR);
+      window.__hkChain={settle:E.settle,tip:TIP,freeze:FR,M:B.M,tau:B.tau};
+      const q=B.q,c0=B.cells,span=(X,k)=>X[c0[k]+2]-X[c0[k]],endM=X=>X[0]-B.X[0];
+      const info=rounds.map(t=>{const X=S[t],F=chainTensions(B,X),D=F.map((v,i)=>v-B.Fh[i]);
+        return{t,X,F,D,mn:Math.min(...F)-q,mx:Math.max(...F)-q,dmn:Math.min(...D),dmx:Math.max(...D),sp:[span(X,0),span(X,1)],em:endM(X),d02:X[2]-X[0]}});
+      const I=Object.fromEntries(info.map(o=>[o.t,o]));
+      const sp=v=>v.toFixed(5);
+      const cells2=I[T2+40].F.slice(55,59).map(v=>v-q);
+      const caps={};
+      caps[0]=`Round 0. Every tension is its reference value plus d = ${B.d.toFixed(5)}, so the orange line runs just above the dashed one. The tip and outer buffer sit below q, the inner buffer and the cells at q + d. Both cells start unsettled with span ${sp(I[0].sp[0])} = 1 + d/q.`;
+      caps[T1-1]=`Round ${T1-1}. The endpoint has crept in by ${I[T1-1].em.toFixed(4)} and all tensions have fallen with it. The first cell (left of the two) has span ${I[T1-1].sp[0].toFixed(7)}, a hair above 1; the second is at ${sp(I[T1-1].sp[1])}.`;
+      caps[T1]=`Round ${T1}. The first cell's span is ${sp(I[T1].sp[0])} ≤ 1: it settles. Counting the new edge, its two cuts jump to q ${sgs(I[T1].mx,3)} (clipped). Nobody has moved yet.`;
+      caps[T1+1]=`Round ${T1+1}. The cell's outer agents step toward each other: span ${sp(I[T1+1].sp[0])}, two thirds of the way to 15/16 = 0.9375 in a single round. The spike is down to q ${sgs(I[T1+1].mx,3)}; everyone else barely moved.`;
+      caps[T1+12]=`Round ${T1+12}. The extra tension spreads outward about one agent per round, into the inner buffer on the left and across the second cell on the right. The second cell's span has grown to ${sp(I[T1+12].sp[1])}: it is held open.`;
+      caps[T1+400]=`Round ${T1+400}. The bump has spread and fallen; every tension is between q ${sgs(I[T1+400].mn,3)} and q ${sgs(I[T1+400].mx,3)}. The first cell has span ${sp(I[T1+400].sp[0])} and the endpoint keeps creeping, ${I[T1+400].em.toFixed(4)} so far.`;
+      caps[T2-1]=`Round ${T2-1}, ${T2-T1} rounds after the first settling (τ ≈ ${Math.round(B.tau)}). The endpoint has moved in by ${(I[T2-1].em-I[T1].em).toFixed(4)} more, the tensions have sunk back, and the second cell's span is ${sp(I[T2-1].sp[1])}. Deviations from the reference run from ${fx(I[T2-1].dmn,3)} to ${sg(I[T2-1].dmx,3)}.`;
+      caps[T2]=`Round ${T2}. The second cell settles (span ${sp(I[T2].sp[1])}), and its cuts jump to q ${sgs(I[T2].mx,3)}. This is the last cell in this half, and its mirror image settles in the same round.`;
+      caps[T2+40]=`Round ${T2+40}. The second bump spreads like the first. No cell is left to settle, so from now on nothing but the endpoint's creep is happening.`;
+      caps[mid]=`Round ${mid}. With no unsettled cell, every tension keeps falling: now between q ${sgs(I[mid].mn,3)} and q ${sgs(I[mid].mx,3)}. The endpoint has moved ${I[mid].em.toFixed(3)} in total and is ${I[mid].d02.toFixed(4)} from agent 2.`;
+      caps[TIP]=`Round ${TIP}. The endpoint comes within 1 of agent 2 (${I[TIP].d02.toFixed(5)}): the first change of the interaction graph that is not a cell settling, long after the last cell. Its tension shoots up and the chain starts to collapse from the ends.`;
+      const clusters=(()=>{const X=S[FR];let k=1;for(let i=1;i<X.length;i++)if(X[i]-X[i-1]>1e-6)k++;return k})();
+      caps[FR]=`Round ${FR}: frozen, with ${clusters} clusters in the whole chain, all more than 1 apart, so every tension is 0. Cells settled at rounds ${T1} and ${T2}; most of the remaining time was the endpoint's creep, a tail the proof does not need.`;
+      const F=rounds.map(t=>({t:t===FR?'Frozen':'Round '+t,c:caps[t],o:I[t]||{t,X:S[t]},frozen:t===FR}));
+      F.delay=5600;
+      const N=B.N,PX=i=>24+i*(306/(N-1)),YC=78,SY=150,clip=0.4,Yv=v=>YC-Math.max(-clip,Math.min(clip,v))*SY;
+      const QX=v=>330+v*(316/52);
+      P.load(F,(fr,el)=>{const o=fr.o;
+        el('text',{x:336,y:10,class:'lab','text-anchor':'end'}).textContent='round '+o.t;
+        el('line',{x1:20,y1:YC,x2:332,y2:YC,stroke:'var(--line)','stroke-width':1});
+        el('text',{x:12,y:YC+3,class:'lab'}).textContent='q';el('text',{x:12,y:Yv(0.4)+3,class:'lab'}).textContent='+.4';el('text',{x:12,y:Yv(-0.4)+3,class:'lab'}).textContent='−.4';
+        el('polyline',{points:B.Fh.map((v,i)=>PX(i)+','+Yv(v-q)).join(' '),fill:'none',stroke:'var(--muted)','stroke-width':1.2,'stroke-dasharray':'4 3'});
+        if(!fr.frozen){el('polyline',{points:o.F.map((v,i)=>PX(i)+','+Yv(v-q)).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':1.8});
+          o.F.forEach((v,i)=>{const w=v-q;if(Math.abs(w)>clip){const y=Yv(w);el('circle',{cx:PX(i),cy:y,r:2.6,fill:'var(--accent)'});
+            el('text',{x:Math.min(310,Math.max(30,PX(i))),y:w>0?y-6:y+12,class:'lab',fill:'var(--accent)'}).textContent=sg(w,2)}})}
+        else el('text',{x:170,y:YC-10,class:'lab'}).textContent='frozen: every tension is 0, far below q';
+        [[0,B.J,'var(--muted)','tip + outer'],[B.J+1,c0[0]-2,'var(--cool)','inner buffer'],[c0[0]-1,N-1,'var(--accent)','cells']].forEach(([a,b,col,lab])=>{
+          el('rect',{x:PX(a)-2,y:140,width:PX(b)-PX(a)+4,height:5,rx:2,fill:col,opacity:.7});el('text',{x:(PX(a)+PX(b))/2,y:156,class:'lab'}).textContent=lab});
+        el('text',{x:170,y:170,class:'lab'}).textContent='cut i of the left half (endpoint → midpoint)';
+        const Y2=200;el('line',{x1:QX(-52),y1:Y2,x2:QX(0),y2:Y2,stroke:'var(--line)','stroke-width':1});
+        for(let i=0;i<=N;i++){const v=o.X[i];let col='var(--muted)',r=1.6;if(i===0){col='var(--fg)';r=5}else if(i>B.J&&i<c0[0]-1){col='var(--cool)'}
+          if(c0.some(c=>i>=c&&i<=c+2)){col='var(--accent)';r=c0.some(c=>i===c+1)?3.4:2.4}
+          el('circle',{cx:QX(v),cy:Y2,r,fill:col})}
+        el('text',{x:QX(0),y:Y2-10,class:'lab'}).textContent='mid';
+        el('text',{x:170,y:226,class:'lab'}).textContent=fr.frozen?'left half at freezing':`endpoint moved in ${o.em.toFixed(4)} · spans ${o.sp[0].toFixed(4)}, ${o.sp[1].toFixed(4)}`;
+        el('text',{x:170,y:242,class:'lab'}).textContent='left half-chain, true positions (−51.4 to 0)';
+      });
     })();
   })();
 })();
