@@ -15845,10 +15845,379 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<!-- ================= PAPER: 2612.26628 ================= -->
+<div class="wrap" id="view-p-2612-26628" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Thu, Dec 17</span></div>
+  <div class="paperhead">
+    <h1>A Proof of Snevily’s Rearrangement Conjecture</h1>
+    <p class="meta">Yaoxiang Di, Xing Peng · submitted Dec 16, 2026 · math.CO · <a href="https://arxiv.org/abs/2612.26628" target="_blank" rel="noopener">arXiv 2612.26628</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">Take any k numbers modulo n, with repeats allowed, as long as k is smaller than n: you can always place them in the slots 1, 2, …, k so that slot plus number gives k different remainders. Snevily conjectured this in 1999, Kézdy and Snevily proved it when k is at most about half of n, and this seven-page paper by Yaoxiang Di and Xing Peng proves it for every k &lt; n. The proof uses no algebra beyond adding remainders. Its engine is a move called a reflection, which rearranges part of a partial solution by the map x ↦ h − x, frees one slot and occupies another, and never breaks what was already working. Reflections alone show that the numbers fit into any k + 1 consecutive slots. Getting them into exactly the right k slots needs one more idea, borrowed from a 2025 paper on hypergraphs: the sets of unused remainders that can occur all have nearly the same sum, and any family of such sets has a member with a "private" subset, which forces the final reflection to land where it should. The chapter builds every piece on a six-slot example you can check by hand, and the animations run the paper's procedure on it and on random cases.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what the rearrangement conjecture asks, why it fails when k = n, and how it relates to Latin transversals and juggling;</li>
+        <li>what a realization is (Definition 1) and why the conjecture asks for one with positions exactly 1, …, k;</li>
+        <li>the reflection digraph (1), why its pieces are paths and cycles (Property 1), and why reversing one path is safe (Lemma 1);</li>
+        <li>how reflections fit k inputs into any k + 1 positions (Lemma 2);</li>
+        <li>the sum hypergraph (3), what a private ridge is, and why one always exists (Theorem 2);</li>
+        <li>why the sets of unused outputs all lie in that hypergraph (4), and how a private ridge forces the last reflection to finish the proof.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>ℤ<sub>n</sub></dt><dd>the remainders 0, 1, …, n − 1, added and subtracted modulo n</dd>
+        <dt>k, n</dt><dd>how many numbers are given, and the modulus; always 1 ≤ k &lt; n</dd>
+        <dt>a<sub>1</sub>, …, a<sub>k</sub></dt><dd>the given numbers (inputs), repeats allowed; a = a<sub>1</sub> + ⋯ + a<sub>k</sub></dd>
+        <dt>π</dt><dd>a permutation of {1, …, k}; input a<sub>π(i)</sub> goes into slot i</dd>
+        <dt>(p<sub>i</sub>, q<sub>i</sub>)</dt><dd>position and output of input i, with q<sub>i</sub> = p<sub>i</sub> + a<sub>i</sub> (Definition 1)</dd>
+        <dt>H, R</dt><dd>the unused positions and the unused outputs of a realization</dd>
+        <dt>h, D<sub>h</sub></dt><dd>a centre in ℤ<sub>n</sub> and the reflection digraph with arcs p<sub>i</sub> → h − q<sub>i</sub>, equation (1)</dd>
+        <dt>r</dt><dd>n − k, the number of unused positions (and of unused outputs) once all k inputs are placed</dd>
+        <dt>U, I</dt><dd>{0, …, r − 1} and {r − 1, …, n − 1}; they overlap only in r − 1</dd>
+        <dt>w, H<sub>v</sub></dt><dd>the one unused position in I after Lemma 2, and H<sub>v</sub> = {w} ∪ (U ∖ {v})</dd>
+        <dt>𝓕<sub>w</sub></dt><dd>all sets R of unused outputs that occur together with some H<sub>v</sub></dd>
+        <dt>Γ<sup>C</sup><sub>r,n</sub></dt><dd>the r-element subsets of ℤ<sub>n</sub> whose sum is one of C, C + 1, …, C + r − 1, equation (3)</dd>
+        <dt>ridge, private</dt><dd>an (r − 1)-element subset of an edge; private in a family if no other member contains it</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: six slots, four numbers.</b> n = 6, k = 4 and inputs (a<sub>1</sub>, a<sub>2</sub>, a<sub>3</sub>, a<sub>4</sub>) = (0, 0, 1, 4). Of the 12 ways to order these numbers, exactly 2 work. Since 2k = 8 &gt; n + 1 = 7, the earlier theorem of Kézdy and Snevily does not cover it, so it needs the new proof.</li>
+        <li><b>Example B: a sum hypergraph.</b> The 15 three-element subsets of ℤ<sub>7</sub> whose sum, taken modulo 7, is 0, 1 or 2. It is the object of Theorem 2 at a size where every member can be listed.</li>
+      </ul>
+      <p class="note">Both examples are ours; the paper contains no worked examples. Every step quoted for them was computed by the same code that drives the animations, and checked by hand.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The problem">
+      <span class="num">1 · THE PROBLEM</span>
+      <h2>Can any k numbers be put in k slots so that slot plus number never repeats?</h2>
+      <p>The question lives in modular arithmetic, so that comes first. Two whole numbers are equal <span class="term">modulo n</span> when they leave the same remainder on division by n, and ℤ<sub>n</sub> is the set of remainders 0, 1, …, n − 1 with addition and subtraction done on remainders. In ℤ<sub>6</sub>, for example, 4 + 4 = 2 and 1 − 3 = 4. Two facts about ℤ<sub>n</sub> are used constantly. Adding a fixed number c to every element, x ↦ x + c, is a bijection, a one-to-one correspondence of ℤ<sub>n</sub> with itself, and so is the "reflection" x ↦ h − x for a fixed h. A bijection sends distinct elements to distinct elements, which is the only property the proof ever needs from them.</p>
+      <div class="def"><span class="label">Conjecture 2 · Snevily's rearrangement conjecture (now Theorem 1)</span>
+        <p>Let 1 ≤ k &lt; n and let a<sub>1</sub>, …, a<sub>k</sub> be elements of ℤ<sub>n</sub>, with repetitions allowed. Then there is a permutation π of {1, …, k} such that</p>
+        <div class="math" data-tex="1+a_{\pi(1)},\quad 2+a_{\pi(2)},\quad\ldots,\quad k+a_{\pi(k)}"></div>
+        <p>are pairwise distinct in ℤ<sub>n</sub>.</p>
+        <p>In words: put the k given numbers into slots 1 to k in some order; slot number plus the number in it must give k different remainders.</p>
+      </div>
+      <p><b>Example A by hand.</b> The inputs are 0, 0, 1, 4 and n = 6. In their given order the sums are 1 + 0, 2 + 0, 3 + 1, 4 + 4, which are 1, 2, 4, 2, and the value 2 repeats. Since two inputs are equal, there are 4!/2 = 12 different orderings, and checking all of them shows that exactly two work: (0, 4, 0, 1), with sums 1, 0, 3, 5, and (1, 4, 0, 0), with sums 2, 0, 3, 4.</p>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">How can all twelve orderings be checked quickly?</span></summary><div class="pfbody">
+        <p>A 0 in slot i contributes the sum i, the 1 in slot i contributes i + 1, and the 4 in slot i contributes i + 4, which is i − 2 modulo 6. Sort the orderings by where the 4 goes.</p>
+        <p>The 4 in slot 1 gives 5, and slots 2, 3, 4 hold 0, 0, 1. The 1 in slot 2 gives 3, clashing with the zero in slot 3; the 1 in slot 3 gives 4, clashing with the zero in slot 4; the 1 in slot 4 gives 5, clashing with the 4. The 4 in slot 3 gives 1, so slot 1 cannot hold a zero; it holds the 1, which gives 2 and clashes with the zero in slot 2. The 4 in slot 4 gives 2, so slot 2 cannot hold a zero; it holds the 1, which gives 3 and clashes with the zero in slot 3. That leaves the 4 in slot 2, giving 0: the 1 in slot 1 gives sums 2, 0, 3, 4, the 1 in slot 3 gives 4 and clashes with the zero in slot 4, and the 1 in slot 4 gives sums 1, 0, 3, 5. So exactly two orderings work, as the table confirms.</p>
+        <div class="tbl"><table>
+          <thead><tr><th>ordering</th><th>sums mod 6</th><th>distinct</th></tr></thead>
+          <tbody>
+            <tr><td class="n">0 0 1 4</td><td class="n">1 2 4 2</td><td>no</td></tr>
+            <tr><td class="n">0 0 4 1</td><td class="n">1 2 1 5</td><td>no</td></tr>
+            <tr><td class="n">0 1 0 4</td><td class="n">1 3 3 2</td><td>no</td></tr>
+            <tr><td class="n">0 1 4 0</td><td class="n">1 3 1 4</td><td>no</td></tr>
+            <tr><td class="n">0 4 0 1</td><td class="n">1 0 3 5</td><td>yes</td></tr>
+            <tr><td class="n">0 4 1 0</td><td class="n">1 0 4 4</td><td>no</td></tr>
+            <tr><td class="n">1 0 0 4</td><td class="n">2 2 3 2</td><td>no</td></tr>
+            <tr><td class="n">1 0 4 0</td><td class="n">2 2 1 4</td><td>no</td></tr>
+            <tr><td class="n">1 4 0 0</td><td class="n">2 0 3 4</td><td>yes</td></tr>
+            <tr><td class="n">4 0 0 1</td><td class="n">5 2 3 5</td><td>no</td></tr>
+            <tr><td class="n">4 0 1 0</td><td class="n">5 2 4 4</td><td>no</td></tr>
+            <tr><td class="n">4 1 0 0</td><td class="n">5 3 3 4</td><td>no</td></tr>
+          </tbody>
+        </table></div>
+      </div></details>
+      <p><b>Why k must be smaller than n.</b> The paper notes, following Kézdy and Snevily, that the statement can fail for k = n, so the conjecture is sharp. A short argument shows exactly when (this derivation is ours). If all n sums are distinct they are all of ℤ<sub>n</sub>, so they add up to 0 + 1 + ⋯ + (n − 1) = n(n − 1)/2. They also add up to (1 + ⋯ + n) + a, where a is the sum of the inputs, which is n(n + 1)/2 + a. The two totals differ by n + a, and n is 0 in ℤ<sub>n</sub>, so a solution needs a = 0 in ℤ<sub>n</sub>. The inputs (0, 0, 1) with n = 3 have a = 1 and therefore have no solution. Hall proved in 1952 that for k = n this condition is also sufficient, in every finite abelian group, and the paper remarks that Hall's theorem covers k = n − 1 as well.</p>
+      <details class="pf"><summary><span class="tagd">our derivation</span><span class="q">Why does the case k = n settle the case k = n − 1?</span></summary><div class="pfbody">
+        <p>Given n − 1 inputs, add an n-th input equal to −a, so that all n inputs sum to 0. Hall's theorem, in the form the paper quotes, gives two bijections of ℤ<sub>n</sub> whose differences are the inputs; in the language of Section 2 that is a placement of all n inputs at distinct positions with distinct outputs. Shift every position and output by the same amount so that the extra input sits at position 0. The other n − 1 inputs then occupy positions 1, …, n − 1 with distinct outputs, which is exactly the conjecture for k = n − 1.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Where the problem comes from.</b> The addition table of ℤ<sub>n</sub>, the n × n grid with entry i + j in row i and column j, is a <span class="term">Latin square</span>: every value appears once in each row and once in each column. A <span class="term">Latin transversal</span> of a square grid is a choice of one entry in each row and each column with all chosen values distinct. Choosing rows a<sub>1</sub>, …, a<sub>k</sub> (repeats allowed) and the k consecutive columns 1, …, k gives a k × k grid, and a transversal of it is precisely a permutation π as in the conjecture. Snevily asked this in the American Mathematical Monthly in 1999 together with a better-known cousin.</p>
+      <div class="def"><span class="label">Conjecture 1 · Snevily, 1999 (proved by Arsovski, 2011)</span>
+        <p>Let G be a finite abelian group of odd order, and A = {a<sub>1</sub>, …, a<sub>k</sub>}, B = {b<sub>1</sub>, …, b<sub>k</sub>} two k-element subsets. Then for some permutation π the sums b<sub>1</sub> + a<sub>π(1)</sub>, …, b<sub>k</sub> + a<sub>π(k)</sub> are pairwise distinct.</p>
+        <p>In words: in the addition table of an odd-order group, every square subgrid cut out by k distinct rows and k distinct columns has a transversal.</p>
+      </div>
+      <p>Conjecture 2 is different in two ways: rows may repeat, and in exchange the columns must be consecutive. It also allows any n, odd or even. Ron Graham gave it a juggling reading, which the paper repeats: in a juggling pattern of period n, a throw of height a<sub>π(i)</sub> made at beat i lands at beat i + a<sub>π(i)</sub> modulo n, and two balls must never land at the same beat. The conjecture says any k &lt; n prescribed heights can be thrown at k consecutive beats without collisions, after which the remaining beats can be paired with the remaining landing times to complete a pattern.</p>
+      <div class="fact"><span class="label">What was known</span>
+        <p>Alon (2000) proved Conjecture 2 when n is prime. Kézdy and Snevily (2002) proved it when 2k ≤ n + 1, and a result of Sun and Yeh (2005) also gives that range. It holds for k &lt; p(n), the smallest prime factor of n, by Feng, Sun and Xiang and by the recent proof of a conjecture of Dasgupta, Károlyi, Serra and Szegedy by Hao and Ning. Hall's theorem covers k = n − 1. Müyesser and Pokrovskiy listed it as Problem 7.5 in their 2025 paper.</p>
+      </div>
+      <div class="fact"><span class="label">Theorem 1</span>
+        <p>Conjecture 2 holds for all 1 ≤ k &lt; n.</p>
+      </div>
+      <p class="short"><b>In short:</b> the conjecture asks to order k numbers modulo n so that slot plus number never repeats; it fails for k = n whenever the numbers do not sum to 0, it was known for k up to about n/2, and the paper proves it for every k &lt; n.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Realizations">
+      <span class="num">2 · REALIZATIONS</span>
+      <h2>What should a partial solution look like?</h2>
+      <p>Searching over permutations is awkward because a permutation is all or nothing. The proof instead builds solutions one input at a time and edits them as it goes, and for that it needs a notion of partial solution in which the slots are not fixed in advance. Each input is given a <span class="term">position</span> anywhere in ℤ<sub>n</sub>, and the requirement is only that positions are distinct and the resulting sums, called <span class="term">outputs</span>, are distinct.</p>
+      <div class="def"><span class="label">Definition 1 · a realization</span>
+        <p>Given a sequence a<sub>1</sub>, …, a<sub>m</sub> in ℤ<sub>n</sub>, a realization is a sequence of pairs (p<sub>i</sub>, q<sub>i</sub>), i = 1, …, m, with</p>
+        <div class="math" data-tex="q_i=p_i+a_i\qquad(1\le i\le m),"></div>
+        <p>where p<sub>1</sub>, …, p<sub>m</sub> are pairwise distinct and q<sub>1</sub>, …, q<sub>m</sub> are pairwise distinct. Here a<sub>i</sub> is the input, p<sub>i</sub> its position and q<sub>i</sub> its output. The sets</p>
+        <div class="math" data-tex="H=\mathbb{Z}_n\setminus\{p_1,\ldots,p_m\},\qquad R=\mathbb{Z}_n\setminus\{q_1,\ldots,q_m\}"></div>
+        <p>are the unused positions and the unused outputs.</p>
+        <p>In words: each input is placed at its own position, and position plus input, its output, is different for different inputs.</p>
+      </div>
+      <p>The conjecture now reads: <b>find a realization of a<sub>1</sub>, …, a<sub>k</sub> whose positions are exactly 1, 2, …, k.</b> Given one, let π(t) be the input sitting at position t; then t + a<sub>π(t)</sub> is that input's output, and the outputs are distinct by definition. The proof aims for a slightly different target, positions exactly r, r + 1, …, n − 1 where r = n − k, and then subtracts r − 1 from every position and every output. That is a translation, a bijection of ℤ<sub>n</sub>, so positions stay distinct, outputs stay distinct, every difference q<sub>i</sub> − p<sub>i</sub> = a<sub>i</sub> is unchanged, and the positions become 1, …, k. With all k inputs placed, exactly r = n − k positions and r outputs are unused.</p>
+      <p><b>Example A.</b> One realization of (0, 0, 1, 4) in ℤ<sub>6</sub> is</p>
+      <div class="math" data-tex="(p_1,q_1)=(1,1),\quad(p_2,q_2)=(5,5),\quad(p_3,q_3)=(3,4),\quad(p_4,q_4)=(4,2)."></div>
+      <p>Each difference is right: 1 − 1 = 0, 5 − 5 = 0, 4 − 3 = 1 and 2 − 4 = −2 = 4. The positions 1, 5, 3, 4 are distinct, the outputs 1, 5, 4, 2 are distinct, and the leftovers are H = {0, 2} and R = {0, 3}. Its positions are not {2, 3, 4, 5}, so it does not yet answer the question; Section 6 turns it into one that does.</p>
+      <p>One bookkeeping identity will matter later. Summing q<sub>i</sub> = p<sub>i</sub> + a<sub>i</sub> over all inputs gives Σq<sub>i</sub> − Σp<sub>i</sub> = a. Since the used and unused outputs together make up all of ℤ<sub>n</sub>, and likewise for positions, the same quantity can be read off from the leftovers alone.</p>
+      <div class="fact"><span class="label">The sum identity (from the proof of Theorem 1)</span>
+        <p>For a realization of all k inputs, with T the sum of all elements of ℤ<sub>n</sub>,</p>
+        <div class="math" data-tex="a=\sum_i q_i-\sum_i p_i=\Bigl(T-\sum_{x\in R}x\Bigr)-\Bigl(T-\sum_{x\in H}x\Bigr)=\sum_{x\in H}x-\sum_{x\in R}x."></div>
+        <p>So the unused outputs always sum to the unused positions' sum minus a.</p>
+      </div>
+      <p>In Example A, ΣH − ΣR = (0 + 2) − (0 + 3) = −1 = 5 in ℤ<sub>6</sub>, and indeed a = 0 + 0 + 1 + 4 = 5.</p>
+      <p class="short"><b>In short:</b> a realization places each input at its own position with distinct outputs; the conjecture asks for a realization with positions exactly {1, …, k}, or equivalently, after a translation, exactly {r, …, n − 1}; and the leftover sets always satisfy ΣH − ΣR = a.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Reflections">
+      <span class="num">3 · THE REFLECTION DIGRAPH</span>
+      <h2>How can a realization be changed without breaking it?</h2>
+      <p>To make progress the proof must move inputs to new positions, and moving one input usually makes its new output collide with someone else's. The reflection operation moves a whole chain of inputs at once in a way that keeps every position and every output distinct automatically. The idea goes back to Hall's 1952 paper and was rediscovered several times; the paper credits a particularly clear form to Ullman and Velleman (2019). The device is a directed graph that records, for a chosen centre h, which inputs would collide with which.</p>
+      <div class="def"><span class="label">The reflection digraph · equation (1)</span>
+        <p>For a realization and h ∈ ℤ<sub>n</sub>, the reflection digraph D<sub>h</sub> has vertex set ℤ<sub>n</sub> and one arc for each input:</p>
+        <div class="math" data-tex="V(D_h)=\mathbb{Z}_n,\qquad A(D_h)=\{(p_i,\,h-q_i):1\le i\le m\}."></div>
+        <p class="eqn">(1)</p>
+        <p>The arc p<sub>i</sub> → h − q<sub>i</sub> carries the label i.</p>
+        <p>In words: draw an arrow from each input's position to the reflection of its output through h.</p>
+      </div>
+      <p>Because positions are distinct, no vertex has two outgoing arcs; because outputs are distinct, the reflected outputs h − q<sub>i</sub> are distinct, so no vertex has two incoming arcs. A vertex x has an outgoing arc exactly when x is a used position, and an incoming arc exactly when h − x is a used output.</p>
+      <div class="fact"><span class="label">Property 1</span>
+        <p>(i) Every vertex of D<sub>h</sub> has indegree and outdegree at most one. (ii) Every weakly connected component is a directed path, a directed cycle (a loop counts as a cycle of length one) or an isolated vertex. (iii) The vertices of outdegree zero are exactly H, and the vertices of indegree zero are exactly h − R = {h − z : z ∈ R}.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do degrees at most one force paths and cycles?</span></summary><div class="pfbody">
+        <p>Part (i) is the remark above. For (ii), start anywhere in a component and follow outgoing arcs: each vertex offers at most one, so the walk either stops at a vertex with no outgoing arc or returns to a vertex already visited. It can only return to its start, because every other visited vertex already has its one incoming arc used. Following incoming arcs backwards behaves the same way. So the component is a single path, a single cycle, or one vertex. Part (iii) restates which vertices have arcs: x has an outgoing arc iff x is some p<sub>i</sub>, and an incoming arc iff x = h − q<sub>i</sub> for some i, that is, iff h − x is a used output.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The operation is now simple to state. Pick a path component P of D<sub>h</sub> with at least one arc and reverse all its arcs. For an input i on P, reversing the arc p<sub>i</sub> → h − q<sub>i</sub> means giving that input the new position h − q<sub>i</sub> and the new output h − p<sub>i</sub>:</p>
+      <div class="math" data-tex="(p'_i,q'_i)=\begin{cases}(h-q_i,\;h-p_i), & i\in L(P),\\ (p_i,\;q_i), & i\notin L(P),\end{cases}"></div>
+      <p>where L(P) is the set of labels on P. The difference is unchanged, q′<sub>i</sub> − p′<sub>i</sub> = (h − p<sub>i</sub>) − (h − q<sub>i</sub>) = q<sub>i</sub> − p<sub>i</sub> = a<sub>i</sub>: the input keeps its value, and the pair (position, output) is reflected through h and swapped. The name comes from the map x ↦ h − x.</p>
+      <div class="fact"><span class="label">Lemma 1</span>
+        <p>(i) The new pairs (p′<sub>i</sub>, q′<sub>i</sub>) realize the same sequence, and the digraph D′<sub>h</sub> obtained by reversing P is their reflection digraph. (ii) Every arc keeps its label.</p>
+        <p>(iii) Choose an occupied position v and an unused output z ∈ R, and put h = v + z. Then the component of D<sub>h</sub> containing v is a path with at least one arc, starting at v and ending at some s ∈ H. Reversing it changes the leftover sets to</p>
+        <div class="math" data-tex="H'=(H\setminus\{s\})\cup\{v\},\qquad R'=(R\setminus\{z\})\cup\{z+v-s\}."></div>
+        <p class="eqn">(2)</p>
+        <p>Moreover z + v − s ∉ R, so R′ ≠ R.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does reversing a whole path keep everything distinct?</span></summary><div class="pfbody">
+        <p>(i) and (ii). For i on P the new arc is h − q<sub>i</sub> → p<sub>i</sub>, which is exactly the arc p′<sub>i</sub> → h − q′<sub>i</sub> of the new pairs, since p′<sub>i</sub> = h − q<sub>i</sub> and h − q′<sub>i</sub> = h − (h − p<sub>i</sub>) = p<sub>i</sub>. So D′<sub>h</sub> is the reflection digraph of the new pairs and labels do not change. Reversing every arc of a whole path component keeps all indegrees and outdegrees at most one: inside the path, in- and out-arcs swap, and nothing outside the component touched it. Outdegree at most one means the new positions (tails) are distinct, and indegree at most one means the reflected outputs h − q′<sub>i</sub> (heads) are distinct, hence the outputs q′<sub>i</sub> are distinct. The differences were checked above.</p>
+        <p>(iii). The vertex v is a used position, so it has an outgoing arc. If it also had an incoming arc, then h − v = z would be a used output, contradicting z ∈ R. So v starts a path v = u<sub>0</sub> → u<sub>1</sub> → ⋯ → u<sub>ℓ</sub> = s with ℓ ≥ 1, and the last vertex has outdegree zero, so s ∈ H. Before the reversal, the positions on this path are u<sub>0</sub>, …, u<sub>ℓ−1</sub> and the outputs are h − u<sub>1</sub>, …, h − u<sub>ℓ</sub>. Afterwards the positions are u<sub>1</sub>, …, u<sub>ℓ</sub> and the outputs are h − u<sub>0</sub>, …, h − u<sub>ℓ−1</sub>. So position v is freed and s is taken, output h − v = z is taken and h − s = z + v − s is freed, which is (2). The freed output h − s was the output of the last arc of the original path, so it was in use before and is not in R; hence R′ ≠ R.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A.</b> Start from the realization (1, 1), (5, 5), (3, 4), (4, 2) of Section 2, with H = {0, 2} and R = {0, 3}. Take the used position v = 1 and the unused output z = 3, so h = 4. The arcs p<sub>i</sub> → 4 − q<sub>i</sub> are 1 → 3 (label 1), 5 → 5 (label 2, a loop), 3 → 0 (label 3) and 4 → 2 (label 4). The component of v = 1 is the path 1 → 3 → 0, which ends at s = 0, an unused position, as Lemma 1 promises. Reversing it moves input 1 to (4 − 1, 4 − 1) = (3, 3) and input 3 to (4 − 4, 4 − 3) = (0, 1). The new realization is (3, 3), (5, 5), (0, 1), (4, 2): positions 3, 5, 0, 4 are distinct, outputs 3, 5, 1, 2 are distinct, and the leftovers are H′ = {1, 2} = ({0, 2} ∖ {0}) ∪ {1} and R′ = {0, 4} = ({0, 3} ∖ {3}) ∪ {3 + 1 − 0}, exactly as (2) predicts.</p>
+      <p class="short"><b>In short:</b> the digraph with arcs p<sub>i</sub> → h − q<sub>i</sub> splits into paths and cycles; reversing a path reflects its inputs through h without breaking the realization; and starting the path at a used position v with h = v + z frees v, takes some unused position s, and trades the unused output z for z + v − s.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Fitting into k + 1 positions">
+      <span class="num">4 · LEMMA 2</span>
+      <h2>Can k inputs always be squeezed into any k + 1 positions?</h2>
+      <p>The first use of reflections is a greedy construction with repair. Place the inputs one at a time inside a prescribed set I of positions. When the next input's natural output is already taken, a reflection clears it, and it does so without leaving I. One spare position in I is enough to make this work.</p>
+      <div class="fact"><span class="label">Lemma 2</span>
+        <p>Let a<sub>1</sub>, …, a<sub>k</sub> ∈ ℤ<sub>n</sub>, with repetitions allowed, and let I ⊆ ℤ<sub>n</sub> have |I| ≥ k + 1. Then there are pairwise distinct positions p<sub>1</sub>, …, p<sub>k</sub> ∈ I whose outputs q<sub>i</sub> = p<sub>i</sub> + a<sub>i</sub> are pairwise distinct.</p>
+      </div>
+      <p>The step that places input j + 1 works like this. At least two positions of I are still unused, since |I| − j ≥ 2. Call two of them s and t; the plan is to put the new input at t, which needs the output t + a<sub>j+1</sub>. Choose the centre</p>
+      <div class="math" data-tex="h=a_{j+1}+s+t,\qquad\text{so that}\qquad t+a_{j+1}=h-s."></div>
+      <p>The needed output is h − s, and by Property 1(iii) it is free exactly when s has no incoming arc in D<sub>h</sub>. If s does have one, reverse the path that ends at s; afterwards s starts that path and has no incoming arc, so h − s is free. Then place the new input at (t, h − s).</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the repair never leave I or disturb t?</span></summary><div class="pfbody">
+        <p>Suppose the first j inputs are realized with positions in I, j &lt; k. Take two unused s, t ∈ I and h = a<sub>j+1</sub> + s + t. In D<sub>h</sub> the vertex s is unused, so it has outdegree zero, and its component is a directed path P ending at s (possibly s alone). Every other vertex of P has outdegree one, so it is a used position and lies in I; with s ∈ I this gives V(P) ⊆ I. The vertex t also has outdegree zero, and a path has only one vertex of outdegree zero, its end, which is s; so t is not on P.</p>
+        <p>Reverse P. By Lemma 1(i) and (ii) the result still realizes the first j inputs with the same labels, and all its positions are in I because the new positions are vertices of P. In the new digraph D′<sub>h</sub> the vertex s begins the reversed path, so it has indegree zero and the output h − s is unused (Property 1(iii)). The position t is still unused because it was not on P. So setting p′<sub>j+1</sub> = t, q′<sub>j+1</sub> = h − s = t + a<sub>j+1</sub> gives a realization of the first j + 1 inputs with positions in I. After k steps all inputs are placed.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A.</b> Take I = {1, 2, 3, 4, 5}, which has k + 1 = 5 elements (Section 6 explains this choice), and always use the two smallest unused positions, t first and s second.</p>
+      <ul>
+        <li>Input 1 (value 0): t = 1, s = 2, h = 0 + 2 + 1 = 3. The digraph has no arcs yet, so place (1, 1).</li>
+        <li>Input 2 (value 0): t = 2, s = 3, h = 5. The only arc is 1 → 5 − 1 = 4, nothing enters 3, so place (2, 2).</li>
+        <li>Input 3 (value 1): t = 3, s = 4, h = 1 + 4 + 3 = 2. The arcs are 1 → 1 and 2 → 0; nothing enters 4, so place (3, 4).</li>
+        <li>Input 4 (value 4): t = 4, s = 5, h = 4 + 5 + 4 = 1. It needs output 4 + 4 = 2, which input 2 already uses. In D<sub>1</sub> the arcs are 1 → 0, 2 → 5 and 3 → 3, so the arc 2 → 5 enters s. Reversing it moves input 2 from (2, 2) to (1 − 2, 1 − 2) = (5, 5), freeing output 2. Now place (4, 2).</li>
+      </ul>
+      <p>The result is the realization (1, 1), (5, 5), (3, 4), (4, 2) of Section 2, with positions in I and exactly one position of I unused, namely w = 2.</p>
+      <p>The animation runs the same procedure. The two rows at the top are positions and outputs, each input a coloured line from its position down to its output; the circle below is the reflection digraph D<sub>h</sub> for the current step, with the path that ends at s drawn thick. Example B in the chips is a second instance, n = 7 and inputs (0, 2, 3, 4, 5), and the random button draws a new instance with n from 6 to 8 and k large enough that 2k &gt; n + 1.</p>
+      <div class="player" id="pSnIns">
+        <div class="ptitle"><span class="label">Animation · Lemma 2, one input at a time</span>
+          <div class="scen"><button class="chip" data-sn="A" aria-pressed="true">Example A</button><button class="chip" data-sn="B" aria-pressed="false">n = 7</button><button class="chip" data-sn="rand" aria-pressed="false">random</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 262" role="img" aria-label="Rows of positions and outputs joined by coloured lines, and a circle showing the reflection digraph with a highlighted path."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>s, path to s</span><span><i class="sw" style="background:var(--cool)"></i>t, the new position</span><span><i class="sw" style="background:var(--line)"></i>outside I</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Lemma 2 alone already proves a lot. Applied with I = {1, …, k + 1}, it puts the inputs in k of the k + 1 slots 1, …, k + 1, which is the conjecture with one slot to spare. The whole difficulty of Theorem 1 is to remove that one spare slot, that is, to choose which k positions are used.</p>
+      <p class="short"><b>In short:</b> to place input j + 1 at t, choose h = a<sub>j+1</sub> + s + t so that its output is h − s; reversing the path into s frees that output without leaving I; so k inputs always fit into any k + 1 positions, but which one stays empty is not under control.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Private ridges">
+      <span class="num">5 · THE SUM HYPERGRAPH</span>
+      <h2>Which families of sets are guaranteed to have a member with a private piece?</h2>
+      <p>To control which position stays empty, the proof will look at the whole collection of sets R of unused outputs that can occur, and it needs one structural fact about such collections. A <span class="term">hypergraph</span> is just a vertex set with a family of subsets, called edges; it is r-uniform if every edge has r elements. The relevant hypergraph collects the r-subsets of ℤ<sub>n</sub> whose sum lands in a window of r consecutive values.</p>
+      <div class="def"><span class="label">The sum hypergraph · equation (3)</span>
+        <p>For 1 ≤ r &lt; n and C ∈ ℤ<sub>n</sub>, Γ<sup>C</sup><sub>r,n</sub> is the r-uniform hypergraph with vertex set ℤ<sub>n</sub> and edges</p>
+        <div class="math" data-tex="E\bigl(\Gamma^{C}_{r,n}\bigr)=\Bigl\{R\subseteq\mathbb{Z}_n:\ |R|=r,\quad \sum_{x\in R}x\in C+\{0,\ldots,r-1\}\Bigr\}."></div>
+        <p class="eqn">(3)</p>
+        <p>In words: all r-element sets of remainders whose total, modulo n, is one of the r values C, C + 1, …, C + r − 1.</p>
+      </div>
+      <div class="def"><span class="label">Ridges and private ridges</span>
+        <p>An (r − 1)-element subset of an edge is a ridge of that edge. A ridge of an edge R is private in a family 𝓕 of r-sets if no other member of 𝓕 contains it.</p>
+        <p>In words: drop one element from a member; the piece left over is private if it fits inside no other member.</p>
+      </div>
+      <div class="fact"><span class="label">Theorem 2 · Carter, Montoya and Staic (Lemma 4.7 of their paper)</span>
+        <p>Every nonempty subfamily 𝓕 ⊆ E(Γ<sup>C</sup><sub>r,n</sub>) has an edge R ∈ 𝓕 and an element z ∈ R such that R ∖ {z} is private in 𝓕.</p>
+      </div>
+      <p>For small r the statement can be seen directly. When r = 1, a ridge is the empty set, and it is private exactly when 𝓕 has a single member; the window C + {0} contains one value, so Γ has a single edge {C} and the claim is immediate. The case r = 2 already shows what the theorem is about (this reading is ours). The edges are pairs {x, y} with x ≠ y and x + y equal to C or C + 1, and a ridge is a single vertex. A ridge {y} of the edge {x, y} is private exactly when y lies on no other edge of 𝓕, that is, when y is a leaf of 𝓕 viewed as an ordinary graph. Theorem 2 then says every nonempty subgraph of Γ<sup>C</sup><sub>2,n</sub> has a leaf, which is the same as saying Γ<sup>C</sup><sub>2,n</sub> has no cycles.</p>
+      <details class="pf"><summary><span class="tagd">our derivation</span><span class="q">Why is the r = 2 sum graph a single path?</span></summary><div class="pfbody">
+        <p>Each vertex x has at most two neighbours, C − x and C + 1 − x, so every component is a path or a cycle. The vertices x and x + 1 are always joined: directly if x + 1 equals C − x or C + 1 − x, and otherwise through C − x, because (C − x) + (x + 1) = C + 1. So all of ℤ<sub>n</sub> lies in one component. Count the edges: the pairs with sum C are those {x, C − x} with x ≠ C − x, and the pairs with sum C + 1 likewise. Of the two equations 2x = C and 2x = C + 1, one has two solutions and the other none when n is even, and each has exactly one solution when n is odd, so there are (n − 2)/2 + n/2 = n − 1 edges when n is even and (n − 1)/2 + (n − 1)/2 = n − 1 when n is odd. A connected graph on n vertices with n − 1 edges is a tree, and with degrees at most two it is a path.</p>
+        <p>For Example A, Section 6 needs C = 3 and n = 6. Pairs summing to 3 are {0, 3}, {1, 2}, {4, 5}; pairs summing to 4 are {0, 4}, {1, 3} (the pairs {2, 2} and {5, 5} are not sets of two elements). Together they form the path 2 – 1 – 3 – 0 – 4 – 5.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>For r ≥ 3 a cycle-free picture is no longer available, and the proof becomes a clever monotonicity argument. Treat each element of ℤ<sub>n</sub> as a whole number between 0 and n − 1 and let the weight of a set be its ordinary integer sum. An edge's weight is congruent to one of C, …, C + r − 1, so it is C + qn + t for a whole number q and an offset t between 0 and r − 1. Weights therefore come in narrow bands of width r, one band per value of q, separated by gaps of n − r. Look at the top band reached by 𝓕 and pick its member θ<sub>0</sub> that is smallest when sets are compared from their largest element down. Then walk: drop the smallest element of the current set not yet dealt with; if the ridge left over is shared with another member, step to that member. Each step lands in the same band, and the minimality of θ<sub>0</sub> forces every step to raise the weight by at least as many units as it advances. After r steps the weight would pass the top of the band, which is impossible, so some ridge along the way is private.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How exactly does the walk run out of room? (Carter, Montoya and Staic's argument in this paper's notation)</span></summary><div class="pfbody">
+        <p>Write each set in increasing order, m(1) &lt; ⋯ &lt; m(r), with entries in {0, …, n − 1}, and its weight w as the integer sum. Let q* be the largest q with a member of 𝓕 of weight in [C + qn, C + qn + r − 1], and Q the members in that band. Any member of weight greater than C + (q* − 1)n + r − 1 belongs to Q, because the band below ends there and q* is maximal.</p>
+        <p>Choose θ<sub>0</sub> ∈ Q with the smallest possible largest element, then among those the smallest second-largest element, and so on down. Suppose, for contradiction, that no ridge of any member of 𝓕 is private. Build θ<sub>0</sub>, θ<sub>1</sub>, … and indices 0 = j<sub>0</sub> &lt; j<sub>1</sub> &lt; ⋯ as follows. From θ<sub>u</sub>, drop its element in place j<sub>u</sub> + 1, which equals m<sub>0</sub>(j<sub>u</sub> + 1) because places above j<sub>u</sub> have not changed. The ridge is shared, so some other member θ<sub>u+1</sub> equals the ridge plus one new element x.</p>
+        <p>Three things hold. First, θ<sub>u+1</sub> ∈ Q: the dropped element is at most n − r + j<sub>u</sub>, because r − j<sub>u</sub> − 1 larger elements sit above it, and x ≥ 0, so the weight falls by at most n − r + j<sub>u</sub>; with the running bound w(θ<sub>u</sub>) ≥ w(θ<sub>0</sub>) + j<sub>u</sub> this keeps w(θ<sub>u+1</sub>) ≥ w(θ<sub>0</sub>) − n + r ≥ C + (q* − 1)n + r, inside the top band. Second, x is larger than the dropped element: otherwise θ<sub>u+1</sub> would agree with θ<sub>0</sub> in places j<sub>u</sub> + 2 to r and be smaller in place j<sub>u</sub> + 1, contradicting the choice of θ<sub>0</sub>. Third, if x lands between the old places j<sub>u+1</sub> and j<sub>u+1</sub> + 1, it exceeds the dropped element by at least j<sub>u+1</sub> − j<sub>u</sub>, because the elements in between are distinct integers; so w(θ<sub>u+1</sub>) ≥ w(θ<sub>0</sub>) + j<sub>u+1</sub>.</p>
+        <p>The indices strictly increase, so eventually j<sub>s</sub> = r and w(θ<sub>s</sub>) ≥ w(θ<sub>0</sub>) + r ≥ C + q*n + r. A member of 𝓕 with weight at least C + q*n + r has, by the band structure, weight at least C + (q* + 1)n, contradicting the maximality of q*. So some ridge is private.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example B.</b> For n = 7, r = 3 and C = 0, the edges of Γ<sup>0</sup><sub>3,7</sub> are the 15 triples</p>
+      <div class="math" data-tex="\{0,1,6\},\{0,2,5\},\{0,3,4\},\{1,2,4\}\ (\text{weight }7),\quad \{0,2,6\},\{0,3,5\},\{1,2,5\},\{1,3,4\}\ (8),"></div>
+      <div class="math" data-tex="\{0,3,6\},\{0,4,5\},\{1,2,6\},\{1,3,5\},\{2,3,4\}\ (9),\quad \{3,5,6\}\ (14),\quad \{4,5,6\}\ (15)."></div>
+      <p>Weights 7 to 9 form the band with q = 1 and weights 14 to 16 the band with q = 2; the band 0 to 2 is empty because a triple weighs at least 0 + 1 + 2 = 3. The top band is {3, 5, 6} and {4, 5, 6}, and the member chosen first is θ<sub>0</sub> = {3, 5, 6}, the one with the smaller second-largest element. Dropping 3 leaves the ridge {5, 6}, which {4, 5, 6} also contains, so the walk steps to θ<sub>1</sub> = {4, 5, 6}, weight 15. Dropping its second element 5 leaves {4, 6}. No other triple in the list contains both 4 and 6, so {4, 6} is a private ridge of {4, 5, 6}. Weight went from 14 to 15, inside the band 14 to 16, as the proof requires.</p>
+      <p>The animation runs this walk on three families: all of Example B, a three-member subfamily where the walk needs all three steps, and a random half of Γ<sup>C</sup><sub>3,7</sub> for a random C. Each row is a member, its elements marked in columns 0 to 6, with its integer weight on the right; the shaded rows are the top band.</p>
+      <div class="player" id="pSnRidge">
+        <div class="ptitle"><span class="label">Animation · finding a private ridge</span>
+          <div class="scen"><button class="chip" data-rg="all" aria-pressed="true">Example B</button><button class="chip" data-rg="three" aria-pressed="false">three steps</button><button class="chip" data-rg="rand" aria-pressed="false">random half</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 262" role="img" aria-label="A grid with one row per set and one column per element, showing the current set, the dropped element and the ridge."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>current set, ridge</span><span><i class="sw" style="background:var(--bad)"></i>dropped element</span><span><i class="sw" style="background:var(--cool)"></i>member sharing the ridge</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>In the language of Carter, Montoya and Staic, Theorem 2 says the hypergraph can be dismantled one edge at a time, each time removing an edge through a private ridge, until nothing is left; for r = 2 this is the familiar fact that a tree can be dismantled leaf by leaf. They prove it to show that a certain partition of a complete hypergraph is "acyclic", which has nothing to do with rearrangements; Di and Peng's contribution is to notice that it is exactly the fact needed here.</p>
+      <p class="short"><b>In short:</b> Γ<sup>C</sup><sub>r,n</sub> collects the r-sets whose sum lies in a window of r consecutive values; every nonempty family of them has a member with a private ridge; for r = 2 this says the sum graph is a path, and in general it follows because a walk through shared ridges must raise the weight past the top of its band.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Proof of Theorem 1">
+      <span class="num">6 · PROOF OF THEOREM 1</span>
+      <h2>How does a private ridge force the right slot to be freed?</h2>
+      <p>Everything is now in place. Lemma 2 fits the inputs into k + 1 consecutive positions with one gap, and reflections can move that gap around. The goal is to move it to the end of the block. The difficulty is that a reflection's endpoint s is not under direct control. The proof's answer is to consider every realization of the right shape at once, look at the family of their unused-output sets, and use Theorem 2 to pick one where a reflection has no choice but to end at the right place.</p>
+      <p><b>Setting up.</b> Let r = n − k, so 1 ≤ r ≤ n − 1, and let</p>
+      <div class="math" data-tex="U=\{0,\ldots,n-k-1\},\qquad I=\{n-k-1,\ldots,n-1\},\qquad a=\sum_{i=1}^{k}a_i."></div>
+      <p>So U = {0, …, r − 1} has r elements, I has k + 1 elements, and they share only r − 1. The target is a realization whose unused positions are exactly U, that is, whose positions are r, …, n − 1. Lemma 2 applied to I gives a realization with all positions in I and exactly one w ∈ I unused, so its unused positions are {w} ∪ {0, …, r − 2}. If w = r − 1 this is the target. Otherwise fix w &gt; r − 1, and for v ∈ U write</p>
+      <div class="math" data-tex="H_v=\{w\}\cup\bigl(U\setminus\{v\}\bigr)."></div>
+      <p>A realization with unused positions H<sub>v</sub> has the right shape except that v ∈ U is used and w is not. The one from Lemma 2 has v = r − 1.</p>
+      <div class="def"><span class="label">The family 𝓕<sub>w</sub></span>
+        <p>𝓕<sub>w</sub> consists of all sets R such that some realization of a<sub>1</sub>, …, a<sub>k</sub> in ℤ<sub>n</sub> has unused positions H<sub>v</sub> for some v ∈ U and unused outputs R.</p>
+        <p>In words: every set of leftover outputs that can occur while the gap sits at w and one element of U is used.</p>
+      </div>
+      <p>Every member has r elements, and 𝓕<sub>w</sub> is nonempty because Lemma 2's realization contributes one. The first key step is that the sum identity of Section 2 pins down the sum of every member to a window of r values.</p>
+      <div class="fact"><span class="label">Equation (4) · 𝓕<sub>w</sub> lies in a sum hypergraph</span>
+        <p>Put C = w + (r − 1)(r − 2)/2 − a. For any R ∈ 𝓕<sub>w</sub>, realized together with H<sub>v</sub>,</p>
+        <div class="math" data-tex="\sum_{x\in R}x=\sum_{x\in H_v}x-a=w+\frac{r(r-1)}{2}-v-a=C+(r-1-v)."></div>
+        <p class="eqn">(4)</p>
+        <p>Since 0 ≤ r − 1 − v ≤ r − 1, every member of 𝓕<sub>w</sub> is an edge of Γ<sup>C</sup><sub>r,n</sub>.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where do the two triangular numbers come from?</span></summary><div class="pfbody">
+        <p>The first equality is the sum identity a = ΣH − ΣR. The set H<sub>v</sub> is w together with all of U except v, and U = {0, …, r − 1} sums to r(r − 1)/2, so ΣH<sub>v</sub> = w + r(r − 1)/2 − v. Finally r(r − 1)/2 − (r − 1)(r − 2)/2 = (r − 1)(r − (r − 2))/2 = r − 1, which turns the middle expression into C + (r − 1 − v). Notice that the offset r − 1 − v records which element of U is in use: the window has exactly one slot for each choice of v.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>The finishing move.</b> If r = 1, then U = {0} and the unused positions are {w}; reflecting from the used position v = 0 with any unused output gives, by Lemma 1(iii), an endpoint s in H = {w}, so H′ = {0} = U and the proof is done. For r ≥ 2, apply Theorem 2 to 𝓕<sub>w</sub>: some R ∈ 𝓕<sub>w</sub> and z ∈ R have R ∖ {z} private in 𝓕<sub>w</sub>. Take a realization with unused outputs R and unused positions H<sub>v</sub>. The position v is used and z is unused, so Lemma 1(iii) applies with h = v + z: the path from v ends at some s ∈ H<sub>v</sub>, and reversing it gives (2).</p>
+      <div class="fact"><span class="label">The key step</span>
+        <p>The path must end at s = w. If it ended at some s ≠ w, then s ∈ U ∖ {v} and the new unused positions would be H′ = {w} ∪ (U ∖ {s}) = H<sub>s</sub>, so the new unused outputs R′ would belong to 𝓕<sub>w</sub>. But R′ = (R ∖ {z}) ∪ {z + v − s} contains the ridge R ∖ {z} and differs from R by Lemma 1(iii), contradicting privacy. With s = w, the new unused positions are (H<sub>v</sub> ∖ {w}) ∪ {v} = U.</p>
+      </div>
+      <p>A realization with unused positions U has positions r, …, n − 1 = n − k, …, n − 1. Subtracting n − k − 1 from every position and output, as in Section 2, gives positions 1, …, k with distinct outputs, and π(t) is the input at position t. That proves Theorem 1.</p>
+      <p><b>Example A, finished.</b> Here r = 2, U = {0, 1}, I = {1, …, 5}, and Lemma 2 left w = 2. So the target is positions {2, 3, 4, 5}, and C = 2 + 0 − 5 = −3 = 3 in ℤ<sub>6</sub>. By (4) every member of 𝓕<sub>2</sub> is a pair summing to 3 or 4, an edge of the path 2 – 1 – 3 – 0 – 4 – 5 from Section 5. The proof only promises that a good starting realization exists. To see one, we searched reflections from Lemma 2's output breadth first (this search is ours; the paper does not describe an algorithm), and the shortest successful chain has three reflections.</p>
+      <ul>
+        <li>Start: (1, 1), (5, 5), (3, 4), (4, 2), with H = {0, 2} = H<sub>1</sub> and R = {0, 3}. The sum 3 = C + (1 − 1), as (4) says.</li>
+        <li>Reflect with v = 1, z = 0, h = 1. The arcs p → 1 − q are 1 → 0, 5 → 2, 3 → 3, 4 → 5, so the path from 1 is 1 → 0 and s = 0 ≠ w. Input 1 moves to (0, 0). Now H = {1, 2} = H<sub>0</sub> and R = {1, 3}.</li>
+        <li>Reflect with v = 0, z = 3, h = 3. The path from 0 is 0 → 3 → 5 → 4 → 1, all four inputs, and s = 1 ≠ w. The realization becomes (3, 3), (4, 4), (5, 0), (1, 5), with H = {0, 2} = H<sub>1</sub> and R = {1, 2}.</li>
+        <li>Reflect with v = 1, z = 1, h = 2. The path from 1 is 1 → 3 → 5 → 2 and ends at s = 2 = w. The realization becomes (5, 5), (4, 4), (2, 3), (3, 1), with unused positions {0, 1} = U.</li>
+      </ul>
+      <p>Each step moved R one edge along the path 2 – 1 – 3 – 0 – 4 – 5: from {0, 3} to {1, 3} to {1, 2}. The last R = {1, 2} has the ridge {2}, which no other edge of the path contains, and dropping z = 1 from it is exactly the reflection that succeeded. Subtracting 1 from everything puts input 3 (value 1) at slot 1, input 4 (value 4) at slot 2, input 2 at slot 3 and input 1 at slot 4. That is the ordering (1, 4, 0, 0) with sums 2, 0, 3, 4, one of the two solutions found by hand in Section 1.</p>
+      <p>The animation replays this chain and works the same way on the other two instances. It first runs Lemma 2 silently, then shows each reflection of the shortest chain to the target, with the current R, its sum checked against (4), and the path in D<sub>h</sub>.</p>
+      <div class="player" id="pSnWalk">
+        <div class="ptitle"><span class="label">Animation · moving the gap to w</span>
+          <div class="scen"><button class="chip" data-sw="A" aria-pressed="true">Example A</button><button class="chip" data-sw="B" aria-pressed="false">n = 7</button><button class="chip" data-sw="rand" aria-pressed="false">random</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 262" role="img" aria-label="Rows of positions and outputs with the target block marked, and the reflection digraph with the path from v highlighted."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>v and its path</span><span><i class="sw" style="background:var(--cool)"></i>end s</span><span><i class="sw" style="background:var(--ok)"></i>w, the gap to fill</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> the leftover outputs of every realization with gap at w and one element of U in use sum to one of r consecutive values (4), so they form a family inside Γ<sup>C</sup><sub>r,n</sub>; at a member with a private ridge, the reflection that drops z cannot end anywhere in U without producing another member containing that ridge, so it ends at w and the positions become exactly n − k, …, n − 1.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is a pure proof and reports no computations. Its content in one table, together with the earlier partial results it cites:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Range of k (with 1 ≤ k &lt; n)</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>n prime</td><td>Alon (2000)</td></tr>
+          <tr><td>2k ≤ n + 1</td><td>Kézdy and Snevily (2002); also Sun and Yeh (2005)</td></tr>
+          <tr><td>k &lt; p(n), smallest prime factor of n</td><td>Feng, Sun and Xiang; Hao and Ning</td></tr>
+          <tr><td>k = n − 1</td><td>Hall (1952)</td></tr>
+          <tr><td>all k &lt; n</td><td>this paper (Theorem 1); independently Hou, Hu and Wang</td></tr>
+          <tr><td>k = n</td><td>false in general; true exactly when a = 0 (Hall)</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We implemented the paper's procedure exactly as in the animations: Lemma 2 with I = {r − 1, …, n − 1}, then a breadth-first search over reflections that keep the gap shape H<sub>v</sub>, stopping when a reflection ends at w. By the argument of Section 6 applied to the reachable part of 𝓕<sub>w</sub>, this search always succeeds (that observation is ours). We ran it on every sequence, ordered and with repeats, for every n from 2 to 7 and every k &lt; n, and checked the final permutation directly. These are our numbers, not the paper's.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>n</th><th>sequences tested</th><th>all solved</th><th>longest reflection chain after Lemma 2</th></tr></thead>
+        <tbody>
+          <tr><td class="n">4</td><td class="n">84</td><td>yes</td><td class="n">2</td></tr>
+          <tr><td class="n">5</td><td class="n">780</td><td>yes</td><td class="n">2</td></tr>
+          <tr><td class="n">6</td><td class="n">9330</td><td>yes</td><td class="n">3</td></tr>
+          <tr><td class="n">7</td><td class="n">137256</td><td>yes</td><td class="n">3</td></tr>
+        </tbody>
+      </table></div>
+      <p>We also ran the private-ridge walk of Section 5 on random subfamilies of Γ<sup>C</sup><sub>r,n</sub> for every n from 3 to 10, every r &lt; n and every C, thirty families each, and it found a private ridge every time, with every step obeying the three properties used in the proof.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is proved.</b> Theorem 1 is proved in full, in about three pages, from two lemmas whose proofs are given and one outside result, Theorem 2. Every step is elementary, and we found no gap: each claim in Lemmas 1 and 2 and in the final argument checks out line by line, and our exhaustive run up to n = 7 agrees. The conjecture had been open since 1999 and was restated as an open problem in 2025.</p>
+      <p><b>What rests on another paper.</b> Theorem 2 is quoted from Carter, Montoya and Staic, an arXiv preprint from 2025 written for a different purpose (acyclic partitions of hypergraphs). Their Lemma 4.7 is stated for k-subsets of {1, …, r} with sum congruent to a + t, 0 ≤ t ≤ k − 1, which is Γ with the letters renamed. We read its proof, which is two pages of the monotone-walk argument sketched in Section 5, and found it correct; it is short enough that a self-contained version of Di and Peng's paper would cost only a page more.</p>
+      <p><b>What is not claimed.</b> The proof is existential at its last step: it shows that some realization in 𝓕<sub>w</sub> works, and it does not bound how many reflections it takes to reach one. The breadth-first search in our check is ours, and its running time could be exponential in principle; whether a polynomial-time algorithm for finding π follows is not addressed. Nor does it address Graham's rearrangement conjecture, the subject of the Bucić et al. paper the authors were reading.</p>
+      <p><b>Priority and provenance.</b> The paper says the argument grew out of discussions with a generative AI tool while the authors were reading the 2026 paper of Bucić, Frederickson, Müyesser, Pokrovskiy and Yepremyan, and that the authors checked and rewrote the proof themselves. It also notes that Hou, Hu and Wang posted an independent proof with a different approach five days earlier (arXiv:2612.18393, December 11, 2026). Two independent proofs within a week make the result very likely to stand.</p>
+      <p><b>Why it is worth knowing.</b> The proof is a model of two techniques that recur across combinatorics. The first is local repair: rather than searching for a perfect object, keep a partial one and fix collisions with a move that provably preserves what is already right, here the reflection along a path. The second is a potential argument by contradiction: an invariant (the sum identity) confines all reachable states to a small window, and a structural fact about that window (every family has a private ridge) forces the move to succeed. The first pattern, repairing along a path, is the same one that drives augmenting-path algorithms for bipartite matching; that comparison is ours.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>Y. Di and X. Peng, <a href="https://arxiv.org/abs/2612.26628" target="_blank" rel="noopener">A proof of Snevily's rearrangement conjecture</a>, arXiv:2612.26628 (2026). The paper itself, seven pages; the <a href="https://arxiv.org/html/2612.26628" target="_blank" rel="noopener">HTML version</a> is easy to read on a phone.</p>
+        <p>A. Carter, E. Montoya and M. Staic, <a href="https://arxiv.org/abs/2506.23238" target="_blank" rel="noopener">An acyclic d-partition of the r-uniform complete hypergraph</a>, arXiv:2506.23238 (2025). Section 4 defines leaf-equivalence and proves Lemma 4.7, which is Theorem 2 here.</p>
+        <p>J. Hou, C. Hu and H. Wang, <a href="https://arxiv.org/abs/2612.18393" target="_blank" rel="noopener">A proof of the Kézdy–Snevily conjecture</a>, arXiv:2612.18393 (2026). The independent proof of the same statement.</p>
+        <p class="note">We opened the full text of the first two and the abstract page of the third. Examples A and B, the k = n sum argument, the reduction of k = n − 1 to Hall's theorem, the path picture of the r = 2 sum graph, the breadth-first search, the exhaustive check and the random tests of the ridge walk are ours. The proof of Theorem 2 in Section 5 is our rephrasing of Carter, Montoya and Staic's proof in this paper's notation, with elements written 0, …, n − 1 instead of 1, …, n.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.26628v1 and of Section 4 of arXiv 2506.23238. Conjecture, lemma, theorem and equation numbers match the paper; the section numbers of this chapter are our own (paper Section 1 is our Section 1, Section 2 our Sections 2 to 5, Section 3 our Section 6).</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-26628',date:'2026-12-17',title:'A Proof of Snevily\u2019s Rearrangement Conjecture',authors:'Di, Peng',field:'math.CO',tags:['Latin transversals','modular arithmetic','reflection arguments'],mins:35,
+     dek:'Any k numbers modulo n, with k smaller than n, can be placed in slots 1 to k so that slot plus number never repeats, a 1999 conjecture that had been proved only for k up to about n/2. The proof fits the numbers into k + 1 slots by reflecting chains of placements through a point, then uses a fact about sets whose sums lie in a short window to force the last reflection to free exactly the right slot.'},
     {id:'2612-23998',date:'2026-12-16',title:'A Hegselmann\u2013Krause Chain with Cubic Freezing Time',authors:'Ye, Goel',field:'cs.DS',tags:['opinion dynamics','averaging','spectral bounds'],mins:45,
      dek:'When every agent on a line repeatedly jumps to the average of everyone within distance 1, the motion always stops within O(n\u00b3) rounds, and this paper builds a chain of n agents that really does take that long. Small three-agent cells snap shut one at a time, and after each snap a heavy endpoint must creep inward for about n\u00b2 rounds before the next one can go.'},
     {id:'2612-19558',date:'2026-12-15',title:'Penalty-Free QUBO for Constrained and Continuous Quantum Optimization using Active Sets',authors:'Dutta, Hasan',field:'math.OC',tags:['QUBO','quadratic programming','KKT conditions'],mins:40,
@@ -21034,6 +21403,149 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
         el('text',{x:170,y:242,class:'lab'}).textContent='left half-chain, true positions (−51.4 to 0)';
       });
     })();
+  })();
+
+  // ================= 2612.26628: Snevily's rearrangement conjecture =================
+  (function(){
+    if(!document.getElementById('view-p-2612-26628'))return;
+    const md=(x,n)=>((x%n)+n)%n;
+    const COL=['var(--accent)','var(--cool)','var(--ok)','var(--deep)','var(--bad)','var(--fg)','var(--muted)'];
+    const setS=a=>'{'+[...a].sort((x,y)=>x-y).join(', ')+'}';
+    // arcs p_i -> h - q_i; follow forward from start (fwd) or backward into start
+    function pathFrom(real,h,n,start,fwd){const out={},inn={};
+      real.forEach(([p,q],i)=>{const y=md(h-q,n);out[p]=[i,y];inn[y]=[i,p]});
+      const M=fwd?out:inn,path=[start],lab=[];let x=start;
+      while(M[x]!==undefined){const [i,y]=M[x];lab.push(i);path.push(y);x=y;if(x===start)break;}
+      return{path,lab}}
+    function reflect(real,h,n,lab){const r2=real.map(e=>e.slice());lab.forEach(i=>{const [p,q]=real[i];r2[i]=[md(h-q,n),md(h-p,n)]});return r2}
+    function lemma2(a,n,I){let real=[];const log=[];
+      for(let j=0;j<a.length;j++){const used=new Set(real.map(e=>e[0]));const free=I.filter(x=>!used.has(x));
+        const t=free[0],s=free[1],h=md(a[j]+s+t,n);const P=pathFrom(real,h,n,s,false);
+        const before=real,mid=reflect(real,h,n,P.lab);real=mid.concat([[t,md(h-s,n)]]);
+        log.push({j,s,t,h,path:P.path.slice().reverse(),lab:P.lab.slice().reverse(),before,mid,after:real});}
+      return{real,log}}
+    function solve(a,n){const k=a.length,r=n-k,U=[...Array(r).keys()],I=[];for(let x=r-1;x<n;x++)I.push(x);
+      const L=lemma2(a,n,I);const used=new Set(L.real.map(e=>e[0]));const w=I.find(x=>!used.has(x));
+      const C=md(w+(r-1)*(r-2)/2-a.reduce((x,y)=>x+y,0),n);let chain=[];
+      if(w!==r-1){const key=st=>JSON.stringify(st);const prev=new Map([[key(L.real),null]]);const dq=[L.real];let found=null;
+        while(dq.length&&!found){const st=dq.shift();const us=new Set(st.map(e=>e[0]));const v=U.find(x=>us.has(x));
+          const qs=new Set(st.map(e=>e[1]));const R=[...Array(n).keys()].filter(x=>!qs.has(x));
+          for(const z of R){const h=md(v+z,n),P=pathFrom(st,h,n,v,true),s=P.path[P.path.length-1],nw=reflect(st,h,n,P.lab);
+            const mv={st,v,z,h,path:P.path,lab:P.lab,s,nw,R};
+            if(s===w){found=mv;break}
+            if(!prev.has(key(nw))){prev.set(key(nw),mv);dq.push(nw)}}}
+        let m=found;chain=[m];while(prev.get(key(m.st))){m=prev.get(key(m.st));chain.unshift(m)}}
+      const fin=chain.length?chain[chain.length-1].nw:L.real;
+      const slot=fin.map(([p])=>md(p-(r-1),n));const pi=[];slot.forEach((t,i)=>pi[t]=i);
+      return{k,r,U,I,L,w,C,chain,fin,pi}}
+    const EX={A:[[0,0,1,4],6],B:[[0,2,3,4,5],7]};
+    function randInst(){const n=6+Math.floor(Math.random()*3),kmin=Math.floor(n/2)+1+(n%2?0:0);
+      let k=kmin+Math.floor(Math.random()*(n-kmin));if(2*k<=n+1)k=Math.min(n-1,k+1);k=Math.min(k,6);
+      return[Array.from({length:k},()=>Math.floor(Math.random()*n)),n]}
+    // ---- drawing ----
+    function drawRows(el,n,real,o){o=o||{};const cx=i=>170+(i-(n-1)/2)*34,PY=30,QY=92;
+      el('text',{x:14,y:PY+4,class:'lab',style:'text-anchor:start'}).textContent='pos';
+      el('text',{x:14,y:QY+4,class:'lab',style:'text-anchor:start'}).textContent='out';
+      const usedP=new Set(real.map(e=>e[0])),usedQ=new Set(real.map(e=>e[1]));
+      real.forEach(([p,q],i)=>{const hl=o.hl&&o.hl.includes(i);el('line',{x1:cx(p),y1:PY+9,x2:cx(q),y2:QY-9,stroke:COL[i%COL.length],'stroke-width':hl?3.2:1.8,opacity:o.hl&&!hl?.45:1});
+        el('text',{x:cx(p),y:PY-12,class:'lab',style:'fill:'+(COL[i%COL.length])}).textContent='#'+(i+1);});
+      for(let x=0;x<n;x++){
+        let st=usedP.has(x)?'var(--fg)':'var(--line)',fill='var(--bg)',dash=null;
+        if(o.inI&&!o.inI.includes(x)){dash='2 2'}
+        if(o.pmark&&o.pmark[x]){st=o.pmark[x];fill=o.pmark[x]}
+        el('rect',{x:cx(x)-11,y:PY-9,width:22,height:18,rx:4,fill,stroke:st,'stroke-width':1.6,'stroke-dasharray':dash||'none',opacity:usedP.has(x)||(o.pmark&&o.pmark[x])?1:.7});
+        el('text',{x:cx(x),y:PY+4,class:'lab',style:'fill:'+(o.pmark&&o.pmark[x]?'var(--accent-ink)':(usedP.has(x)?'var(--fg)':'var(--muted)'))}).textContent=x;
+        let qs=usedQ.has(x)?'var(--fg)':'var(--line)',qf='var(--bg)';if(o.qmark&&o.qmark[x]){qs=o.qmark[x];qf=o.qmark[x]}
+        el('rect',{x:cx(x)-11,y:QY-9,width:22,height:18,rx:4,fill:qf,stroke:qs,'stroke-width':1.6});
+        el('text',{x:cx(x),y:QY+4,class:'lab',style:'fill:'+(o.qmark&&o.qmark[x]?'var(--accent-ink)':(usedQ.has(x)?'var(--fg)':'var(--muted)'))}).textContent=x;}
+      if(o.note)el('text',{x:330,y:QY+21,class:'lab',style:'text-anchor:end'}).textContent=o.note;}
+    function drawDh(el,n,real,h,o){o=o||{};const X=212,Y=188,RR=54,ang=x=>-Math.PI/2+2*Math.PI*x/n,px=x=>X+RR*Math.cos(ang(x)),py=x=>Y+RR*Math.sin(ang(x));
+      el('text',{x:14,y:150,class:'lab',style:'text-anchor:start'}).textContent='D_h with h = '+h;
+      if(o.sub)el('text',{x:14,y:164,class:'lab',style:'text-anchor:start'}).textContent=o.sub;
+      const onP=new Set(o.lab||[]);
+      real.forEach(([p,q],i)=>{const y=md(h-q,n),hl=onP.has(i),col=hl?'var(--accent)':'var(--muted)',sw=hl?2.6:1.3;
+        if(y===p){const a=ang(p),cx0=X+(RR+14)*Math.cos(a),cy0=Y+(RR+14)*Math.sin(a);el('circle',{cx:cx0,cy:cy0,r:6,fill:'none',stroke:col,'stroke-width':sw});return}
+        const x1=px(p),y1=py(p),x2=px(y),y2=py(y),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+        const sx=x1+ux*12,sy=y1+uy*12,ex=x2-ux*13,ey=y2-uy*13;
+        el('line',{x1:sx,y1:sy,x2:ex,y2:ey,stroke:col,'stroke-width':sw});
+        el('path',{d:`M${ex+ux*2} ${ey+uy*2} L${ex-ux*7-uy*4} ${ey-uy*7+ux*4} L${ex-ux*7+uy*4} ${ey-uy*7-ux*4} Z`,fill:col});
+        el('text',{x:(sx+ex)/2-uy*8,y:(sy+ey)/2+ux*8+3,class:'lab',style:'fill:'+(hl?'var(--accent)':'var(--muted)')}).textContent=i+1;});
+      for(let x=0;x<n;x++){const f=o.vmark&&o.vmark[x];
+        el('circle',{cx:px(x),cy:py(x),r:11,fill:f||'var(--raise)',stroke:f||'var(--line)','stroke-width':1.6});
+        el('text',{x:px(x),y:py(x)+4,class:'lab',style:'fill:'+(f?'var(--accent-ink)':'var(--fg)')}).textContent=x;}}
+    const pairs=real=>real.map(([p,q])=>`(${p}, ${q})`).join(', ');
+    // ---- player 1: Lemma 2 ----
+    (function(){const root=document.getElementById('pSnIns');if(!root)return;const P=Player(root);
+      function load(a,n){const S=solve(a,n),I=S.I,F=[];
+        F.push({real:[],t:'The setup',c:`n = ${n}, inputs (${a.join(', ')}), so k = ${a.length} and the allowed positions are I = ${setS(I)}, ${I.length} of them. Dashed cells are outside I. Inputs go in one at a time; each needs a position in I and an output nobody else uses.`});
+        S.L.log.forEach(g=>{const j=g.j,need=md(g.t+a[j],n),clash=g.before.findIndex(e=>e[1]===need);
+          const pm={};pm[g.s]='var(--accent)';pm[g.t]='var(--cool)';const vm={};vm[g.s]='var(--accent)';vm[g.t]='var(--cool)';
+          F.push({real:g.before,h:g.h,lab:g.lab,pm,vm,t:`Input ${j+1} (value ${a[j]}): choose s and t`,
+            c:`Unused positions of I: t = ${g.t} and s = ${g.s}. The plan is position t, which needs output ${g.t} + ${a[j]} = ${need}. Centre h = ${a[j]} + ${g.s} + ${g.t} = ${g.h}, so that output is h − s. `+(g.lab.length?`Output ${need} is used by input ${clash+1}, and in D<sub>${g.h}</sub> the path ${g.path.join(' → ')} runs into s.`:`Nothing in D<sub>${g.h}</sub> enters s, so output ${need} is free already.`)});
+          if(g.lab.length)F.push({real:g.mid,h:g.h,lab:g.lab,pm,vm,t:`Input ${j+1}: reflect the path`,
+            c:`Reversing the path reflects input${g.lab.length>1?'s':''} ${g.lab.map(i=>i+1).join(', ')} through h: ${g.lab.map(i=>`(${g.before[i][0]}, ${g.before[i][1]}) → (${g.mid[i][0]}, ${g.mid[i][1]})`).join(', ')}. Differences are unchanged, positions stay in I, and s now starts the path, so output ${need} is free.`});
+          F.push({real:g.after,h:null,hl:[j],t:`Input ${j+1}: place it`,c:`Input ${j+1} goes to (${g.t}, ${need}). The realization is now ${pairs(g.after)}: distinct positions, distinct outputs.`});});
+        F.push({real:S.L.real,hl:[],t:'Lemma 2 done',done:true,w:S.w,c:`All ${a.length} inputs sit in I with distinct outputs, and exactly one position of I is unused: w = ${S.w}. Which one ends up unused depends on the choices along the way; Section 6 is about moving it to ${S.r-1}, the low end of I.`});
+        F.delay=4200;
+        P.load(F,(fr,el)=>{const pm=Object.assign({},fr.pm||{});if(fr.done){pm[fr.w]='var(--ok)'}
+          drawRows(el,n,fr.real,{inI:I,pmark:pm,hl:fr.hl});
+          if(fr.h!=null&&fr.h!==undefined)drawDh(el,n,fr.real,fr.h,{lab:fr.lab,vmark:fr.vm,sub:'arcs p → h − q'});
+          else el('text',{x:170,y:184,class:'lab'}).textContent=fr.done?'unused position of I: w = '+fr.w:'(digraph shown when an input is being placed)';});}
+      root.querySelectorAll('[data-sn]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-sn]').forEach(x=>x.setAttribute('aria-pressed',x===b));const e=b.dataset.sn==='rand'?randInst():EX[b.dataset.sn];load(e[0],e[1])}));
+      load(...EX.A);})();
+    // ---- player 3: moving the gap ----
+    (function(){const root=document.getElementById('pSnWalk');if(!root)return;const P=Player(root);
+      function load(a,n){const S=solve(a,n),r=S.r,F=[],asum=md(a.reduce((x,y)=>x+y,0),n);
+        const Rof=st=>{const qs=new Set(st.map(e=>e[1]));return[...Array(n).keys()].filter(x=>!qs.has(x))};
+        const Hof=st=>{const ps=new Set(st.map(e=>e[0]));return[...Array(n).keys()].filter(x=>!ps.has(x))};
+        const chk=st=>{const R=Rof(st),H=Hof(st),v=S.U.find(x=>!H.includes(x)),sm=md(R.reduce((x,y)=>x+y,0),n);return `R = ${setS(R)}, sum ${sm} = C + ${md(sm-S.C,n)}, and v = ${v} gives r − 1 − v = ${r-1-v}, as (4) says.`};
+        const pmFor=(st,extra)=>{const pm={};pm[S.w]=Hof(st).includes(S.w)?'var(--ok)':undefined;Object.assign(pm,extra||{});return pm};
+        F.push({real:S.L.real,t:'After Lemma 2',pm:pmFor(S.L.real),c:`n = ${n}, inputs (${a.join(', ')}), r = n − k = ${r}. Target: positions ${r} to ${n-1}, so unused positions U = ${setS(S.U)}. Lemma 2 left w = ${S.w} unused. `+(S.chain.length?`C = w + (r − 1)(r − 2)/2 − a = ${S.w} + ${(r-1)*(r-2)/2} − ${asum} = ${S.C} in ℤ<sub>${n}</sub>. ${chk(S.L.real)}`:`Here w = r − 1 already, so the target is reached with no reflections.`)});
+        S.chain.forEach((m,idx)=>{const last=idx===S.chain.length-1,vm={};vm[m.v]='var(--accent)';vm[m.s]=m.s===S.w?'var(--ok)':'var(--cool)';
+          F.push({real:m.st,h:m.h,lab:m.lab,vm,pm:pmFor(m.st,{[m.v]:'var(--accent)'}),t:`Reflection ${idx+1}: v = ${m.v}, z = ${m.z}`,
+            c:`The used position of U is v = ${m.v}; pick the unused output z = ${m.z}, so h = ${m.h}. The path from v is ${m.path.join(' → ')} and ends at s = ${m.s}. `+(last?`That is w, the gap: by Section 6 this is what a private ridge forces.`:`That is in U, not w, so the gap stays at w and the leftover outputs change to R′ = (R ∖ {${m.z}}) ∪ {${md(m.z+m.v-m.s,n)}}.`)});
+          F.push({real:m.nw,pm:pmFor(m.nw),hl:m.lab,t:last?'The gap is filled':`After reflection ${idx+1}`,
+            c:last?`Reversing the path moves input${m.lab.length>1?'s':''} ${m.lab.map(i=>i+1).join(', ')}. Position ${S.w} is now used and the unused positions are exactly U = ${setS(S.U)}. Realization: ${pairs(m.nw)}.`:`Realization: ${pairs(m.nw)}. ${chk(m.nw)}`});});
+        const sums=S.pi.map((i,t)=>t+(a[i]));
+        F.push({real:S.fin,t:'Translate to slots 1 to k',hl:[],c:`Subtract ${r-1} from every position and output. Slot t gets the input that was at position t + ${r-1}: the ordering is (${S.pi.slice(1).map(i=>a[i]).join(', ')}), and slot plus value gives ${S.pi.slice(1).map((i,t)=>md(t+1+a[i],n)).join(', ')} modulo ${n}, all different.`});
+        F.delay=4800;
+        P.load(F,(fr,el)=>{const pm={};for(const x in (fr.pm||{}))if(fr.pm[x])pm[x]=fr.pm[x];
+          drawRows(el,n,fr.real,{inI:[...Array(n-r).keys()].map(x=>x+r),pmark:pm,hl:fr.hl,note:'solid: target positions '+r+'–'+(n-1)});
+          if(fr.h!=null)drawDh(el,n,fr.real,fr.h,{lab:fr.lab,vmark:fr.vm,sub:'path from v: thick'});
+          else el('text',{x:170,y:184,class:'lab'}).textContent='unused positions: '+setS([...Array(n).keys()].filter(x=>!fr.real.some(e=>e[0]===x)));});}
+      root.querySelectorAll('[data-sw]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-sw]').forEach(x=>x.setAttribute('aria-pressed',x===b));const e=b.dataset.sw==='rand'?randInst():EX[b.dataset.sw];load(e[0],e[1])}));
+      load(...EX.A);})();
+    // ---- player 2: private ridge walk ----
+    (function(){const root=document.getElementById('pSnRidge');if(!root)return;const P=Player(root);const n=7,r=3;
+      function gamma(C){const E=[];for(let x=0;x<n;x++)for(let y=x+1;y<n;y++)for(let z=y+1;z<n;z++){if(md(x+y+z-C,n)<r)E.push([x,y,z])}return E}
+      function load(Fm,C,name){const W=e=>e[0]+e[1]+e[2],qf=e=>Math.floor((W(e)-C)/n);
+        const rows=Fm.slice().sort((x,y)=>W(x)-W(y)||x[0]-y[0]||x[1]-y[1]);const q=Math.max(...rows.map(qf));const Q=rows.filter(e=>qf(e)===q);
+        const cmp=(x,y)=>{for(let i=r-1;i>=0;i--){if(x[i]!==y[i])return x[i]-y[i]}return 0};let th=Q.slice().sort(cmp)[0];
+        const F=[];const lo=C+q*n;
+        F.push({th:null,t:'The family',c:`${name}: ${rows.length} triples of ℤ<sub>7</sub>, each with integer weight in a band C + qn to C + qn + 2, here C = ${C}. The top band is q = ${q}, weights ${lo} to ${lo+2} (shaded), with ${Q.length} member${Q.length>1?'s':''}.`});
+        F.push({th,j:0,t:'Start: θ₀',c:`Among the top band take the member with the smallest largest element, then smallest middle element: θ₀ = {${th.join(', ')}}, weight ${W(th)}.`});
+        let j=0,guard=0;
+        while(guard++<5){const rem=th[j],ridge=th.filter(x=>x!==rem),oth=rows.filter(e=>e!==th&&ridge.every(x=>e.includes(x)));
+          if(!oth.length){F.push({th,j,rem,ridge,oth:[],end:true,t:'A private ridge',c:`Drop ${rem}, the element in place ${j+1}. No other member contains {${ridge.join(', ')}}, so it is a private ridge of {${th.join(', ')}}. Theorem 2 holds for this family.`});break}
+          const nx=oth[0],x=nx.find(v=>!ridge.includes(v)),jn=nx.indexOf(x)+1;
+          F.push({th,j,rem,ridge,oth,t:`Drop place ${j+1}`,c:`Drop ${rem} from {${th.join(', ')}}. The ridge {${ridge.join(', ')}} is also in {${nx.join(', ')}}, so it is not private. The new element ${x} is larger than ${rem}, as the minimality of θ₀ forces, and lands in place ${jn}.`});
+          th=nx;j=jn;F.push({th,j,t:`Step to {${th.join(', ')}}`,c:`Weight ${W(th)}, still in the top band ${lo} to ${lo+2}. The places above ${j} agree with θ₀, and the weight is at least weight(θ₀) + ${j}. ${j>=r?'':'Next, drop place '+(j+1)+'.'}`});}
+        F.delay=4200;
+        P.load(F,(fr,el)=>{const H=Math.min(15,200/rows.length),Y0=34,X0=70,G=28;
+          for(let c=0;c<n;c++)el('text',{x:X0+c*G,y:20,class:'lab'}).textContent=c;
+          el('text',{x:296,y:20,class:'lab'}).textContent='weight';
+          rows.forEach((e,i)=>{const y=Y0+i*H,top=qf(e)===q,cur=fr.th===e,sh=fr.oth&&fr.oth.includes(e);
+            if(top)el('rect',{x:46,y:y-H/2,width:282,height:H-1,rx:3,fill:'var(--raise)'});
+            if(cur||sh)el('rect',{x:46,y:y-H/2,width:282,height:H-1,rx:3,fill:'none',stroke:cur?'var(--accent)':'var(--cool)','stroke-width':1.6});
+            for(let c=0;c<n;c++){const has=e.includes(c);let f=has?'var(--fg)':'none',st=has?'var(--fg)':'var(--line)';
+              if(cur&&has){f='var(--accent)';st=f}if(cur&&fr.rem===c){f='var(--bad)';st=f}if(sh&&has&&!(fr.ridge||[]).includes(c)){f='var(--cool)';st=f}
+              el('circle',{cx:X0+c*G,cy:y,r:has?Math.min(4.6,H/3):1.6,fill:has?f:'var(--line)',stroke:'none'});}
+            el('text',{x:296,y:y+3.5,class:'lab',style:'fill:'+(top?'var(--fg)':'var(--muted)')}).textContent=W(e);});
+          el('text',{x:170,y:256,class:'lab'}).textContent=fr.end?'private ridge found':(fr.th?'current set θ, weight '+W(fr.th):'rows sorted by weight');});}
+      const SC={all:()=>[gamma(0),0,'Example B'],three:()=>[[[0,2,5],[1,2,5],[1,3,5]],0,'A three-member subfamily of Example B'],
+        rand:()=>{const C=Math.floor(Math.random()*n);let E=gamma(C).filter(()=>Math.random()<0.5);if(!E.length)E=gamma(C).slice(0,1);return[E,C,'A random half of Γ with C = '+C]}};
+      root.querySelectorAll('[data-rg]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-rg]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(...SC[b.dataset.rg]())}));
+      load(...SC.all());})();
   })();
 })();
 </script>
