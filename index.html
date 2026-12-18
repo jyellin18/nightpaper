@@ -16212,10 +16212,523 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<!-- ================= PAPER: 2612.28464 ================= -->
+<div class="wrap" id="view-p-2612-28464" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Fri, Dec 18</span></div>
+  <div class="paperhead">
+    <h1>Option Pricing under Pólya Urn Type Processes</h1>
+    <p class="meta">Jirô Akahori, Yu Chiba, Yûki Semba, Yang Li · new on arXiv Dec 18, 2026 · q-fin.PR · <a href="https://arxiv.org/abs/2612.28464" target="_blank" rel="noopener">arXiv 2612.28464</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">If a binomial stock tree learns from its own past, moving up more readily after it has gone up, and if the order of past moves never matters, then the tree is secretly a coin with an unknown bias, and the stock price is nothing but the ratio of two Bayesian beliefs about that bias. That is the first theorem of this paper by Jirô Akahori, Yu Chiba, Yûki Semba and Yang Li. Everything else follows from it: option prices in closed form, a split of every path-dependent price into a pure counting problem and a few moments, and a characterization of the "implied binomial trees" that practitioners build from option quotes. Then the paper lets the number of trading dates grow. The unknown bias becomes an unknown drift of a Brownian motion, option prices converge to a Black-Scholes formula averaged over two priors, and the volatility of the stock turns out to be the gap between two posterior means of that drift. Volatility, in this model, is literally the market still making up its mind, and it fades as the market learns. The chapter builds the whole story on two trees small enough to check by hand, and the animations run the paper's formulas on them.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>why a one-step tree has a unique "risk-neutral" probability q = (1 − d)/(u − d), equation (2.4), and why prices are expectations under it;</li>
+        <li>what the recombination condition (2.3) and the exchangeability condition (2.5) say about a tree whose up and down factors depend on its history;</li>
+        <li>why those two conditions force the probabilities to be ratios of moments of two measures μ<sub>q</sub> and μ<sub>α</sub> (Theorem 2.3), and how that is Bayes' rule with a hidden coin;</li>
+        <li>the closed-form option price of Theorem 2.9, and why the stock price is a likelihood ratio (2.36);</li>
+        <li>why path-dependent prices split into a lattice-path count times moments (Proposition 2.12), and which implied trees extend to every maturity (Proposition 2.14);</li>
+        <li>the scaling limit: random drift, the functions H and Λ of (3.3), and the generalized Black-Scholes formula (3.7) and (3.8);</li>
+        <li>why the limiting volatility is a difference of posterior means (3.9), why it decays (Propositions 3.11, 3.13 and 3.17), and what the class of limiting models can and cannot fit.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>S<sub>t</sub>, S<sub>0</sub></dt><dd>the stock price at trading date t, and today's price; the interest rate is zero</dd>
+        <dt>R<sub>t</sub>, W<sub>t</sub></dt><dd>numbers of up moves and down moves so far ("red" and "white" draws from the urn)</dd>
+        <dt>u<sub>r,w</sub>, d<sub>r,w</sub></dt><dd>up and down factors after r ups and w downs, with u &gt; 1 &gt; d &gt; 0, equation (2.2)</dd>
+        <dt>q<sub>r,w</sub></dt><dd>risk-neutral probability of an up move at node (r, w), equation (2.4)</dd>
+        <dt>α<sub>r,w</sub></dt><dd>u<sub>r,w</sub> q<sub>r,w</sub>, the up probability under the stock-numeraire measure, equation (2.6)</dd>
+        <dt>ℚ, ℚ<sup>α</sup>, ℙ</dt><dd>risk-neutral measure, stock-numeraire measure (dℚ<sup>α</sup>/dℚ = S<sub>t</sub>/S<sub>0</sub>), physical measure</dd>
+        <dt>μ<sub>q</sub>, μ<sub>α</sub></dt><dd>probability measures on [0, 1], the priors for the hidden coin bias x in Theorem 2.3</dd>
+        <dt>s(r, w)</dt><dd>the stock price at node (r, w), Theorem 2.7</dd>
+        <dt>n, Δ<sub>n</sub>, h<sub>n</sub></dt><dd>number of trading dates in [0, T], step T/n, and its square root</dd>
+        <dt>ϑ, ν<sub>q</sub>, ν<sub>α</sub>, ν<sub>P</sub></dt><dd>the drift variable (3.1) and its three priors (risk-neutral, stock-numeraire, physical)</dd>
+        <dt>φ<sub>t</sub>, Φ</dt><dd>the N(0, t) density and the standard normal distribution function</dd>
+        <dt>H<sub>•</sub>, Λ, m<sub>•</sub></dt><dd>the mixtures (3.3), their ratio, and the posterior mean of the drift ∂<sub>x</sub> ln H<sub>•</sub></dd>
+        <dt>σ(t, x)</dt><dd>the volatility m<sub>α</sub> − m<sub>q</sub>, equation (3.9)</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: a coin that is either 1/4 or 3/4.</b> The prior μ<sub>q</sub> puts weight 1/2 on each of x = 1/4 and x = 3/4, and μ<sub>α</sub> puts weight 1/4 on x = 1/4 and 3/4 on x = 3/4. Start at S<sub>0</sub> = 100. The first move is up by the factor 5/4 or down by 3/4, and after two moves the stock is at 140, 100 or 60. This is the finite-mixture tree of the paper's Section 3.4.2 with ϑ = ±1, weights (1/2, 1/2) and (1/4, 3/4), T = 1 and n = 4.</li>
+        <li><b>Example B: the classical Pólya urn.</b> Under ℚ an urn starts with 3 red and 3 white balls; draw one, return it with another of the same colour, and move the stock up on red, down on white. Here μ<sub>q</sub> = Be(3, 3) and μ<sub>α</sub> = Be(4, 2), and the stock price after r ups and w downs is 100 · (r + 3)/3 · 2/(w + 2). It is the Beta example of Section 3.4.1 with κ = 3/4, δ = 1/2, T = 1 and n = 4.</li>
+      </ul>
+      <p class="note">Both examples are ours; the paper gives the families they belong to but no numerical instances. Every number quoted for them was computed by the same code that drives the animations and checked by hand where it is small enough.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · One step of a tree">
+      <span class="num">1 · ONE STEP OF A TREE</span>
+      <h2>Why is an option price an expectation, and under which probability?</h2>
+      <p>The whole paper rests on one idea from introductory derivatives pricing, so it comes first. A stock worth S today will, one period from now, be worth either uS or dS, with d &lt; 1 &lt; u. Money in the bank earns nothing, the paper's assumption of a zero risk-free rate. An option is a contract that pays C<sub>u</sub> if the stock went up and C<sub>d</sub> if it went down. What should it cost today?</p>
+      <p>The answer does not involve the real-world chance of an up move at all. Buy Δ shares and hold B in cash. Choosing Δ and B so that the portfolio pays exactly C<sub>u</sub> in the up state and C<sub>d</sub> in the down state makes the portfolio a perfect copy of the option, and two things with identical payoffs must cost the same today, or else buying the cheap one and selling the dear one would be free money, an <span class="term">arbitrage</span>. Solving the two linear equations gives a price that can always be written as an average of the two payoffs with weights q and 1 − q:</p>
+      <div class="math" data-tex="\text{price}=q\,C_u+(1-q)\,C_d,\qquad q=\frac{1-d}{u-d}."></div>
+      <p>In words: the price is the expected payoff under the made-up probability q, called the <span class="term">risk-neutral probability</span>. It is the unique probability that makes the stock itself fairly priced, since q·uS + (1 − q)·dS = S exactly when q = (1 − d)/(u − d). This is equation (2.4) of the paper, applied node by node.</p>
+      <details class="pf"><summary><span class="tagd">background</span><span class="q">Where does q = (1 − d)/(u − d) come from?</span></summary><div class="pfbody">
+        <p>The portfolio of Δ shares and B in cash is worth ΔuS + B after an up move and ΔdS + B after a down move. Setting these equal to C<sub>u</sub> and C<sub>d</sub> and subtracting gives Δ = (C<sub>u</sub> − C<sub>d</sub>)/((u − d)S), and then B = C<sub>u</sub> − ΔuS. Today the portfolio costs ΔS + B. Substituting,</p>
+        <div class="math" data-tex="\Delta S+B=C_u-\frac{(u-1)(C_u-C_d)}{u-d}=\frac{1-d}{u-d}\,C_u+\frac{u-1}{u-d}\,C_d."></div>
+        <p>The two coefficients are q and 1 − q, and both are positive because d &lt; 1 &lt; u. This is standard background (the Cox-Ross-Rubinstein argument the paper cites as [8]); the derivation is ours.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A, first step.</b> With u = 5/4 and d = 3/4, a share at 100 goes to 125 or 75, and q = (1/4)/(1/2) = 1/2. A call option with strike 110 pays 15 if the stock is at 125 and 0 if it is at 75. The copying portfolio holds Δ = 15/50 = 0.3 shares and borrows 22.5: it is worth 37.5 − 22.5 = 15 after an up move and 22.5 − 22.5 = 0 after a down move, and costs 30 − 22.5 = 7.5 today, which is q · 15 as the formula says.</p>
+      <p>Chaining such steps gives a tree. If the factors are the same at every node, this is the Cox-Ross-Rubinstein (CRR) tree, the discrete ancestor of the Black-Scholes model, and in both the volatility is a fixed known number. The paper's starting question is what happens when the parameters of the tree are not fixed in advance but are learned from the moves the stock actually makes.</p>
+      <div class="fact"><span class="label">Fact · pricing on a tree</span>
+        <p>On a binomial tree with zero interest rate and d &lt; 1 &lt; u at every node, the market is complete and free of arbitrage, there is exactly one risk-neutral measure ℚ, given node by node by (2.4), and the price of any payoff F is π(F) = 𝔼<sup>ℚ</sup>[F]. Under ℚ the stock price is a martingale: its expected next value is its current value.</p>
+      </div>
+      <p class="short"><b>In short:</b> copying an option with shares and cash forces its price to be an expectation under q = (1 − d)/(u − d), the one probability that makes the stock fair; real-world probabilities never enter.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Trees that learn">
+      <span class="num">2 · TREES THAT LEARN</span>
+      <h2>What happens if the tree's factors depend on its past?</h2>
+      <p>Let the factors depend on how many up and down moves have happened so far. The paper writes R<sub>t</sub> and W<sub>t</sub> for these counts, in the language of red and white balls drawn from an urn, so that each step adds 1 to exactly one of them, equation (2.1). After r ups and w downs the stock moves by u<sub>r,w</sub> or d<sub>r,w</sub>, with</p>
+      <div class="math" data-tex="u_{r,w}\in(1,\infty),\qquad d_{r,w}\in(0,1),"></div>
+      <p class="eqn">(2.2)</p>
+      <p>and the risk-neutral up probability at that node is q<sub>r,w</sub> = (1 − d<sub>r,w</sub>)/(u<sub>r,w</sub> − d<sub>r,w</sub>), equation (2.4). Two conditions make such a tree workable.</p>
+      <div class="def"><span class="label">Recombination (2.3)</span>
+        <div class="math" data-tex="u_{r,w}\,d_{r+1,w}=d_{r,w}\,u_{r,w+1},\qquad (r,w)\in\mathbb{Z}_+^2."></div>
+        <p>In words: up then down lands on the same price as down then up. The price then depends only on the counts (r, w), and the tree has t + 1 nodes at date t instead of 2<sup>t</sup>.</p>
+      </div>
+      <div class="def"><span class="label">Assumption 2.1 · Exchangeability (2.5)</span>
+        <div class="math" data-tex="q_{r,w}\,(1-q_{r+1,w})=(1-q_{r,w})\,q_{r,w+1},\qquad (r,w)\in\mathbb{Z}_+^2."></div>
+        <p>In words: under ℚ, the path "up, then down" from node (r, w) has the same probability as "down, then up". Swapping neighbouring moves never changes a path's probability, so every path with the same numbers of ups and downs is equally likely.</p>
+      </div>
+      <p>The model for such probabilities is the <span class="term">Pólya urn</span>. Start with a red and b white balls; draw one at random, put it back together with one more ball of the same colour, and repeat. After r reds and w whites the chance that the next draw is red is</p>
+      <div class="math" data-tex="q_{r,w}=\frac{r+a}{r+w+a+b},"></div>
+      <p>which reinforces: a red draw makes the next red draw more likely. The paper notes that this satisfies (2.5) trivially, and it is the reason for the paper's title. A tree whose probabilities satisfy (2.5) is called a generalized Pólya urn process.</p>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Why does the Pólya urn satisfy (2.5)?</span></summary><div class="pfbody">
+        <p>Write N = r + w + a + b for the number of balls at node (r, w). Up then down has probability (r + a)/N · (w + b)/(N + 1), and down then up has probability (w + b)/N · (r + a)/(N + 1). The two products have the same factors in a different order.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>A second sequence plays the same role for the stock itself. The paper defines</p>
+      <div class="math" data-tex="\alpha_{r,w}:=u_{r,w}\cdot q_{r,w},\qquad (r,w)\in\mathbb{Z}_+^2."></div>
+      <p class="eqn">(2.6)</p>
+      <p>Since an up move multiplies the stock by u<sub>r,w</sub>, the number α<sub>r,w</sub> is the share of tomorrow's expected stock value that comes from the up branch. Section 4 shows it is the up probability under a second measure, the one that uses the stock as unit of account.</p>
+      <div class="fact"><span class="label">Lemma 2.2</span>
+        <p>Under (2.3), (2.4) and (2.5), every α<sub>r,w</sub> lies in (0, 1), and α satisfies the same recurrence as q:</p>
+        <div class="math" data-tex="\alpha_{r,w}(1-\alpha_{r+1,w})=(1-\alpha_{r,w})\,\alpha_{r,w+1}."></div>
+        <p class="eqn">(2.7)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does α inherit the exchangeability of q?</span></summary><div class="pfbody">
+        <p>From (2.4), 1 − q<sub>r,w</sub> = (u<sub>r,w</sub> − 1)/(u<sub>r,w</sub> − d<sub>r,w</sub>), equation (2.8). Then</p>
+        <div class="math" data-tex="1-\alpha_{r,w}=1-u_{r,w}\frac{1-d_{r,w}}{u_{r,w}-d_{r,w}}=\frac{d_{r,w}(u_{r,w}-1)}{u_{r,w}-d_{r,w}}=d_{r,w}(1-q_{r,w}),"></div>
+        <p>which is positive, so α<sub>r,w</sub> &lt; 1; and α<sub>r,w</sub> &gt; 0 as a product of positive numbers. Now multiply: using this identity, then (2.5), then (2.3),</p>
+        <div class="math" data-tex="\begin{aligned}\alpha_{r,w}(1-\alpha_{r+1,w})&=u_{r,w}q_{r,w}\,d_{r+1,w}(1-q_{r+1,w})\\&=u_{r,w}d_{r+1,w}\,(1-q_{r,w})q_{r,w+1}\\&=d_{r,w}u_{r,w+1}\,(1-q_{r,w})q_{r,w+1}=(1-\alpha_{r,w})\alpha_{r,w+1}.\end{aligned}"></div>
+        <p>The proof is the paper's.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The two identities u = α/q and d = (1 − α)/(1 − q) show that the pair (q, α) determines the tree completely, and that the condition u &gt; 1 &gt; d of (2.2) is the same as α<sub>r,w</sub> &gt; q<sub>r,w</sub> at every node (the paper's Remark 2.11).</p>
+      <p><b>Example B by hand.</b> The urn under ℚ starts with 3 red and 3 white, so q<sub>r,w</sub> = (r + 3)/(r + w + 6), and the matching α<sub>r,w</sub> = (r + 4)/(r + w + 6), which is the same urn started from 4 red and 2 white. Then u<sub>r,w</sub> = α/q = 1 + 1/(r + 3) and d<sub>r,w</sub> = (1 − α)/(1 − q) = (w + 2)/(w + 3) = 1 − 1/(w + 3). This is formula (3.13) of the paper with nκ = 3 and δ√n = 1. Recombination holds: u<sub>r,w</sub>d<sub>r+1,w</sub> = (r + 4)/(r + 3) · (w + 2)/(w + 3), and d<sub>r,w</sub>u<sub>r,w+1</sub> gives the same product. At the root u = 4/3 and d = 2/3; after one up move the next up factor is only 5/4, and after one down move the next down factor is 3/4 rather than 2/3. Every up move shrinks the next up factor and every down move shrinks the next down factor.</p>
+      <p class="short"><b>In short:</b> a state-dependent tree is workable when it recombines (2.3) and its paths with equal numbers of ups are equally likely (2.5); the Pólya urn is the model case, and the auxiliary sequence α = uq obeys the same rule (2.7).</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · The hidden coin">
+      <span class="num">3 · THE HIDDEN COIN</span>
+      <h2>Which trees satisfy both conditions?</h2>
+      <p>Condition (2.5) is one equation for each node of an infinite grid, so it seems to leave a great deal of freedom. The first main theorem says the freedom is exactly the choice of one probability distribution on [0, 1], and gives the answer a meaning: a coin whose bias x is unknown.</p>
+      <p>First the prerequisite. Suppose a coin lands heads with probability x, and x itself is uncertain, described by a prior distribution μ on [0, 1]. After seeing r heads and w tails, <span class="term">Bayes' rule</span> reweights the prior by the likelihood x<sup>r</sup>(1 − x)<sup>w</sup> of what was seen, so the posterior is proportional to x<sup>r</sup>(1 − x)<sup>w</sup> μ(dx). The probability that the next toss is heads, averaged over the posterior, is the <span class="term">predictive probability</span>, and it is a ratio of two integrals of that kind. The integrals ∫x<sup>r</sup>(1 − x)<sup>w</sup> μ(dx) are mixed moments of μ.</p>
+      <div class="def"><span class="label">Theorem 2.3</span>
+        <p>Sequences q<sub>r,w</sub> and α<sub>r,w</sub> on ℤ<sub>+</sub><sup>2</sup> with values in (0, 1) solve (2.5) and (2.7) if and only if there are probability measures μ<sub>q</sub> and μ<sub>α</sub> on [0, 1], each giving positive mass to the open interval (0, 1), such that</p>
+        <div class="math" data-tex="q_{r,w}=\frac{\int_{[0,1]}x^{r+1}(1-x)^{w}\,\mu_q(dx)}{\int_{[0,1]}x^{r}(1-x)^{w}\,\mu_q(dx)}"></div>
+        <p class="eqn">(2.9)</p>
+        <div class="math" data-tex="\alpha_{r,w}=\frac{\int_{[0,1]}x^{r+1}(1-x)^{w}\,\mu_\alpha(dx)}{\int_{[0,1]}x^{r}(1-x)^{w}\,\mu_\alpha(dx)}"></div>
+        <p class="eqn">(2.10)</p>
+        <p>In words: the risk-neutral up probability at node (r, w) is the predictive probability of heads for a coin with prior μ<sub>q</sub> after r heads and w tails, and α is the same thing with prior μ<sub>α</sub>.</p>
+      </div>
+      <p><b>Example A by hand.</b> With μ<sub>q</sub> = ½δ<sub>1/4</sub> + ½δ<sub>3/4</sub>, the root probability is q<sub>0,0</sub> = ∫x μ<sub>q</sub>(dx) = ½(1/4 + 3/4) = 1/2. After one up move, Bayes' rule moves weight to the larger bias: the posterior weights are proportional to ½ · 1/4 and ½ · 3/4, that is 1/4 and 3/4, and the predictive probability is q<sub>1,0</sub> = 1/4 · 1/4 + 3/4 · 3/4 = 5/8, the same as formula (2.9) gives, (½ · 1/16 + ½ · 9/16)/(1/2) = 5/8. After one down move, q<sub>0,1</sub> = 3/8. With μ<sub>α</sub> = ¼δ<sub>1/4</sub> + ¾δ<sub>3/4</sub> the same computation gives α<sub>0,0</sub> = 5/8, α<sub>1,0</sub> = 7/10 and α<sub>0,1</sub> = 1/2. So</p>
+      <div class="tbl"><table>
+        <thead><tr><th>node (r, w)</th><th>q</th><th>α</th><th>u = α/q</th><th>d = (1 − α)/(1 − q)</th></tr></thead>
+        <tbody>
+          <tr><td class="n">(0, 0)</td><td class="n">1/2</td><td class="n">5/8</td><td class="n">5/4</td><td class="n">3/4</td></tr>
+          <tr><td class="n">(1, 0)</td><td class="n">5/8</td><td class="n">7/10</td><td class="n">28/25</td><td class="n">4/5</td></tr>
+          <tr><td class="n">(0, 1)</td><td class="n">3/8</td><td class="n">1/2</td><td class="n">4/3</td><td class="n">4/5</td></tr>
+        </tbody>
+      </table></div>
+      <p>Recombination checks out: u<sub>0,0</sub>d<sub>1,0</sub> = 5/4 · 4/5 = 1 and d<sub>0,0</sub>u<sub>0,1</sub> = 3/4 · 4/3 = 1, so up-down and down-up both return the stock to 100. Exchangeability checks out too: q<sub>0,0</sub>(1 − q<sub>1,0</sub>) = 1/2 · 3/8 = 3/16 and (1 − q<sub>0,0</sub>)q<sub>0,1</sub> = 1/2 · 3/8 = 3/16.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do moment ratios always satisfy (2.5)?</span></summary><div class="pfbody">
+        <p>Write M(r, w) = ∫x<sup>r</sup>(1 − x)<sup>w</sup> μ<sub>q</sub>(dx). Every M(r, w) is positive because μ<sub>q</sub> charges (0, 1), so q<sub>r,w</sub> = M(r + 1, w)/M(r, w) &gt; 0, and it is below 1 because M(r, w) − M(r + 1, w) = M(r, w + 1) &gt; 0. That identity, x<sup>r</sup>(1 − x)<sup>w</sup> − x<sup>r+1</sup>(1 − x)<sup>w</sup> = x<sup>r</sup>(1 − x)<sup>w+1</sup>, also gives 1 − q<sub>r,w</sub> = M(r, w + 1)/M(r, w), equations (2.11) and (2.12). Then</p>
+        <div class="math" data-tex="q_{r,w}(1-q_{r+1,w})=\frac{M(r+1,w)}{M(r,w)}\cdot\frac{M(r+1,w+1)}{M(r+1,w)}=\frac{M(r+1,w+1)}{M(r,w)},"></div>
+        <div class="math" data-tex="(1-q_{r,w})\,q_{r,w+1}=\frac{M(r,w+1)}{M(r,w)}\cdot\frac{M(r+1,w+1)}{M(r,w+1)}=\frac{M(r+1,w+1)}{M(r,w)}."></div>
+        <p>The two sides agree. The argument is the paper's "if" part, with M as our shorthand.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The converse is the deep half: every solution of (2.5) comes from some μ<sub>q</sub>. The tool is a classical theorem about which sequences are moment sequences. Let Δ be the forward difference, (ΔQ)<sub>n</sub> = Q<sub>n+1</sub> − Q<sub>n</sub>. A sequence is <span class="term">completely monotone</span> when</p>
+      <div class="math" data-tex="(-1)^k(\Delta^kQ)_n\ge 0,\qquad n,k\ge 0,"></div>
+      <p class="eqn">(2.14)</p>
+      <p>that is, it decreases, its decrements decrease, and so on forever.</p>
+      <div class="fact"><span class="label">Theorem 2.4 · Hausdorff, 1921</span>
+        <p>A non-negative sequence Q<sub>0</sub>, Q<sub>1</sub>, … is the moment sequence Q<sub>r</sub> = ∫x<sup>r</sup> μ(dx) of a probability measure μ on [0, 1] if and only if it is completely monotone with Q<sub>0</sub> = 1.</p>
+      </div>
+      <p>One direction is easy to see (this remark is ours): if Q<sub>r</sub> = ∫x<sup>r</sup>μ(dx), then (−1)<sup>k</sup>(Δ<sup>k</sup>Q)<sub>n</sub> = ∫x<sup>n</sup>(1 − x)<sup>k</sup>μ(dx), which is never negative. For Example A, Q<sub>r</sub> = ½(1/4)<sup>r</sup> + ½(3/4)<sup>r</sup> gives Q<sub>0</sub>, Q<sub>1</sub>, Q<sub>2</sub> = 1, 1/2, 5/16, so −(ΔQ)<sub>0</sub> = 1/2 = ∫(1 − x) μ<sub>q</sub>(dx) and (Δ<sup>2</sup>Q)<sub>0</sub> = 5/16 − 1 + 1 = 5/16 = ∫(1 − x)<sup>2</sup> μ<sub>q</sub>(dx). The hard direction, that complete monotonicity is enough, is Hausdorff's.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does a solution of (2.5) produce a completely monotone sequence?</span></summary><div class="pfbody">
+        <p>Read the bottom row of the grid: define Q<sub>0</sub> = 1 and Q<sub>r</sub> = q<sub>r−1,0</sub> ⋯ q<sub>0,0</sub>, the probability of r ups in a row, equation (2.13). Rearranged, (2.5) says q<sub>r,w</sub> = q<sub>r,w−1</sub>(1 − q<sub>r+1,w−1</sub>)/(1 − q<sub>r,w−1</sub>), equation (2.16), so every q<sub>r,w</sub> is determined by the bottom row. The paper shows by induction on w that</p>
+        <div class="math" data-tex="q_{r,w}=\frac{(-1)^w(\Delta^wQ)_{r+1}}{(-1)^w(\Delta^wQ)_r}."></div>
+        <p class="eqn">(2.17)</p>
+        <p>For w = 1 this is q<sub>r,0</sub>(1 − q<sub>r+1,0</sub>)/(1 − q<sub>r,0</sub>) = (Q<sub>r+1</sub> − Q<sub>r+2</sub>)/(Q<sub>r</sub> − Q<sub>r+1</sub>), using q<sub>r,0</sub> = Q<sub>r+1</sub>/Q<sub>r</sub>. The inductive step substitutes the formula for w = n into (2.16), and the numerator and denominator collapse into the next differences.</p>
+        <p>Next, positivity at the left edge: by induction, (−1)<sup>n+1</sup>(Δ<sup>n+1</sup>Q)<sub>0</sub> = (−1)<sup>n</sup>(Δ<sup>n</sup>Q)<sub>0</sub> · (1 − q<sub>0,n</sub>), equation (2.19), and both factors are positive, giving (2.18). Then (2.17) with q<sub>r,w</sub> &gt; 0 passes positivity from index r to index r + 1 along each row, so all (−1)<sup>w</sup>(Δ<sup>w</sup>Q)<sub>r</sub> are positive, which is (2.14).</p>
+        <p>Hausdorff's theorem now gives μ with Q<sub>r</sub> = ∫x<sup>r</sup>μ(dx). Then q<sub>r,0</sub> = Q<sub>r+1</sub>/Q<sub>r</sub> is (2.9) with w = 0, and the recurrence (2.16) builds (2.9) for every w by induction, equation (2.15). The same argument applies to α via (2.7). This is the paper's proof, compressed.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="fact"><span class="label">Fact · the tree is a hidden coin (Remark 2.5)</span>
+        <p>Every recombining binomial tree satisfying Assumption 2.1 is a generalized Pólya urn governed by a latent random variable: draw x from μ<sub>q</sub> once, then toss a coin with bias x at every step. The transition probabilities of the tree are exactly the Bayesian predictive probabilities for x.</p>
+      </div>
+      <p>The paper stresses the direction of the argument. De Finetti's theorem usually starts from a sequence that is exchangeable as a whole and deduces the hidden x. Here the input is only the local swap condition (2.5) at each node, and the algebra of the recurrence plus Hausdorff's theorem produce the hidden x.</p>
+      <p>The animation walks one path of four moves through Example A. At each node it shows the posterior weights on the two biases under μ<sub>q</sub> and under μ<sub>α</sub>, the probabilities q and α they predict, and the up and down factors u = α/q and d = (1 − α)/(1 − q) that follow. The chips choose the path; "U D U D" and "U U D D" end at the same node with the same price and the same path probability, which is exchangeability in action.</p>
+      <div class="player" id="pPuBayes">
+        <div class="ptitle"><span class="label">Animation · Example A, a tree that learns</span>
+          <div class="scen"><button class="chip" data-pb="UUDD" aria-pressed="true">U U D D</button><button class="chip" data-pb="UDUD" aria-pressed="false">U D U D</button><button class="chip" data-pb="rand" aria-pressed="false">random</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 270" role="img" aria-label="A four-step recombining tree with stock prices at the nodes and the chosen path highlighted, above bar charts of the posterior weights on the two coin biases under the two priors."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>path so far</span><span><i class="sw" style="background:var(--cool)"></i>weights under μ<sub>q</sub></span><span><i class="sw" style="background:var(--deep)"></i>weights under μ<sub>α</sub></span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> recombination plus exchangeability force q and α to be predictive probabilities (2.9), (2.10) for a coin with unknown bias under two priors μ<sub>q</sub> and μ<sub>α</sub>; the proof turns the bottom row of the tree into a completely monotone sequence and invokes Hausdorff's moment theorem.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Prices in closed form">
+      <span class="num">4 · PRICES IN CLOSED FORM</span>
+      <h2>Once the tree is a hidden coin, what do options cost?</h2>
+      <p>Pricing on a general tree with T steps means summing over 2<sup>T</sup> paths. On these trees the hidden-coin picture collapses the sum: given x, the number of ups is binomial, and the price is a binomial expectation averaged over the prior. To state it for a tree that may already have run for a while, the paper starts from a node (R<sub>0</sub>, W<sub>0</sub>) and uses the posterior there,</p>
+      <div class="math" data-tex="\hat\mu_q(dx):=\frac{x^{R_0}(1-x)^{W_0}\,\mu_q(dx)}{\int_{[0,1]}x^{R_0}(1-x)^{W_0}\,\mu_q(dx)},"></div>
+      <p>and the same formula with α defines the posterior μ̂<sub>α</sub>, equation (2.31). From the root, R<sub>0</sub> = W<sub>0</sub> = 0 and the hats can be dropped.</p>
+      <div class="fact"><span class="label">Theorem 2.6</span>
+        <p>The price of an option paying F(R<sub>T</sub> − R<sub>0</sub>), a function of the number of up moves, is</p>
+        <div class="math" data-tex="\pi(F)=\int_{[0,1]}\sum_{k=0}^{T}F(k)\binom{T}{k}x^k(1-x)^{T-k}\,\hat\mu_q(dx)."></div>
+        <p class="eqn">(2.20)</p>
+        <p>In words: pick the coin's bias from the current posterior, price the option as if the number of ups were binomial with that bias, and average.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the product of node probabilities along a path telescope?</span></summary><div class="pfbody">
+        <p>The price is 𝔼<sup>ℚ</sup>[F(R<sub>T</sub> − R<sub>0</sub>)] = Σ<sub>k</sub> F(k) ℚ(k ups in T steps), equation (2.21). By exchangeability every ordering of k ups and T − k downs has the probability of "all ups first", equation (2.22), which is a product of q's. Inserting (2.9), consecutive numerators and denominators cancel:</p>
+        <div class="math" data-tex="\prod_{i=0}^{k-1}q_{R_0+i,W_0}=\frac{\int x^{R_0+k}(1-x)^{W_0}\mu_q(dx)}{\int x^{R_0}(1-x)^{W_0}\mu_q(dx)},"></div>
+        <p>equation (2.23), and in the same way the downs contribute ∫x<sup>R<sub>0</sub>+k</sup>(1 − x)<sup>W<sub>0</sub>+T−k</sup> μ<sub>q</sub>(dx) over ∫x<sup>R<sub>0</sub>+k</sup>(1 − x)<sup>W<sub>0</sub></sup> μ<sub>q</sub>(dx), equation (2.24). Multiplying, the middle factor cancels, leaving ∫x<sup>k</sup>(1 − x)<sup>T−k</sup> μ̂<sub>q</sub>(dx) per path. There are C(T, k) paths with k ups, which gives (2.25) and then (2.20).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The stock price itself has the same structure. Starting from the root and multiplying factors along the path of all ups first, then all downs, the products of u's and d's also telescope (equations (2.27) to (2.29)).</p>
+      <div class="fact"><span class="label">Theorem 2.7 and Remark 2.10</span>
+        <p>The stock price depends only on the node, S<sub>t</sub> = s(R<sub>t</sub>, W<sub>t</sub>), and</p>
+        <div class="math" data-tex="s(R_t,W_t)=S_0\,\frac{\int_{[0,1]}x^{R_t-R_0}(1-x)^{W_t-W_0}\,\hat\mu_\alpha(dx)}{\int_{[0,1]}x^{R_t-R_0}(1-x)^{W_t-W_0}\,\hat\mu_q(dx)}."></div>
+        <p class="eqn">(2.34)</p>
+        <p>In words: the stock price, relative to today, is the probability of the path observed so far under the prior μ<sub>α</sub> divided by its probability under the prior μ<sub>q</sub>.</p>
+      </div>
+      <p><b>Example A by hand.</b> From the root, the path probabilities under the two priors are ∫x<sup>k</sup>(1 − x)<sup>t−k</sup> μ(dx). After two moves, μ<sub>q</sub> gives 5/16 to each of UU and DD and 3/16 to each of UD and DU; μ<sub>α</sub> gives 28/64 = 7/16 to UU, 3/16 to UD and DU, and 3/16 to DD. The ratios are 7/5, 1 and 3/5, so S<sub>2</sub> is 140, 100 or 60, matching the factors in the table of Section 3 (100 · 5/4 · 28/25 = 140). Under ℚ the expected value is (140 · 5 + 100 · 6 + 60 · 5)/16 = 100, as a martingale must give.</p>
+      <p>A call option pays (S<sub>T</sub> − K)<sub>+</sub>, the amount by which the stock ends above the strike K, or nothing. The Black-Scholes formula writes its price as the stock times one probability minus the strike times another. The same shape appears here exactly, once the second probability is understood. Define a new measure ℚ<sup>α</sup> by reweighting every path by the stock price at its end:</p>
+      <div class="math" data-tex="\frac{d\mathbb{Q}^\alpha}{d\mathbb{Q}}\Big|_{\mathcal{F}_t}=\frac{S_t}{S_0}."></div>
+      <p>This is the <span class="term">stock-numeraire measure</span>, the probability under which prices measured in shares rather than in dollars are fair. Under it, the one-step up probability is 𝔼<sup>ℚ</sup>[(S<sub>t+1</sub>/S<sub>t</sub>)1<sub>up</sub>] = u<sub>r,w</sub>q<sub>r,w</sub> = α<sub>r,w</sub>, which is the meaning of α promised in Section 2 (Remark 2.10).</p>
+      <div class="fact"><span class="label">Lemma 2.8 and Theorem 2.9</span>
+        <p>Under ℚ<sup>α</sup> the number of ups is a binomial mixture with prior μ̂<sub>α</sub>, equation (2.30), and the call price π<sub>K</sub> = 𝔼<sup>ℚ</sup>[(S<sub>T</sub> − K)<sub>+</sub>] is</p>
+        <div class="math" data-tex="\begin{aligned}\pi_K&=S_0\,\mathbb{Q}^\alpha(S_T>K)-K\,\mathbb{Q}(S_T>K)\\&=S_0\int_{[0,1]}\sum_{k:\,s_k>K}\binom{T}{k}x^k(1-x)^{T-k}\,\hat\mu_\alpha(dx)-K\int_{[0,1]}\sum_{k:\,s_k>K}\binom{T}{k}x^k(1-x)^{T-k}\,\hat\mu_q(dx),\end{aligned}"></div>
+        <p>where s<sub>k</sub> = s(R<sub>0</sub> + k, W<sub>0</sub> + T − k) is the terminal price after k ups.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the S<sub>0</sub>ℚ<sup>α</sup> term appear?</span></summary><div class="pfbody">
+        <p>Split (S<sub>T</sub> − K)<sub>+</sub> = S<sub>T</sub>1<sub>{S<sub>T</sub>&gt;K}</sub> − K1<sub>{S<sub>T</sub>&gt;K}</sub>. The second term has expectation Kℚ(S<sub>T</sub> &gt; K). In the first, the stock price s<sub>k</sub> of (2.34) times the ℚ-probability C(T, k)∫x<sup>k</sup>(1 − x)<sup>T−k</sup> μ̂<sub>q</sub>(dx) of reaching it cancels the μ̂<sub>q</sub> integral in the denominator of s<sub>k</sub>, leaving S<sub>0</sub>C(T, k)∫x<sup>k</sup>(1 − x)<sup>T−k</sup> μ̂<sub>α</sub>(dx), equation (2.33). Summed over k with s<sub>k</sub> &gt; K this is S<sub>0</sub>ℚ<sup>α</sup>(S<sub>T</sub> &gt; K) by (2.30).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A by hand.</b> Two steps, strike 100. Only the top node, 140, finishes above the strike, so π<sub>100</sub> = 100 · ℚ<sup>α</sup>(UU) − 100 · ℚ(UU) = 100 · 7/16 − 100 · 5/16 = 12.5. Directly, 40 · 5/16 = 12.5, the same. For comparison (our computation), a CRR tree that kept the root factors 5/4 and 3/4 for both steps would end at 156.25, 93.75 or 56.25 and charge 56.25/4 ≈ 14.06 for the same call. The learning tree is cheaper because of what happens after an up move: the posterior leans toward the larger bias, the up probability rises from 1/2 to 5/8, and the up factor that keeps the stock fair shrinks from 5/4 to 28/25, so the top node is 140 rather than 156.25.</p>
+      <div class="fact"><span class="label">Fact · the stock price is a likelihood ratio (2.35), (2.36)</span>
+        <p>Under ℚ and under ℚ<sup>α</sup> the up moves are exchangeable, with de Finetti measures μ̂<sub>q</sub> and μ̂<sub>α</sub>, so every path of t moves with k ups has probability ∫x<sup>k</sup>(1 − x)<sup>t−k</sup> μ̂<sub>q</sub>(dx) under ℚ and ∫x<sup>k</sup>(1 − x)<sup>t−k</sup> μ̂<sub>α</sub>(dx) under ℚ<sup>α</sup>. Hence S<sub>t</sub>/S<sub>0</sub> = dℚ<sup>α</sup>/dℚ on ℱ<sub>t</sub> is the likelihood ratio between two de Finetti mixtures of Bernoulli laws.</p>
+      </div>
+      <p>Remark 2.11 turns the condition u &gt; 1 &gt; d into a condition on the priors: it holds when μ<sub>α</sub> ≠ μ<sub>q</sub> and dμ<sub>α</sub>/dμ<sub>q</sub> is non-decreasing (the <span class="term">likelihood-ratio order</span>), because multiplying both measures by x<sup>r</sup>(1 − x)<sup>w</sup> and normalizing keeps that order, so α<sub>r,w</sub> &gt; q<sub>r,w</sub> at every node. In Example A, dμ<sub>α</sub>/dμ<sub>q</sub> is 1/2 at x = 1/4 and 3/2 at x = 3/4, which increases. In Example B it is proportional to x/(1 − x), which also increases.</p>
+      <p class="short"><b>In short:</b> pricing on these trees is a binomial computation averaged over a prior (2.20); the stock is the ratio of a path's probability under μ<sub>α</sub> and under μ<sub>q</sub> (2.34), and the call price has the exact Black-Scholes shape S<sub>0</sub>ℚ<sup>α</sup>(S<sub>T</sub> &gt; K) − Kℚ(S<sub>T</sub> &gt; K) (Theorem 2.9).</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Paths and implied trees">
+      <span class="num">5 · PATHS AND IMPLIED TREES</span>
+      <h2>What about options that depend on the whole path?</h2>
+      <p>Many traded options depend on the route the stock took, not just where it ended: an Asian option pays on the average price, a barrier option dies if the stock ever touches a level. On a general tree these need a sum over exponentially many paths. Here every path's probability depends only on its number of ups, so the work splits in two. Take R<sub>0</sub> = W<sub>0</sub> = 0, write a path as a string ε ∈ {0, 1}<sup>T</sup> of ups (1) and downs (0) with |ε| ups, and count.</p>
+      <div class="fact"><span class="label">Proposition 2.12</span>
+        <p>For any payoff Φ(ε) of the path, put N<sub>Φ</sub>(k) = Σ<sub>|ε|=k</sub> Φ(ε). Then</p>
+        <div class="math" data-tex="\mathbb{E}^{\mathbb{Q}}\big[\Phi(\Delta R_1,\dots,\Delta R_T)\big]=\sum_{k=0}^{T}N_\Phi(k)\int_{[0,1]}x^k(1-x)^{T-k}\,\mu_q(dx),"></div>
+        <div class="math" data-tex="\mathbb{E}^{\mathbb{Q}}\big[S_T\,\Phi(\Delta R_1,\dots,\Delta R_T)\big]=S_0\sum_{k=0}^{T}N_\Phi(k)\int_{[0,1]}x^k(1-x)^{T-k}\,\mu_\alpha(dx)."></div>
+        <p class="eqn">(2.37)</p>
+        <p>In words: the price is a model-free lattice-path count N<sub>Φ</sub>, which depends only on the claim, times moments of the priors, which depend only on the model.</p>
+      </div>
+      <p>The paper points out two practical consequences. Once N<sub>Φ</sub> has been computed, the price for any other pair of priors costs only new moments, which helps calibration; and a path of the tree can be simulated exactly by drawing x from μ<sub>q</sub> once and then tossing independent coins with bias x.</p>
+      <p><b>A barrier option (Example 2.13).</b> Knock the claim out the first time the lattice variable R<sub>t</sub> − W<sub>t</sub>, the number of ups minus downs, reaches a level b. By the <span class="term">reflection principle</span>, the number of paths with k ups that never reach b is C(T, k) − C(T, k − b) when 2k − T &lt; b, and 0 otherwise. So</p>
+      <div class="math" data-tex="\mathbb{E}^{\mathbb{Q}}[\Phi]=\sum_{0\le k<(T+b)/2}F(k)\left(\binom{T}{k}-\binom{T}{k-b}\right)\int_{[0,1]}x^k(1-x)^{T-k}\,\mu_q(dx)."></div>
+      <details class="pf"><summary><span class="tagd">background</span><span class="q">Why is the count C(T, k) − C(T, k − b)?</span></summary><div class="pfbody">
+        <p>A path with k ups ends at height 2k − T. Take any path that does touch height b, and reflect the part after its first visit to b in the line at height b, swapping ups and downs there. The reflected path ends at 2b − (2k − T), so it has k − b ups. Every path from 0 to that end point must cross b, and reflecting back undoes the map, so touching paths with k ups correspond one to one with all paths with k − b ups, of which there are C(T, k − b). Subtracting from all C(T, k) paths leaves those that never touch. This is the standard argument; the paper quotes the result.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A by hand.</b> Two steps, barrier b = 1, and the claim pays 1 if it survives. Survivors with k = 0 ups: C(2, 0) − 0 = 1, the path DD. With k = 1: C(2, 1) − C(2, 0) = 1, the path DU (UD touches 1 at once). With k = 2: 2k − T = 2 ≥ 1, none. The price is 1 · 5/16 + 1 · 3/16 = 1/2.</p>
+      <p><b>Implied trees.</b> Rubinstein's implied binomial trees, a standard practitioner's tool, are fitted to today's option prices for one horizon N under the assumption that all paths to the same terminal node are equally likely. That assumption is exchangeability, but only up to date N, and a finite exchangeable sequence need not be a mixture of independent coin tosses (Diaconis and Freedman), so such a tree may not extend to longer maturities. The paper shows which ones do.</p>
+      <div class="fact"><span class="label">Proposition 2.14</span>
+        <p>A tree given up to horizon N, satisfying (2.2) to (2.5) there, with terminal probabilities p<sub>k</sub> = ℚ(R<sub>N</sub> = k) and terminal prices s<sub>k</sub>, extends to a tree on the whole grid satisfying (2.2), (2.3) and (2.5) if and only if there are μ<sub>q</sub> and μ<sub>α</sub> (charging (0, 1)) with</p>
+        <div class="math" data-tex="p_k=\binom{N}{k}\int_{[0,1]}x^k(1-x)^{N-k}\,\mu_q(dx),\qquad \frac{s_kp_k}{S_0}=\binom{N}{k}\int_{[0,1]}x^k(1-x)^{N-k}\,\mu_\alpha(dx),"></div>
+        <p class="eqn">(2.38)</p>
+        <p>for k = 0, …, N, and with α<sub>r,w</sub> &gt; q<sub>r,w</sub> beyond the horizon.</p>
+      </div>
+      <p>Remark 2.15 adds that the sets of vectors of the form (2.38) are convex, being images of probability measures under a linear map, so extendability can be imposed as a convex constraint in the optimization by which implied trees are fitted. The paper also stresses that each tree here is an exact model, not an approximation: q<sub>r,w</sub> stays strictly inside (0, 1) at every node with no truncation, and the stock is an exact ℚ-martingale.</p>
+      <p class="short"><b>In short:</b> every path-dependent price is a lattice-path count times moments of the priors (2.37), barrier options reduce to the reflection count, and the implied trees that extend to all maturities are exactly the trees of Theorem 2.3 (Proposition 2.14).</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · The continuum limit">
+      <span class="num">6 · THE CONTINUUM LIMIT</span>
+      <h2>What happens when the trading dates get dense?</h2>
+      <p>Black-Scholes is the limit of CRR trees as the steps shrink. The paper asks for the corresponding limit of the urn trees, and the answer comes from rescaling the hidden coin. Fix a maturity T and split [0, T] into n steps of length Δ<sub>n</sub> = T/n, with h<sub>n</sub> = √Δ<sub>n</sub>. The scaled walk X<sub>t<sub>j</sub></sub> = h<sub>n</sub>(R<sub>j</sub> − W<sub>j</sub>) moves ±h<sub>n</sub> at each step. If its coin were fair, the central limit theorem would make it a Brownian motion. A coin with bias exactly 1/2 + O(h<sub>n</sub>) adds a drift. So the paper measures the bias by</p>
+      <div class="math" data-tex="\vartheta_n(x):=\frac{2x-1}{h_n},\qquad\text{equivalently}\qquad x=\frac{1+\vartheta h_n}{2}."></div>
+      <p class="eqn">(3.1)</p>
+      <p>Given ϑ, each step has mean ϑΔ<sub>n</sub> and variance Δ<sub>n</sub>(1 − ϑ<sup>2</sup>Δ<sub>n</sub>), so ϑ is a drift and the variance per unit time tends to 1 whatever ϑ is. The priors μ<sub>q</sub> and μ<sub>α</sub> (now allowed to depend on n) become priors ν<sub>q</sub><sup>(n)</sup> and ν<sub>α</sub><sup>(n)</sup> on the drift.</p>
+      <p><b>Prerequisite: Brownian motion and changing the drift.</b> A standard <span class="term">Brownian motion</span> B<sub>t</sub> starts at 0 and has independent increments with B<sub>t</sub> − B<sub>s</sub> distributed as N(0, t − s); it is the limit of a fair ±h<sub>n</sub> walk. Writing φ<sub>t</sub> for the N(0, t) density, one identity carries the whole section:</p>
+      <div class="math" data-tex="\varphi_t(x)\,e^{\vartheta x-\vartheta^2t/2}=\varphi_t(x-\vartheta t)."></div>
+      <p>In words: multiplying the density of B<sub>t</sub> by e<sup>ϑx − ϑ²t/2</sup> gives the density of B<sub>t</sub> + ϑt. So e<sup>ϑx − ϑ²t/2</sup> is the likelihood ratio between "Brownian motion with drift ϑ" and "Brownian motion", evaluated where the walk now is. It is the continuous version of x<sup>k</sup>(1 − x)<sup>j−k</sup>, and indeed the paper writes 2<sup>j</sup>x<sup>k</sup>(1 − x)<sup>j−k</sup> = (1 + ϑh<sub>n</sub>)<sup>k</sup>(1 − ϑh<sub>n</sub>)<sup>j−k</sup> =: L<sub>n</sub>(j, k; ϑ) and shows L<sub>n</sub> → e<sup>ϑx − ϑ²t/2</sup> (Lemma 3.2).</p>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Why is L<sub>n</sub> close to e<sup>ϑx − ϑ²t/2</sup>?</span></summary><div class="pfbody">
+        <p>Take logarithms and use ln(1 ± y) = ±y − y<sup>2</sup>/2 + O(y<sup>3</sup>) with y = ϑh<sub>n</sub>:</p>
+        <div class="math" data-tex="\ln L_n=k\Big(\vartheta h_n-\tfrac{\vartheta^2h_n^2}{2}\Big)+(j-k)\Big(-\vartheta h_n-\tfrac{\vartheta^2h_n^2}{2}\Big)+O(jh_n^3)=\vartheta\,h_n(2k-j)-\tfrac{\vartheta^2}{2}\,jh_n^2+O(h_n)."></div>
+        <p>Here h<sub>n</sub>(2k − j) is the walk's position x and jh<sub>n</sub><sup>2</sup> = jΔ<sub>n</sub> is the time t, and jh<sub>n</sub><sup>3</sup> ≤ Th<sub>n</sub>. This is the second half of Lemma 3.2 for bounded ϑ; the paper adds a Gaussian bound (3.5), proved with Pinsker's inequality, that controls large ϑ.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>By (2.34), with the factor 2<sup>j</sup> cancelling between numerator and denominator, the tree's stock price is S<sub>0</sub>∫L<sub>n</sub> dν<sub>α</sub><sup>(n)</sup> / ∫L<sub>n</sub> dν<sub>q</sub><sup>(n)</sup>, equation (3.2). Assume the drift priors converge weakly to limits ν<sub>q</sub> and ν<sub>α</sub> (Assumption 3.1), and define</p>
+      <div class="math" data-tex="H_\bullet(t,x):=\int_{\mathbb{R}}e^{\vartheta x-\frac{\vartheta^2t}{2}}\,\nu_\bullet(d\vartheta),\quad \bullet\in\{q,\alpha\},\qquad \Lambda(t,x):=\frac{H_\alpha(t,x)}{H_q(t,x)}."></div>
+      <p class="eqn">(3.3)</p>
+      <p>By the identity above, p<sub>•</sub>(t, x) = φ<sub>t</sub>(x)H<sub>•</sub>(t, x) = ∫φ<sub>t</sub>(x − ϑt) ν<sub>•</sub>(dϑ) is the density of B<sub>t</sub> + ϑt with ϑ drawn from ν<sub>•</sub>, equation (3.4). So Λ = p<sub>α</sub>/p<sub>q</sub> is again a likelihood ratio, the continuous counterpart of (2.36).</p>
+      <div class="fact"><span class="label">Propositions 3.3, 3.4 and Theorem 3.5</span>
+        <p>Under Assumption 3.1, the tree prices s<sup>(n)</sup>(k, j − k) converge to S<sub>0</sub>Λ(t<sub>j</sub>, x<sub>j,k</sub>) uniformly on compact sets away from t = 0; the walk's terminal value converges in law to X<sub>T</sub> = √T Z + ϑT with Z standard normal and ϑ ~ ν<sub>q</sub> independent; and for every continuous payoff G with |G(s)| ≤ C<sub>G</sub>(1 + s),</p>
+        <div class="math" data-tex="\lim_{n\to\infty}\pi_n(G)=\mathbb{E}\big[G\big(S_0\Lambda(T,X_T)\big)\big]=\int_{\mathbb{R}}\int_{\mathbb{R}}G\big(S_0\Lambda(T,\vartheta T+\sqrt{T}z)\big)\varphi_1(z)\,dz\,\nu_q(d\vartheta)."></div>
+        <p class="eqn">(3.7)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof sketch</span><span class="q">How do the three pieces fit together?</span></summary><div class="pfbody">
+        <p>Proposition 3.3 couples ϑ<sub>n</sub> ~ ν<sup>(n)</sup> and ϑ ~ ν on one probability space with ϑ<sub>n</sub> → ϑ almost surely (Skorokhod's representation theorem) and splits the error in ∫L<sub>n</sub> dν<sup>(n)</sup> − H into three parts: L<sub>n</sub> against its limit for bounded ϑ, by (3.6); the tail |ϑ| &gt; A, small by the Gaussian bound (3.5); and the change of ϑ<sub>n</sub> to ϑ, by bounded convergence.</p>
+        <p>Proposition 3.4 computes the characteristic function of the walk given ϑ, (cos(uh<sub>n</sub>) + iϑh<sub>n</sub>sin(uh<sub>n</sub>))<sup>n</sup>, whose logarithm tends to iuϑT − u<sup>2</sup>T/2, the characteristic function of N(ϑT, T), and averages over the coupled ϑ<sub>n</sub>.</p>
+        <p>Theorem 3.5 combines the two by the continuous mapping theorem, so S<sub>T</sub><sup>(n)</sup> → S<sub>0</sub>Λ(T, X<sub>T</sub>) in law. Payoffs of linear growth need uniform integrability, and that comes for free: both the tree prices and the limit have mean S<sub>0</sub>, since ∫Λ p<sub>q</sub> dx = ∫p<sub>α</sub> dx = 1, and non-negative variables converging in law with converging means are uniformly integrable.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>For a call, if x ↦ Λ(T, x) is increasing, then S<sub>T</sub> &gt; K exactly when X<sub>T</sub> exceeds the level a<sub>K</sub> where S<sub>0</sub>Λ(T, a<sub>K</sub>) = K, and the double integral becomes one-dimensional.</p>
+      <div class="fact"><span class="label">Corollary 3.6 · the generalized Black-Scholes formula</span>
+        <div class="math" data-tex="\lim_{n\to\infty}\mathbb{E}^{\mathbb{Q}_n}\big[(S^{(n)}_T-K)_+\big]=S_0\int_{\mathbb{R}}\Phi\Big(\frac{\vartheta T-a_K}{\sqrt T}\Big)\nu_\alpha(d\vartheta)-K\int_{\mathbb{R}}\Phi\Big(\frac{\vartheta T-a_K}{\sqrt T}\Big)\nu_q(d\vartheta)."></div>
+        <p class="eqn">(3.8)</p>
+        <p>In words: the Black-Scholes formula with the drift averaged over the prior ν<sub>α</sub> in the first term and over ν<sub>q</sub> in the second, the continuous counterpart of Theorem 2.9.</p>
+      </div>
+      <p>Black-Scholes itself is the case ν<sub>q</sub> = δ<sub>ϑ<sub>0</sub></sub>, ν<sub>α</sub> = δ<sub>ϑ<sub>0</sub>+σ</sub>: then ln Λ(T, x) = σx − σϑ<sub>0</sub>T − σ<sup>2</sup>T/2 and X<sub>T</sub> − ϑ<sub>0</sub>T ~ N(0, T), so S<sub>T</sub> is lognormal with volatility σ. Two point masses, no uncertainty, no learning, constant volatility.</p>
+      <p><b>Example A in the limit (our computation from the paper's formulas).</b> Here ν<sub>q</sub> = ½δ<sub>−1</sub> + ½δ<sub>1</sub> and ν<sub>α</sub> = ¼δ<sub>−1</sub> + ¾δ<sub>1</sub> do not depend on n. Then H<sub>q</sub>(t, x) = e<sup>−t/2</sup>cosh x and H<sub>α</sub>(t, x) = e<sup>−t/2</sup>(¼e<sup>−x</sup> + ¾e<sup>x</sup>) = e<sup>−t/2</sup>(cosh x + ½ sinh x), so</p>
+      <div class="math" data-tex="\Lambda(t,x)=1+\tfrac12\tanh x,\qquad S_t=100\big(1+\tfrac12\tanh X_t\big)."></div>
+      <p>The price always stays between 50 and 150. For the at-the-money call (K = 100, T = 1) the level is a<sub>K</sub> = 0, and the finite-mixture formula of the paper's Section 3.4.2 gives 100 · ¾Φ(1) + 100 · ¼Φ(−1) − 100 · ½(Φ(1) + Φ(−1)) = 25(Φ(1) − Φ(−1)) ≈ 17.067.</p>
+      <p><b>Example B in the limit.</b> The Beta family of Section 3.4.1, μ<sub>q</sub><sup>(n)</sup> = Be(nκ, nκ) and μ<sub>α</sub><sup>(n)</sup> = Be(nκ + δ√n, nκ − δ√n), with κ = 3/4, δ = 1/2 and T = 1 starts at Example B for n = 4. Proposition 3.13, in Section 7, says its limit is a Black-Scholes model with total variance Σ<sup>2</sup> = 2δ<sup>2</sup>/(κ(2κ + 1)) = 4/15, and the at-the-money call then costs 100(2Φ(Σ/2) − 1) ≈ 20.375 (our arithmetic).</p>
+      <p>The animation runs both sequences of trees. For each n it computes the exact law of the walk's endpoint X<sub>T</sub> on the lattice (bars, or a jagged line once there are many), against the limiting density p<sub>q</sub>(T, x) of (3.4) (smooth curve), and below it the tree's terminal prices s<sup>(n)</sup> against the limit S<sub>0</sub>Λ(T, x). The caption gives the tree's at-the-money call price from Theorem 2.9 and its distance from the limit.</p>
+      <div class="player" id="pPuScale">
+        <div class="ptitle"><span class="label">Animation · trees converging to the limit (3.7)</span>
+          <div class="scen"><button class="chip" data-ps="A" aria-pressed="true">Example A</button><button class="chip" data-ps="B" aria-pressed="false">Example B</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 280" role="img" aria-label="Top: the exact distribution of the scaled walk's endpoint for n trading dates against the limiting density. Bottom: the tree's terminal stock prices against the limiting price curve."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>tree, n steps</span><span><i class="sw" style="background:var(--accent)"></i>limit, (3.4) and S<sub>0</sub>Λ</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> scaling the coin's bias as x = (1 + ϑh<sub>n</sub>)/2 turns the hidden coin into a hidden drift of a Brownian motion; the stock becomes S<sub>0</sub>Λ(t, X<sub>t</sub>), a ratio of two drift mixtures (3.3), and option prices converge to the averaged Black-Scholes formulas (3.7) and (3.8).</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Volatility is learning">
+      <span class="num">7 · VOLATILITY IS LEARNING</span>
+      <h2>Where does the volatility in the limit come from?</h2>
+      <p>The limiting stock price S<sub>t</sub> = S<sub>0</sub>Λ(t, X<sub>t</sub>) is a function of time and of the walk. To see how it moves, the paper describes X the way an observer sees it. Under ℚ the walk is X<sub>t</sub> = B<sub>t</sub> + ϑt with ϑ ~ ν<sub>q</sub>, but nobody observes ϑ; an observer of X only has a posterior for it. The posterior given X<sub>t</sub> = x has density proportional to e<sup>ϑx − ϑ²t/2</sup> with respect to the prior, so its mean is</p>
+      <div class="math" data-tex="m_\bullet(t,x):=\partial_x\ln H_\bullet(t,x)=\frac{\int\vartheta\,e^{\vartheta x-\vartheta^2t/2}\,\nu_\bullet(d\vartheta)}{\int e^{\vartheta x-\vartheta^2t/2}\,\nu_\bullet(d\vartheta)}."></div>
+      <p>In words: m<sub>•</sub>(t, x) is the best current estimate of the hidden drift for someone who started from the prior ν<sub>•</sub> and has watched the walk reach x at time t.</p>
+      <div class="fact"><span class="label">Proposition 3.8</span>
+        <p>Assume ∫e<sup>c|ϑ|</sup> ν<sub>•</sub>(dϑ) &lt; ∞ for all c &gt; 0. Then (i) W̃<sub>t</sub> = X<sub>t</sub> − ∫<sub>0</sub><sup>t</sup> m<sub>q</sub>(s, X<sub>s</sub>) ds is a Brownian motion for the information generated by X; (ii) S<sub>t</sub> = S<sub>0</sub>Λ(t, X<sub>t</sub>) is a martingale with</p>
+        <div class="math" data-tex="dS_t=\sigma(t,X_t)\,S_t\,d\widetilde W_t,\qquad \sigma(t,x):=m_\alpha(t,x)-m_q(t,x)=\partial_x\ln\Lambda(t,x);"></div>
+        <p class="eqn">(3.9)</p>
+        <p>and (iii) if ν<sub>α</sub> dominates ν<sub>q</sub> in the likelihood-ratio order then σ ≥ 0, with σ &gt; 0 and Λ strictly increasing in x when ν<sub>α</sub> ≠ ν<sub>q</sub>.</p>
+        <p>In words: the volatility of the stock is the difference between the two posterior means of the unknown drift.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is the volatility a difference of posterior means?</span></summary><div class="pfbody">
+        <p>Part (i) is the innovation theorem of filtering theory: subtracting the observer's running estimate of the drift from the observed path leaves pure noise. For (ii), each exponential e<sup>ϑx − ϑ²t/2</sup> solves the backward heat equation ∂<sub>t</sub>H + ½∂<sub>xx</sub>H = 0 (its t-derivative is −ϑ<sup>2</sup>/2 times itself and its second x-derivative is ϑ<sup>2</sup> times itself), so H<sub>•</sub> does too. Itô's formula, the chain rule of stochastic calculus, then gives</p>
+        <div class="math" data-tex="d\ln H_\bullet(t,X_t)=m_\bullet(t,X_t)\,dX_t-\tfrac12\,m_\bullet(t,X_t)^2\,dt."></div>
+        <p>Subtracting the q version from the α version and writing dX<sub>t</sub> = m<sub>q</sub> dt + dW̃<sub>t</sub>,</p>
+        <div class="math" data-tex="d\ln S_t=(m_\alpha-m_q)\,dX_t-\tfrac12(m_\alpha^2-m_q^2)\,dt=\sigma\,d\widetilde W_t-\tfrac12\sigma^2\,dt,"></div>
+        <p>which is (3.9) in logarithmic form. For (iii), the likelihood-ratio order survives multiplication by e<sup>ϑx − ϑ²t/2</sup> and normalization, so the α-posterior stochastically dominates the q-posterior and has the larger mean. The proof is the paper's; the remark on the exponentials is ours.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Remark 3.9 notes that the model is driven by the single Brownian motion W̃ and is complete, as each tree was. Adding the real world costs one more prior.</p>
+      <div class="fact"><span class="label">Proposition 3.10 · the market price of risk</span>
+        <p>If under the physical measure ℙ the walk is X<sub>t</sub> = B<sub>t</sub><sup>P</sup> + ϑt with ϑ ~ ν<sub>P</sub>, then ℙ and ℚ are equivalent with dℚ/dℙ = H<sub>q</sub>(t, X<sub>t</sub>)/H<sub>P</sub>(t, X<sub>t</sub>), and</p>
+        <div class="math" data-tex="dS_t=\sigma(t,X_t)\,S_t\big(\lambda(t,X_t)\,dt+dW^P_t\big),\qquad \lambda(t,x):=m_P(t,x)-m_q(t,x)."></div>
+        <p class="eqn">(3.10)</p>
+        <p>So the three measures ℙ, ℚ and ℚ<sup>α</sup> are three priors on one and the same unobservable drift, every change of measure is a change of prior, the market price of risk is m<sub>P</sub> − m<sub>q</sub>, and the volatility is m<sub>α</sub> − m<sub>q</sub>.</p>
+      </div>
+      <p>The cleanest reading comes when ν<sub>α</sub> has a density g = dν<sub>α</sub>/dν<sub>q</sub>.</p>
+      <div class="fact"><span class="label">Proposition 3.11 · price as an expectation of a hidden value</span>
+        <div class="math" data-tex="S_t=S_0\,\mathbb{E}^{\mathbb{Q}}\big[g(\vartheta)\,\big|\,\mathcal{F}^X_t\big],\qquad \sigma(t,X_t)=\frac{\mathrm{Cov}^{\mathbb{Q}}\big(\vartheta,g(\vartheta)\,\big|\,\mathcal{F}^X_t\big)}{\mathbb{E}^{\mathbb{Q}}\big[g(\vartheta)\,\big|\,\mathcal{F}^X_t\big]},"></div>
+        <p class="eqn">(3.11), (3.12)</p>
+        <p>and S<sub>t</sub> → S<sub>0</sub>g(ϑ) almost surely as t → ∞. In words: the drift ϑ is an unobservable fundamental of the firm, X is the flow of news about it, S<sub>0</sub>g(ϑ) is the firm's true value, and the stock price is the risk-neutral expectation of that value given the news. The volatility is the remaining uncertainty about the fundamental, measured by its covariance with the value, and it decays as the uncertainty is resolved.</p>
+      </div>
+      <p>The paper also gives the priors a financial meaning: the number ν<sub>q</sub>(A) is today's price of a claim paying 1 if the fundamental lies in A, so ν<sub>q</sub> is a system of state prices, and S<sub>0</sub>ν<sub>α</sub>(A) is the price of receiving the firm's value in that event. A common shift of all priors changes nothing observable; only their relative position matters.</p>
+      <p><b>Example A (our computation).</b> Here g(−1) = 1/2 and g(1) = 3/2, so the firm is worth either 50 or 150, and the posterior probability of ϑ = 1 given X<sub>t</sub> = x is e<sup>x</sup>/(e<sup>x</sup> + e<sup>−x</sup>) = (1 + tanh x)/2. Formula (3.11) gives S<sub>t</sub> = 100(½ + P(ϑ = 1 | news)) = 100(1 + ½ tanh X<sub>t</sub>), matching Section 6, and</p>
+      <div class="math" data-tex="\sigma(t,x)=\partial_x\ln\big(1+\tfrac12\tanh x\big)=\frac{\tfrac12\,\mathrm{sech}^2x}{1+\tfrac12\tanh x}."></div>
+      <p>At x = 0 the posterior is even, Cov(ϑ, g) = ½ and σ = ½, the same as (3.12) gives. As news accumulates, X<sub>t</sub> ≈ ϑt drifts away from 0, the posterior settles on the truth, and σ collapses to 0 while the price settles at 50 or 150.</p>
+      <p>The animation draws one news path of Example A under ℚ, simulated on a grid of step 0.01: the walk X<sub>t</sub>, the stock price S<sub>t</sub> with the two possible firm values dashed, and the volatility σ(t, X<sub>t</sub>). The chips fix the true fundamental at +1 or −1, or draw it from ν<sub>q</sub>; each press draws fresh noise.</p>
+      <div class="player" id="pPuNews">
+        <div class="ptitle"><span class="label">Animation · Example A, the market learns the fundamental</span>
+          <div class="scen"><button class="chip" data-pn="up" aria-pressed="true">ϑ = +1</button><button class="chip" data-pn="dn" aria-pressed="false">ϑ = −1</button><button class="chip" data-pn="rand" aria-pressed="false">random</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 280" role="img" aria-label="Three stacked time plots from 0 to 8: the news process, the stock price between 50 and 150, and the volatility falling toward zero."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>news X<sub>t</sub></span><span><i class="sw" style="background:var(--accent)"></i>stock S<sub>t</sub></span><span><i class="sw" style="background:var(--bad)"></i>volatility σ</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p><b>The Pólya urn gives Black-Scholes with fading volatility.</b> For the Beta priors of Section 3.4.1 the paper computes everything in closed form.</p>
+      <div class="fact"><span class="label">Proposition 3.13</span>
+        <p>With μ<sub>q</sub><sup>(n)</sup> = Be(nκ, nκ), μ<sub>α</sub><sup>(n)</sup> = Be(nκ + δ√n, nκ − δ√n), v = 1/(2κT) and m = δ/(κ√T), the drift priors converge to N(0, v) and N(m, v), and</p>
+        <div class="math" data-tex="\Lambda(t,x)=\exp\Big(\frac{m\,x}{1+vt}-\frac{m^2t}{2(1+vt)}\Big),\qquad \sigma(t,x)=\sigma(t)=\frac{m}{1+vt},"></div>
+        <p class="eqn">(3.14)</p>
+        <div class="math" data-tex="\lim_{n\to\infty}\pi_n(G)=\mathbb{E}\Big[G\Big(S_0e^{\Sigma Z-\frac{\Sigma^2}{2}}\Big)\Big],\qquad \Sigma^2=\int_0^T\sigma(t)^2\,dt=\frac{m^2T}{1+vT}=\frac{2\delta^2}{\kappa(2\kappa+1)}."></div>
+        <p class="eqn">(3.15)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the Beta prior become a normal prior on the drift?</span></summary><div class="pfbody">
+        <p>A Be(a, b) variable with a and b large is approximately normal (write it as γ<sub>a</sub>/(γ<sub>a</sub> + γ<sub>b</sub>) with independent Gamma variables and use the central limit theorem). For Be(nκ, nκ) the mean is 1/2 and the variance 1/(4(2nκ + 1)), so ϑ<sub>n</sub> = √(n/T)(2ξ − 1) has mean 0 and variance n/(T(2nκ + 1)) → v. For the shifted Beta the mean of ξ is 1/2 + δ/(2κ√n), so ϑ<sub>n</sub> has mean m. Then Λ follows from the Gaussian integral</p>
+        <div class="math" data-tex="\int e^{\vartheta x-\vartheta^2t/2}\varphi_v(\vartheta-m)\,d\vartheta=(1+vt)^{-1/2}\exp\Big(\frac{vx^2+2mx-m^2t}{2(1+vt)}\Big),"></div>
+        <p>whose x<sup>2</sup> term cancels in the ratio H<sub>α</sub>/H<sub>q</sub>, and σ = ∂<sub>x</sub> ln Λ. Under ν<sub>q</sub> = N(0, v), X<sub>T</sub> ~ N(0, T(1 + vT)), so ln Λ(T, X<sub>T</sub>) ~ N(−Σ<sup>2</sup>/2, Σ<sup>2</sup>). This is the paper's proof.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>So the classical Pólya urn leads to a Black-Scholes model with a deterministic, decreasing volatility m/(1 + vt), proportional to the posterior variance v/(1 + vt) of the Kalman filter for a Gaussian fundamental, and an implied volatility Σ/√T that does not depend on the strike. The paper's example: with δ = κ√T, m = 1 and Σ<sup>2</sup>/T = 2κ/(2κ + 1). For Example B (κ = 3/4, δ = 1/2, T = 1) the formulas give v = m = 2/3, σ(t) = 2/(3 + 2t), falling from 2/3 at t = 0 to 2/5 at t = 1, and Σ<sup>2</sup> = 4/15 (our arithmetic). Smiles and skews, implied volatilities that do depend on the strike, appear as soon as a prior is not Gaussian, as in Example A.</p>
+      <p>Remark 3.12 places a known model inside this one. If ν<sub>q</sub> = δ<sub>0</sub>, then X is a ℚ-Brownian motion and S<sub>t</sub> = S<sub>0</sub>∫e<sup>ϑB<sub>t</sub> − ϑ²t/2</sup> ν<sub>α</sub>(dϑ), a mixture of geometric Brownian motions driven by one Brownian motion, which is Takaoka's complete-market generalization of Black-Scholes. In that case ν<sub>α</sub> has no density with respect to ν<sub>q</sub> unless it equals δ<sub>0</sub>, and S<sub>t</sub> → 0 almost surely if ν<sub>α</sub>({0}) = 0.</p>
+      <p class="short"><b>In short:</b> in the limit the volatility is m<sub>α</sub> − m<sub>q</sub>, the gap between two posterior means of an unobserved drift (3.9); the stock is the expected hidden value of the firm given the news (3.11); the volatility is the remaining uncertainty (3.12), and for the Pólya urn it decays deterministically as m/(1 + vt) (3.14).</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · What the limit can fit">
+      <span class="num">8 · WHAT THE LIMIT CAN FIT</span>
+      <h2>How large is the class of limiting models?</h2>
+      <p>Option markets do not show the flat implied volatility of Black-Scholes; they show smiles and skews, and a model is judged by which of these it can reproduce. The paper locates the limiting models among the standard models of the smile and proves one positive and one negative result.</p>
+      <div class="fact"><span class="label">Proposition 3.14 · a local volatility model</span>
+        <p>When ν<sub>α</sub> ≠ ν<sub>q</sub> and ν<sub>α</sub> dominates ν<sub>q</sub> in the likelihood-ratio order, the map x ↦ S<sub>0</sub>Λ(t, x) is invertible, with inverse ψ(t, ·), and dS<sub>t</sub> = σ<sub>loc</sub>(t, S<sub>t</sub>)S<sub>t</sub> dW̃<sub>t</sub> with σ<sub>loc</sub>(t, s) = σ(t, ψ(t, s)).</p>
+        <p>In words: the volatility is a deterministic function of time and the current price, as in Dupire's local volatility models.</p>
+      </div>
+      <p>Which local volatility models arise? Positive solutions of the heat equation on a half-plane are exactly mixtures of the exponentials e<sup>ϑx − ϑ²t/2</sup>, which is Widder's theorem, and that pins the class down.</p>
+      <div class="fact"><span class="label">Proposition 3.15</span>
+        <p>Let S<sub>t</sub> = S<sub>0</sub>F(t, X<sub>t</sub>) with dX<sub>t</sub> = b(t, X<sub>t</sub>) dt + dW̃<sub>t</sub>, where F &gt; 0, F(0, 0) = 1 and</p>
+        <div class="math" data-tex="\partial_tF+b\,\partial_xF+\tfrac12\,\partial_{xx}F=0."></div>
+        <p class="eqn">(3.16)</p>
+        <p>If b = ∂<sub>x</sub> ln h for a positive solution h of ∂<sub>t</sub>h + ½∂<sub>xx</sub>h = 0, then there are priors ν<sub>q</sub> and ν<sub>α</sub> with h = h(0, 0)H<sub>q</sub>, b = m<sub>q</sub> and F = Λ; and conversely every admissible pair of priors arises this way.</p>
+      </div>
+      <p>So the limiting models are parametrized by two probability measures on the line, not by a free function σ<sub>loc</sub> of two variables; by the Cole-Hopf transformation, the condition on b says it is a global solution of a backward Burgers equation. Models in which the stock can hit 0 with positive probability, like the constant elasticity of variance model with absorption, are outside the class, since Λ &gt; 0.</p>
+      <div class="fact"><span class="label">Proposition 3.16 · any single smile</span>
+        <p>For any law ρ of S<sub>T</sub>/S<sub>0</sub> on (0, ∞) with mean 1, there are pairs of finitely supported priors, ν<sub>α</sub><sup>(m)</sup> dominating ν<sub>q</sub><sup>(m)</sup> in the likelihood-ratio order, whose call prices C<sub>m</sub>(K) converge to ∫(ℓ − K)<sub>+</sub>ρ(dℓ) uniformly in K ≥ 0.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof idea</span><span class="q">How can two priors reproduce an arbitrary terminal law?</span></summary><div class="pfbody">
+        <p>Cut the quantile function of ρ into 2<sup>m</sup> equal-probability pieces and average it on each, giving increasing values ℓ<sub>1</sub> ≤ … ≤ ℓ<sub>2<sup>m</sup></sub>. Put ν<sub>q</sub> uniform on drifts ϑ<sub>i</sub> = iD and give ν<sub>α</sub> the weights 2<sup>−m</sup>ℓ<sub>i</sub>, so g(ϑ<sub>i</sub>) = ℓ<sub>i</sub>. When the drifts are far apart (D large), by time T the news X<sub>T</sub> reveals which drift is true almost surely, so S<sub>T</sub>/S<sub>0</sub> = Λ(T, X<sub>T</sub>) is almost exactly ℓ<sub>J</sub> for the true index J, a discretized draw from ρ. Calls are 1-Lipschitz in the price, so both approximations pass to call prices uniformly in K.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>So a downward-sloping equity skew can be matched at any one maturity. The approximation cannot be made exact in general: under Proposition 3.14, S<sub>T</sub> has a positive continuous density on an interval, so laws with atoms are reached only in the limit. The Takaoka case ν<sub>q</sub> = δ<sub>0</sub> is more restricted still, since there ln S<sub>T</sub> is a convex function of the Gaussian X<sub>T</sub>; a non-degenerate ν<sub>q</sub> is essential.</p>
+      <p>The whole term structure is a different matter, because one pair of priors fixes every maturity at once, and learning eventually ends.</p>
+      <div class="fact"><span class="label">Proposition 3.17 · learning kills long-dated volatility</span>
+        <p>Under the assumptions of Proposition 3.11, let Σ<sub>ATM</sub>(T) be the at-the-money implied total volatility, the Σ with 𝔼<sup>ℚ</sup>[(S<sub>T</sub> − S<sub>0</sub>)<sub>+</sub>] = S<sub>0</sub>(2Φ(Σ/2) − 1). Then</p>
+        <div class="math" data-tex="\lim_{T\to\infty}\Sigma_{\mathrm{ATM}}(T)=2\,\Phi^{-1}\Big(\frac{1+c_\infty}{2}\Big)<\infty,\qquad c_\infty:=\mathbb{E}^{\mathbb{Q}}\big[(g(\vartheta)-1)_+\big]<1,"></div>
+        <p>so the at-the-money implied volatility Σ<sub>ATM</sub>(T)/√T tends to 0.</p>
+      </div>
+      <p><b>Example A (our computation).</b> Here c<sub>∞</sub> = ½ · (3/2 − 1) = 1/4, so the total volatility tends to 2Φ<sup>−1</sup>(5/8) ≈ 0.637. Computing the at-the-money price from S<sub>T</sub> = 100(1 + ½ tanh X<sub>T</sub>) by numerical integration:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>T</th><th>ATM call</th><th>Σ<sub>ATM</sub>(T)</th><th>implied vol Σ/√T</th></tr></thead>
+        <tbody>
+          <tr><td class="n">0.25</td><td class="n">9.573</td><td class="n">0.241</td><td class="n">0.481</td></tr>
+          <tr><td class="n">1</td><td class="n">17.067</td><td class="n">0.431</td><td class="n">0.431</td></tr>
+          <tr><td class="n">4</td><td class="n">23.863</td><td class="n">0.607</td><td class="n">0.304</td></tr>
+          <tr><td class="n">16</td><td class="n">24.998</td><td class="n">0.637</td><td class="n">0.159</td></tr>
+          <tr><td class="n">64</td><td class="n">25.000</td><td class="n">0.637</td><td class="n">0.080</td></tr>
+        </tbody>
+      </table></div>
+      <p>The call price can never exceed 25, the value of a call on the firm's true value, worth 50 or 150 with even odds under ℚ (by Jensen's inequality applied to (3.11); this remark is ours), so total volatility saturates and implied volatility falls like 1/√T. Real markets show total implied variance growing roughly linearly in maturity, so, as the paper says, a single pair of priors cannot describe the whole term structure.</p>
+      <p><b>Path-dependent claims in the limit.</b> The last result upgrades convergence at time T to convergence of whole paths.</p>
+      <div class="fact"><span class="label">Theorem 3.20 and Corollaries 3.21, 3.22</span>
+        <p>The pair (X<sup>(n)</sup>, S<sup>(n)</sup>), extended as step functions, converges in law in the Skorokhod space D([0, T]; ℝ<sup>2</sup>) to (X, S), and can be coupled so that</p>
+        <div class="math" data-tex="\sup_{t\in[0,T]}\Big(\big|\tilde X^{(n)}_t-\tilde X_t\big|+\big|\tilde S^{(n)}_t-\tilde S_t\big|\Big)\longrightarrow 0\quad\text{in probability}."></div>
+        <p class="eqn">(3.17)</p>
+        <p>Hence tree prices of Asian options and barrier options with payoffs of linear growth converge to their continuous limits. For a barrier at level β on the walk,</p>
+        <div class="math" data-tex="\lim_{n\to\infty}\mathbb{E}^{\mathbb{Q}_n}\Big[G(S^{(n)}_T)\,1_{\{\max_j(R_j-W_j)<b_n\}}\Big]=\int_{-\infty}^{\beta}G\big(S_0\Lambda(T,x)\big)\big(\varphi_T(x)-\varphi_T(x-2\beta)\big)H_q(T,x)\,dx,"></div>
+        <p class="eqn">(3.18)</p>
+        <p>with b<sub>n</sub> = ⌈β/h<sub>n</sub>⌉: the reflected count C(T, k) − C(T, k − b) of Section 5 becomes φ<sub>T</sub>(x) − φ<sub>T</sub>(x − 2β), and the moments of μ<sub>q</sub> become H<sub>q</sub>(T, x).</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof idea</span><span class="q">What is the difficulty near t = 0?</span></summary><div class="pfbody">
+        <p>The lattice approximation of Proposition 3.3 is uniform only on [t<sub>0</sub>, T] with t<sub>0</sub> &gt; 0. Away from 0 the paper uses that bound and the continuity of Λ. Near 0 it uses that S<sup>(n)</sup> is a martingale, so Doob's maximal inequality bounds the chance that it strays from S<sub>0</sub> on [0, δ] by 𝔼|S<sub>δ</sub><sup>(n)</sup> − S<sub>0</sub>|/ε. For the limit, Lemma 3.19 shows Λ(t, X<sub>t</sub>) → 1 as t ↓ 0: it is a backward martingale, and by Blumenthal's zero-one law the information at time 0+ is trivial. Letting δ ↓ 0 closes the argument (Appendix A).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Lookback options are not covered, since the maximum of S<sup>(n)</sup> needs an extra integrability condition, and the paper does not treat convergence of hedging ratios.</p>
+      <p class="short"><b>In short:</b> the limits are local volatility models (3.14) characterized by Widder's theorem as pairs of priors (3.15); they can match any one maturity's smile (3.16) but not a whole term structure, because learning drives long-dated implied volatility to zero (3.17); path prices converge too (3.20 to 3.22).</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is theoretical and reports no data or simulations. Its results, with the explicit formulas it gives:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Result</th><th>Statement</th></tr></thead>
+        <tbody>
+          <tr><td>Theorem 2.3</td><td>(2.3) + (2.5) hold iff q, α are moment ratios (2.9), (2.10) of priors μ<sub>q</sub>, μ<sub>α</sub></td></tr>
+          <tr><td>Theorems 2.6, 2.9</td><td>closed-form prices; call = S<sub>0</sub>ℚ<sup>α</sup>(S<sub>T</sub> &gt; K) − Kℚ(S<sub>T</sub> &gt; K)</td></tr>
+          <tr><td>Proposition 2.12</td><td>path price = lattice-path count × moments (2.37)</td></tr>
+          <tr><td>Proposition 2.14</td><td>implied trees extend to all maturities iff (2.38)</td></tr>
+          <tr><td>Theorem 3.5, Corollary 3.6</td><td>tree prices → averaged Black-Scholes (3.7), (3.8)</td></tr>
+          <tr><td>Proposition 3.8</td><td>volatility = m<sub>α</sub> − m<sub>q</sub> (3.9)</td></tr>
+          <tr><td>Proposition 3.10</td><td>market price of risk = m<sub>P</sub> − m<sub>q</sub> (3.10)</td></tr>
+          <tr><td>Proposition 3.13</td><td>Beta priors: σ(t) = m/(1 + vt), Σ<sup>2</sup> = 2δ<sup>2</sup>/(κ(2κ + 1))</td></tr>
+          <tr><td>Propositions 3.15, 3.16</td><td>class = positive heat-equation solutions; any single smile approximable</td></tr>
+          <tr><td>Proposition 3.17</td><td>Σ<sub>ATM</sub>(T) → 2Φ<sup>−1</sup>((1 + c<sub>∞</sub>)/2), implied vol → 0</td></tr>
+          <tr><td>Theorem 3.20</td><td>functional convergence in D([0, T]); Asian and barrier prices converge</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We computed the at-the-money call price (K = S<sub>0</sub> = 100, T = 1) on the trees of Examples A and B for growing n, using Theorem 2.9 with exact binomial-mixture weights, and compared with the limits from Corollary 3.6 and Proposition 3.13. These numbers are ours, not the paper's.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>n</th><th>Example A tree</th><th>Example B tree</th></tr></thead>
+        <tbody>
+          <tr><td class="n">4</td><td class="n">17.1875</td><td class="n">23.8095</td></tr>
+          <tr><td class="n">16</td><td class="n">17.0735</td><td class="n">21.1246</td></tr>
+          <tr><td class="n">64</td><td class="n">17.0676</td><td class="n">20.5649</td></tr>
+          <tr><td class="n">256</td><td class="n">17.0673</td><td class="n">20.4213</td></tr>
+          <tr><td class="n">1024</td><td class="n">17.0672</td><td class="n">20.3864</td></tr>
+          <tr><td>limit</td><td class="n">17.0672</td><td class="n">20.3747</td></tr>
+        </tbody>
+      </table></div>
+      <p>Example A converges very fast because its drift prior does not change with n; in Example B the priors themselves are moving toward their normal limits, and the error shrinks roughly by a factor of four each time n is multiplied by four. We also checked numerically that every tree price is an exact martingale (𝔼<sup>ℚ</sup>[S<sub>T</sub>] = 100 to rounding) and that Example A's limit price from the tanh formula agrees with the finite-mixture formula of Section 3.4.2.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is proved.</b> The discrete half is complete and elementary: Theorem 2.3 is a clean induction plus Hausdorff's theorem, and the pricing formulas are telescoping products. The continuous half is proved with standard tools (Skorokhod coupling, characteristic functions, uniform integrability, Itô's formula, the innovation theorem, Widder's theorem, Doob's inequality), and the arguments we followed in detail, Lemma 3.2, Proposition 3.3, Theorem 3.5, Propositions 3.8, 3.11, 3.13 and 3.17, check out. Some steps lean on cited results, for example the innovation theorem from Liptser and Shiryaev and the martingale central limit theorem from Ethier and Kurtz.</p>
+      <p><b>What is interpretation.</b> The reading of ϑ as a "fundamental of the firm", of X as news and of S<sub>0</sub>g(ϑ) as the firm's true value is a reading of Proposition 3.11, and the paper presents it as such. The model is specified directly under pricing measures; nothing in the paper estimates the priors from real option data or shows that a calibrated pair of priors fits a market.</p>
+      <p><b>Known limits, stated by the authors.</b> The limiting models are local volatility models, so they share the known weakness of those models about how the smile moves when the spot moves, and carry no volatility risk of their own. Because the hidden drift is constant, learning ends and long-dated implied volatility goes to zero (Proposition 3.17), which contradicts the roughly linear growth of total implied variance seen in markets. Proposition 3.16 is an approximation result for one maturity only. Hedging ratios and lookback options are not treated.</p>
+      <p><b>What is suggested.</b> The authors propose a Pólya urn with forgetting, or a regime-switching drift, so that learning never ends; they expect the model to stay complete but become path-dependent, and adding a second information process would make it a genuine stochastic volatility model. They also expect trees defined only up to a fixed horizon to lead to Brownian bridges and to the information-based models of Brody, Hughston and Macrina. These are conjectures.</p>
+      <p><b>Why it is worth knowing.</b> The paper connects three ideas a probability student meets separately: exchangeability and de Finetti's theorem, Hausdorff's moment problem, and arbitrage pricing. The link is that a measure change, which in finance means a change of numeraire, becomes a change of Bayesian prior, so that volatility, usually an input, comes out as a measure of disagreement between two posteriors. The comparison between Example A's urn tree and a CRR tree with fixed factors in Section 4 is ours.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>J. Akahori, Y. Chiba, Y. Semba and Y. Li, <a href="https://arxiv.org/abs/2612.28464" target="_blank" rel="noopener">Option pricing under Pólya urn type processes</a>, arXiv:2612.28464 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.28464" target="_blank" rel="noopener">HTML version</a> reads well on a phone, and Section 2 needs nothing beyond this chapter.</p>
+        <p>D. C. Brody, L. P. Hughston and A. Macrina, <a href="https://arxiv.org/abs/0704.1976" target="_blank" rel="noopener">Information-based asset pricing</a>, arXiv:0704.1976 (2007). The framework the paper compares its interpretation to, where prices are expectations of cash flows given a noisy information process modelled by a Brownian bridge.</p>
+        <p class="note">We read the full text of the first and the abstract of the second. Examples A and B, their tables, the one-step replication derivation, the tanh formulas for Example A, the convergence and implied-volatility tables and the CRR comparison are ours; all theorem, proposition, remark and equation numbers are the paper's.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.28464v1, including Appendix A. Theorem and equation numbers match the paper; the section numbers of this chapter are our own (paper Section 2 is our Sections 2 to 5, Section 3 our Sections 6 to 8).</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-28464',date:'2026-12-18',title:'Option Pricing under P\u00f3lya Urn Type Processes',authors:'Akahori, Chiba, Semba, Li',field:'q-fin.PR',tags:['binomial trees','Bayesian learning','moment problems'],mins:45,
+     dek:'A binomial stock tree that recombines and treats every ordering of past moves alike is secretly a coin with an unknown bias, and its stock price is the ratio of two Bayesian beliefs about that bias, which gives option prices in closed form through Hausdorff\u2019s moment theorem. As trading dates get dense the bias becomes a hidden drift, prices converge to a Black-Scholes formula averaged over two priors, and the volatility turns out to be the gap between two posterior means, so it fades as the market learns.'},
     {id:'2612-26628',date:'2026-12-17',title:'A Proof of Snevily\u2019s Rearrangement Conjecture',authors:'Di, Peng',field:'math.CO',tags:['Latin transversals','modular arithmetic','reflection arguments'],mins:35,
      dek:'Any k numbers modulo n, with k smaller than n, can be placed in slots 1 to k so that slot plus number never repeats, a 1999 conjecture that had been proved only for k up to about n/2. The proof fits the numbers into k + 1 slots by reflecting chains of placements through a point, then uses a fact about sets whose sums lie in a short window to force the last reflection to free exactly the right slot.'},
     {id:'2612-23998',date:'2026-12-16',title:'A Hegselmann\u2013Krause Chain with Cubic Freezing Time',authors:'Ye, Goel',field:'cs.DS',tags:['opinion dynamics','averaging','spectral bounds'],mins:45,
@@ -21546,6 +22059,151 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
         rand:()=>{const C=Math.floor(Math.random()*n);let E=gamma(C).filter(()=>Math.random()<0.5);if(!E.length)E=gamma(C).slice(0,1);return[E,C,'A random half of Γ with C = '+C]}};
       root.querySelectorAll('[data-rg]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-rg]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(...SC[b.dataset.rg]())}));
       load(...SC.all());})();
+  })();
+
+  // ================= 2612.28464: Pólya urn trees =================
+  (function(){
+    if(!document.getElementById('view-p-2612-28464'))return;
+    // ---- exact fractions ----
+    const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+    const fr=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return[n/g,d/g]};
+    const add=(a,b)=>fr(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),mul=(a,b)=>fr(a[0]*b[0],a[1]*b[1]),div=(a,b)=>fr(a[0]*b[1],a[1]*b[0]),sub=(a,b)=>fr(a[0]*b[1]-b[0]*a[1],a[1]*b[1]);
+    const pw=(a,k)=>{let r=[1,1];for(let i=0;i<k;i++)r=mul(r,a);return r};
+    const fs=a=>a[1]===1?String(a[0]):a[0]+'/'+a[1],fv=a=>a[0]/a[1];
+    const ONE=[1,1];
+    // Example A: atoms 1/4, 3/4; mu_q = (1/2,1/2), mu_alpha = (1/4,3/4)
+    const XS=[[1,4],[3,4]],WQ=[[1,2],[1,2]],WA=[[1,4],[3,4]];
+    const mom=(W,r,w)=>XS.reduce((s,x,i)=>add(s,mul(W[i],mul(pw(x,r),pw(sub(ONE,x),w)))),[0,1]);
+    const post=(W,r,w)=>{const m=mom(W,r,w);return XS.map((x,i)=>div(mul(W[i],mul(pw(x,r),pw(sub(ONE,x),w))),m))};
+    const node=(r,w)=>{const q=div(mom(WQ,r+1,w),mom(WQ,r,w)),a=div(mom(WA,r+1,w),mom(WA,r,w));
+      return{q,a,u:div(a,q),d:div(sub(ONE,a),sub(ONE,q)),s:mul([100,1],div(mom(WA,r,w),mom(WQ,r,w))),pq:post(WQ,r,w),pa:post(WA,r,w)}};
+    const n2=v=>{const x=fv(v);return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):x.toFixed(2)};
+
+    // ---- animation 1: the tree learns ----
+    (function(){
+      const root=document.getElementById('pPuBayes');if(!root)return;const P=Player(root);
+      function load(path){
+        const nodes=[[0,0]];for(const c of path){const [r,w]=nodes.at(-1);nodes.push(c==='U'?[r+1,w]:[r,w+1])}
+        const F=[];
+        nodes.forEach(([r,w],j)=>{const N=node(r,w);
+          let t,c;
+          if(j===0){t='The root';c=`No moves yet, so both posteriors are the priors: μ<sub>q</sub> = (1/2, 1/2) and μ<sub>α</sub> = (1/4, 3/4) on the biases 1/4 and 3/4. They predict q = ${fs(N.q)} and α = ${fs(N.a)}, so u = α/q = ${fs(N.u)} and d = (1 − α)/(1 − q) = ${fs(N.d)}. The stock is at 100.`}
+          else{const mv=path[j-1]==='U'?'up':'down';
+            t=`Move ${j}: ${mv}`;
+            c=`The stock moved ${mv} by ${fs(path[j-1]==='U'?node(nodes[j-1][0],nodes[j-1][1]).u:node(nodes[j-1][0],nodes[j-1][1]).d)} to ${n2(N.s)}. Bayes' rule multiplies each weight by ${mv==='up'?'x':'1 − x'} and renormalizes: under μ<sub>q</sub> the weight on 3/4 is now ${fs(N.pq[1])}, under μ<sub>α</sub> it is ${fs(N.pa[1])}. Node (${r}, ${w}) predicts q = ${fs(N.q)}, α = ${fs(N.a)}, so u = ${fs(N.u)} and d = ${fs(N.d)}.`;
+            }
+          F.push({j,r,w,N,t,c});});
+        const k=nodes.at(-1)[0],T=path.length,pr=mom(WQ,k,T-k),pa=mom(WA,k,T-k);
+        const prod=[];let pp=ONE;nodes.slice(0,-1).forEach(([r,w],j)=>{const N=node(r,w),f=path[j]==='U'?N.q:sub(ONE,N.q);prod.push(fs(f));pp=mul(pp,f)});
+        const last=F.at(-1);
+        F.push({...last,fin:true,t:'The path probability',c:`Under ℚ this path has probability ${prod.join(' · ')} = ${fs(pp)}, which equals ∫x<sup>${k}</sup>(1 − x)<sup>${T-k}</sup> μ<sub>q</sub>(dx) = ${fs(pr)}, the same for every ordering of ${k} up${k===1?'':'s'} and ${T-k} down${T-k===1?'':'s'}. Under ℚ<sup>α</sup> it is ${fs(pa)}, and the ratio ${fs(pa)} ÷ ${fs(pr)} = ${fs(div(pa,pr))} is S<sub>${T}</sub>/S<sub>0</sub>, equation (2.36).`});
+        P.load(F,(f,el)=>{
+          const X=j=>34+j*62,Y=(j,r)=>72-(2*r-j)*12.5;
+          for(let j=0;j<4;j++)for(let r=0;r<=j;r++){el('line',{x1:X(j),y1:Y(j,r),x2:X(j+1),y2:Y(j+1,r+1),stroke:'var(--line)','stroke-width':1.2});el('line',{x1:X(j),y1:Y(j,r),x2:X(j+1),y2:Y(j+1,r),stroke:'var(--line)','stroke-width':1.2})}
+          for(let i=0;i<f.j;i++){const [r0]=nodes[i],[r1]=nodes[i+1];el('line',{x1:X(i),y1:Y(i,r0),x2:X(i+1),y2:Y(i+1,r1),stroke:'var(--accent)','stroke-width':3,'stroke-linecap':'round'})}
+          for(let j=0;j<=4;j++)for(let r=0;r<=j;r++){const on=nodes[j]&&nodes[j][0]===r&&j<=f.j,cur=j===f.j&&nodes[j][0]===r;
+            el('circle',{cx:X(j),cy:Y(j,r),r:cur?5.5:3.5,fill:cur?'var(--accent)':on?'var(--accent)':'var(--raise)',stroke:on?'var(--accent)':'var(--muted)','stroke-width':1});
+            el('text',{x:X(j)+(j===4?0:0),y:Y(j,r)-8,class:'lab',style:on?'fill:var(--fg)':''}).textContent=n2(node(r,j-r).s);}
+          el('text',{x:170,y:140,class:'lab'}).textContent='posterior weight on each bias at the current node';
+          const grp=(x0,W,col,name)=>{const B=228;el('line',{x1:x0-8,y1:B,x2:x0+118,y2:B,stroke:'var(--line)'});
+            W.forEach((w,i)=>{const h=fv(w)*70,x=x0+i*62;el('rect',{x:x,y:B-h,width:46,height:Math.max(h,1),rx:3,fill:col});
+              el('text',{x:x+23,y:B-h-4,class:'lab',style:'fill:var(--fg)'}).textContent=fs(w);
+              el('text',{x:x+23,y:B+12,class:'lab'}).textContent='x = '+(i?'3/4':'1/4');});
+            el('text',{x:x0+54,y:B+25,class:'lab'}).textContent=name;};
+          grp(22,f.N.pq,'var(--cool)','under μq');grp(200,f.N.pa,'var(--deep)','under μα');
+          el('text',{x:170,y:266,class:'lab',style:'fill:var(--fg)'}).textContent=f.fin?`S = ${n2(f.N.s)} · path prob ${fs(pr)} under ℚ`:`q = ${fs(f.N.q)}   α = ${fs(f.N.a)}   u = ${fs(f.N.u)}   d = ${fs(f.N.d)}`;
+        });
+      }
+      const SC={UUDD:()=>'UUDD',UDUD:()=>'UDUD',rand:()=>Array.from({length:4},()=>Math.random()<0.5?'U':'D').join('')};
+      root.querySelectorAll('[data-pb]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-pb]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(SC[b.dataset.pb]())}));
+      load('UUDD');
+    })();
+
+    // ---- shared numerics ----
+    function lgamma(z){const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+      if(z<0.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-lgamma(1-z);z-=1;let x=c[0];for(let i=1;i<9;i++)x+=c[i]/(z+i);const t=z+7.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x)}
+    const lB=(a,b)=>lgamma(a)+lgamma(b)-lgamma(a+b);
+    function erf(x){const s=Math.sign(x);x=Math.abs(x);if(x>6)return s;let sum=x,term=x,n=0;while(Math.abs(term)>1e-17){n++;term*=-x*x/n;sum+=term/(2*n+1)}return s*2/Math.sqrt(Math.PI)*sum}
+    const Ncdf=x=>0.5*(1+erf(x/Math.SQRT2)),phi=(x,v)=>Math.exp(-x*x/(2*v))/Math.sqrt(2*Math.PI*v);
+    const lse=(a,b)=>{const m=Math.max(a,b);return m+Math.log(Math.exp(a-m)+Math.exp(b-m))};
+    const MODELS={
+      A:{name:'Example A',lmq:(n,k)=>{const h=1/Math.sqrt(n);return lse(Math.log(.5)+k*Math.log((1-h)/2)+(n-k)*Math.log((1+h)/2),Math.log(.5)+k*Math.log((1+h)/2)+(n-k)*Math.log((1-h)/2))},
+         lma:(n,k)=>{const h=1/Math.sqrt(n);return lse(Math.log(.25)+k*Math.log((1-h)/2)+(n-k)*Math.log((1+h)/2),Math.log(.75)+k*Math.log((1+h)/2)+(n-k)*Math.log((1-h)/2))},
+         dens:x=>0.5*phi(x-1,1)+0.5*phi(x+1,1),Lam:x=>1+0.5*Math.tanh(x),lim:25*(Ncdf(1)-Ncdf(-1)),
+         note:'drift prior ½δ₋₁ + ½δ₁ under ℚ, density p_q(1, x) = ½φ(x − 1) + ½φ(x + 1)'},
+      B:{name:'Example B',lmq:(n,k)=>{const a=0.75*n;return lB(a+k,a+n-k)-lB(a,a)},
+         lma:(n,k)=>{const a=0.75*n+0.5*Math.sqrt(n),b=0.75*n-0.5*Math.sqrt(n);return lB(a+k,b+n-k)-lB(a,b)},
+         dens:x=>phi(x,5/3),Lam:x=>Math.exp(0.4*x-2/15),lim:100*(2*Ncdf(Math.sqrt(4/15)/2)-1),
+         note:'drift prior N(0, 2/3) under ℚ, so X₁ ~ N(0, 5/3)'}};
+    const lC=(n,k)=>lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1);
+    function treeLaw(M,n){const h=1/Math.sqrt(n),out=[];let price=0,mean=0;
+      for(let k=0;k<=n;k++){const lq=M.lmq(n,k),la=M.lma(n,k),s=100*Math.exp(la-lq),p=Math.exp(lC(n,k)+lq);out.push({x:h*(2*k-n),p,s});price+=p*Math.max(s-100,0);mean+=p*s}
+      return{h,out,price,mean}}
+
+    // ---- animation 2: convergence ----
+    (function(){
+      const root=document.getElementById('pPuScale');if(!root)return;const P=Player(root);
+      const NS_=[4,16,64,256,1024];
+      function load(key){const M=MODELS[key];const laws=NS_.map(n=>({n,...treeLaw(M,n)}));
+        const F=laws.map((L,i)=>({L,t:`n = ${L.n}`,c:(i===0?`${M.name} with n = ${L.n} steps up to T = 1, so each step moves the walk by h = ${L.h.toFixed(3)}. `:`n = ${L.n}, step h = ${L.h.toFixed(4)}. `)+`The at-the-money call on the tree (Theorem 2.9) costs ${L.price.toFixed(4)}; the limit (3.8) is ${M.lim.toFixed(4)}, a difference of ${(L.price-M.lim).toFixed(4)}. The tree's mean price is ${L.mean.toFixed(4)}, the martingale property.`}));
+        F.push({L:laws.at(-1),t:'All rungs',c:`${M.name}: ${M.note}. Tree prices ${laws.map(L=>L.price.toFixed(3)).join(', ')} for n = ${NS_.join(', ')}, against the limit ${M.lim.toFixed(3)}.`});
+        F.delay=4600;
+        const XL=-4.5,XR=4.5,px=x=>30+(x-XL)/(XR-XL)*290;
+        P.load(F,(f,el)=>{const L=f.L,B1=118,S1=300,B2=258,S2=100/250;
+          el('line',{x1:30,y1:B1,x2:320,y2:B1,stroke:'var(--line)'});el('line',{x1:30,y1:B2,x2:320,y2:B2,stroke:'var(--line)'});
+          [-4,-2,0,2,4].forEach(x=>{el('text',{x:px(x),y:B1+12,class:'lab'}).textContent=x;el('text',{x:px(x),y:B2+12,class:'lab'}).textContent=x});
+          el('text',{x:175,y:14,class:'lab'}).textContent='law of the walk at T = 1 (density)';
+          el('text',{x:175,y:150,class:'lab'}).textContent='terminal stock price against x (clipped at 250)';
+          const pts=L.out.filter(o=>o.x>=XL&&o.x<=XR);
+          if(L.n<=16)pts.forEach(o=>{const hgt=o.p/(2*L.h)*S1,w=Math.max(2,(2*L.h)/(XR-XL)*290-2);el('rect',{x:px(o.x)-w/2,y:B1-hgt,width:w,height:hgt,rx:1.5,fill:'var(--cool)',opacity:.75})});
+          else el('polyline',{points:pts.map(o=>px(o.x).toFixed(1)+','+(B1-o.p/(2*L.h)*S1).toFixed(1)).join(' '),fill:'none',stroke:'var(--cool)','stroke-width':1.6});
+          let d='';for(let i=0;i<=180;i++){const x=XL+(XR-XL)*i/180;d+=(i?'L':'M')+px(x).toFixed(1)+' '+(B1-M.dens(x)*S1).toFixed(1)}
+          el('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':2});
+          // price panel, clip at 250
+          [100,200].forEach(v=>{el('line',{x1:30,y1:B2-v*S2,x2:320,y2:B2-v*S2,stroke:'var(--line)','stroke-dasharray':'2 4'});el('text',{x:18,y:B2-v*S2+3,class:'lab'}).textContent=v});
+          const cl=v=>Math.min(250,v);
+          if(L.n<=64)pts.forEach(o=>el('circle',{cx:px(o.x),cy:B2-cl(o.s)*S2,r:L.n<=16?3:2,fill:'var(--cool)'}));
+          else el('polyline',{points:pts.map(o=>px(o.x).toFixed(1)+','+(B2-cl(o.s)*S2).toFixed(1)).join(' '),fill:'none',stroke:'var(--cool)','stroke-width':1.6});
+          d='';for(let i=0;i<=180;i++){const x=XL+(XR-XL)*i/180;d+=(i?'L':'M')+px(x).toFixed(1)+' '+(B2-cl(100*M.Lam(x))*S2).toFixed(1)}
+          el('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':1.6,opacity:.9});
+          el('text',{x:175,y:276,class:'lab',style:'fill:var(--fg)'}).textContent=`n = ${L.n}: tree ${L.price.toFixed(3)} · limit ${M.lim.toFixed(3)}`;
+        });}
+      root.querySelectorAll('[data-ps]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-ps]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(b.dataset.ps)}));
+      load('A');
+    })();
+
+    // ---- animation 3: learning the fundamental ----
+    (function(){
+      const root=document.getElementById('pPuNews');if(!root)return;const P=Player(root);
+      const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+      const DT=0.01,TT=8,STEPS=800,TIMES=[0,0.25,0.5,1,2,4,8];
+      const Sx=x=>100*(1+0.5*Math.tanh(x)),sig=x=>{const c=Math.cosh(x);return 0.5/(c*c)/(1+0.5*Math.tanh(x))};
+      function load(kind,seed){const R=rng(seed);const th=kind==='up'?1:kind==='dn'?-1:(R()<0.5?-1:1);
+        const X=[0];for(let i=0;i<STEPS;i++){const u1=Math.max(R(),1e-12),u2=R();const z=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);X.push(X.at(-1)+th*DT+Math.sqrt(DT)*z)}
+        const F=TIMES.map((t,i)=>{const j=Math.round(t/DT),x=X[j],pp=(1+Math.tanh(x))/2;
+          let c=`Time ${t}: news X = ${x.toFixed(2)}, so the market's posterior gives P(ϑ = +1) = ${pp.toFixed(3)}. The stock is 100(1 + ½ tanh X) = ${Sx(x).toFixed(2)} and its volatility is σ = ${sig(x).toFixed(3)}.`;
+          if(i===0)c=`The true fundamental is ϑ = ${th>0?'+1':'−1'} (firm value ${th>0?150:50}), but nobody sees it. At time 0 the posterior is the prior, 1/2 each, so the stock is 100 and σ = 0.5.`;
+          if(i===TIMES.length-1)c+=` The news has drifted to about ${th>0?'+':'−'}${TT} as X ≈ ϑt predicts, the price is ${Sx(X[STEPS]).toFixed(2)} against a true firm value of ${th>0?150:50}, and the volatility has all but vanished: learning is over (Propositions 3.11 and 3.17).`;
+          return{j,t:`t = ${t}`,c}});
+        F.delay=4200;
+        const tx=t=>40+Math.sqrt(t/TT)*280;
+        P.load(F,(f,el)=>{const panels=[{y0:14,y1:80,lo:-12,hi:12,fn:x=>x,col:'var(--cool)',lab:'news X'},{y0:102,y1:168,lo:40,hi:160,fn:Sx,col:'var(--accent)',lab:'stock S'},{y0:190,y1:246,lo:0,hi:0.6,fn:sig,col:'var(--bad)',lab:'vol σ'}];
+          panels.forEach(p=>{const Y=v=>p.y1-(v-p.lo)/(p.hi-p.lo)*(p.y1-p.y0);
+            el('line',{x1:40,y1:p.y1,x2:320,y2:p.y1,stroke:'var(--line)'});el('line',{x1:40,y1:p.y0,x2:40,y2:p.y1,stroke:'var(--line)'});
+            el('text',{x:20,y:(p.y0+p.y1)/2+3,class:'lab'}).textContent=p.lab.split(' ')[1];
+            if(p.lab==='stock S')[50,100,150].forEach(v=>{el('line',{x1:40,y1:Y(v),x2:320,y2:Y(v),stroke:v===100?'var(--line)':'var(--muted)','stroke-dasharray':'3 4'});el('text',{x:332,y:Y(v)+3,class:'lab'}).textContent=v});
+            if(p.lab==='news X'){el('line',{x1:40,y1:Y(0),x2:320,y2:Y(0),stroke:'var(--line)','stroke-dasharray':'3 4'});}
+            if(p.lab==='vol σ'){[0,0.5].forEach(v=>{el('text',{x:332,y:Y(v)+3,class:'lab'}).textContent=v})}
+            const pts=[];for(let i=0;i<=f.j;i+=1)pts.push(tx(i*DT).toFixed(1)+','+Y(Math.max(p.lo,Math.min(p.hi,p.fn(X[i])))).toFixed(1));
+            if(pts.length>1)el('polyline',{points:pts.join(' '),fill:'none',stroke:p.col,'stroke-width':1.6});
+            el('circle',{cx:tx(f.j*DT),cy:Y(Math.max(p.lo,Math.min(p.hi,p.fn(X[f.j])))),r:3.5,fill:p.col});});
+          [0,1,2,4,8].forEach(t=>el('text',{x:tx(t),y:262,class:'lab'}).textContent=t);
+          el('text',{x:180,y:276,class:'lab'}).textContent='time (square-root scale)';
+        });}
+      let seed=7;
+      root.querySelectorAll('[data-pn]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-pn]').forEach(x=>x.setAttribute('aria-pressed',x===b));seed=(seed*48271+11)%2147483647;load(b.dataset.pn,seed)}));
+      load('up',7);
+    })();
   })();
 })();
 </script>
