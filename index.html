@@ -16723,10 +16723,571 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-29309" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Sat, Dec 19</span></div>
+  <div class="paperhead">
+    <h1>Finite-Horizon Win Probabilities in Litt’s Game</h1>
+    <p class="meta">Vaios Laschos · new on arXiv Dec 18, 2026 · math.CO, cross-listed in math.PR · <a href="https://arxiv.org/abs/2612.29309" target="_blank" rel="noopener">arXiv 2612.29309</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">Two players who expect exactly the same number of points can still have different chances of winning, because a pattern that overlaps itself scores in clumps, and a clump of points on one string is worth no more than a single point. That observation about coin tosses went viral in 2024 as Litt's puzzle: toss a fair coin 100 times, give Alice a point for every HH and Bob a point for every HT, and Bob wins with probability 0.4858 against Alice's 0.4576. This paper by Vaios Laschos turns the observation into a theorem for every pair of words of equal length, on every finite alphabet with equally likely letters, and at every string length: the game is exactly even up to an explicit length n<sub>0</sub>, at n<sub>0</sub> the word with the smaller autocorrelation is ahead by exactly one string, it stays ahead forever after, and still neither player ever reaches a one-half chance of winning. The proof is a piece of generating-function engineering. It writes the lead as a product of power series, isolates the whole question of "who overlaps more" in one factor, and then shows that no factor has a negative coefficient. The main theorem has been checked in the Lean proof assistant. The chapter builds the argument on two small games and runs the paper's formulas on them in the animations.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>why equal expected scores do not mean equal chances of winning, using the eight strings of three tosses;</li>
+        <li>what a border and the autocorrelation [X | X]<sub>q</sub> of a word are, and how they give the cutoff n<sub>0</sub> of Theorem 1;</li>
+        <li>how a power series can count strings, and why a product of series with nonnegative coefficients has nonnegative coefficients;</li>
+        <li>the overlap polynomials a, b, u, v, the hit-to-hit series U, V, F<sub>AB</sub>, F<sub>BA</sub>, and the denominator D of (3.1);</li>
+        <li>why the counts of strings by score fall off geometrically on both sides of zero, with ratios x and y;</li>
+        <li>the ordering identity (3.10), and how it gives a lead of exactly one string at n<sub>0</sub>;</li>
+        <li>the strategy for showing that dividing by D creates no negative coefficients, including the "test at one point" (4.5);</li>
+        <li>why the more often winner wins by less (Theorem 21), how a biased coin can flip the advantage (Section 10), and the long-string formulas of Theorem 23.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>A, B, ℓ</dt><dd>Alice's and Bob's words, both of length ℓ, with A ≠ B</dd>
+        <dt>q</dt><dd>number of letters in the alphabet (q = 2 for a coin)</dd>
+        <dt>n</dt><dd>length of the random string</dd>
+        <dt>N<sub>A</sub>, N<sub>B</sub></dt><dd>numbers of occurrences of A and of B in the string, overlaps included</dd>
+        <dt>p<sub>A</sub>(n), p<sub>B</sub>(n)</dt><dd>ℙ(N<sub>A</sub> &gt; N<sub>B</sub>) and ℙ(N<sub>B</sub> &gt; N<sub>A</sub>) for strings of length n</dd>
+        <dt>Cor(X)</dt><dd>lengths k of the borders of X: prefix and suffix of length k agree (k = ℓ included)</dd>
+        <dt>[X | X]<sub>q</sub></dt><dd>the autocorrelation, the sum of q<sup>k</sup> over k in Cor(X)</dd>
+        <dt>n<sub>0</sub></dt><dd>the cutoff length of Theorem 1</dd>
+        <dt>π, γ</dt><dd>common probability of the two words, and the weight factor per letter (γ = q counts strings, γ = 1 gives probabilities)</dd>
+        <dt>a, b, u, v</dt><dd>overlap polynomials: A after A, B after B, B after A, A after B</dd>
+        <dt>s, c</dt><dd>a − b = cz<sup>s</sup> + higher terms: s is the first shift where the self-overlaps differ</dd>
+        <dt>L, S, R, E, P, G, J</dt><dd>fixed combinations of a, b, u, v, listed in Section 4</dd>
+        <dt>U, V, F<sub>AB</sub>, F<sub>BA</sub>, Z</dt><dd>series of continuations up to the next hit, by who scores it; Z = F<sub>AB</sub>F<sub>BA</sub></dd>
+        <dt>D, C<sub>0</sub>, Q</dt><dd>denominators, equations (3.1), (3.5) and Section 3.3</dd>
+        <dt>H, x, y, K<sub>j</sub></dt><dd>excursion series and their geometric profile by score, Section 3.3</dd>
+        <dt>W<sub>A</sub>, W<sub>B</sub>, M<sub>B</sub></dt><dd>series of strings won by Alice, by Bob, and the margin series of (3.11)</dd>
+        <dt>f ⪰ 0, f ≻ 0</dt><dd>no coefficient of the series f is negative; every coefficient is positive</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: HH against HT.</b> Litt's original game with a fair coin. Alice's word overlaps itself (HHH contains two copies of HH), Bob's does not. Here ℓ = 2 and n<sub>0</sub> = 3.</li>
+        <li><b>Example B: 010 against 011.</b> The paper's second running example, with a fair coin and letters 0 and 1. Alice's word can restart on its own last letter, Bob's cannot. Here ℓ = 3 and n<sub>0</sub> = 5.</li>
+      </ul>
+      <p class="note">Both examples are the paper's own. Every count quoted for them in this chapter we also recomputed by listing all strings, and the animations compute them live in your browser.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The game">
+      <span class="num">1 · THE GAME</span>
+      <h2>If both players expect the same score, why isn't the game fair?</h2>
+      <p>Toss a fair coin n times. Alice scores a point every time two consecutive tosses read HH, Bob every time they read HT. Occurrences may overlap, so HHH gives Alice two points. Whoever has more points wins; equal points is a tie. Daniel Litt asked on social media in March 2024 who is more likely to win, and the answer surprised most people who tried it.</p>
+      <p>Expected scores cannot tell the players apart. Each of the n − 1 pairs of consecutive tosses reads HH with probability 1/4 and HT with probability 1/4, and expectation adds over the pairs whether or not they are independent. So both players expect (n − 1)/4 points, which is 24.75 for 100 tosses. In general, for two words A and B of length ℓ with the same probability π,</p>
+      <div class="math" data-tex="\mathbb{E}N_A=\mathbb{E}N_B=\pi\,\max(0,\,n-\ell+1)."></div>
+      <p>The paper states this at the start of its Section 3. Yet the paper's introduction reports that for 100 tosses Bob wins with probability 0.4858… and Alice with 0.4576…, the remaining 0.0566 being ties. The definitions of the two winning probabilities are</p>
+      <div class="math" data-tex="p_A(n)=\mathbb{P}(N_A>N_B),\qquad p_B(n)=\mathbb{P}(N_B>N_A)."></div>
+      <p>In words: p<sub>A</sub>(n) is the chance that Alice strictly beats Bob on a random string of length n, and p<sub>B</sub>(n) the chance that Bob strictly beats Alice.</p>
+      <p><b>Example A at three tosses.</b> Here are all eight strings, with each player's score.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>string</th><th>HHH</th><th>HHT</th><th>HTH</th><th>HTT</th><th>THH</th><th>THT</th><th>TTH</th><th>TTT</th></tr></thead>
+        <tbody>
+          <tr><td>Alice (HH)</td><td class="n">2</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+          <tr><td>Bob (HT)</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">0</td></tr>
+        </tbody>
+      </table></div>
+      <p>Each player collects four points in total over the eight strings, as the equal means require. But two of Alice's points land on the single string HHH, where one would have been enough to win. So Alice wins on two strings (HHH and THH) and Bob on three (HTH, HTT and THT). The paper's summary of the mechanism: Alice's word overlaps itself, so her points arrive in clumps; Bob's points are spread out; with equal averages, the player whose points are more spread out wins more often.</p>
+      <p>The animation below goes through every string of length 3 or 4 for Example A, marks each occurrence of HH and HT, and keeps a running tally of points and wins. At length 4 Alice wins 4 strings and Bob 6, the third column of the paper's Table 1.</p>
+      <div class="player" id="pLtCount">
+        <div class="ptitle"><span class="label">Animation · Example A, every string counted</span>
+          <div class="scen"><button class="chip" data-lc="3" aria-pressed="true">3 tosses</button><button class="chip" data-lc="4" aria-pressed="false">4 tosses</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 230" role="img" aria-label="One string of coin tosses with occurrences of HH and HT marked above and below it, and running totals of points and wins for Alice and Bob."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--bad)"></i>Alice: HH</span><span><i class="sw" style="background:var(--cool)"></i>Bob: HT</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <div class="fact"><span class="label">Fact · equal means, unequal wins</span>
+        <p>Two words of the same probability have the same expected number of occurrences at every length, but the probabilities of winning can differ. For HH against HT with 100 tosses, p<sub>B</sub> = 0.4858… and p<sub>A</sub> = 0.4576… (paper, Section 1).</p>
+      </div>
+      <p class="short"><b>In short:</b> both players expect π(n − ℓ + 1) points, but winning only counts strings, and a word that overlaps itself wastes points by stacking them on the same strings.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Borders and Theorem 1">
+      <span class="num">2 · BORDERS AND THEOREM 1</span>
+      <h2>How do we measure how much a word overlaps itself?</h2>
+      <p>A word can be followed by a second copy of itself, sharing letters, exactly when one of its beginnings equals one of its endings. A <span class="term">border</span> of a word X of length ℓ is a length k between 1 and ℓ such that the prefix and the suffix of length k coincide. The full length k = ℓ always counts.</p>
+      <div class="def"><span class="label">Definition · autocorrelation</span>
+        <div class="math" data-tex="\operatorname{Cor}(X)=\{k\in\{1,\dots,\ell\}:\ \text{prefix}_k(X)=\text{suffix}_k(X)\},\qquad [X\mid X]_q=\sum_{k\in\operatorname{Cor}(X)}q^k."></div>
+        <p>In words: list the lengths at which the word's start matches its end, and add q to the power of each. The longer the borders, the larger the number, and the more easily copies of the word pile onto each other.</p>
+      </div>
+      <p>Since q<sup>k</sup> grows so fast, the largest border that one word has and the other lacks decides which autocorrelation is larger, as the paper remarks. A border of length k lets a second copy start ℓ − k letters after the first. The paper calls ℓ − k the <span class="term">shift</span>, and it works with shifts rather than borders from Section 3 on.</p>
+      <p><b>Example A.</b> HH has borders 1 and 2, so [HH | HH]<sub>2</sub> = 2 + 4 = 6. HT has only the full border, so [HT | HT]<sub>2</sub> = 4. Alice's word has the larger autocorrelation. <b>Example B.</b> 010 has borders 1 (the letter 0 at both ends) and 3, so its autocorrelation is 2 + 8 = 10; 011 starts with 0 and ends with 1, so only the full border counts and it is 8. Again Alice's is larger.</p>
+      <p>The main theorem says that the larger autocorrelation loses, and pins down exactly when the game stops being even.</p>
+      <div class="fact"><span class="label">Theorem 1</span>
+        <p>Let the letters be independent and uniform on an alphabet of q ≥ 2 letters, and let A ≠ B have length ℓ. Suppose [A | A]<sub>q</sub> &gt; [B | B]<sub>q</sub>, and put</p>
+        <div class="math" data-tex="n_0=2\ell-\max\bigl(\operatorname{Cor}(A)\,\triangle\,\operatorname{Cor}(B)\bigr)."></div>
+        <p>For 0 ≤ n &lt; n<sub>0</sub> one has p<sub>A</sub>(n) = p<sub>B</sub>(n) &lt; 1/2. For every n ≥ n<sub>0</sub>,</p>
+        <div class="math" data-tex="p_A(n)<p_B(n)<\tfrac12<\mathbb{P}(N_A\ge N_B)."></div>
+        <p>Moreover p<sub>B</sub>(n<sub>0</sub>) − p<sub>A</sub>(n<sub>0</sub>) = q<sup>−n<sub>0</sub></sup>. If the autocorrelations are equal, then p<sub>A</sub>(n) = p<sub>B</sub>(n) for every n.</p>
+      </div>
+      <p>Here △ is the symmetric difference, the border lengths that exactly one of the two words has. The last part of the strict chain is worth reading slowly: Bob wins more often than Alice, yet Bob's chance never reaches one half, and Alice's chance of not losing always exceeds one half. The difference q<sup>−n<sub>0</sub></sup> at length n<sub>0</sub> means that out of all q<sup>n<sub>0</sub></sup> strings, Bob wins on exactly one more than Alice.</p>
+      <p><b>Both examples.</b> For HH against HT, Cor(A) = {1, 2} and Cor(B) = {2}, the symmetric difference is {1}, and n<sub>0</sub> = 4 − 1 = 3: the table of Section 1 shows the first lead, 3 strings to 2, at three tosses. For 010 against 011, Cor(A) = {1, 3} and Cor(B) = {3}, the symmetric difference is again {1}, and n<sub>0</sub> = 6 − 1 = 5. The paper's Table 1 confirms that the counts of wins are equal (0, 0, 0, 1, 4) for lengths 0 to 4 and become 10 to 11 at length 5.</p>
+      <p>The paper explains the cutoff in one sentence: the game is exactly even until a string can hold two occurrences of a word at the first shift where the two words behave differently. In Example B that shift is 2 (border length 1), and the shortest string holding two copies of 010 at shift 2 is 01010, of length 3 + 2 = 5. In the paper's notation n<sub>0</sub> = ℓ + s, where s is that first differing shift.</p>
+      <p>The lead does not grow steadily. In Example B, p<sub>B</sub>(7) = 51/128 and p<sub>B</sub>(8) = 50/128: Bob's chance drops by one toss even as his lead over Alice grows. Theorem 1 only promises the ordering and the bound one half.</p>
+      <div class="fact"><span class="label">Fact · what was open</span>
+        <p>For HH against HT, the ordering for every n ≥ 3 was known (Segert, and Levin). For equal autocorrelations Basdevant, Hénard, Maurel-Segala and Singh proved the two scores are exchangeable, and Janson, Nica and Segert gave expansions that settle long strings. Theorem 1 covers every length and every pair, and settles Conjecture 2 of Basdevant et al., including the cutoff n<sub>0</sub> (paper, Section 1.2).</p>
+      </div>
+      <p class="short"><b>In short:</b> the autocorrelation [X | X]<sub>q</sub> adds q<sup>k</sup> over the border lengths k; the word with the larger one wins strictly less often from length n<sub>0</sub> = 2ℓ − max(Cor(A) △ Cor(B)) on, by exactly one string at n<sub>0</sub>, and neither player ever reaches one half.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Counting with series">
+      <span class="num">3 · COUNTING WITH POWER SERIES</span>
+      <h2>Why turn a question about strings into a question about power series?</h2>
+      <p>The proof treats all lengths n at once. For each n it takes the number of strings of length n won by Bob minus the number won by Alice, and makes these numbers the coefficients of one power series. This section collects the background on such series that the rest of the chapter uses; none of it is specific to the paper.</p>
+      <p>A <span class="term">generating function</span> is a power series f(z) = f<sub>0</sub> + f<sub>1</sub>z + f<sub>2</sub>z<sup>2</sup> + ⋯ whose coefficients are numbers we want to know. The paper treats all series as <span class="term">formal</span>: z is a placeholder, and no question of convergence arises until Section 12. The coefficient of z<sup>n</sup> is written [z<sup>n</sup>]f.</p>
+      <p>Series suit strings because writing one string after another adds the lengths and multiplies the counts. If f counts strings of type 1 by length and g counts strings of type 2, then fg counts pairs, glued together, by total length:</p>
+      <div class="math" data-tex="[z^n](fg)=\sum_{m=0}^{n}f_m\,g_{n-m}."></div>
+      <p><b>Example.</b> A single letter of a q-letter alphabet is counted by qz. Strings of any length are a sequence of letters, so they are counted by 1 + qz + (qz)<sup>2</sup> + ⋯ = 1/(1 − qz). For a coin, 1/(1 − 2z) has coefficients 1, 2, 4, 8, …, the numbers of strings of each length. Dividing by a series g with g<sub>0</sub> = 1 is always possible formally: the coefficients of f/g are found one after another from (f/g)·g = f.</p>
+      <p>The paper builds its proof on one elementary fact.</p>
+      <div class="fact"><span class="label">Fact · products keep signs</span>
+        <p>Write f ⪰ 0 if no coefficient of f is negative, and f ≻ 0 if every coefficient is positive. If f ⪰ 0 and g ⪰ 0, then fg ⪰ 0. If f ⪰ 0 has no constant term, then 1/(1 − f) = 1 + f + f<sup>2</sup> + ⋯ ⪰ 0.</p>
+      </div>
+      <p>Both statements are immediate from the product formula: every coefficient of fg is a sum of products of nonnegative numbers, and the geometric series is a sum of such products. So if the lead can be written as a product of factors, each of which visibly has nonnegative coefficients, then the lead is nonnegative at every length at once.</p>
+      <p>The difficulty is division. Dividing by a polynomial with negative coefficients can produce negative coefficients, and not necessarily early. The paper's warning example:</p>
+      <div class="math" data-tex="\frac{1}{1-2z+2z^3}=1+2z+4z^2+6z^3+8z^4+8z^5+4z^6-8z^7-32z^8-\cdots"></div>
+      <p>begins with seven positive coefficients, and then the sign changes. Checking finitely many coefficients cannot settle positivity, and this is why Sections 4 to 8 of the paper exist.</p>
+      <p>One more convention. The paper gives each letter x the weight γp<sub>x</sub>, where p<sub>x</sub> is its probability, and a string X the weight w(X) = γ<sup>|X|</sup>ℙ(X). With γ = 1 the weights are probabilities. With uniform letters and γ = q every string has weight 1, so the series count strings. For a fair coin the paper uses γ = 2 from Section 6 on, and so does this chapter whenever it lists counts.</p>
+      <p class="short"><b>In short:</b> a generating function packs one number per length into a power series; products of nonnegative series are nonnegative, but division can turn coefficients negative arbitrarily late, so positivity must be proved, not checked.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Overlap polynomials">
+      <span class="num">4 · OVERLAP POLYNOMIALS</span>
+      <h2>How does a polynomial record the ways two words run into each other?</h2>
+      <p>Alice's word can overlap Alice's, but it can also overlap Bob's, and Bob's can overlap Alice's. All four kinds of overlap matter. For X, Y in {A, B} and a shift 1 ≤ j &lt; ℓ, the paper says that <span class="term">Y follows X at shift j</span> if the suffix of X of length ℓ − j equals the prefix of Y of that length. Then Y can be completed j letters after X by appending the last j letters Y′ of Y.</p>
+      <div class="def"><span class="label">Definition · overlap polynomials (Section 3.1)</span>
+        <p>Let o<sub>XY</sub> be the sum of w(Y′)z<sup>j</sup> over all shifts j at which Y follows X, and put</p>
+        <div class="math" data-tex="a=o_{AA},\qquad b=o_{BB},\qquad u=o_{AB},\qquad v=o_{BA}."></div>
+        <p>In words: each polynomial has one term for each way of completing the second word a few letters after the first; the exponent is how many letters later, and the coefficient is the weight of the letters added. With uniform letters and γ = q every coefficient is 1.</p>
+      </div>
+      <p>These are weighted versions of the correlation polynomials of Guibas and Odlyzko. The paper then names a handful of combinations that appear over and over:</p>
+      <div class="math" data-tex="\begin{aligned}L&=1-\gamma z,& S&=\pi(\gamma z)^{\ell},& R&=1+a+b-u-v,\\ J&=1-a+b,& P&=a+ab-uv,& E&=1+a+b+ab-uv,\\ G&=1+a+b+2ab-2uv=J+2P.\end{aligned}"></div>
+      <p>Two of them have plain meanings: 1/L counts all strings, and S is the weight of the string consisting of one copy of a word (both words have weight π). Finally, when a ≠ b, the paper writes a − b = cz<sup>s</sup> + O(z<sup>s+1</sup>) with c ≠ 0. For uniform letters, in the order of Theorem 1, n<sub>0</sub> = ℓ + s and c = (γ/q)<sup>s</sup> &gt; 0.</p>
+      <p><b>Example A (γ = 2).</b> One toss after HH, either word can be completed: an H gives HH, a T gives HT. Neither word can overlap the end of HT, because HT ends in T and both words start with H. So a = u = z and b = v = 0. Then R = 1 + z − z = 1 and P = a = z.</p>
+      <p><b>Example B (γ = 2).</b> The last letter of 010 is the first letter of both words, so both can follow A at shift two:</p>
+      <div class="math" data-tex="\begin{array}{r|ccccc}A&0&1&0&&\\A&&&0&1&0\end{array}\qquad\qquad\begin{array}{r|ccccc}A&0&1&0&&\\B&&&0&1&1\end{array}"></div>
+      <p>and 011 ends in 1, where neither word begins. So a = u = z<sup>2</sup> and b = v = 0, and again R = 1 and P = a. In both examples s is the exponent of a: s = 1 for Example A and s = 2 for Example B, giving n<sub>0</sub> = 3 and 5.</p>
+      <p class="short"><b>In short:</b> four polynomials a, b, u, v record every way one word can be completed a few letters after another; everything in the proof is built from them, and the question "who overlaps more" lives in a − b.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · From hit to hit">
+      <span class="num">5 · FROM HIT TO HIT</span>
+      <h2>How does the game look if we only watch the moments someone scores?</h2>
+      <p>Read the string from left to right and record only the <span class="term">hits</span>, the moments when one of the two words has just been completed. The game becomes a chain of hits, each by Alice or by Bob, separated by gaps. Suppose the string read so far ends in X. The paper lets F<sub>XY</sub> be the series, by length and weight, of the continuations up to the next hit of either word, where this next hit is a Y, and writes</p>
+      <div class="math" data-tex="U=F_{AA},\qquad V=F_{BB},\qquad Z=F_{AB}F_{BA}."></div>
+      <p>In words: U lists the ways Alice can score again before Bob does; V the same for Bob; Z the ways the lead can pass to the other player and back.</p>
+      <p>These series are hard to write down directly, because the next hit must come before all others. The trick is to count something easier first: <i>any</i> later occurrence of Y, not necessarily the next hit. If it comes fewer than ℓ letters later, it overlaps the old word, and the overlap polynomials list exactly those cases. If it comes j ≥ ℓ letters later, it shares no letter with the old word; the last ℓ letters are prescribed and the j − ℓ before them are free, which gives the weight γ<sup>j−ℓ</sup>w(Y) = πγ<sup>j</sup>. Summing over j ≥ ℓ gives S/L. With the hit at shift zero included, the matrix of these "any later hit" series is</p>
+      <div class="math" data-tex="\mathcal{R}=\begin{pmatrix}1+a&u\\ v&1+b\end{pmatrix}+\frac{S}{L}\begin{pmatrix}1&1\\1&1\end{pmatrix}."></div>
+      <p>Splitting at the next hit gives 𝓡 = I + F𝓡, where F is the matrix of the F<sub>XY</sub>: a later hit is either the current one (shift zero, the I) or comes after a first next hit. So F = I − 𝓡<sup>−1</sup>, and the common denominator is</p>
+      <div class="math" data-tex="D=L\det\mathcal{R}=LE+S(1+R)."></div>
+      <p class="eqn">(3.1)</p>
+      <p>Inverting the 2 × 2 matrix gives the four series:</p>
+      <div class="math" data-tex="D(1-U)=L(1+b)+S,\qquad D(1-V)=L(1+a)+S,"></div>
+      <p class="eqn">(3.2)</p>
+      <div class="math" data-tex="DF_{AB}=Lu+S,\qquad DF_{BA}=Lv+S,"></div>
+      <p class="eqn">(3.3)</p>
+      <div class="math" data-tex="DU=LP+SR,\qquad D(U-V)=L(a-b)."></div>
+      <p class="eqn">(3.4)</p>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">How do (3.1) to (3.4) come out of the matrix?</span></summary><div class="pfbody">
+        <p>The paper states the results; this is the computation, which is ours. Write e = S/L. Then</p>
+        <div class="math" data-tex="\det\mathcal{R}=(1+a+e)(1+b+e)-(u+e)(v+e)=E+e\,(2+a+b-u-v)=E+e\,(1+R),"></div>
+        <p>and multiplying by L gives (3.1). For a 2 × 2 matrix the inverse is the adjugate divided by the determinant, so the (1,1) entry of 𝓡<sup>−1</sup> is (1 + b + e)/det 𝓡 and the (1,2) entry is −(u + e)/det 𝓡. From F = I − 𝓡<sup>−1</sup>,</p>
+        <div class="math" data-tex="1-U=\frac{1+b+e}{\det\mathcal{R}},\qquad F_{AB}=\frac{u+e}{\det\mathcal{R}}."></div>
+        <p>Multiplying by D = L det 𝓡 gives the first parts of (3.2) and (3.3); exchanging the roles of the words gives the second parts. Then DU = D − L(1 + b) − S = L(E − 1 − b) + SR = L(a + ab − uv) + SR = LP + SR, and subtracting the same formula for V leaves L(a − b).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The last formula is where the self-overlaps enter. <b>Example A (γ = 2).</b> Here E = 1 + z, R = 1, L = 1 − 2z and S = z<sup>2</sup>, so D = (1 − 2z)(1 + z) + 2z<sup>2</sup> = 1 − z. Then the paper finds</p>
+      <div class="math" data-tex="U=F_{AB}=z,\qquad V=F_{BA}=\frac{z^2}{1-z}."></div>
+      <p>The meaning is visible: after a hit of HH the very next toss is a hit, H for Alice or T for Bob; after HT one waits through any number of T's for the next H, and then one more toss decides.</p>
+      <p><b>What the advantage consists of.</b> Take γ = 1, so U(1) is the probability that a hit of Alice is followed by another hit of Alice, and V(1) the same for Bob. At z = 1 we have L = 0, and the paper shows D(1) &gt; 0 (Lemma 24), so (3.4) gives U(1) = V(1). Whoever has just scored has the same chance to score the next point too. The difference is in the timing. Differentiating (3.4) at z = 1 gives</p>
+      <div class="math" data-tex="U'(1)-V'(1)=-\frac{a(1)-b(1)}{D(1)},"></div>
+      <p>so the player with the heavier self-overlaps repeats faster. In Example A both repeat probabilities are 1/2, and given that the same player hits again, this takes one toss for Alice and three tosses on average for Bob.</p>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Where does "three tosses on average" come from?</span></summary><div class="pfbody">
+        <p>With γ = 1 every overlap weight is halved: U = z/2 and V = (z/2)<sup>2</sup>/(1 − z/2) = Σ<sub>k≥0</sub> 2<sup>−(k+2)</sup>z<sup>k+2</sup>. So U(1) = 1/2, and V(1) = (1/4)/(1/2) = 1/2. Given that Bob scores next, the gap is k + 2 with probability proportional to 2<sup>−(k+2)</sup>, that is 2<sup>−(k+1)</sup> after normalizing; k is the number of T's before the next H, a geometric variable with mean 1, so the gap has mean 3. This arithmetic is ours.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The animation follows the paper's Figure 1 string HHHTHTTHHT toss by toss. At each hit it names the gap that just ended (U, V, F<sub>AB</sub> or F<sub>BA</sub>) and moves the score N<sub>B</sub> − N<sub>A</sub> one step, down for Alice and up for Bob. The chip "random" draws a fresh string of ten tosses.</p>
+      <div class="player" id="pLtHits">
+        <div class="ptitle"><span class="label">Animation · Example A, the chain of hits</span>
+          <div class="scen"><button class="chip" data-lh="fig" aria-pressed="true">Figure 1 string</button><button class="chip" data-lh="rand" aria-pressed="false">random</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 240" role="img" aria-label="Ten coin tosses read left to right with hits of HH and HT marked, the gap types between hits, and below a path of the score N_B minus N_A."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--bad)"></i>Alice hits</span><span><i class="sw" style="background:var(--cool)"></i>Bob hits</span><span><i class="sw" style="background:var(--accent)"></i>score N<sub>B</sub> − N<sub>A</sub></span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>One more identity from this section will be needed. In general D((1 − U)(1 − V) − Z) = L, and therefore</p>
+      <div class="math" data-tex="C_0:=D(1+UV-Z)=L+DU+DV=LG+2SR."></div>
+      <p class="eqn">(3.5)</p>
+      <div class="fact"><span class="label">Fact · same repeat chance, different speed</span>
+        <p>After a hit, the probability that the same player scores the next point is the same for both players, U(1) = V(1). What differs is how soon: U′(1) − V′(1) = −(a(1) − b(1))/D(1), so the word with heavier self-overlaps repeats faster and its points bunch up.</p>
+      </div>
+      <p class="short"><b>In short:</b> counting "any later hit" is easy and gives the matrix 𝓡; inverting it gives the "next hit" series U, V, F<sub>AB</sub>, F<sub>BA</sub> over one denominator D, and D(U − V) = L(a − b) is where self-overlaps enter.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Sorting by score">
+      <span class="num">6 · SORTING STRINGS BY SCORE</span>
+      <h2>How are the strings distributed by the score N<sub>B</sub> − N<sub>A</sub>?</h2>
+      <p>The paper now adds a second variable t that marks the score: every hit of Bob multiplies by t and every hit of Alice by t<sup>−1</sup>. It defines</p>
+      <div class="math" data-tex="K(t)=\frac{1}{1+UV-Z-Ut^{-1}-Vt},\qquad K_j=[t^j]K(t)."></div>
+      <div class="fact"><span class="label">Lemma 2</span>
+        <p>The series of all strings by length and score is</p>
+        <div class="math" data-tex="\mathcal{F}(z,t)=\frac{1}{L}+\frac{SR}{LD}\,(t+t^{-1}-2)\,K(t)."></div>
+        <p class="eqn">(3.6)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof idea</span><span class="q">Why is it easier to count strings with "possibly more" hits?</span></summary><div class="pfbody">
+        <p>The paper uses the marking step of the cluster method. Strings with prescribed hits and no others are hard to count, while strings with prescribed hits and possibly others are easy, since that is what 𝓡 counts. Write t<sup>−1</sup> = 1 + d<sub>−</sub> and t = 1 + d<sub>+</sub>, and expand the product of these factors over all hits of a string. Then 𝓕 becomes a sum over strings with a <i>selected</i> set of hits, a selected hit of A weighted d<sub>−</sub> and one of B weighted d<sub>+</sub>. No selected hit gives 1/L. Otherwise the string is a free prefix, the first selected word, steps from one selected hit to the next (counted by 𝓡 − I), and a free suffix. With Λ = diag(d<sub>−</sub>, d<sub>+</sub>) and 𝟏 = (1, 1)<sup>T</sup> this contributes</p>
+        <div class="math" data-tex="\frac{S}{L^{2}}\,\mathbf{1}^{\mathsf T}\Lambda\bigl(I-(\mathcal{R}-I)\Lambda\bigr)^{-1}\mathbf{1}."></div>
+        <p class="eqn">(3.7)</p>
+        <p>By the adjugate formula the numerator is d<sub>−</sub> + d<sub>+</sub> + (u + v − a − b)d<sub>−</sub>d<sub>+</sub> = R(t + t<sup>−1</sup> − 2), using d<sub>−</sub> + d<sub>+</sub> = −d<sub>−</sub>d<sub>+</sub> = t + t<sup>−1</sup> − 2. Since 𝓡 = (I − F)<sup>−1</sup>, one has I − (𝓡 − I)Λ = 𝓡(I − F(I + Λ)), whose determinant is D/(LK(t)).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The formula contains the whole distribution of the score. Since t + t<sup>−1</sup> − 2 = (t − 1)<sup>2</sup>/t, the second term vanishes to second order at t = 1. Its first t-derivative at t = 1 is therefore zero, which says again that both players have the same mean. As K(1) = D/L, the second derivative gives the variance:</p>
+      <div class="math" data-tex="\sum_{n\ge 0}\gamma^n\,\mathbb{E}\bigl[(N_B-N_A)^2\bigr]z^n=\frac{2SR}{L^2}."></div>
+      <p>So SR measures how much the score fluctuates. <b>Example A.</b> With γ = 2, 2SR/L<sup>2</sup> = 2z<sup>2</sup>/(1 − 2z)<sup>2</sup>, and dividing the coefficients by 2<sup>n</sup> gives the paper's value: the variance of the score after n ≥ 1 tosses is (n − 1)/2. We confirmed this by listing strings for n up to 6.</p>
+      <p>With two separate marks t<sub>A</sub>, t<sub>B</sub> the same expansion gives the joint law of the two scores, and it is symmetric when a = b.</p>
+      <div class="fact"><span class="label">Proposition 3</span>
+        <p>If a = b, then (N<sub>A</sub>, N<sub>B</sub>) and (N<sub>B</sub>, N<sub>A</sub>) have the same law at every length.</p>
+      </div>
+      <p>For uniform letters this is the earlier theorem of Basdevant et al. For unequal letters the weights matter: if ℙ(0) = 2/3 and ℙ(1) = 1/3, the words 1001 and 0110 have the same probability and the same borders, but a − b = (2/27)z<sup>3</sup>.</p>
+      <p><b>The shape of K<sub>j</sub>.</b> Let H be the series with constant term one satisfying</p>
+      <div class="math" data-tex="H-1=ZH+UVH(H-1)."></div>
+      <p class="eqn">(3.8)</p>
+      <p>The equation determines the coefficients of H one after the other, and they are nonnegative. Put x = UH and y = VH. Then the denominator of K(t) factors, and</p>
+      <div class="math" data-tex="K(t)=\frac{H}{(1-xt^{-1})(1-yt)},\qquad K_0=\frac{H}{1-xy}=\frac{D}{Q},\qquad K_j=y^jK_0,\quad K_{-j}=x^jK_0\quad(j\ge0),"></div>
+      <p>with Q = C<sub>0</sub> − 2DUy. In words: the count of strings by score has its peak at score zero and falls off geometrically on both sides, by a factor y per point on Bob's side and x per point on Alice's side.</p>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Why does the denominator of K(t) factor?</span></summary><div class="pfbody">
+        <p>The paper states that (3.8) gives 1 + UV − Z = H<sup>−1</sup> + UVH; this fills in the steps. Divide (3.8) by H: 1 − H<sup>−1</sup> = Z + UVH − UV, which rearranges to 1 + UV − Z = H<sup>−1</sup> + UVH. Then</p>
+        <div class="math" data-tex="H^{-1}+UVH-Ut^{-1}-Vt=H^{-1}\bigl(1-UHt^{-1}\bigr)\bigl(1-VHt\bigr)=H^{-1}(1-xt^{-1})(1-yt),"></div>
+        <p>as multiplying out the middle expression shows. Expanding both geometric series, the coefficient of t<sup>j</sup> with j ≥ 0 collects y<sup>j+k</sup>x<sup>k</sup> over k ≥ 0, which is y<sup>j</sup>H/(1 − xy).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The series H, x and y have a meaning that explains the geometric decay. Start just after a hit by Bob and follow the score. Then H lists the continuations that are empty or end with a hit at which the score is back at its starting value, without having been above it in between. Equation (3.8) says how such a continuation begins: the score goes down and comes back for the first time, either directly (which gives Z), or with an excursion of the same kind one level lower. So y = VH lists the continuations up to the first moment at which the score has risen by one. To gain j points, Bob needs j such passages in succession, hence y<sup>j</sup>. For Alice and x = UH the same holds downwards. <b>Example A.</b> The paper gives</p>
+      <div class="math" data-tex="x=z+z^4+z^5+z^6+3z^7+\cdots,\qquad y=z^2+z^3+z^4+2z^5+3z^6+\cdots."></div>
+      <p>The coefficient 2 of z<sup>5</sup> in y counts the continuations TTTHT and HHTHT after HT. On the second one Alice scores first (HH) and Bob has to make up for it. We recomputed both series from (3.8) and they agree.</p>
+      <p class="short"><b>In short:</b> marking hits by t<sup>±1</sup> gives the full score distribution (3.6); its profile K<sub>j</sub> is geometric, y<sup>j</sup>K<sub>0</sub> on Bob's side and x<sup>j</sup>K<sub>0</sub> on Alice's, because gaining a point is a first passage and gaining j points is j of them in a row.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · The lead">
+      <span class="num">7 · THE ORDERING IDENTITY</span>
+      <h2>Can the lead be written as a product of nonnegative pieces?</h2>
+      <p>Let W<sub>A</sub>, W<sub>B</sub> be the series of the strings won by Alice and by Bob, so [z<sup>n</sup>]W<sub>B</sub> = γ<sup>n</sup>p<sub>B</sub>(n). By (3.6) the strings with score j ≠ 0 have the series (SR/(LD))(K<sub>j−1</sub> − 2K<sub>j</sub> + K<sub>j+1</sub>), a second difference. Second differences telescope: the sum over j ≥ 1 is K<sub>0</sub> − K<sub>1</sub> = K<sub>0</sub>(1 − y), and on the other side K<sub>0</sub> − K<sub>−1</sub> = K<sub>0</sub>(1 − x). With K<sub>0</sub> = D/Q,</p>
+      <div class="math" data-tex="LW_B=\frac{SR(1-y)}{Q},\qquad LW_A=\frac{SR(1-x)}{Q}."></div>
+      <p class="eqn">(3.9)</p>
+      <p>The lead is therefore proportional to x − y. Subtracting and using x − y = (U − V)H and (3.4) gives the central identity of the paper.</p>
+      <div class="fact"><span class="label">The ordering identity (3.10)</span>
+        <div class="math" data-tex="W_B-W_A=S\,\frac{a-b}{D}\,\frac{R}{D}\,K_0H."></div>
+        <p>In words: the series of Bob's lead over Alice is a monomial S, times the self-overlap difference a − b divided by D, times R/D, times K<sub>0</sub>H, which is nonnegative by its meaning.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">How do the pieces combine into (3.10)?</span></summary><div class="pfbody">
+        <p>From (3.9), L(W<sub>B</sub> − W<sub>A</sub>) = SR(x − y)/Q. Now x − y = (U − V)H, and (3.4) says U − V = L(a − b)/D. So</p>
+        <div class="math" data-tex="W_B-W_A=\frac{SR\,(a-b)\,H}{D\,Q}=S\,\frac{a-b}{D}\,\frac{R}{D}\cdot\frac{D}{Q}\,H=S\,\frac{a-b}{D}\,\frac{R}{D}\,K_0H,"></div>
+        <p>using K<sub>0</sub> = D/Q. The telescoping step uses that K<sub>j</sub> = y<sup>j</sup>K<sub>0</sub> has order at least j in z, because y has no constant term, so the infinite sum is a legitimate formal series. The steps are the paper's, the bookkeeping is ours.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Everything about "who overlaps more" now sits in the single factor a − b. If a = b, the lead vanishes at every length. Otherwise, since D, R, K<sub>0</sub> and H all have constant term one, the first term on the right is πγ<sup>ℓ</sup>c z<sup>ℓ+s</sup>. For uniform letters and γ = q this is exactly z<sup>n<sub>0</sub></sup>: a lead of exactly one string at length n<sub>0</sub>, and zero before. This proves everything in Theorem 1 about lengths up to n<sub>0</sub>, except the bound one half.</p>
+      <p><b>Both examples.</b> In both, R = 1, and D = 1 − z for Example A and D = (1 − z)<sup>2</sup> for Example B. So the leads are</p>
+      <div class="math" data-tex="\frac{z^3}{(1-z)^2}\,K_0H\qquad\text{and}\qquad\frac{z^5}{(1-z)^4}\,K_0H."></div>
+      <p>No factor has a negative coefficient, since 1/(1 − z) = 1 + z + z<sup>2</sup> + ⋯, and Theorem 1's ordering can be read off for both pairs. The animation multiplies these factors together one at a time, with H and K<sub>0</sub> computed from (3.8), and compares the result with a direct count over all 2<sup>n</sup> strings for n up to 12.</p>
+      <div class="player" id="pLtLead">
+        <div class="ptitle"><span class="label">Animation · the lead as a product</span>
+          <div class="scen"><button class="chip" data-ll="A" aria-pressed="true">HH vs HT</button><button class="chip" data-ll="B" aria-pressed="false">010 vs 011</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Bar chart of the coefficients of a power series for lengths 0 to 12, built up factor by factor, with dots marking the brute-force count of Bob's lead."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>coefficients of the product so far</span><span><i class="sw ring" style="border-color:var(--accent)"></i>brute-force lead</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The paper's Table 1 lists the first numbers; the third row is the lead, the coefficients of W<sub>B</sub> − W<sub>A</sub>.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>n</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+        <tbody>
+          <tr><td colspan="10"><b>HH against HT</b></td></tr>
+          <tr><td>Alice wins</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">2</td><td class="n">4</td><td class="n">10</td><td class="n">21</td><td class="n">42</td><td class="n">89</td></tr>
+          <tr><td>Bob wins</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">3</td><td class="n">6</td><td class="n">13</td><td class="n">28</td><td class="n">56</td><td class="n">113</td></tr>
+          <tr><td>Bob's lead</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">2</td><td class="n">3</td><td class="n">7</td><td class="n">14</td><td class="n">24</td></tr>
+          <tr><td>2<sup>n</sup> − 2·Bob</td><td class="n">1</td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td class="n">4</td><td class="n">6</td><td class="n">8</td><td class="n">16</td><td class="n">30</td></tr>
+          <tr><td colspan="10"><b>010 against 011</b></td></tr>
+          <tr><td>Alice wins</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">4</td><td class="n">10</td><td class="n">21</td><td class="n">41</td><td class="n">80</td></tr>
+          <tr><td>Bob wins</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">4</td><td class="n">11</td><td class="n">25</td><td class="n">51</td><td class="n">100</td></tr>
+          <tr><td>Bob's lead</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">4</td><td class="n">10</td><td class="n">20</td></tr>
+          <tr><td>2<sup>n</sup> − 2·Bob</td><td class="n">1</td><td class="n">2</td><td class="n">4</td><td class="n">6</td><td class="n">8</td><td class="n">10</td><td class="n">14</td><td class="n">26</td><td class="n">56</td></tr>
+        </tbody>
+      </table></div>
+      <p class="short"><b>In short:</b> telescoping the geometric score profile gives W<sub>B</sub> − W<sub>A</sub> = S · (a − b)/D · R/D · K<sub>0</sub>H; the factor a − b decides the sign and its first term gives the lead of exactly one string at n<sub>0</sub>; what remains is to show the two divisions by D cause no negative coefficients.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Below one half">
+      <span class="num">8 · THE MARGIN BELOW ONE HALF</span>
+      <h2>Why can't Bob's chance of winning reach one half?</h2>
+      <p>The ordering identity says nothing about the size of p<sub>B</sub>. The statement p<sub>B</sub>(n) &lt; 1/2 is equivalent to 1 − 2p<sub>B</sub>(n) &gt; 0, so the paper builds a second series for that quantity. Let M<sub>B</sub> = 1/L − 2W<sub>B</sub>, so that [z<sup>n</sup>]M<sub>B</sub> = γ<sup>n</sup>(1 − 2p<sub>B</sub>(n)). In words: with γ = 2 the coefficient of z<sup>n</sup> counts the strings Bob does not win minus the strings Bob wins, which is the last row of Table 1. From (3.5), the definition of Q, (3.9) and (3.4), the paper derives</p>
+      <div class="math" data-tex="M_B=\frac{G-2Py}{Q}=\frac{G}{C_0}+2S\,\frac{R}{C_0}\,\frac{J}{Q}\,y,"></div>
+      <p class="eqn">(3.11)</p>
+      <p>where the second equality uses G·DU − PC<sub>0</sub> = SRJ, and in the same way</p>
+      <div class="math" data-tex="DU\,M_B=P+SR\,\frac{J}{Q}."></div>
+      <p class="eqn">(3.12)</p>
+      <p>The proof of Theorem 1 is now reduced to three positivity statements. Suppose c &gt; 0. If</p>
+      <div class="math" data-tex="\frac{a-b}{cz^sD}\succeq0,\qquad\frac{R}{D}\succ0,\qquad M_B\succ0,"></div>
+      <p class="eqn">(3.13)</p>
+      <p>then Bob leads at every length n ≥ ℓ + s by (3.10), and p<sub>B</sub>(n) &lt; 1/2 for every n. The inequality 1/2 &lt; ℙ(N<sub>A</sub> ≥ N<sub>B</sub>) is the complement of the last statement. By (3.11) the third condition follows from</p>
+      <div class="math" data-tex="\frac{G}{C_0}\succ0,\qquad\frac{R}{C_0}\succeq0,\qquad\frac{J}{Q}\succeq0,"></div>
+      <p class="eqn">(3.14)</p>
+      <p>and J/Q ⪰ 0 follows from J/D ⪰ 0, because J/Q = (J/D)K<sub>0</sub>.</p>
+      <p><b>Example A.</b> Section 6 of the paper computes M<sub>B</sub> = (1/(1 − z))(1 + zJ/Q) = 1 + 2z + 2z<sup>2</sup> + 2z<sup>3</sup> + 4z<sup>4</sup> + 6z<sup>5</sup> + ⋯. At five tosses, 32 − 2·(Bob's wins) = 6, so Bob wins on 13 of the 32 strings, which matches Table 1.</p>
+      <p class="short"><b>In short:</b> the margin series M<sub>B</sub> counts strings Bob does not win minus strings he wins; formulas (3.11) and (3.12) write it from pieces like G/C<sub>0</sub> and J/Q, and Theorem 1 reduces to the positivity conditions (3.13) and (3.14).</p>
+    </section>
+
+    <!-- 9 -->
+    <section data-sec="9 · Dividing safely">
+      <span class="num">9 · DIVIDING WITHOUT GOING NEGATIVE</span>
+      <h2>How do you prove that a quotient has no negative coefficient anywhere?</h2>
+      <p>For the two examples everything was explicit and positivity was obvious. In general D has negative coefficients, and the warning example of Section 3 shows that a finite check is useless. Sections 4 to 8 of the paper, the longest part, prove (3.13) and (3.14) for all pairs. This section explains the main tool and how it is used, without every case.</p>
+      <p><b>Compare with words that do not overlap.</b> If the two words had no overlaps at all, both D and C<sub>0</sub> would equal</p>
+      <div class="math" data-tex="D_0=L+2S=1-\gamma z+2\pi(\gamma z)^{\ell}."></div>
+      <div class="fact"><span class="label">Lemma 4</span>
+        <p>Suppose ρ &gt; 1/γ and D<sub>0</sub>(ρ) ≤ 0. Then (1 − z/ρ)/D<sub>0</sub> ≻ 0.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does a zero of D<sub>0</sub> beyond 1/γ make 1/D<sub>0</sub> positive with room to spare?</span></summary><div class="pfbody">
+        <p>The polynomial D<sub>0</sub> is positive on [0, 1/γ], so its smallest positive zero 1/λ lies in (1/γ, ρ]. Thus 1/ρ ≤ λ &lt; γ and (γ − λ)λ<sup>ℓ−1</sup> = 2πγ<sup>ℓ</sup>. Dividing by 1 − λz gives</p>
+        <div class="math" data-tex="D_0=(1-\lambda z)\Bigl(1-(\gamma-\lambda)\sum_{j=1}^{\ell-1}\lambda^{j-1}z^j\Bigr)."></div>
+        <p>The reciprocal of the second factor is strictly positive by geometric expansion, because γ − λ &gt; 0 and ℓ ≥ 2. Finally (1 − z/ρ)/(1 − λz) ⪰ 0 with constant term one, since 1/ρ ≤ λ. The proof is the paper's.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Partial sums at a radius.</b> Fix such a ρ. For a series f put f<sub>[n]</sub> = Σ<sub>j≤n</sub> f<sub>j</sub>ρ<sup>j</sup>. Because [z<sup>n</sup>](f/(1 − z/ρ)) = ρ<sup>−n</sup>f<sub>[n]</sub>, Lemma 4 gives</p>
+      <div class="math" data-tex="f_{[n]}\ge0\ \text{for all }n\quad\Longrightarrow\quad\frac{f}{D_0}=\frac{f}{1-z/\rho}\cdot\frac{1-z/\rho}{D_0}\succeq0."></div>
+      <p class="eqn">(4.1)</p>
+      <p>In words: a negative coefficient of f does no harm if it is paid for by earlier positive ones, with the coefficient of z<sup>j</sup> counted at the exchange rate ρ<sup>j</sup>. The larger ρ is, the more a late coefficient costs, so ρ should be close to the smallest zero of D<sub>0</sub>.</p>
+      <p><b>The true denominators.</b> Put E<sub>i</sub> = 1 + a + b + i·ab − i·uv, so E<sub>1</sub> = E and E<sub>2</sub> = G. The paper's exact identities are</p>
+      <div class="math" data-tex="D=D_0E-S(G-R+a+b),\qquad C_0=D_0G-2S(G-R)."></div>
+      <p class="eqn">(4.3)</p>
+      <p>Both say that the true denominator is D<sub>0</sub> times a polynomial close to one, minus a correction, and Lemma 7 shows the correction has the good sign as long as certain quotients have partial sums in [0, 1] (condition (4.4)). Lemma 5 handles division by polynomials 1 + A<sub>1</sub> − B<sub>1</sub> close to one: the terms A<sub>1</sub> pull the partial sums down, B<sub>1</sub> push them up, and both influences are bounded by values at ρ. Proposition 8 then reduces everything to four numbers.</p>
+      <div class="fact"><span class="label">Proposition 8 · a test at one point</span>
+        <p>Let ρ &gt; 1/γ and D<sub>0</sub>(ρ) ≤ 0. Suppose that at ρ</p>
+        <div class="math" data-tex="u+v+2ab\le1,\qquad a+b+2ab+m(u,v)\le1,\qquad m(u,v)=\frac{2uv}{u+v},\quad m(0,0)=0."></div>
+        <p class="eqn">(4.5)</p>
+        <p>Then (4.4) holds, and by Lemma 7, R/D ≻ 0, G/C<sub>0</sub> ≻ 0, R/C<sub>0</sub> ⪰ 0.</p>
+      </div>
+      <p><b>Example 9 (the paper's).</b> Take 010 against 011 with three equally likely letters and γ = 1. An overlap at shift two now weighs 1/9, so a = u = z<sup>2</sup>/9, b = v = 0, R = 1 and E = G = 1 + z<sup>2</sup>/9. Then D<sub>0</sub> = 1 − z + (2/27)z<sup>3</sup> and D = C<sub>0</sub> = 1 − z + z<sup>2</sup>/9 − z<sup>3</sup>/27. At ρ = 3/2, D<sub>0</sub>(ρ) = −1/4 and a = u = 1/4, so both left sides of (4.5) equal 1/4 and the test is passed. The quotient (z<sup>2</sup>/9)/(1 + z<sup>2</sup>/9) = z<sup>2</sup>/9 − z<sup>4</sup>/81 + ⋯ has negative coefficients, but its partial sums at ρ are 0, 0, 1/4, 1/4, 3/16, 3/16, 13/64, … and stay between 0 and 1/4. That is all Lemma 7 needs, and it gives R/D ≻ 0 although D has two negative coefficients.</p>
+      <p><b>Which words pass.</b> An overlap at shift j requires j prescribed letters. If no letter has probability above 1/3, overlaps are expensive enough and the test succeeds for every pair with a ≠ b (paper Section 5, using the smallest zero ρ of D<sub>0</sub> and bounds like ρ ≤ κ/κ<sub>0</sub> of Lemma 11). This proves Theorem 1 for three or more letters. For a fair coin an overlap costs only a factor two per letter, all shifts together weigh about one, and the crude bounds fail. The paper then uses that overlaps exclude each other: two words that run into each other after short shifts in both directions are forced into a periodic pattern (Lemma 17), and a short period leaves room for few other overlaps.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>letters and words</th><th>method</th><th>paper</th></tr></thead>
+        <tbody>
+          <tr><td>no letter above 1/3</td><td>test at one point</td><td>Section 5</td></tr>
+          <tr><td>fair coin, one constant word</td><td>comparison with 1/(1 − z)</td><td>Section 6</td></tr>
+          <tr><td>fair coin, no constant word, ℓ ≥ 5</td><td>test, with one exceptional pair</td><td>Section 7</td></tr>
+          <tr><td>fair coin, no constant word, ℓ = 3, 4</td><td>explicit quotients</td><td>Section 8</td></tr>
+        </tbody>
+      </table></div>
+      <p>Two illustrations show how tight the fair-coin case is. For A = 00010001 and B = 00001000, a = z<sup>4</sup> and b = z<sup>5</sup> + z<sup>6</sup> + z<sup>7</sup>, so (a − b)/z<sup>4</sup> = 1 − z − z<sup>2</sup> − z<sup>3</sup>. Thinking of partial sums as an account, Bob's overlaps withdraw r, r<sup>2</sup>, r<sup>3</sup> from a starting balance of 1, at the radius r = 2<sup>ℓ−1</sup>/(2<sup>ℓ</sup> − 3) of Section 7. The partial sum up to degree four is 1 − r − r<sup>2</sup> − r<sup>3</sup> − r<sup>4</sup>, which is 0.043… at r = 128/253 and −0.004… at the slightly larger radius 13/25. The most delicate pair of all is 0101 against 0011 (row 10 of Section 8), where G/C<sub>0</sub> = 1/(1 − 2z + 2z<sup>4</sup>) has its first negative coefficient at degree 18, and the paper keeps one more term of y and checks a small table of recurrences by hand.</p>
+      <p class="short"><b>In short:</b> compare every denominator with D<sub>0</sub>, the one for words without overlaps; measure series by partial sums weighted by ρ<sup>j</sup>, so later negative terms can be paid for by earlier positive ones; then a test on four numbers (4.5) settles all alphabets with letters of probability at most 1/3, and periodicity arguments plus a finite list settle the fair coin.</p>
+    </section>
+
+    <!-- 10 -->
+    <section data-sec="10 · Winning by a margin">
+      <span class="num">10 · WINNING BY A MARGIN</span>
+      <h2>If Bob wins more often but the means are equal, where does Alice make up the difference?</h2>
+      <p>Both players have the same mean score, so if Bob wins more often, Alice must win by more when she wins. The paper makes this precise for every letter law. For m ≥ 0 it compares the expected excess of the two winning margins over m, where a loss or a smaller win counts as zero:</p>
+      <div class="math" data-tex="g_m(n)=\mathbb{E}(N_A-N_B-m)^+-\mathbb{E}(N_B-N_A-m)^+ ."></div>
+      <p>Here y<sup>+</sup> = max(y, 0). In words: g<sub>m</sub>(n) is how much more, on average, Alice's margin exceeds m than Bob's does. Then g<sub>0</sub>(n) = 𝔼N<sub>A</sub> − 𝔼N<sub>B</sub> = 0, and g<sub>1</sub>(n) = p<sub>B</sub>(n) − p<sub>A</sub>(n), because (k − 1)<sup>+</sup> = k<sup>+</sup> − 𝟙<sub>k≥1</sub> for integers k.</p>
+      <div class="fact"><span class="label">Lemma 20</span>
+        <p>For every letter law and every integer m ≥ 1,</p>
+        <div class="math" data-tex="\sum_{n\ge0}\gamma^n g_m(n)z^n=(W_B-W_A)\sum_{i=0}^{m-1}x^iy^{m-1-i}."></div>
+        <p class="eqn">(9.1)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the same lead series reappear?</span></summary><div class="pfbody">
+        <p>As in (3.9), the strings with N<sub>B</sub> − N<sub>A</sub> ≥ k, k ≥ 1, have the series (SR/(LD))(K<sub>k−1</sub> − K<sub>k</sub>) = (SR/(LQ))y<sup>k−1</sup>(1 − y). Since (j − m)<sup>+</sup> is the number of k with m &lt; k ≤ j, sum over k &gt; m. The sum telescopes once more, and 𝔼(N<sub>B</sub> − N<sub>A</sub> − m)<sup>+</sup> has the series (SR/(LQ))y<sup>m</sup>. For Alice one gets (SR/(LQ))x<sup>m</sup>. The difference is (SR/(LQ))(x − y)Σ<sub>i</sub>x<sup>i</sup>y<sup>m−1−i</sup>, and (SR/(LQ))(x − y) = W<sub>B</sub> − W<sub>A</sub>. The proof is the paper's.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="fact"><span class="label">Theorem 21</span>
+        <p>Let p<sub>A</sub>(i) ≤ p<sub>B</sub>(i) for every i ≤ n. Then</p>
+        <div class="math" data-tex="\mathbb{E}(N_A-N_B-m)^+\ \ge\ \mathbb{E}(N_B-N_A-m)^+\qquad(m\ge0),"></div>
+        <p class="eqn">(9.2)</p>
+        <p>with equality for m = 0. Equivalently, 𝔼f((N<sub>A</sub> − N<sub>B</sub>)<sup>+</sup>) ≥ 𝔼f((N<sub>B</sub> − N<sub>A</sub>)<sup>+</sup>) for every convex f on {0, 1, 2, …}.</p>
+      </div>
+      <p>The proof is short: x and y are nonnegative, so by (9.1) each g<sub>m</sub>(n) is a nonnegative combination of the leads at lengths i ≤ n. In the language of probability, Alice's winning margin is then a <span class="term">mean-preserving spread</span> of Bob's, which is what "larger in the convex order" means.</p>
+      <p><b>The paper's example: 000 against 010 in four tosses.</b> Bob wins on the four strings 0010, 0100, 0101 and 1010, always by one point. Alice wins only on 0000, 0001 and 1000, but on 0000 by two. The margins are distributed as follows.</p>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th>0</th><th>1</th><th>2</th><th>mean</th><th>2nd moment</th></tr></thead>
+        <tbody>
+          <tr><td>Alice, (N<sub>A</sub> − N<sub>B</sub>)<sup>+</sup></td><td class="n">13/16</td><td class="n">2/16</td><td class="n">1/16</td><td class="n">4/16</td><td class="n">6/16</td></tr>
+          <tr><td>Bob, (N<sub>B</sub> − N<sub>A</sub>)<sup>+</sup></td><td class="n">12/16</td><td class="n">4/16</td><td class="n">0</td><td class="n">4/16</td><td class="n">4/16</td></tr>
+        </tbody>
+      </table></div>
+      <p>Take the mass 2/16 from the value 1 in Bob's row and put half at 0 and half at 2. The mean stays the same and the result is Alice's row; that is what spread means. We confirmed both rows by listing the 16 strings.</p>
+      <p>The hypothesis on all lengths i ≤ n is needed. For A = HTTTTH, B = TTHHTT and ℙ(H) = 1/5, after Alice has led at ten tosses, Bob wins more often at fourteen, and there only Bob can win by three points.</p>
+      <div class="fact"><span class="label">Corollary 22 (in words)</span>
+        <p>Under the hypotheses of Theorem 1 with unequal autocorrelations, let d be the length of the shortest continuation in which the same word is hit twice in a row. Then winning by at least k ≥ 2 points is equally likely for both players if n &lt; n<sub>0</sub> + (k − 2)d, and strictly more likely for Alice if n<sub>0</sub> + (k − 2)d ≤ n &lt; n<sub>0</sub> + (k − 1)d.</p>
+      </div>
+      <p>For Example B, n<sub>0</sub> = 5 and d = 2, because 010 can be hit again after two letters. The paper's Table 2 counts strings on which Bob wins by at least k minus those on which Alice does:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>n</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr></thead>
+        <tbody>
+          <tr><td>k = 1</td><td class="n">1</td><td class="n">4</td><td class="n">10</td><td class="n">20</td><td class="n">35</td><td class="n">59</td><td class="n">105</td><td class="n">204</td></tr>
+          <tr><td>k = 2</td><td class="n">−1</td><td class="n">−4</td><td class="n">−9</td><td class="n">−14</td><td class="n">−14</td><td class="n">−3</td><td class="n">21</td><td class="n">52</td></tr>
+          <tr><td>k = 3</td><td class="n">0</td><td class="n">0</td><td class="n">−1</td><td class="n">−6</td><td class="n">−20</td><td class="n">−49</td><td class="n">−97</td><td class="n">−164</td></tr>
+          <tr><td>k = 4</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">−1</td><td class="n">−7</td><td class="n">−28</td><td class="n">−84</td></tr>
+          <tr><td>k = 5</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">−1</td><td class="n">−8</td></tr>
+        </tbody>
+      </table></div>
+      <p>A new row starts every two letters, and it starts with a win for Alice. Her advantage at a fixed margin need not last: from eleven tosses on, Bob is ahead also in wins by two or more, as far as the table goes. Every column adds up to zero, because both players have the same mean.</p>
+      <p class="short"><b>In short:</b> the same lead series, multiplied by nonnegative x and y, controls every margin (9.1); so as long as Bob has never been behind, Alice's winning margin is a mean-preserving spread of his: fewer wins, bigger ones.</p>
+    </section>
+
+    <!-- 11 -->
+    <section data-sec="11 · Unequal letters">
+      <span class="num">11 · UNEQUAL LETTERS AND REVERSALS</span>
+      <h2>What changes when the letters are not equally likely?</h2>
+      <p>The identities of Sections 5 to 7 never used uniform letters; they need only ℙ(A) = ℙ(B) = π. With γ = 1, an overlap at shift j weighs the probability of the j letters it prescribes. Write κ<sub>0</sub> for the largest letter probability.</p>
+      <div class="fact"><span class="label">Theorem 10</span>
+        <p>(1) If a = b then p<sub>A</sub>(n) = p<sub>B</sub>(n) for all n. If a − b = cz<sup>s</sup> + O(z<sup>s+1</sup>) with c ≠ 0, then p<sub>A</sub>(n) = p<sub>B</sub>(n) for n &lt; ℓ + s and p<sub>B</sub>(ℓ + s) − p<sub>A</sub>(ℓ + s) = cπ.</p>
+        <p>(2) If κ<sub>0</sub> ≤ 1/3, then p<sub>A</sub>(n) &lt; 1/2 and p<sub>B</sub>(n) &lt; 1/2 for every n.</p>
+        <p>(3) Let κ<sub>0</sub> ≤ 1/3 and c &gt; 0, and let n<sub>j</sub> = max(0, −[z<sup>j</sup>](a − b)). If</p>
+        <div class="math" data-tex="\sum_{j>s}n_j\le\vartheta c,\qquad\vartheta=\begin{cases}1/2&\text{if neither word is constant},\\ 1/6&\text{if }A\text{ is constant},\end{cases}"></div>
+        <p class="eqn">(5.1)</p>
+        <p>then p<sub>A</sub>(n) &lt; p<sub>B</sub>(n) for every n ≥ ℓ + s.</p>
+      </div>
+      <p>Condition (5.1) says that the first difference of the self-overlaps outweighs the later ones that point the other way, by a factor of two, or six if one word is constant. For equally likely letters it always holds, since c = q<sup>−s</sup> and n<sub>j</sub> ≤ q<sup>−j</sup>, so the sum is less than c/(q − 1) ≤ c/2. So Theorem 10 contains Theorem 1 for q ≥ 3.</p>
+      <p><b>When weights decide.</b> Let the letters 0, 1, 2, 3 have probabilities 1/3, 1/3, 1/6, 1/6, and take A = 2002 and B = 0220, so π = 1/324. Both words overlap themselves exactly at shift three, so with equally likely letters the game would be even forever. But the letters added are 002 for A and 220 for B, with different probabilities: a = z<sup>3</sup>/54, b = z<sup>3</sup>/108, a − b = z<sup>3</sup>/108. By part (1) the first difference occurs at length seven and has size cπ = 1/34992. The paper's direct computation:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>n</th><th>6</th><th>7</th><th>8</th><th>9</th></tr></thead>
+        <tbody>
+          <tr><td>p<sub>A</sub>(n)</td><td class="n">13/1458</td><td class="n">406/34992</td><td class="n">250/17496</td><td class="n">2671/157464</td></tr>
+          <tr><td>p<sub>B</sub>(n)</td><td class="n">13/1458</td><td class="n">407/34992</td><td class="n">251/17496</td><td class="n">2684/157464</td></tr>
+        </tbody>
+      </table></div>
+      <p>There are no negative differences n<sub>j</sub>, so by part (3) Bob stays ahead forever.</p>
+      <p><b>Reversals.</b> Without (5.1) the advantage can change hands. With five letters of probabilities (100, 100, 10, 1, 89)/300 and A = 01301, B = 20102, both words have probability 1/24300 and</p>
+      <div class="math" data-tex="a-b=\frac{z^3}{2700}-\frac{z^4}{810},\qquad W_B-W_A=\pi\Bigl(\frac{z^8}{2700}-\frac{z^9}{2025}+O(z^{10})\Bigr),"></div>
+      <p>so Bob leads at length eight and Alice at length nine, although no letter has probability above 1/3. For a biased coin with ℙ(H) = h, ℙ(T) = t = 1 − h, and A = HTTTTH, B = TTHHTT, one gets π = h<sup>2</sup>t<sup>4</sup> and</p>
+      <div class="math" data-tex="p_B(10)-p_A(10)=-\pi h^2t^2,\qquad p_B(11)-p_A(11)=\pi ht^2\bigl(t(t-h)-2h\bigr)."></div>
+      <p>For 0 &lt; h &lt; (5 − √17)/4 ≈ 0.219 the first number is negative and the second positive: the favored player changes after one more toss. The paper also shows that such reversals occur however small the letter probabilities are, by putting H and T inside a larger alphabet.</p>
+      <p class="short"><b>In short:</b> with unequal letters the first differing shift still fixes where the game stops being even, and with no letter above 1/3 both players stay below one half; but the ordering can reverse unless the first difference dominates the later ones, as (5.1) requires.</p>
+    </section>
+
+    <!-- 12 -->
+    <section data-sec="12 · Long strings">
+      <span class="num">12 · LONG STRINGS</span>
+      <h2>What happens to the win probabilities as the string gets very long?</h2>
+      <p>At the first length where the game is uneven only the first differing overlap matters. In the long run all overlaps count, each with its full weight, through the values a(1), b(1), R(1) at z = 1 (with γ = 1). The paper prints the circle constant 3.14… in upright type to keep π for the word probability; this chapter writes the circle constant as ϖ.</p>
+      <div class="fact"><span class="label">Theorem 23</span>
+        <p>Let a ≠ b. Then R(1) &gt; 0 and |a(1) − b(1)| &lt; 1, and as n → ∞</p>
+        <div class="math" data-tex="\tfrac12-p_B(n)=\frac{1-a(1)+b(1)}{4\sqrt{\varpi\,\pi R(1)\,n}}+O\bigl(n^{-3/2}\bigr),\qquad \tfrac12-p_A(n)=\frac{1+a(1)-b(1)}{4\sqrt{\varpi\,\pi R(1)\,n}}+O\bigl(n^{-3/2}\bigr)."></div>
+        <p class="eqn">(11.1)</p>
+        <p>If a − b has a zero of order m ≥ 0 at z = 1, then</p>
+        <div class="math" data-tex="p_B(n)-p_A(n)=\binom{2m}{m}\frac{(a-b)^{(m)}(1)}{4^m\cdot2\sqrt{\varpi\,\pi R(1)}}\;n^{-m-1/2}+O\bigl(n^{-m-3/2}\bigr)."></div>
+        <p class="eqn">(11.2)</p>
+        <p class="note">In these two displays ϖ stands for the circle constant 3.14…, which the paper prints in upright type to tell it apart from the word probability π.</p>
+      </div>
+      <p>The formulas have a simple reading, which the paper gives. The score behaves like a random walk whose variance grows like 2πR(1)n, so a tie has probability about 1/(2√(ϖπR(1)n)), and this is exactly the sum of the two leading terms in (11.1). The players share the loss from ties in the ratio 1 − a(1) + b(1) for Bob to 1 + a(1) − b(1) for Alice: the player with the heavier self-overlaps bears the larger part.</p>
+      <details class="pf"><summary><span class="tagd">proof idea</span><span class="q">Where does the n<sup>−1/2</sup> come from?</span></summary><div class="pfbody">
+        <p>The coefficients of a power series are governed by its singularities closest to the origin. The paper shows that Q<sup>2</sup> = LQ<sub>+</sub> with a polynomial Q<sub>+</sub> that has no zero in |z| ≤ 1 (Lemma 26), so Q behaves like (1 − z)<sup>1/2</sup> near z = 1. By (3.12), M<sub>B</sub> then behaves like f<sub>B</sub> + g<sub>B</sub>(1 − z)<sup>−1/2</sup> near z = 1 with analytic f<sub>B</sub>, g<sub>B</sub>, and g<sub>B</sub>(1) = (1 − a(1) + b(1))/(2√(πR(1))). Lemma 25 rules out other singularities on the unit circle. The transfer theorem of Flajolet and Sedgewick and [z<sup>n</sup>](1 − z)<sup>−1/2</sup> = 4<sup>−n</sup>C(2n, n) = (ϖn)<sup>−1/2</sup>(1 + O(1/n)) give (11.1). The lead uses the identity (1 + a − b)(LP + SR) − (1 − a + b)(LP′ + SR) = (a − b)C<sub>0</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Consequences listed by the paper: for every letter law both win probabilities are below 1/2 for all large n, and the probability of a tie is of order n<sup>−1/2</sup>. The lead eventually has the sign of a(1) − b(1), or of the first nonzero derivative of a − b at 1, and it changes sign only finitely often. For uniform letters a(1) − b(1) = q<sup>−ℓ</sup>([A | A]<sub>q</sub> − [B | B]<sub>q</sub>), in agreement with Theorem 1, and the leading terms of (11.1) are due to Janson, Nica and Segert.</p>
+      <p><b>Example A.</b> With γ = 1, a = u = z/2, so a(1) = 1/2, b(1) = 0, R(1) = 1, π = 1/4, and m = 0. Then (11.2) gives a lead of 1/(2√(ϖn)), and (11.1) gives 1/2 − p<sub>B</sub>(n) ≈ 1/(4√(ϖn)) and 1/2 − p<sub>A</sub>(n) ≈ 3/(4√(ϖn)). For 100 tosses the leading terms give 0.4859 for Bob and 0.4577 for Alice, within 10<sup>−3</sup> of the exact values. The arithmetic for the constants is ours; the paper states the resulting numbers. <b>Example B.</b> Here a = u = z<sup>2</sup>/4, so a(1) = 1/4, b(1) = 0, R(1) = 1 and π = 1/8 (our computation from the definitions).</p>
+      <p>The animation computes the exact p<sub>A</sub>(n) and p<sub>B</sub>(n) by dynamic programming over the last ℓ − 1 tosses and the current score, for lengths up to 400, and puts them next to the two leading terms of (11.1).</p>
+      <div class="player" id="pLtLong">
+        <div class="ptitle"><span class="label">Animation · exact against asymptotic</span>
+          <div class="scen"><button class="chip" data-lg="A" aria-pressed="true">HH vs HT</button><button class="chip" data-lg="B" aria-pressed="false">010 vs 011</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Plot of one half minus the win probability for Alice and for Bob against string length, exact dots and asymptotic curves."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--bad)"></i>½ − p<sub>A</sub>(n)</span><span><i class="sw" style="background:var(--cool)"></i>½ − p<sub>B</sub>(n)</span><span><i class="sw" style="background:var(--muted)"></i>(11.1), leading terms</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>This also explains the reversals of Section 11. For the five-letter example c &gt; 0 but a(1) &lt; b(1), so Alice leads at all large lengths. For the biased coin a(1) − b(1) = ht<sup>2</sup>(t(t − h) − h), positive for h &lt; 1 − 1/√2, where c &lt; 0, so the lead must change sign. The change can come late: if H and T are two of three letters with probabilities 1/6 and 1/2, then a(1) = b(1) and m = 1, and by exact computation for n ≤ 3000 Alice leads for 10 ≤ n ≤ 484 and Bob for 485 ≤ n ≤ 3000.</p>
+      <div class="fact"><span class="label">Corollary 28</span>
+        <p>Let a = b, and suppose R(1) &gt; 0 and some letter y has y<sup>ℓ</sup> ∉ {A, B}. Then 1/2 − p<sub>A</sub>(n) = 1/2 − p<sub>B</sub>(n) = 1/(4√(ϖπR(1)n)) + O(n<sup>−3/2</sup>).</p>
+      </div>
+      <p>The first assumption is needed. For HT against TH, R(1) = 0: the hits alternate between the players, the score never leaves {−1, 0, 1}, and the probability of a tie does not tend to zero.</p>
+      <p class="short"><b>In short:</b> for long strings the score is a random walk with variance about 2πR(1)n, ties have probability of order n<sup>−1/2</sup>, and the players split that loss in the ratio (1 − a(1) + b(1)) : (1 + a(1) − b(1)), which reproduces 0.4859 and 0.4577 for 100 tosses.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is a proof, so its results are theorems; the numbers are exact counts and probabilities it computes as illustrations.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Result</th><th>Statement</th></tr></thead>
+        <tbody>
+          <tr><td>Theorem 1</td><td>uniform letters: even for n &lt; n<sub>0</sub>, then p<sub>A</sub> &lt; p<sub>B</sub> &lt; 1/2; lead q<sup>−n<sub>0</sub></sup> at n<sub>0</sub></td></tr>
+          <tr><td>(3.10)</td><td>W<sub>B</sub> − W<sub>A</sub> = S · (a − b)/D · R/D · K<sub>0</sub>H</td></tr>
+          <tr><td>Proposition 3</td><td>a = b ⇒ (N<sub>A</sub>, N<sub>B</sub>) exchangeable, any letter law</td></tr>
+          <tr><td>Theorem 10</td><td>any law: first difference cπ at ℓ + s; both &lt; 1/2 if κ<sub>0</sub> ≤ 1/3; ordering under (5.1)</td></tr>
+          <tr><td>Theorem 21</td><td>Alice's margin is a mean-preserving spread of Bob's while Bob has never trailed</td></tr>
+          <tr><td>Section 10</td><td>reversals: five letters (lead flips at 8 → 9), biased coin for h &lt; (5 − √17)/4</td></tr>
+          <tr><td>Theorem 23</td><td>long strings: (11.1), (11.2); finitely many sign changes</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Quantity</th><th>Paper's value</th></tr></thead>
+        <tbody>
+          <tr><td>HH vs HT, 100 tosses, exact</td><td class="n">p<sub>B</sub> = 0.4858…, p<sub>A</sub> = 0.4576…</td></tr>
+          <tr><td>HH vs HT, 100 tosses, (11.1)</td><td class="n">0.4859, 0.4577</td></tr>
+          <tr><td>HH vs HT, variance of score</td><td class="n">(n − 1)/2</td></tr>
+          <tr><td>HH vs HT, n<sub>0</sub></td><td class="n">3</td></tr>
+          <tr><td>010 vs 011, n<sub>0</sub>, d</td><td class="n">5, 2</td></tr>
+          <tr><td>010 vs 011, p<sub>B</sub>(7), p<sub>B</sub>(8)</td><td class="n">51/128, 50/128</td></tr>
+          <tr><td>2002 vs 0220, first gap at n = 7</td><td class="n">1/34992</td></tr>
+          <tr><td>late reversal (1/6, 1/2 letters)</td><td class="n">Alice 10 to 484, Bob 485 to 3000</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We recomputed the paper's Table 1 by listing all strings up to length 8, the HH against HT probabilities at 100 tosses by dynamic programming (0.457640 and 0.485833), the variance (n − 1)/2 for n ≤ 6, the series x, y and M<sub>B</sub> of Example A from (3.2) to (3.11), the k = 1 row of Table 2 from (3.10), and the margin table for 000 against 010. All agree with the paper. These checks are ours.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is proved.</b> Theorem 1 in full, for every pair of equal-length words on every finite uniform alphabet and every n, together with Theorems 10, 21 and 23 and Proposition 3. The identities of Section 3 are exact algebra that this chapter's examples reproduce; the positivity arguments of Sections 4 to 8 are long case analyses with explicit numerical bounds, which we followed in outline but did not recheck line by line.</p>
+      <p><b>What is machine-checked.</b> Section 13 lists Lean 4 formalizations, with the Mathlib library, of Theorem 1 (both the coin and the large-alphabet cases, and the equal-autocorrelation case), Proposition 3, Theorem 10 and Theorem 21. The paper reports that no proof uses <i>sorry</i> or <i>native_decide</i> and that the compiled files were replayed with independent kernel checkers. It is careful to note that a proof assistant checks the proof, not whether the formal statement says what the author means, and keeps the statements in five short separate files for that reason. Corollary 22, the examples of Section 10 and the long-string results of Section 11 are not formalized.</p>
+      <p><b>Authorship note.</b> The paper states that the proofs and the text were developed with substantial assistance from AI systems, and that the author checked them and takes full responsibility. The Lean formalization is the strongest independent evidence for the main theorem.</p>
+      <p><b>What remains open (paper's Section 12).</b> Whether both win probabilities stay below one half at every length for every letter law; this is open already for a biased coin. Whether the lead can change sign more than once, and whether the number of changes is bounded in terms of ℓ. And whether there is a direct combinatorial proof: Theorem 1 implies injections from Alice's winning strings into Bob's, and from the rest of Bob's into the ties, but nobody has constructed them.</p>
+      <p><b>Why it is worth knowing.</b> The puzzle shows that expectation is a poor guide to winning probability when outcomes clump, a point that recurs wherever wins are counted rather than summed, from sports scores to trading. The method is a template for proving inequalities "at every n": encode all lengths as one power series, factor it, and prove each factor nonnegative, with partial sums at a well-chosen radius as the tool for division. The link to tournaments and trading is our remark, not the paper's.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>V. Laschos, <a href="https://arxiv.org/abs/2612.29309" target="_blank" rel="noopener">Finite-horizon win probabilities in Litt’s game</a>, arXiv:2612.29309 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.29309" target="_blank" rel="noopener">HTML version</a> reads well on a phone, and Sections 1 to 3 need nothing beyond this chapter.</p>
+        <p>S. Segert, <a href="https://arxiv.org/abs/2405.16660" target="_blank" rel="noopener">A proof that HT is more likely to outnumber HH than vice versa in a sequence of n coin flips</a>, arXiv:2405.16660 (2024). The first proof of the ordering for Example A at every n ≥ 3, with the asymptotic size of the difference.</p>
+        <p>S. B. Ekhad and D. Zeilberger, <a href="https://arxiv.org/abs/2405.13561" target="_blank" rel="noopener">How to answer questions of the type: If you toss a coin n times, how likely is HH to show up more than HT?</a>, arXiv:2405.13561 (2024). Symbolic computation for the same family of questions, written a few months after Litt's post.</p>
+        <p class="note">We read the full text of the first and the abstracts of the other two. The derivations marked "our check", the "three tosses on average" computation, the constants for Examples A and B in Section 12 and the animations' computations are ours; all theorem, lemma, proposition, table and equation numbers are the paper's.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.29309v1, with Sections 4 to 8 followed in outline. Theorem and equation numbers match the paper; the section numbers of this chapter are our own (paper Section 3 is our Sections 4 to 8, Sections 4 to 8 our Section 9, Sections 9 to 11 our Sections 10 to 12).</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-29309',date:'2026-12-19',title:'Finite-Horizon Win Probabilities in Litt\u2019s Game',authors:'Laschos',field:'math.CO',tags:['pattern counting','generating functions','probability'],mins:45,
+     dek:'Toss a coin 100 times, give Alice a point for every HH and Bob one for every HT, and Bob wins more often although both expect the same score, because Alice\u2019s points come in clumps. This paper proves the general law at every string length: the word that overlaps itself less wins strictly more often from an explicit length on, by exactly one string at first, and still never with probability one half.'},
     {id:'2612-28464',date:'2026-12-18',title:'Option Pricing under P\u00f3lya Urn Type Processes',authors:'Akahori, Chiba, Semba, Li',field:'q-fin.PR',tags:['binomial trees','Bayesian learning','moment problems'],mins:45,
      dek:'A binomial stock tree that recombines and treats every ordering of past moves alike is secretly a coin with an unknown bias, and its stock price is the ratio of two Bayesian beliefs about that bias, which gives option prices in closed form through Hausdorff\u2019s moment theorem. As trading dates get dense the bias becomes a hidden drift, prices converge to a Black-Scholes formula averaged over two priors, and the volatility turns out to be the gap between two posterior means, so it fades as the market learns.'},
     {id:'2612-26628',date:'2026-12-17',title:'A Proof of Snevily\u2019s Rearrangement Conjecture',authors:'Di, Peng',field:'math.CO',tags:['Latin transversals','modular arithmetic','reflection arguments'],mins:35,
@@ -22203,6 +22764,164 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       let seed=7;
       root.querySelectorAll('[data-pn]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-pn]').forEach(x=>x.setAttribute('aria-pressed',x===b));seed=(seed*48271+11)%2147483647;load(b.dataset.pn,seed)}));
       load('up',7);
+    })();
+  })();
+  // ================= 2612.29309: Litt's game =================
+  (function(){
+    const occ=(s,w)=>{const r=[];for(let i=0;i+w.length<=s.length;i++)if(s.slice(i,i+w.length)===w)r.push(i);return r};
+    const allStr=(n,al)=>{let r=[''];for(let i=0;i<n;i++){const nr=[];r.forEach(s=>al.forEach(c=>nr.push(s+c)));r=nr}return r};
+
+    // ---- animation 1: every string counted ----
+    (function(){
+      const root=document.getElementById('pLtCount');if(!root)return;const P=Player(root);
+      function load(n){
+        const S=allStr(n,['H','T']);let pa=0,pb=0,wa=0,wb=0,ti=0;
+        const F=[{s:null,t:'The setup',tot:[0,0,0,0,0],c:`All ${S.length} strings of ${n} tosses are equally likely. Each of the ${n-1} adjacent pairs reads HH or HT with probability 1/4, so each player expects (${n} − 1)/4 = ${((n-1)/4).toFixed(2)} points. Watch who wins string by string.`}];
+        S.forEach(s=>{const A=occ(s,'HH'),B=occ(s,'HT');pa+=A.length;pb+=B.length;let res;
+          if(A.length>B.length){wa++;res=`Alice wins ${A.length} to ${B.length}`}else if(B.length>A.length){wb++;res=`Bob wins ${B.length} to ${A.length}`}else{ti++;res=`a tie at ${A.length}`}
+          let extra='';if(A.length>=2)extra=` Alice scores ${A.length} points here, but one would have been enough: the extra point is wasted.`;
+          else if(A.length===1&&B.length===1)extra=' One point each, so nobody wins.';
+          F.push({s,A,B,t:s,tot:[pa,pb,wa,wb,ti],c:`${s}: HH appears ${A.length} time${A.length===1?'':'s'}, HT ${B.length} time${B.length===1?'':'s'}, so ${res}.${extra}`})});
+        F.push({s:null,end:true,t:'The tally',tot:[pa,pb,wa,wb,ti],c:`Points: Alice ${pa}, Bob ${pb}, equal as the means require. Wins: Alice ${wa}, Bob ${wb}, ties ${ti}. ${n===3?'Bob leads by exactly one string at n₀ = 3, as Theorem 1 says.':'Bob leads by two strings, the n = 4 column of Table 1.'} Alice's points clump on strings like ${'H'.repeat(n)}, where she would have won anyway.`});
+        F.delay=n===3?3200:2400;
+        P.load(F,(fr,el)=>{
+          const W=n===3?60:50,X0=170-(n*W)/2+W/2,Y=70;
+          if(fr.s){
+            fr.A.forEach((i,k)=>{const x1=X0+i*W,x2=X0+(i+1)*W,y=Y-30-k*7;el('path',{d:`M${x1} ${Y-20} L${x1} ${y} L${x2} ${y} L${x2} ${Y-20}`,fill:'none',stroke:'var(--bad)','stroke-width':2.2})});
+            fr.B.forEach((i,k)=>{const x1=X0+i*W,x2=X0+(i+1)*W,y=Y+30+k*7;el('path',{d:`M${x1} ${Y+20} L${x1} ${y} L${x2} ${y} L${x2} ${Y+20}`,fill:'none',stroke:'var(--cool)','stroke-width':2.2})});
+            [...fr.s].forEach((c,i)=>{const g=el('g',{class:'bit'});el('circle',{cx:X0+i*W,cy:Y,r:16},g);el('text',{x:X0+i*W,y:Y+4},g).textContent=c});
+            el('text',{x:24,y:Y-26,class:'lab',fill:'var(--bad)',style:'fill:var(--bad)'}).textContent='HH ×'+fr.A.length;
+            el('text',{x:24,y:Y+38,class:'lab',style:'fill:var(--cool)'}).textContent='HT ×'+fr.B.length;
+          }else{el('text',{x:170,y:Y+4,class:'lab',style:'font-size:12px'}).textContent=fr.end?`all ${S.length} strings counted`:`${S.length} strings of length ${n}`}
+          const t=fr.tot,rows=[['points',t[0],t[1]],['wins',t[2],t[3]]],mx=n===3?4:12;
+          rows.forEach((r,j)=>{const y=140+j*36;el('text',{x:30,y:y+4,class:'lab'}).textContent=r[0];
+            [[r[1],'var(--bad)','Alice'],[r[2],'var(--cool)','Bob']].forEach(([v,col,who],k)=>{const yy=y-9+k*10,w=Math.max(1,v/mx*200);el('rect',{x:62,y:yy,width:w,height:8,rx:2,fill:col});el('text',{x:62+w+14,y:yy+7,class:'lab'}).textContent=v})});
+          el('text',{x:170,y:222,class:'lab'}).textContent=`ties so far: ${t[4]}`;
+        });}
+      root.querySelectorAll('[data-lc]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-lc]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(+b.dataset.lc)}));
+      load(3);
+    })();
+
+    // ---- animation 2: the chain of hits ----
+    (function(){
+      const root=document.getElementById('pLtHits');if(!root)return;const P=Player(root);
+      const name={AA:'U (Alice again)',BB:'V (Bob again)',AB:'F_AB (Alice, then Bob)',BA:'F_BA (Bob, then Alice)'};
+      function load(s){
+        const n=s.length,F=[];let score=0,last=null,lastPos=0;const path=[0],hits=[];
+        F.push({k:0,path:[0],hits:[],t:'The string',c:`Ten tosses: ${s}. Read them left to right and stop only at hits, the moments when HH (Alice) or HT (Bob) has just been completed. The score N<sub>B</sub> − N<sub>A</sub> starts at 0.`});
+        for(let i=1;i<n;i++){const pair=s[i-1]+s[i];let who=null;if(pair==='HH')who='A';else if(pair==='HT')who='B';
+          let c;
+          if(who){score+=who==='B'?1:-1;const gap=i+1-lastPos;
+            c=`Toss ${i+1} completes ${pair}, a hit for ${who==='A'?'Alice':'Bob'}; the score moves ${who==='A'?'down':'up'} to ${score<0?'−'+(-score):score}. `+
+              (last?`The gap since the previous hit (${last==='A'?'Alice':'Bob'}'s) is ${gap} toss${gap>1?'es':''}, a term of ${name[last+who]}.`:`This is the first hit; the tosses up to it form the free start of the string.`);
+            if(last==='A'&&who==='A')c+=' After HH the very next toss is always a hit, which is why U = z.';
+            if(last==='B'&&who==='B')c+=' After HT Bob must wait for a new H and then a T: V = z²/(1 − z) counts these waits.';
+            hits.push({i,who,gap:last?last+who:null});last=who;lastPos=i+1}
+          else c=`Toss ${i+1} makes ${pair}, which is neither word: no hit, the score stays ${score<0?'−'+(-score):score}.`;
+          path.push(score);F.push({k:i,path:path.slice(),hits:hits.slice(),t:`Toss ${i+1}`,c})}
+        const na=hits.filter(h=>h.who==='A').length,nb=hits.length-na;
+        F.push({k:n-1,path:path.slice(),hits:hits.slice(),end:true,t:'The verdict',c:`Final score: Alice ${na}, Bob ${nb}, so ${na>nb?'Alice wins':nb>na?'Bob wins':'a tie'}. Every hit moved the score by exactly one step, and the gaps between hits are the only thing the generating functions U, V, F<sub>AB</sub>, F<sub>BA</sub> need to know.`});
+        F.delay=3600;
+        P.load(F,(fr,el)=>{const W=30,X0=35,Y=40;
+          fr.hits.forEach(h=>{const col=h.who==='A'?'var(--bad)':'var(--cool)';el('rect',{x:X0+(h.i-1)*W-13,y:Y-15,width:W+26,height:30,rx:15,fill:'none',stroke:col,'stroke-width':2});
+            if(h.gap)el('text',{x:X0+h.i*W,y:Y+32,class:'lab',style:`fill:${col}`}).textContent={AA:'U',BB:'V',AB:'F_AB',BA:'F_BA'}[h.gap];});
+          [...s].forEach((c,i)=>{const g=el('g',{class:'bit'});el('circle',{cx:X0+i*W,cy:Y,r:11,style:i>fr.k?'opacity:.3':''},g);el('text',{x:X0+i*W,y:Y+4,style:i>fr.k?'opacity:.3':''},g).textContent=c});
+          const B0=150,SY=18;el('line',{x1:X0-10,y1:B0,x2:X0+(n-1)*W+10,y2:B0,stroke:'var(--line)','stroke-dasharray':'3 4'});
+          [-3,-2,-1,1,2,3].forEach(v=>el('text',{x:14,y:B0-v*SY+3,class:'lab'}).textContent=(v>0?'+':'')+v);el('text',{x:14,y:B0+3,class:'lab'}).textContent='0';
+          const pts=fr.path.map((v,i)=>`${X0+i*W},${B0-Math.max(-4,Math.min(4,v))*SY}`);
+          if(pts.length>1)el('polyline',{points:pts.join(' '),fill:'none',stroke:'var(--accent)','stroke-width':2});
+          fr.path.forEach((v,i)=>el('circle',{cx:X0+i*W,cy:B0-Math.max(-4,Math.min(4,v))*SY,r:3,fill:'var(--accent)'}));
+          el('text',{x:170,y:232,class:'lab'}).textContent='score N_B − N_A after each toss';});
+      }
+      root.querySelectorAll('[data-lh]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-lh]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+        load(b.dataset.lh==='fig'?'HHHTHTTHHT':Array.from({length:10},()=>Math.random()<.5?'H':'T').join(''))}));
+      load('HHHTHTTHHT');
+    })();
+
+    // ---- power series helpers (truncated at degree 12) ----
+    const NN=13,Z0=()=>Array(NN).fill(0),PS=a=>{const r=Z0();a.forEach((c,i)=>{if(i<NN)r[i]=c});return r};
+    const sAdd=(f,g)=>f.map((c,i)=>c+g[i]),sSub=(f,g)=>f.map((c,i)=>c-g[i]),sSc=(k,f)=>f.map(c=>k*c);
+    const sMul=(f,g)=>{const r=Z0();for(let i=0;i<NN;i++)if(f[i])for(let j=0;i+j<NN;j++)r[i+j]+=f[i]*g[j];return r};
+    const sDiv=(f,g)=>{const r=Z0();for(let k=0;k<NN;k++){let s=f[k];for(let j=1;j<=k;j++)s-=g[j]*r[k-j];r[k]=s/g[0]}return r};
+    function litt(a,b,u,v,l){const one=PS([1]),L=PS([1,-2]),S=Z0();S[l]=1;
+      const R=sSub(sSub(sAdd(sAdd(one,a),b),u),v),ab=sMul(a,b),uv=sMul(u,v);
+      const E=sSub(sAdd(sAdd(sAdd(one,a),b),ab),uv),Pa=sSub(sAdd(a,ab),uv),Pb=sSub(sAdd(b,ab),uv);
+      const D=sAdd(sMul(L,E),sMul(S,sAdd(one,R)));
+      const U=sDiv(sAdd(sMul(L,Pa),sMul(S,R)),D),V=sDiv(sAdd(sMul(L,Pb),sMul(S,R)),D),Zs=sMul(sDiv(sAdd(sMul(L,u),S),D),sDiv(sAdd(sMul(L,v),S),D));
+      let H=one;for(let i=0;i<NN;i++)H=sAdd(one,sAdd(sMul(Zs,H),sMul(sMul(U,V),sMul(H,sSub(H,one)))));
+      const x=sMul(U,H),y=sMul(V,H),K0=sDiv(H,sSub(one,sMul(x,y)));
+      return{S,D,R,H,K0,a,b}}
+
+    // ---- animation 3: the lead as a product ----
+    (function(){
+      const root=document.getElementById('pLtLead');if(!root)return;const P=Player(root);
+      const G={A:{A:'11',B:'10',a:PS([0,1]),b:Z0(),u:PS([0,1]),v:Z0(),l:2,lab:'HH against HT',Dt:'1 − z',ab:'z'},
+               B:{A:'010',B:'011',a:PS([0,0,1]),b:Z0(),u:PS([0,0,1]),v:Z0(),l:3,lab:'010 against 011',Dt:'(1 − z)²',ab:'z²'}};
+      const cache={};
+      function brute(g){if(cache[g.A])return cache[g.A];const r=[];for(let n=0;n<NN;n++){let d=0;for(const s of allStr(n,['1','0'])){const x=occ(s,g.A).length,y=occ(s,g.B).length;d+=(y>x)-(x>y)}r.push(d)}return cache[g.A]=r}
+      const fmt=f=>f.map(c=>Math.round(c));
+      function load(key){const g=G[key],M=litt(g.a,g.b,g.u,g.v,g.l),bf=brute(g);
+        const f1=sMul(M.S,sSub(g.a,g.b)),f2=sDiv(f1,M.D),f3=sMul(f2,sDiv(M.R,M.D)),f4=sMul(f3,M.K0),f5=sMul(f4,M.H);
+        const n0=g.l+(key==='A'?1:2);
+        const F=[
+          {f:f1,t:'Start: S · (a − b)',c:`For ${g.lab}, S = z<sup>${g.l}</sup> and a − b = ${g.ab}, so the first factor is the single term z<sup>${n0}</sup>. That one string at length n<sub>0</sub> = ${n0} is the whole lead at first order.`},
+          {f:f2,t:'Divide by D',c:`Here D = ${g.Dt}, and dividing by it spreads the term over all later lengths: coefficients ${fmt(f2).slice(n0,n0+6).join(', ')}, … All nonnegative, since 1/(1 − z) = 1 + z + z² + ⋯.`},
+          {f:f3,t:'Multiply by R/D',c:`R = 1 in this example, so this is a second division by D. Coefficients from length ${n0}: ${fmt(f3).slice(n0,n0+6).join(', ')}, …`},
+          {f:f4,t:'Multiply by K₀ = H/(1 − xy)',c:`K₀ is the score-zero term of K(t) from Section 6, computed here as H/(1 − xy) with H from (3.8). Its coefficients ${fmt(M.K0).slice(0,9).join(', ')} are nonnegative, so the product stays nonnegative.`},
+          {f:f5,cmp:true,t:'Multiply by H: the lead',c:`The last factor H has coefficients ${fmt(M.H).slice(0,9).join(', ')}. The product is ${fmt(f5).slice(0,NN).join(', ')}, and the rings show a direct count of Bob's wins minus Alice's over all 2<sup>n</sup> strings: ${bf.join(', ')}. ${fmt(f5).every((c,i)=>c===bf[i])?'They agree at every length up to 12.':'They differ.'}`}];
+        F.delay=5200;
+        P.load(F,(fr,el)=>{const B0=205,X0=30,W=23,vals=fr.f,mx=Math.max(1,...vals.map(Math.abs),fr.cmp?Math.max(...bf):0),sc=150/mx;
+          el('line',{x1:X0-12,y1:B0,x2:X0+(NN-1)*W+12,y2:B0,stroke:'var(--line)'});
+          vals.forEach((c,i)=>{const h=Math.abs(c)*sc,x=X0+i*W;if(Math.abs(c)>1e-9){el('rect',{x:x-8,y:c>=0?B0-h:B0,width:16,height:Math.max(1,h),rx:2,fill:c>=0?'var(--cool)':'var(--bad)'});
+              el('text',{x,y:B0-h-5,class:'lab',style:'font-size:8px'}).textContent=Math.round(c)}
+            el('text',{x,y:B0+13,class:'lab'}).textContent=i;});
+          if(fr.cmp)bf.forEach((c,i)=>{if(c)el('circle',{cx:X0+i*W,cy:B0-c*sc,r:6,fill:'none',stroke:'var(--accent)','stroke-width':1.8})});
+          el('text',{x:170,y:236,class:'lab'}).textContent='string length n (coefficient of zⁿ)';
+          el('text',{x:170,y:16,class:'lab',style:'fill:var(--fg)'}).textContent=g.lab+' · '+fr.t;});}
+      root.querySelectorAll('[data-ll]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-ll]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(b.dataset.ll)}));
+      load('A');
+    })();
+
+    // ---- animation 4: exact against asymptotic ----
+    (function(){
+      const root=document.getElementById('pLtLong');if(!root)return;const P=Player(root);
+      const G={A:{A:'11',B:'10',l:2,a1:.5,b1:0,R1:1,pi:.25,lab:'HH vs HT'},B:{A:'010',B:'011',l:3,a1:.25,b1:0,R1:1,pi:.125,lab:'010 vs 011'}};
+      const NMAX=400,STEP=5;
+      function exact(g){const l=g.l,m=l-1,nS=1<<m,OFF=NMAX+1,WD=2*NMAX+3;
+        const iA=parseInt(g.A,2),iB=parseInt(g.B,2);
+        // after the first l - 1 letters no word can have occurred yet: start uniform on those suffixes
+        let cur=new Float64Array(nS*WD),len=m;for(let s=0;s<nS;s++)cur[s*WD+OFF]=1/nS;
+        const res={};
+        while(len<NMAX){const nx=new Float64Array(nS*WD);
+          for(let s=0;s<nS;s++)for(let d=0;d<WD;d++){const p=cur[s*WD+d];if(!p)continue;
+            for(let bit=0;bit<2;bit++){const w=(s<<1)|bit,ns=w&(nS-1);const dd=d+(w===iB?1:0)-(w===iA?1:0);nx[ns*WD+dd]+=p/2}}
+          cur=nx;len++;
+          if(len%STEP===0){let pA=0,pB=0;for(let s=0;s<nS;s++)for(let d=0;d<WD;d++){const p=cur[s*WD+d];if(d<OFF)pA+=p;else if(d>OFF)pB+=p}res[len]={pA,pB}}}
+        return res}
+      const cache={};
+      function load(key){const g=G[key],E=cache[key]||(cache[key]=exact(g)),den=4*Math.sqrt(Math.PI*g.pi*g.R1),KB=(1-g.a1+g.b1)/den,KA=(1+g.a1-g.b1)/den;
+        const NS=[10,25,50,100,200,400];
+        const F=NS.map((n,i)=>{const e=E[n],aB=.5-KB/Math.sqrt(n),aA=.5-KA/Math.sqrt(n);
+          let c=`At n = ${n}: exact p<sub>B</sub> = ${e.pB.toFixed(4)}, p<sub>A</sub> = ${e.pA.toFixed(4)}; the leading terms of (11.1) give ${aB.toFixed(4)} and ${aA.toFixed(4)}.`;
+          if(i===0)c=`For ${g.lab}: a(1) = ${g.a1}, b(1) = 0, R(1) = 1, π = ${g.pi}, so (11.1) predicts ½ − p<sub>B</sub>(n) ≈ ${KB.toFixed(4)}/√n and ½ − p<sub>A</sub>(n) ≈ ${KA.toFixed(4)}/√n. `+c+' At such short lengths the O(n<sup>−3/2</sup>) correction still shows.';
+          if(n===100)c+=key==='A'?' These are the paper\'s numbers for Litt\'s 100 tosses: 0.4858… and 0.4576… exact, 0.4859 and 0.4577 from the formula.':` Ties have probability ${(1-e.pA-e.pB).toFixed(4)}, close to the predicted ${((KA+KB)/Math.sqrt(n)).toFixed(4)}.`;
+          if(i===NS.length-1)c+=` Both curves shrink like 1/√n, but their ratio stays (1 + a(1)) : (1 − a(1)) = ${((1+g.a1)/(1-g.a1)).toFixed(2)}: Alice keeps bearing the larger share of the ties.`;
+          return{n,t:`n = ${n}`,c}});
+        F.delay=4800;
+        const X0=44,X1=325,Y0=20,Y1=200,ymax=Math.ceil(KA/Math.sqrt(10)*1.25*100)/100;
+        const px=n=>X0+Math.sqrt(n/NMAX)*(X1-X0),py=v=>Y1-v/ymax*(Y1-Y0);
+        P.load(F,(fr,el)=>{el('line',{x1:X0,y1:Y1,x2:X1,y2:Y1,stroke:'var(--line)'});el('line',{x1:X0,y1:Y0,x2:X0,y2:Y1,stroke:'var(--line)'});
+          [0,ymax/2,ymax].forEach(v=>el('text',{x:22,y:py(v)+3,class:'lab'}).textContent=v.toFixed(3));
+          [10,50,100,200,400].forEach(n=>el('text',{x:px(n),y:Y1+13,class:'lab'}).textContent=n);
+          [[KA,'var(--bad)'],[KB,'var(--cool)']].forEach(([K,col])=>{let d='';for(let i=0;i<=120;i++){const n=4+(NMAX-4)*Math.pow(i/120,2);d+=(i?'L':'M')+px(n).toFixed(1)+' '+Math.max(Y0,py(K/Math.sqrt(n))).toFixed(1)}
+            el('path',{d,fill:'none',stroke:'var(--muted)','stroke-width':1.3,'stroke-dasharray':'4 3'});});
+          Object.keys(E).map(Number).filter(n=>n>=STEP&&n<=fr.n&&n%STEP===0).forEach(n=>{const e=E[n];
+            el('circle',{cx:px(n),cy:Math.max(Y0,py(.5-e.pA)),r:2.2,fill:'var(--bad)'});el('circle',{cx:px(n),cy:Math.max(Y0,py(.5-e.pB)),r:2.2,fill:'var(--cool)'})});
+          el('line',{x1:px(fr.n),y1:Y0,x2:px(fr.n),y2:Y1,stroke:'var(--accent)','stroke-width':1,'stroke-dasharray':'2 3'});
+          el('text',{x:185,y:232,class:'lab'}).textContent='string length n (square-root scale)';
+          el('text',{x:185,y:12,class:'lab',style:'fill:var(--fg)'}).textContent=`${g.lab}: ½ − p against n`;});}
+      root.querySelectorAll('[data-lg]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-lg]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(b.dataset.lg)}));
+      load('A');
     })();
   })();
 })();
