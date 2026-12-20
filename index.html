@@ -17282,10 +17282,464 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-29324" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Sun, Dec 20</span></div>
+  <div class="paperhead">
+    <h1>Complete Classification of Distance-Hereditary Graphs and Graph States</h1>
+    <p class="meta">Lukas Haller, Roderich Moessner, Pieter W. Claeys · submitted to arXiv Dec 17, 2026 · quant-ph, cross-listed in math.CO, cs.DM and cond-mat.stat-mech · <a href="https://arxiv.org/abs/2612.29324" target="_blank" rel="noopener">arXiv 2612.29324</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">For a large family of entangled quantum states built from graphs, which family includes GHZ states, linear cluster states and the repeater states proposed for quantum networks, this paper shows that the entire entanglement class of a state is fixed by a tree that can be read off from its bipartite entanglement plus one bit per special node of that tree. On the graph side the statement is about local complementation, the move that toggles every edge among the neighbors of one vertex. Haller, Moessner and Claeys classify the orbits of this move for every labeled distance-hereditary graph: the graph's split tree is invariant, every inner node of the tree with no vertex attached (a junction) carries one invariant bit, a tree with β junctions has exactly 2<sup>β</sup> orbits, and each bit is the parity of the entanglement across one cut. A conjecture of Bouchet, false for general graphs, follows for this family.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>how a graph prescribes a quantum state, and what its stabilizer generators are;</li>
+        <li>why the entanglement of a graph state across a cut is the rank, over the two-element field, of a block of the adjacency matrix;</li>
+        <li>what local complementation does to a graph and to its graph state, and why it never changes any of that entanglement;</li>
+        <li>what a split, a strong split and the split tree are, and why distance-hereditary graphs are the ones whose pieces are all stars and cliques;</li>
+        <li>the three roles sc, ss and c, the compatibility rule, and how one local complementation travels through the tree as a wave;</li>
+        <li>the junction bit ν<sub>b</sub> of (8), and the parity argument of Theorem IV.5 that it never changes;</li>
+        <li>why there are no other invariants: the normal form, wave delivery and wave cancellation;</li>
+        <li>how a dynamic program on the tree counts the 40 and 41 graphs in the two orbits of the six-vertex example;</li>
+        <li>why ν<sub>b</sub> equals the parity of the entanglement across a probe cut, and what that says about Bouchet's conjecture.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>G = (V, E)</dt><dd>a simple graph; vertices 1, …, n are the qubits</dd>
+        <dt>N<sub>u</sub></dt><dd>neighborhood of vertex u; for a set A, N<sub>A</sub> is the union of the N<sub>v</sub>, v ∈ A, minus A</dd>
+        <dt>|G⟩</dt><dd>the graph state of G, equation (2)</dd>
+        <dt>X, Z</dt><dd>Pauli matrices; X<sub>u</sub> acts on qubit u</dd>
+        <dt>g<sub>u</sub></dt><dd>stabilizer generator X<sub>u</sub> times Z<sub>v</sub> over all neighbors v of u</dd>
+        <dt>Γ, Γ<sub>AB</sub></dt><dd>adjacency matrix, and its block of rows in A and columns in B</dd>
+        <dt>𝔽<sub>2</sub></dt><dd>the field {0, 1} with 1 + 1 = 0</dd>
+        <dt>S<sub>A</sub></dt><dd>entanglement entropy of the qubits in A, in ebits</dd>
+        <dt>G ∗ u</dt><dd>local complementation at u: toggle every edge between two neighbors of u</dd>
+        <dt>LC, LU, SLOCC</dt><dd>local Clifford, local unitary, stochastic local operations and classical communication</dd>
+        <dt>DH</dt><dd>distance-hereditary</dd>
+        <dt>SST, QASST</dt><dd>strong split tree; the same tree with a quotient graph Q<sub>t</sub> stored at every node t</dd>
+        <dt>junction, occupied</dt><dd>inner node with no graph vertex attached; inner node with at least one</dd>
+        <dt>sc, ss, c</dt><dd>roles of a vertex in a node: star center, star spoke, clique</dd>
+        <dt>role(t → b)</dt><dd>the role, inside Q<sub>t</sub>, of the split vertex of t that points to b</dd>
+        <dt>x<sub>t→b</sub>, ν<sub>b</sub></dt><dd>edge bit and junction bit, Definition IV.1</dd>
+        <dt>τ(b, t)</dt><dd>type of a tree edge, Definition IV.3</dd>
+        <dt>β</dt><dd>number of junctions of the SST</dd>
+        <dt>z(t)</dt><dd>normal center of node t</dd>
+        <dt>D<sub>t</sub>, W<sub>t</sub>, ⊛</dt><dd>counting polynomials and their product, Section VI.2</dd>
+        <dt>[P]</dt><dd>1 if the statement P is true, 0 otherwise</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: three qubits.</b> The path 1 − 2 − 3. Small enough to write out every amplitude of its graph state, and its orbit under local complementation has four graphs.</li>
+        <li><b>Example B: six qubits around one junction.</b> The paper's own smallest example with a junction: three pairs {1, 2}, {3, 4}, {5, 6} hanging off one inner node. Its graphs fall into two orbits, that of the complete tripartite graph K<sub>2,2,2</sub> with 40 graphs and that of the repeater graph R<sub>3</sub> with 41. We start it from the graph with edges 12, 13, 14, 35, 45, 56, which Section 7 will show is the normal form of the first orbit.</li>
+      </ul>
+      <p class="note">We recomputed every count and entropy quoted for these examples by brute force, and the animations compute them live in your browser.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Graph states">
+      <span class="num">1 · GRAPH STATES</span>
+      <h2>How does a graph describe a quantum state?</h2>
+      <p>The goal of the paper is to sort many-qubit entangled states into classes, so the first thing to fix is the kind of state. A qubit is a unit vector in ℂ<sup>2</sup>, with basis |0⟩ and |1⟩, and n qubits live in the tensor product of n copies, a space of dimension 2<sup>n</sup> with basis |x<sub>1</sub>x<sub>2</sub>…x<sub>n</sub>⟩. Two single-qubit matrices do most of the work. The Pauli X swaps |0⟩ and |1⟩, and the Pauli Z multiplies |1⟩ by −1:</p>
+      <div class="math" data-tex="X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\qquad |+\rangle=\tfrac{1}{\sqrt2}\big(|0\rangle+|1\rangle\big)."></div>
+      <p>The controlled-Z gate CZ<sub>u,v</sub> on qubits u and v multiplies a basis state by −1 exactly when both qubits are 1, and leaves it alone otherwise. Gates on different pairs commute, since each only multiplies by a sign.</p>
+      <div class="def"><span class="label">Definition · graph state</span>
+        <p>For a graph G = (V, E) on V = {1, …, n}, the graph state is the result of preparing every qubit in |+⟩ and applying CZ across every edge:</p>
+        <div class="math" data-tex="|G\rangle=\prod_{\{u,v\}\in E}\mathrm{CZ}_{u,v}\,|+\rangle^{\otimes n}."></div>
+        <p class="eqn">(2)</p>
+        <p>In words: start with n independent qubits in the same simple superposition, and entangle each pair of qubits joined by an edge with one controlled-Z gate.</p>
+      </div>
+      <p>Expanding |+⟩<sup>⊗n</sup> as the equal sum of all 2<sup>n</sup> basis states and applying the signs gives an explicit formula (our rewriting of (2)): the amplitude of |x⟩ is 2<sup>−n/2</sup> times (−1) raised to the number of edges whose two ends are both 1.</p>
+      <div class="math" data-tex="|G\rangle=2^{-n/2}\sum_{x\in\{0,1\}^n}(-1)^{\sum_{\{u,v\}\in E}x_ux_v}\,|x\rangle."></div>
+      <p>Graph states are a special case of stabilizer states. The paper defines an n-qubit stabilizer state as the unique joint +1 eigenvector of n independent commuting products of Pauli matrices; these products generate a group 𝒮, and</p>
+      <div class="math" data-tex="P|\psi\rangle=|\psi\rangle\quad\text{for all }P\in\mathcal{S}."></div>
+      <p class="eqn">(1)</p>
+      <p>For a graph state the generators can be read off the graph: one per vertex, with X on the vertex and Z on each of its neighbors,</p>
+      <div class="math" data-tex="g_u=X_u\bigotimes_{v\in N_u}Z_v."></div>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Why does g<sub>u</sub> fix the graph state?</span></summary><div class="pfbody">
+        <p>The argument is ours, from the amplitude formula. Applying X<sub>u</sub> flips x<sub>u</sub>. In the exponent, only the edges at u involve x<sub>u</sub>, and flipping x<sub>u</sub> changes the count of edges with both ends 1 by the number of neighbors v with x<sub>v</sub> = 1, so the amplitude picks up the sign (−1) to the power of the sum of x<sub>v</sub> over v ∈ N<sub>u</sub>. The product of Z<sub>v</sub> over the neighbors multiplies by exactly the same sign. The two signs cancel, so g<sub>u</sub>|G⟩ = |G⟩.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A.</b> For the path 1 − 2 − 3 there are two edges, so the amplitude of |x<sub>1</sub>x<sub>2</sub>x<sub>3</sub>⟩ is (−1)<sup>x<sub>1</sub>x<sub>2</sub> + x<sub>2</sub>x<sub>3</sub></sup>/(2√2). The negative amplitudes are those of 110, 011 and of no other string, since the string 111 contains both edges and has sign +. The generators are g<sub>1</sub> = X<sub>1</sub>Z<sub>2</sub>, g<sub>2</sub> = Z<sub>1</sub>X<sub>2</sub>Z<sub>3</sub> and g<sub>3</sub> = Z<sub>2</sub>X<sub>3</sub>. The first animation in Section 3 displays all eight signs for each graph it visits.</p>
+      <p>Graph states are the workhorse of measurement-based quantum computing, appear throughout quantum error correction, and are proposed as resources for quantum networks; the paper cites all three uses. Every stabilizer state can be turned into some graph state by single-qubit Clifford gates (the paper cites Van den Nest, Dehaene and De Moor for this), so classifying graph states is enough for classifying stabilizer states.</p>
+      <p class="short"><b>In short:</b> a graph prescribes a state, |+⟩ on every vertex and a CZ on every edge, whose amplitudes are ± signs counting edges with both ends 1, and which is fixed by one Pauli product g<sub>u</sub> per vertex.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Entanglement as a rank">
+      <span class="num">2 · ENTANGLEMENT AS A RANK</span>
+      <h2>How much entanglement crosses a cut of the qubits?</h2>
+      <p>Every classification in the paper is checked against entanglement across bipartitions, so the next tool is a way to compute it. Split the qubits into a set A and its complement B. The <span class="term">reduced density matrix</span> ρ<sub>A</sub> describes what an observer holding only A can see, and the <span class="term">entanglement entropy</span> S<sub>A</sub> = −tr ρ<sub>A</sub> log<sub>2</sub> ρ<sub>A</sub> measures, in ebits, how entangled A is with B. One ebit is the entanglement of a single Bell pair. A product state has S<sub>A</sub> = 0.</p>
+      <p>The second ingredient is linear algebra over 𝔽<sub>2</sub>, the field with two elements in which 1 + 1 = 0. Rows of 0s and 1s are added entry by entry modulo 2, and the rank of a 0/1 matrix over 𝔽<sub>2</sub> is the largest number of rows none of which is a sum of the others. It is computed by Gaussian elimination in which "subtract a row" becomes "add a row".</p>
+      <p>Order the vertices with A first, so the adjacency matrix has blocks</p>
+      <div class="math" data-tex="\Gamma=\begin{pmatrix}\Gamma_{AA}&\Gamma_{AB}\\ \Gamma_{AB}^{T}&\Gamma_{BB}\end{pmatrix}."></div>
+      <p class="eqn">(4)</p>
+      <p>The off-diagonal block Γ<sub>AB</sub> has a row for each vertex of A and a column for each vertex of B, with a 1 where an edge crosses the cut.</p>
+      <div class="fact"><span class="label">Fact · entanglement is the cut-rank</span>
+        <div class="math" data-tex="S_A(|G\rangle)=\operatorname{rank}_{\mathbb{F}_2}(\Gamma_{AB})."></div>
+        <p class="eqn">(3)</p>
+        <p>In words: the number of ebits shared between A and B is the number of 𝔽<sub>2</sub>-independent rows among the edges crossing the cut. The right side is called the <span class="term">cut-rank</span> of A. For stabilizer states the von Neumann entropy and all the Rényi entropies coincide, so there is only one number to compute.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Where does the rank come from?</span></summary><div class="pfbody">
+        <p>The paper cites (3) from the literature. This derivation is ours. CZ gates inside A or inside B are unitaries acting on one side only, and they do not change S<sub>A</sub>. Removing them leaves the state with amplitudes 2<sup>−n/2</sup>(−1)<sup>a·Γ<sub>AB</sub>b</sup>, for a ∈ {0,1}<sup>A</sup> and b ∈ {0,1}<sup>B</sup>. Summing over b gives the reduced density matrix</p>
+        <div class="math" data-tex="(\rho_A)_{a,a'}=2^{-n}\sum_{b}(-1)^{(a+a')\cdot\Gamma_{AB}b}=2^{-|A|}\,\big[\,(a+a')^{T}\Gamma_{AB}=0\,\big],"></div>
+        <p>because a sum of ±1 over all b is 2<sup>|B|</sup> when the sign is always +, and 0 otherwise. Let r be the rank of Γ<sub>AB</sub>. The strings a with a<sup>T</sup>Γ<sub>AB</sub> = 0 form a subspace with 2<sup>|A|−r</sup> elements, and ρ<sub>A</sub> is block diagonal with 2<sup>r</sup> all-ones blocks of that size, one for each coset. An all-ones block of size m has a single nonzero eigenvalue m, so ρ<sub>A</sub> has 2<sup>r</sup> equal nonzero eigenvalues 2<sup>−|A|</sup> · 2<sup>|A|−r</sup> = 2<sup>−r</sup>. A flat spectrum of 2<sup>r</sup> values has every Rényi entropy equal to r.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A.</b> With A = {1, 3} and B = {2}, the block Γ<sub>AB</sub> is the column (1, 1)<sup>T</sup>, of rank 1: the two ends of the path share one ebit with the middle. Every single qubit of the path also carries one ebit, since each vertex has at least one neighbor.</p>
+      <p><b>Example B.</b> Take A = {1, 3, 5}, one qubit from each pair. For K<sub>2,2,2</sub>, whose edges join every two vertices in different pairs, vertex 1 is joined to 4 and 6 in B, vertex 3 to 2 and 6, vertex 5 to 2 and 4. With columns 2, 4, 6 the rows are 011, 101, 110, and their sum is zero, so the rank is 2. For the repeater graph R<sub>3</sub>, a triangle on 1, 3, 5 with leaves 2, 4, 6 attached, the block is the identity and the rank is 3. Section 9 shows that this difference of one ebit is exactly the paper's invariant bit.</p>
+      <p>The animation runs the elimination over 𝔽<sub>2</sub> on these blocks. Each step either picks a pivot or adds the pivot row to another row with a 1 in the pivot column.</p>
+      <div class="player" id="pNpRank">
+        <div class="ptitle"><span class="label">Animation · cut-rank by elimination over 𝔽₂</span>
+          <div class="scen"><button class="chip" data-scen="k222" aria-pressed="true">K₂,₂,₂</button><button class="chip" data-scen="r3" aria-pressed="false">R₃</button><button class="chip" data-scen="path" aria-pressed="false">path 1−2−3</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 220" role="img" aria-label="A 0-1 matrix being row reduced modulo 2, with the pivot entries highlighted."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>One ebit is a special value. A bipartition carries exactly one ebit when some edge crosses it and every vertex of A with a neighbor in B is adjacent to every vertex of B with a neighbor in A: all nonzero rows of Γ<sub>AB</sub> are then the same row. These one-ebit cuts will build the tree of Section 4.</p>
+      <p class="short"><b>In short:</b> the entanglement across a cut is the 𝔽<sub>2</sub>-rank of the crossing block of the adjacency matrix, (3); for one qubit per pair in Example B it is 2 for K<sub>2,2,2</sub> and 3 for R<sub>3</sub>.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Local complementation">
+      <span class="num">3 · LOCAL COMPLEMENTATION</span>
+      <h2>When do two graphs give the same state up to local operations?</h2>
+      <p>Different graphs can describe states that are equally useful, because one can be turned into the other by each party acting on its own qubit. The basic graph move that does this is local complementation.</p>
+      <div class="def"><span class="label">Definition · local complementation</span>
+        <p>For a vertex u of G, the graph G ∗ u has the same vertices, and the same edges except on the neighborhood N<sub>u</sub>: for every two neighbors v, w of u, the edge vw is added if it was absent and removed if it was present.</p>
+        <p>In words: complement the subgraph induced by the neighbors of u, and change nothing else. Doing it twice at the same vertex undoes it, G ∗ u ∗ u = G.</p>
+      </div>
+      <p>On the quantum side, a <span class="term">Clifford</span> unitary maps Pauli products to Pauli products, and a <span class="term">local Clifford</span> (LC) operation is a tensor product of single-qubit Cliffords. Local complementation is realized by such an operation:</p>
+      <div class="math" data-tex="U_u(G)=e^{-i\frac{\pi}{4}X_u}\prod_{v\in N_u}e^{i\frac{\pi}{4}Z_v},\qquad U_u(G)|G\rangle=|G*u\rangle."></div>
+      <p class="eqn">(6)</p>
+      <div class="fact"><span class="label">Fact · Van den Nest, Dehaene and De Moor</span>
+        <p>Two graph states are LC equivalent if and only if their graphs are related by a sequence of local complementations.</p>
+      </div>
+      <p>The equivalence classes of graphs under local complementation are the <span class="term">local complementation orbits</span>. The paper works with labeled graphs: vertices are never renamed, matching a network where each qubit belongs to a fixed party.</p>
+      <p><b>Example A.</b> In the path 1 − 2 − 3 the neighbors of 2 are 1 and 3, so local complementation at 2 adds the edge 13 and gives the triangle. In the triangle, the neighbors of 1 are 2 and 3, so ∗1 removes 23 and leaves the path 2 − 1 − 3, with 1 in the middle. Local complementation at an end of a path does nothing, since an end has one neighbor and there is no pair to toggle. Continuing, the orbit is exactly the four connected graphs on three labeled vertices: the triangle and the three paths. The animation walks it and shows the eight amplitude signs of each state.</p>
+      <div class="player" id="pNpLc3">
+        <div class="ptitle"><span class="label">Animation · the orbit of the three-vertex path</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="A three-vertex graph changing under local complementation, with the signs of the eight amplitudes of its graph state."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>edge just added</span><span><i class="sw" style="background:var(--bad)"></i>edge just removed</span><span><i class="sw" style="background:var(--cool)"></i>vertex acted on</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Wider classes of operations give coarser classes of states. Local unitaries (LU) are arbitrary tensor products of single-qubit unitaries, and SLOCC allows each party any local operation that succeeds with nonzero probability, with classical communication; SLOCC classes are the usual definition of an entanglement class. LC equivalence implies LU equivalence, which implies SLOCC equivalence. For graph states the paper cites that SLOCC and LU equivalence coincide, and that LU and LC equivalence agree up to 26 qubits but not in general. For the graphs of this paper, the distance-hereditary ones, LU and LC equivalence are known to coincide because these graphs are circle graphs, and the paper gives an independent proof in Section 9. So for them the entanglement classes are exactly the local complementation orbits.</p>
+      <div class="fact"><span class="label">Fact · entanglement is an orbit invariant</span>
+        <p>Local unitaries do not change S<sub>A</sub> for any A, so by (3) the cut-rank of every vertex set is the same for all graphs in a local complementation orbit.</p>
+      </div>
+      <p>In Example A every cut has one qubit on one side, and every graph in the orbit is connected, so every cut carries one ebit throughout.</p>
+      <p>Deciding whether two given graph states are LC equivalent takes O(n<sup>4</sup>) time in general, and counting the graphs in an orbit is #P-complete in general (both cited by the paper). Neither fact gives a structural description of the orbits, which is what this paper supplies for its family.</p>
+      <p class="short"><b>In short:</b> local complementation toggles the edges among the neighbors of one vertex, is a local Clifford operation on the graph state, and preserves every cut-rank; the orbit of the three-vertex path is the triangle and the three paths.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Splits and the split tree">
+      <span class="num">4 · SPLITS AND THE SPLIT TREE</span>
+      <h2>How can a graph be cut into pieces that local complementation respects?</h2>
+      <p>The one-ebit cuts of Section 2 are invariant, so any structure built only from them is the same for all graphs in an orbit. That structure is Cunningham's split decomposition.</p>
+      <div class="def"><span class="label">Definition · split</span>
+        <p>A split of a connected graph is a bipartition V = A ⊔ B with |A|, |B| ≥ 1 such that every vertex in N<sub>A</sub> is adjacent to every vertex in N<sub>B</sub>. The sets N<sub>A</sub> ⊆ B and N<sub>B</sub> ⊆ A are the frontiers.</p>
+        <p>In words: the edges across the cut form one complete bipartite block between the vertices of A that see B and the vertices of B that see A. For a connected graph these are exactly the cuts across which the graph state has one ebit.</p>
+      </div>
+      <p>A split is trivial if one side has a single vertex. Two splits (A, B) and (C, D) cross if all four intersections A ∩ C, A ∩ D, B ∩ C and B ∩ D are nonempty, and a split is <span class="term">strong</span> if no other split crosses it. Stars (one center joined to all others, no other edges) and cliques (all edges present) are called degenerate, because in them every bipartition is a split.</p>
+      <p>The decomposition cuts the graph along a nontrivial strong split, adds a new split vertex on each side joined to that side's frontier, joins the two new vertices by a <span class="term">tree edge</span>, and repeats on the pieces until none has a nontrivial strong split. The pieces are the <span class="term">quotient graphs</span>; each has at least three vertices, and by Cunningham's theorem as cited by the paper the result does not depend on the order of the cuts. Each quotient graph is a star, a clique or a prime graph. The original graph is recovered by the reverse move, and two graph vertices are adjacent in G exactly when an <span class="term">alternating path</span>, one that alternates between edges inside quotient graphs and tree edges, joins them.</p>
+      <div class="def"><span class="label">Definition · distance-hereditary graph</span>
+        <p>A graph is distance-hereditary (DH) if distances between vertices are the same in every connected induced subgraph that contains them. For a connected graph this holds if and only if every quotient graph of its decomposition is a star or a clique.</p>
+        <p>In words: DH graphs are those that can be assembled entirely from stars and cliques glued along tree edges. Equivalently they are the graphs of rank-width at most one, and their graph states are those of entanglement width at most one (equation (5) of the paper defines the width as a minimum over trees of the largest entanglement across a tree edge).</p>
+      </div>
+      <p>The tree of quotient graphs is the <span class="term">quotient-augmented strong split tree</span>, QASST. Forgetting what graph sits in each node, and hanging the graph vertices on as leaves, gives the <span class="term">strong split tree</span>, SST. Inner nodes of the SST with no graph vertex attached are <span class="term">junctions</span>; the others are occupied.</p>
+      <p><b>Example B.</b> Take the graph with edges 12, 13, 14, 35, 45, 56. The cut {1, 2} | {3, 4, 5, 6} is a split: the vertices of {1, 2} that see the other side are just {1}, the vertices seen are {3, 4}, and both edges 13 and 14 are present. The same check works for {3, 4}, with frontiers {3, 4} and {1, 5} and all four edges 13, 14, 35, 45 present, and for {5, 6}. The cut {1, 2, 3} | {4, 5, 6} is not a split, since 1 and 3 see the other side and 4 and 5 are seen, but 15 is missing. A brute-force search over all 31 bipartitions (ours) confirms that the three pair cuts are the only nontrivial strong splits. Cutting along them gives four nodes:</p>
+      <ul>
+        <li>t<sub>12</sub> on {1, 2, p<sub>1</sub>}, the star centered at 1 (edges 12 and 1p<sub>1</sub>);</li>
+        <li>t<sub>34</sub> on {3, 4, p<sub>2</sub>}, the star centered at the split vertex p<sub>2</sub>;</li>
+        <li>t<sub>56</sub> on {5, 6, p<sub>3</sub>}, the star centered at 5;</li>
+        <li>the junction b on {q<sub>1</sub>, q<sub>2</sub>, q<sub>3</sub>}, the star centered at q<sub>2</sub>, joined to the three by tree edges p<sub>i</sub>q<sub>i</sub>.</li>
+      </ul>
+      <p>The alternating path 1, p<sub>1</sub>, q<sub>1</sub>, q<sub>2</sub>, p<sub>2</sub>, 3 recovers the edge 13. All quotient graphs are stars, so the graph is DH. The SST is one junction with three occupied neighbors holding two vertices each, and the same SST belongs to K<sub>2,2,2</sub> and R<sub>3</sub>.</p>
+      <p>Since every vertex of a DH quotient graph is a star center, a star spoke or part of a clique, the paper names three <span class="term">roles</span>: sc, ss and c. The role of node t toward a neighbor t′ is the role of the split vertex of t that points to t′, and t <span class="term">faces</span> t′ if that role is sc. A tree edge is <span class="term">compatible</span> unless the two ends present sc and ss to each other, or c and c; incompatible edges would merge into one bigger star or clique, so they never occur in the canonical decomposition. In the example, t<sub>12</sub> has role ss toward b and b has role ss toward t<sub>12</sub>; t<sub>34</sub> and b face each other, sc and sc.</p>
+      <div class="fact"><span class="label">Fact · the tree is invariant</span>
+        <p>The SST is the same for all graphs in a local complementation orbit. Moreover, DH graphs with a fixed SST correspond one to one to compatible configurations of stars and cliques on that SST. Only the configuration changes under local complementation.</p>
+      </div>
+      <p>The paper adds a physical reading: each node is a small GHZ-like state, each tree edge is a fusion of two qubits (a projection onto CZ|+⟩|+⟩, equation (7)), and a DH graph state is a tree of GHZ states fused pairwise. A junction is a GHZ state all of whose qubits are consumed by fusions.</p>
+      <p class="short"><b>In short:</b> one-ebit cuts are splits; the strong ones form an invariant tree whose nodes, for DH graphs, are stars and cliques, and inner nodes with no qubit attached are junctions; Example B has one junction.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Waves">
+      <span class="num">5 · ROLES AND WAVES</span>
+      <h2>What does one local complementation do to the tree?</h2>
+      <p>Since the tree is fixed, a local complementation must act on the configuration alone. The paper uses a description by Connolly and coauthors: local complementation at u becomes a <span class="term">wave</span> on the QASST.</p>
+      <p>The wave starts in the node containing u and performs local complementation there, at u. It then crosses the tree edge of every split vertex adjacent to u, enters the neighboring node at the partner split vertex, performs local complementation there at that vertex, and continues in the same way. Inside one node the effect is simple: local complementation at a vertex v of a clique gives the star centered at v, at the center of a star gives the clique, and at a spoke changes nothing.</p>
+      <div class="fact"><span class="label">Lemma I.1 · roles under a wave</span>
+        <p>Let the wave cross a tree edge, leaving one node through split vertex p and entering the next at split vertex q. Then the role of q swaps c ↔ sc and keeps ss; the role of p swaps c ↔ ss and keeps sc. The wave crosses each tree edge at most once, and the roles at both ends of every edge it does not cross stay the same.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do the roles change this way?</span></summary><div class="pfbody">
+        <p>At the arriving end, the wave complements at v = q itself, and the three rules above give exactly c → sc, sc → c, ss unchanged. At the leaving end, p ≠ v is adjacent to v. If p has role c the node is a clique, and complementing at v gives the star at v, in which p is a spoke. If p has role ss its only neighbor is the center, so v is the center, and complementing at it gives the clique. If p has role sc then v is a spoke and nothing changes.</p>
+        <p>A vertex is not its own neighbor, so the wave never leaves through the vertex where it arrived, and on a tree it never comes back. On an edge the wave does not cross, the split vertex w in a visited node is neither v nor adjacent to v, so w and v are both spokes of a star, which complementation at v leaves unchanged.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example B.</b> Apply ∗3 to the graph 12, 13, 14, 35, 45, 56. In t<sub>34</sub>, the star centered at p<sub>2</sub>, vertex 3 is a spoke, so t<sub>34</sub> is unchanged and the wave leaves through p<sub>2</sub>, whose role sc stays. It arrives in b at the center q<sub>2</sub>, so b turns from a star into a clique. It leaves b through q<sub>1</sub> and q<sub>3</sub>, whose roles go from ss to c, and arrives in t<sub>12</sub> and t<sub>56</sub> at spokes, which change nothing; there it continues only into the graph vertices 1 and 5 and stops. The new graph has edges 12, 13, 14, 15, 35, 45, 56: the single new edge 15 is the clique at b. Direct computation of G ∗ 3 (3 has neighbors 1 and 5, which were not adjacent) agrees.</p>
+      <p>The wave description also explains why some moves are hard. A split vertex cannot be acted on directly; a wave through it has to be sent from a graph vertex elsewhere, and Lemma V.4 shows how to find one. And a wave sent to fix one node may disturb nodes fixed earlier.</p>
+      <p class="short"><b>In short:</b> a local complementation is a wave that crosses each tree edge at most once and updates roles by Lemma I.1: arriving ends swap c ↔ sc, leaving ends swap c ↔ ss.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · The junction bit">
+      <span class="num">6 · ONE BIT PER JUNCTION</span>
+      <h2>What can local complementation never change?</h2>
+      <p>In Example B the two orbits share the same tree, so something beyond the tree must tell them apart. Connolly and coauthors found a rule for star-shaped trees with one junction; the paper recasts it as a parity that makes sense at any junction of any tree.</p>
+      <div class="def"><span class="label">Definition IV.1 · the invariant</span>
+        <p>For a junction b, sum one bit per neighboring node t:</p>
+        <div class="math" data-tex="\nu_b=\sum_{t\sim b}x_{t\to b}\bmod 2,\qquad x_{t\to b}=\begin{cases}1&\text{if }\mathrm{role}(t\to b)=\mathsf{ss},\\ 1&\text{if }\mathrm{role}(b\to t)=\mathsf{sc}\text{ and }\mathrm{role}(t\to b)=\mathsf{c},\\ 0&\text{otherwise.}\end{cases}"></div>
+        <p class="eqn">(8), (10)</p>
+        <p>In words: count the neighbors that present a spoke to b, add one if b is a star whose center faces a clique, and take the result modulo 2. Each term depends only on the two roles at one tree edge.</p>
+      </div>
+      <p>For each configuration of b, a neighbor t can take only two compatible roles toward b, and Lemma IV.2 lists them with their bits.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>role(b → t)</th><th>compatible role(t → b)</th><th>x<sub>t→b</sub></th></tr></thead>
+        <tbody>
+          <tr><td>c</td><td>sc / ss</td><td class="n">0 / 1</td></tr>
+          <tr><td>sc</td><td>sc / c</td><td class="n">0 / 1</td></tr>
+          <tr><td>ss</td><td>c / ss</td><td class="n">0 / 1</td></tr>
+        </tbody>
+      </table></div>
+      <p>So with b and all other neighbors fixed, the two choices for t give the two values of ν<sub>b</sub>. This is what will make the bit a real obstruction.</p>
+      <p><b>Example B.</b> In the starting graph, t<sub>12</sub> and t<sub>56</sub> present spokes (bits 1 and 1), and t<sub>34</sub> faces b while b faces t<sub>34</sub> (bit 0). So ν<sub>b</sub> = 0. After ∗3, b is a clique, t<sub>12</sub> and t<sub>56</sub> still present spokes and t<sub>34</sub> still faces b, so the bits are again 1, 0, 1 and ν<sub>b</sub> = 0.</p>
+      <p>To prove invariance the paper separates each bit into a symmetric part and a part depending on b alone.</p>
+      <div class="def"><span class="label">Definition IV.3 · type of an edge</span>
+        <p>A tree edge has type τ = 1 if its ends present c and ss, or sc and sc, and type τ = 0 if they present c and sc, or ss and ss.</p>
+        <p>In words: the type ignores which end is which, and it sorts the four kinds of compatible edges into two pairs.</p>
+      </div>
+      <div class="fact"><span class="label">Lemma IV.4 · type and bit of an edge</span>
+        <p>Under any local complementation, the type of a tree edge flips if the wave crosses it and stays the same otherwise. For a node b and a neighbor t,</p>
+        <div class="math" data-tex="x_{t\to b}=\big(\tau(t,b)+[\,b\text{ is a star}\,]\big)\bmod 2."></div>
+        <p class="eqn">(11)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does a crossing flip the type?</span></summary><div class="pfbody">
+        <p>Write a crossed edge as the pair (role at the leaving end, role at the arriving end). By Lemma I.1 the first swaps c ↔ ss and the second swaps c ↔ sc, so the compatible pairs change as (c, sc) ↔ (ss, c), (sc, c) ↔ (sc, sc) and (ss, ss) ↔ (c, ss). In each case one side has type 0 and the other type 1. Equation (11) is checked on the six rows of Lemma IV.2: if b is a clique, t presents sc or ss, with bits 0, 1 and types 0, 1; if b is a star, the role pairs (sc, sc), (sc, c), (ss, c), (ss, ss) of b and t have bits 0, 1, 0, 1 and types 1, 0, 1, 0.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="fact"><span class="label">Theorem IV.5 · invariance of ν</span>
+        <p>For every junction b and every graph vertex u, ν<sub>b</sub> is unchanged by local complementation at u.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can a wave never change the parity at a junction?</span></summary><div class="pfbody">
+        <p>A junction has no graph vertex, so no wave starts in b. If the wave never enters b, nothing at b changes. Otherwise it enters b from the one neighbor j whose branch contains u. Two cases remain.</p>
+        <p>If b is a clique or the star facing j, the wave switches b between the two, so [b is a star] flips, and it leaves through every other edge, so every edge at b is crossed and every type flips. By (11) each bit gets two flips and is unchanged.</p>
+        <p>If b is the star facing some t ≠ j, the wave arrives at a spoke, leaves b as it was, and exits only through the center into t. Exactly two edges at b are crossed, so exactly two bits flip, and their sum modulo 2 is unchanged.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The argument uses the absence of graph vertices in one place only. At an occupied node that is a star centered at a split vertex, complementation at one of its own spokes leaves the node unchanged and sends a wave out through the center alone, so a single bit flips. That is why occupied nodes carry no invariant (Remark IV.6), in agreement with Bouchet's theorem that a tree without junctions carries a single orbit.</p>
+      <div class="fact"><span class="label">Corollary IV.7</span>
+        <p>For an SST with β junctions, the vector ν = (ν<sub>b</sub>) ∈ 𝔽<sub>2</sub><sup>β</sup> is constant on every local complementation orbit.</p>
+      </div>
+      <p>The animation applies real local complementations to Example B. For each graph it recomputes the configuration of the four nodes from the edges, the three bits x<sub>t→b</sub>, the parity ν<sub>b</sub>, and the cut-rank of A = {1, 3, 5} (ringed). The first sequence is the paper's ∗3 then ∗1 ∗5 ∗1, which ends at K<sub>2,2,2</sub>. The second starts from the same graph with the edge 34 added, which turns t<sub>34</sub> into a clique and makes ν<sub>b</sub> = 1; a single move, ∗3, reaches R<sub>3</sub>, and ∗1 ∗2 then move the center of t<sub>12</sub> from 1 to 2. The random button applies eight random moves.</p>
+      <div class="player" id="pNpJunction">
+        <div class="ptitle"><span class="label">Animation · the junction bit survives every move</span>
+          <div class="scen"><button class="chip" data-scen="even" aria-pressed="true">ν = 0 orbit</button><button class="chip" data-scen="odd" aria-pressed="false">ν = 1 orbit</button><button class="chip" data-scen="rand" aria-pressed="false">random</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 300" role="img" aria-label="A six-vertex graph under local complementation, with the roles of the three pair nodes toward the junction, their bits, the junction bit and a cut-rank."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>edge added</span><span><i class="sw" style="background:var(--bad)"></i>edge removed</span><span><i class="sw ring" style="border-color:var(--cool);border-style:solid"></i>A = {1, 3, 5}</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The bits move, the parity does not, and the cut-rank of A tracks the parity: 2 whenever ν<sub>b</sub> = 0, 3 whenever ν<sub>b</sub> = 1. That pattern is Theorem VII.2 of Section 9.</p>
+      <p class="short"><b>In short:</b> at a junction, the parity ν<sub>b</sub> of spoke-presenting neighbors plus a star-faces-clique correction is invariant, because a wave through a junction flips either all of its edge types together with its star/clique status, or exactly two edge types.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Normal form">
+      <span class="num">7 · THE NORMAL FORM</span>
+      <h2>Why is the bit the only obstruction?</h2>
+      <p>Invariance shows that graphs with different ν lie in different orbits. Two things remain: every ν ∈ 𝔽<sub>2</sub><sup>β</sup> must occur on the tree (realizability), and two graphs with the same tree and the same ν must be connected by local complementations (completeness). The paper proves both by bringing every graph to a canonical configuration.</p>
+      <p><b>No junctions: Bouchet's argument.</b> A star centered at a graph vertex presents ss to all its neighbors. A wave can only enter it at a spoke, whose sole neighbor is the graph vertex, so the wave changes nothing and goes nowhere: the node is in <span class="term">blocking form</span>. Fixing nodes one at a time from a leaf of the tree inward, each into blocking form, never disturbs a node already fixed. If every node is occupied the whole configuration reaches blocking form, and that configuration is a tree graph; this is Bouchet's theorem that a DH graph is locally equivalent to a tree exactly when its SST has no junctions.</p>
+      <p><b>With junctions.</b> A junction cannot be in blocking form and cannot start waves. The best it can do is be a star facing one chosen branch: waves arriving from all other branches hit spokes and are funneled into that one branch. The neighbor in that branch cannot be in blocking form (that would join a spoke to the center of b), and once b and its other neighbors are fixed, its role is no longer free.</p>
+      <div class="fact"><span class="label">Corollary V.1 · pinned node</span>
+        <p>Fix the configurations of a junction b and of all its neighbors except t. Then each value of ν<sub>b</sub> is realized by exactly one compatible role of t toward b.</p>
+      </div>
+      <p>This follows directly from the table of Lemma IV.2. The normal form uses it: root the tree at the node holding vertex 1, order children by the lowest vertex in their subtree, and assign configurations from the root down. The root and every free child get the <span class="term">star normal form</span>, a star at the lowest graph vertex for an occupied node and a star facing the leftmost child for a junction. The leftmost child of a junction is <span class="term">pinned</span>: it gets the role that Corollary V.1 forces for the prescribed ν<sub>b</sub>, in a fixed form (clique for c, star facing the parent for sc, star normal form for ss). This is Definition V.2.</p>
+      <p><b>Example B.</b> The root is t<sub>12</sub>, its only child is b, and b has children t<sub>34</sub> (lowest vertex 3, so leftmost and pinned) and t<sub>56</sub> (free). The normal form makes t<sub>12</sub> the star at 1, b the star facing t<sub>34</sub>, and t<sub>56</sub> the star at 5. With these fixed, t<sub>12</sub> and t<sub>56</sub> contribute 1 + 1, so ν<sub>b</sub> = 0 forces t<sub>34</sub> to role sc (the star facing b) and ν<sub>b</sub> = 1 forces role c (the clique). The first is the starting graph 12, 13, 14, 35, 45, 56; the second adds the edge 34. These are the two starting points of the animation in Section 6. The edges of the normal forms are our reconstruction from Definition V.2.</p>
+      <div class="fact"><span class="label">Proposition V.3</span>
+        <p>The normal form is well defined, compatible and unique for each SST and ν, has invariant vector ν, and ν ↦ s<sub>ν</sub> is a bijection onto the 2<sup>β</sup> normal forms. In particular an SST with β junctions carries at least 2<sup>β</sup> orbits.</p>
+      </div>
+      <p>To reach the normal form the paper needs two tools for steering waves.</p>
+      <div class="fact"><span class="label">Lemma V.4 · delivery</span>
+        <p>For every vertex v of every node there is a graph vertex u whose wave enters that node exactly at v. It is found by walking away from the node along an alternating path, and the walk inspects at most 2β + 2 nodes.</p>
+      </div>
+      <div class="fact"><span class="label">Theorem V.6 · wave cancellation</span>
+        <p>If two waves enter a branch through the same tree edge (or start at the same graph vertex), the second undoes the first on every node of the branch that can be reached from the entry without passing a node changed in between.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof idea</span><span class="q">Why does the second wave retrace the first?</span></summary><div class="pfbody">
+        <p>The path of a wave through a node depends only on the vertex v where it enters and on the neighbors of v, and local complementation at v does not change the neighbors of v. So a second wave entering an undisturbed node at the same v leaves through the same split vertices, and since complementing twice at v is the identity, it restores the node. Induction outward from the entry node gives the theorem, and the argument stops exactly at a node that something else changed in between. The full proof is in the paper's Appendix A.1.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>A consequence: the center of a star at an occupied node can be moved between its graph vertices, ∗x then ∗y, without changing anything else, because both waves leave through all tree edges and cancel outside. Algorithm 1 fixes the root and then applies one routine, FixChildren, to each node from the top down. It puts the node into star normal form temporarily, fixes the free children from below so that their waves are blocked or funneled, and then undoes the temporary change with a cancelling wave. There are three cases, according to whether the node is in star normal form, a clique, or the star facing its parent; only the last needs a wave from outside its subtree. The pinned child needs no work beyond a final star adjustment: by invariance of ν, the funneled waves have already left it in the forced role.</p>
+      <div class="fact"><span class="label">Theorem V.7 and Theorem VI.1 · classification</span>
+        <p>Every connected DH graph on n ≥ 3 vertices reaches the normal form of its (SST, ν) by O(n) local complementations, found in O(n<sup>2</sup>) time. Hence two connected DH graphs on the same vertices are locally equivalent if and only if they have the same SST and the same invariant vector; an SST with β junctions carries exactly 2<sup>β</sup> orbits; equivalence is decided in O(n + m + m′) time for graphs with m and m′ edges; and a connecting sequence of O(n) moves is found in O(n<sup>2</sup>) time.</p>
+      </div>
+      <p>For general graphs the paper cites O(n<sup>4</sup>) for deciding LC equivalence. The O(n + m) bound uses known linear-time split decomposition; on top of it, comparing two trees and their bits takes O(n).</p>
+      <p class="short"><b>In short:</b> the normal form puts every node into a blocking or funneling star except the pinned children, whose role is forced by ν; delivery and cancellation let Algorithm 1 reach it from any graph, so (SST, ν) is a complete invariant with exactly 2<sup>β</sup> orbits per tree.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Counting">
+      <span class="num">8 · COUNTING THE ORBITS</span>
+      <h2>How many graphs are in each class?</h2>
+      <p>Orbit sizes are generally exponential in n, and for circle graphs counting them is #P-complete, but for DH graphs the classification turns counting into a sum over compatible configurations with prescribed junction parities. Every constraint lives on one tree edge, so the count is a dynamic program on the tree (Proposition VI.3).</p>
+      <p>Root the tree. A node t with K<sub>t</sub> children and L<sub>t</sub> graph vertices can be a clique, the star at its parent, a star at one of its L<sub>t</sub> graph vertices, or a star at one of its K<sub>t</sub> children, and each choice fixes the roles it presents (Table 1 of the paper):</p>
+      <div class="tbl"><table>
+        <thead><tr><th>configuration of t</th><th>to parent</th><th>to children</th><th>count</th></tr></thead>
+        <tbody>
+          <tr><td>clique</td><td>c</td><td>all c</td><td class="n">1</td></tr>
+          <tr><td>star at the parent</td><td>sc</td><td>all ss</td><td class="n">1</td></tr>
+          <tr><td>star at a graph vertex</td><td>ss</td><td>all ss</td><td class="n">L<sub>t</sub></td></tr>
+          <tr><td>star at child c<sub>j</sub></td><td>ss</td><td>sc to c<sub>j</sub>, else ss</td><td class="n">K<sub>t</sub></td></tr>
+        </tbody>
+      </table></div>
+      <p>Each subtree reports to its parent six numbers W<sub>t</sub>(q, δ): the number of valid configurations of the subtree when the parent presents role q to t and t contributes bit δ to the parent's parity. The bookkeeping for "counts multiply, bits add modulo 2" is a polynomial in z with z<sup>2</sup> = 1, where the power of z records the bit:</p>
+      <div class="math" data-tex="(a_0+a_1z)\circledast(b_0+b_1z)\equiv(a_0b_0+a_1b_1)+(a_0b_1+a_1b_0)\,z."></div>
+      <p class="eqn">(12)</p>
+      <p>Grouping the rows of the table by the role r that t presents to its parent gives</p>
+      <div class="math" data-tex="D_t(\mathsf{c})=\circledast_i W_{c_i}(\mathsf{c}),\quad D_t(\mathsf{sc})=\circledast_i W_{c_i}(\mathsf{ss}),\quad D_t(\mathsf{ss})=L_t\circledast_i W_{c_i}(\mathsf{ss})+\sum_j W_{c_j}(\mathsf{sc})\circledast\circledast_{i\neq j}W_{c_i}(\mathsf{ss})."></div>
+      <p>In words: D<sub>t</sub>(r) counts the configurations of the subtree in which t presents r upward, split by the parity of the bits its children send it. To pass from D<sub>t</sub> to W<sub>t</sub>, note that the parent's role q and the bit δ determine r (by Lemma IV.2) and also the bit σ = x<sub>p→t</sub> that the parent contributes to t. For a junction only parity ν<sub>t</sub> is allowed, so W<sub>t</sub>(q, δ) = D<sub>t</sub>(r, ν<sub>t</sub> + σ); for an occupied node both parities count. At the root, the orbit size is the sum of all coefficients of D<sub>root</sub>(c) and D<sub>root</sub>(ss).</p>
+      <p><b>Example B.</b> Root at t<sub>12</sub>. The leaves t<sub>34</sub> and t<sub>56</sub> have W(c) = 1 + 2z, W(sc) = 1 + z and W(ss) = 1 + 2z. At b, D<sub>b</sub>(c) = D<sub>b</sub>(sc) = (1 + 2z) ⊛ (1 + 2z) = 5 + 4z and D<sub>b</sub>(ss) = 2 (1 + z) ⊛ (1 + 2z) = 6 + 6z. Imposing the parity gives W<sub>b</sub>(c) = 4 + 6z, W<sub>b</sub>(sc) = 5 + 5z, W<sub>b</sub>(ss) = 4 + 6z for ν<sub>b</sub> = 0, and 5 + 6z, 4 + 4z, 5 + 6z for ν<sub>b</sub> = 1. At the root, D(c) = W<sub>b</sub>(c) and D(ss) = 2 W<sub>b</sub>(ss) + W<sub>b</sub>(sc), which gives 4 + 6 + 13 + 17 = 40 graphs in the orbit of K<sub>2,2,2</sub> and 5 + 6 + 14 + 16 = 41 in the orbit of R<sub>3</sub>. Together 81 graphs have this SST. These agree with the closed formulas of Connolly and coauthors, as the paper notes.</p>
+      <p>The animation runs the same program step by step, then checks it by brute force: it generates both orbits in your browser by applying local complementations until no new graph appears. The second button adds a fourth pair at the junction; the numbers for that case, 149 and 148, are our computation and not in the paper.</p>
+      <div class="player" id="pNpCount">
+        <div class="ptitle"><span class="label">Animation · counting an orbit on the tree</span>
+          <div class="scen"><button class="chip" data-scen="3" aria-pressed="true">3 pairs</button><button class="chip" data-scen="4" aria-pressed="false">4 pairs</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="A rooted split tree with counting polynomials written next to each node as the dynamic program moves up the tree."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>For a larger tree with three junctions (the paper's Figure 4, on 13 vertices), the eight invariant vectors give orbits of 5186, 5242, 5328, 5388, 5294, 5296, 5432 and 5440 graphs, for (0,0,0), (0,0,1), (0,1,0), (0,1,1), (1,0,0), (1,0,1), (1,1,0) and (1,1,1), so 42606 graphs share that tree. Dropping the parity constraint everywhere counts all DH graphs with a given SST in the same O(n) operations.</p>
+      <p class="short"><b>In short:</b> each subtree passes six numbers up the tree, encoded as polynomials in z with z<sup>2</sup> = 1; junctions keep only their prescribed parity; for Example B the program gives 40 and 41.</p>
+    </section>
+
+    <!-- 9 -->
+    <section data-sec="9 · Bits from entanglement">
+      <span class="num">9 · READING THE BIT FROM ENTANGLEMENT</span>
+      <h2>Can the junction bit be measured on the state itself?</h2>
+      <p>The bit ν<sub>b</sub> was defined through the configuration of a graph, which is not something a holder of the state can see. Section VII of the paper shows that it is nevertheless an entanglement quantity, which makes the classification physical and proves LU = LC for these states independently.</p>
+      <div class="def"><span class="label">Definition VII.1 · probe cut</span>
+        <p>Let b be a junction with neighbors t<sub>1</sub>, …, t<sub>k</sub> in the SST. At each t<sub>j</sub>, choose any SST edge other than the one to b, and let A<sub>j</sub> be the graph vertices on its far side. The union A = A<sub>1</sub> ∪ … ∪ A<sub>k</sub> is a probe cut at b.</p>
+        <p>In words: from each branch around the junction, take one qubit hanging directly off the neighbor, or one whole sub-branch. If t<sub>j</sub> is occupied the simplest choice is one of its own qubits.</p>
+      </div>
+      <p>In Example B, A = {1, 3, 5} is a probe cut, and so is any choice of one qubit per pair.</p>
+      <div class="fact"><span class="label">Theorem VII.2 · junction bit as entanglement parity</span>
+        <p>For a connected DH graph state, a junction b with k neighbors and any probe cut A at b, S<sub>A</sub> ∈ {k − 1, k} and</p>
+        <div class="math" data-tex="\nu_b=S_A\bmod 2."></div>
+        <p class="eqn">(9)</p>
+        <p>In particular the entanglement is the same for every probe cut at b.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does a big matrix collapse to k × k, and why is its rank k − 1 or k?</span></summary><div class="pfbody">
+        <p><b>Reduction.</b> Every bipartition of the vertices of one node is a split of its quotient graph, since that graph is a star or a clique, and such a split carries over to G (Lemma A.5). So all vertices of A<sub>i</sub> that have a neighbor outside A<sub>i</sub> have the same neighbors outside, and likewise for each B<sub>j</sub>, the rest of branch j. The rows of Γ<sub>AB</sub> within one block are copies or zero, and so are the columns. Hence Γ<sub>AB</sub> = E Γ<sub>b</sub> D with E of full column rank and D of full row rank, and rank Γ<sub>AB</sub> = rank Γ<sub>b</sub>, where (Γ<sub>b</sub>)<sub>ij</sub> = [A<sub>i</sub> ∼ B<sub>j</sub>]. An edge from A<sub>i</sub> to B<sub>j</sub> lies inside the branch if i = j and passes through b otherwise:</p>
+        <div class="math" data-tex="(\Gamma_b)_{ij}=[i=j]\,[A_i\sim B_i]+[i\neq j]\,[A_i\sim b]\,\mathrm{Adj}(Q_b)_{ij}\,[B_j\sim b]."></div>
+        <p class="eqn">(13), (20)</p>
+        <p>The three connection bits of each neighbor come from its configuration (Lemma A.6): a clique gives 1, 1, 1 for [A<sub>j</sub> ∼ b], [A<sub>j</sub> ∼ B<sub>j</sub>], [B<sub>j</sub> ∼ b]; the star facing b gives 1, 0, 1; the star centered at the chosen vertex gives 1, 1, 0; a star centered elsewhere gives 0, 1, 1.</p>
+        <p><b>b is a clique.</b> Then every neighbor presents sc or ss. A neighbor presenting ss has a unit row or a unit column in Γ<sub>b</sub>, and removing it lowers the rank by exactly one. The k<sub>sc</sub> neighbors that face b leave the matrix J + I, all ones off the diagonal and zeros on it. If (J + I)x = 0 then x = Jx is a constant vector, and (J + I) times the all-ones vector is (k<sub>sc</sub> + 1) times it, so the kernel is nonzero exactly when k<sub>sc</sub> is odd. Hence</p>
+        <div class="math" data-tex="S_A=(k-k_{\mathsf{sc}})+k_{\mathsf{sc}}-[k_{\mathsf{sc}}\text{ odd}]=k-[k_{\mathsf{sc}}\text{ odd}],"></div>
+        <p class="eqn">(22)</p>
+        <p>and ν<sub>b</sub> ≡ k − k<sub>sc</sub>, the number of ss neighbors, has the same parity.</p>
+        <p><b>b is a star</b> facing t<sub>1</sub>. Then the lower right (k − 1) × (k − 1) block of Γ<sub>b</sub> is the identity, and clearing the first row and column leaves a diagonal matrix with entries γ, 1, …, 1, where γ counts cliques among t<sub>1</sub>, …, t<sub>k</sub> modulo 2:</p>
+        <div class="math" data-tex="S_A=k-1+\big(([t_1\text{ is a clique}]+k_{\mathsf{c}})\bmod 2\big),"></div>
+        <p class="eqn">(25)</p>
+        <p>with k<sub>c</sub> the number of cliques among t<sub>2</sub>, …, t<sub>k</sub>. Definition IV.1 gives ν<sub>b</sub> ≡ [t<sub>1</sub> is a clique] + (k − 1) − k<sub>c</sub>, the same parity.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example B.</b> For K<sub>2,2,2</sub>, b is a clique and every pair node faces b (its two vertices are not adjacent and both see the rest), so k<sub>sc</sub> = 3, which is odd, and (22) gives S<sub>A</sub> = 3 − 1 = 2, matching the elimination in Section 2, with ν<sub>b</sub> = 0. For R<sub>3</sub>, b is a clique and every pair presents ss, so k<sub>sc</sub> = 0 and S<sub>A</sub> = 3, with ν<sub>b</sub> = 1. Our brute force confirms that all eight probe cuts (one vertex per pair) give 2 on all 40 graphs of the first orbit and 3 on all 41 of the second, and that with four pairs the values are 4 and 3.</p>
+      <p>Since S<sub>A</sub> is unchanged by any local unitary and the probe cut depends only on the tree, Theorem VII.2 is a second proof of Theorem IV.5, valid under all local unitaries rather than only local Cliffords.</p>
+      <div class="fact"><span class="label">Theorem VII.3 · entanglement classification</span>
+        <p>For stabilizer states on the same n ≥ 3 qubits, each LC equivalent to a connected DH graph state, these are equivalent: (a) SLOCC equivalent; (b) LU equivalent; (c) LC equivalent; (d) same SST and same probe-cut entanglement at every junction; (e) same entanglement across every bipartition. An SST with β junctions carries exactly 2<sup>β</sup> classes.</p>
+      </div>
+      <p>The chain of implications is short given the earlier sections: (c) implies (b) implies (a) trivially, (a) implies (b) by a cited result for stabilizer states, (b) implies (e) because entropies are LU invariant, (e) implies (d) because the tree and the probe cuts are made of entropies, and (d) implies (c) by Theorems VII.2 and VI.1.</p>
+      <div class="fact"><span class="label">Corollary VII.6 · Bouchet's conjecture for DH graphs</span>
+        <p>If G is distance-hereditary and H is any graph on the same vertices with the same cut-rank function, then G and H are locally equivalent.</p>
+      </div>
+      <p>Bouchet conjectured this for all graphs; Fon-Der-Flaass disproved it, and the smallest counterexample has nine vertices (cited by the paper). It was known for bipartite graphs. Here H need not be assumed DH: the cut-rank function determines rank-width, so H also has rank-width at most one.</p>
+      <p class="short"><b>In short:</b> one qubit (or sub-branch) per branch around a junction gives a probe cut whose entanglement is k − 1 or k, with parity ν<sub>b</sub>; so bipartite entanglement alone determines the entanglement class of every DH graph state.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is mainly a proof; its numbers are complexity bounds, exact orbit counts and the scope of its computer checks.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Result</th><th>Statement</th></tr></thead>
+        <tbody>
+          <tr><td>Theorem IV.5</td><td>ν<sub>b</sub> of (8) invariant at every junction of every SST</td></tr>
+          <tr><td>Proposition V.3</td><td>2<sup>β</sup> distinct normal forms, pairwise inequivalent</td></tr>
+          <tr><td>Theorem V.7</td><td>any connected DH graph reaches its normal form in O(n) moves, O(n<sup>2</sup>) time</td></tr>
+          <tr><td>Theorem VI.1</td><td>same SST and ν ⇔ locally equivalent; exactly 2<sup>β</sup> orbits; decided in O(n + m + m′)</td></tr>
+          <tr><td>Proposition VI.3</td><td>orbit size with O(n) arithmetic operations on O(n)-bit integers</td></tr>
+          <tr><td>Theorem VII.2</td><td>S<sub>A</sub> ∈ {k − 1, k} and ν<sub>b</sub> = S<sub>A</sub> mod 2 for every probe cut</td></tr>
+          <tr><td>Theorem VII.3</td><td>SLOCC = LU = LC = same bipartite entanglement, width-one stabilizer states</td></tr>
+          <tr><td>Corollary VII.6</td><td>Bouchet's conjecture holds for DH graphs</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Quantity</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Example B orbits (K<sub>2,2,2</sub>, R<sub>3</sub>)</td><td class="n">40, 41; total 81</td></tr>
+          <tr><td>Example B, S<sub>A</sub> on A = {1, 3, 5}</td><td class="n">2, 3</td></tr>
+          <tr><td>Figure 4 tree, ν = (0,1,1)</td><td class="n">5388</td></tr>
+          <tr><td>Figure 4 tree, all eight ν</td><td class="n">42606</td></tr>
+          <tr><td>delivery search length</td><td class="n">≤ 2β + 2 nodes</td></tr>
+          <tr><td>general LC test (cited)</td><td class="n">O(n<sup>4</sup>)</td></tr>
+          <tr><td>exhaustive check</td><td class="n">all connected DH graphs, n ≤ 7</td></tr>
+          <tr><td>random SST check of 2<sup>β</sup></td><td class="n">up to 5 junctions</td></tr>
+          <tr><td>random invariance checks</td><td class="n">SSTs with thousands of vertices</td></tr>
+          <tr><td>smallest Bouchet counterexample (cited)</td><td class="n">9 vertices</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> By brute force we regenerated the two orbits of Example B (40 and 41 graphs, disjoint, and together exactly the 81 connected graphs on six vertices whose nontrivial strong splits are the three pairs), the sequence ∗3 ∗1 ∗5 ∗1 ending at K<sub>2,2,2</sub>, the cut-ranks 2 and 3 on all eight probe cuts, the same entropies from the actual 64-amplitude state vectors, the polynomials 5 + 4z, 6 + 6z, 4 + 6z, 13 + 17z and so on of the counting example, and for four pairs the counts 149 and 148 by both the dynamic program and brute force. These checks are ours.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is proved.</b> The invariance of ν (Theorem IV.5) is proved in full in the main text from Lemma I.1, and proved a second time through entanglement (Theorem VII.2, full proof in Appendix A.3). The completeness argument (Lemma V.9, Theorem V.7) is given in the main text case by case, with the cancellation theorem and the normal-form properties proved in Appendix A.1, which this chapter followed in outline only. The count of exactly 2<sup>β</sup> orbits is a consequence of the proofs, not of computation.</p>
+      <p><b>What is imported.</b> Several links are cited rather than proved: that graph states are LC equivalent exactly when their graphs are related by local complementations, the split decomposition and its linear-time computation, the characterization of DH graphs by stars and cliques, and SLOCC = LU for stabilizer states. These are standard results.</p>
+      <p><b>What is checked numerically.</b> A reference Python implementation (on Zenodo) checked the classification exhaustively for all connected DH graphs up to seven vertices, which have at most one junction, the 2<sup>β</sup> count on random trees with up to five junctions, and invariance and normal forms on random trees with thousands of vertices. It reproduces the database of Adcock and coauthors up to eight vertices. The paper states that this code was written by Claude Code and checked in detail by the authors, and that AI tools assisted with derivations, numerical tests, proof checking, literature search and drafting, with the authors taking full responsibility.</p>
+      <p><b>What is claimed without proof.</b> Section VIII conjectures that classes up to relabeling of qubits reduce to isomorphism of node-colored trees, believes the counting program can be adapted to find edge-minimal representatives (fewest CZ gates to prepare a state), and expects the invariance proof to extend to junctions without prime neighbors in non-DH graphs. A follow-up on the vertex-minor problem is announced.</p>
+      <p><b>Scope.</b> The result covers entanglement width at most one. Two-dimensional cluster states, the resource for universal measurement-based computing, have width that grows with size and are outside it, and so are cycles of length five or more.</p>
+      <p><b>Why it is worth knowing.</b> Multipartite entanglement is notoriously hard to classify, and here a natural family has a complete and checkable answer: a tree and a handful of parities, all measurable as bipartite entropies. The proof technique, a parity that a wave can only flip in pairs, is a clean example of finding an invariant by bookkeeping on edges. The comparison to the parity invariants met in puzzles such as the fifteen-puzzle is our remark, not the paper's.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>L. Haller, R. Moessner and P. W. Claeys, <a href="https://arxiv.org/abs/2612.29324" target="_blank" rel="noopener">Complete classification of distance-hereditary graphs and graph states: local complementation orbits and entanglement classes</a>, arXiv:2612.29324 (2026). The paper; the <a href="https://arxiv.org/html/2612.29324" target="_blank" rel="noopener">HTML version</a> has the figures of waves and of the algorithm, which this chapter's animations replace.</p>
+        <p>M. Hein, W. Dür, J. Eisert, R. Raussendorf, M. Van den Nest and H.-J. Briegel, <a href="https://arxiv.org/abs/quant-ph/0602096" target="_blank" rel="noopener">Entanglement in graph states and its applications</a>, arXiv:quant-ph/0602096 (2006). The standard review of graph states, stabilizers and their entanglement, and the source the paper follows for Section 1.</p>
+        <p>M. Van den Nest, J. Dehaene and B. De Moor, <a href="https://arxiv.org/abs/quant-ph/0308151" target="_blank" rel="noopener">Graphical description of the action of local Clifford transformations on graph states</a>, arXiv:quant-ph/0308151 (2004). The theorem that local complementation generates LC equivalence of graph states.</p>
+        <p class="note">We read the full text of the first (Appendix A.1 and A.2 in outline) and the abstracts of the other two. The derivation of (3) from amplitudes, the check of the stabilizer generators, the reconstruction of the normal-form graphs, the four-pair counts and the animations' computations are ours; all theorem, lemma, definition and equation numbers are the paper's.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.29324v1, with Appendices A.1 and A.2 followed in outline. Theorem and equation numbers match the paper; the section numbers of this chapter are our own (paper Section I is our Sections 1 to 5, Section IV our 6, Section V our 7, Section VI our 7 and 8, Section VII our 9).</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-29324',date:'2026-12-20',title:'Complete Classification of Distance-Hereditary Graphs and Graph States',authors:'Haller, Moessner, Claeys',field:'quant-ph',tags:['graph states','local complementation','split decomposition'],mins:45,
+     dek:'Toggle every edge among the neighbors of one vertex and the graph state changes only by single-qubit gates, so the classes of these moves are classes of entanglement. For graphs built from stars and cliques along a tree, this paper finds the complete answer: the tree plus one parity bit per empty inner node, giving exactly 2<sup>\u03b2</sup> classes, and each bit is the parity of the entanglement across one cut.'},
     {id:'2612-29309',date:'2026-12-19',title:'Finite-Horizon Win Probabilities in Litt\u2019s Game',authors:'Laschos',field:'math.CO',tags:['pattern counting','generating functions','probability'],mins:45,
      dek:'Toss a coin 100 times, give Alice a point for every HH and Bob one for every HT, and Bob wins more often although both expect the same score, because Alice\u2019s points come in clumps. This paper proves the general law at every string length: the word that overlaps itself less wins strictly more often from an explicit length on, by exactly one string at first, and still never with probability one half.'},
     {id:'2612-28464',date:'2026-12-18',title:'Option Pricing under P\u00f3lya Urn Type Processes',authors:'Akahori, Chiba, Semba, Li',field:'q-fin.PR',tags:['binomial trees','Bayesian learning','moment problems'],mins:45,
@@ -22922,6 +23376,168 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
           el('text',{x:185,y:12,class:'lab',style:'fill:var(--fg)'}).textContent=`${g.lab}: ½ − p against n`;});}
       root.querySelectorAll('[data-lg]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-lg]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(b.dataset.lg)}));
       load('A');
+    })();
+  })();
+
+  // ================= 2612.29324: graph states, local complementation, junction bits =================
+  (function(){
+    if(!document.getElementById('pNpRank'))return;
+    const SUB='₀₁₂₃₄₅₆₇₈₉',sub=s=>String(s).replace(/\d/g,d=>SUB[d]);
+    const gFrom=(n,es)=>{const g=Array.from({length:n+1},()=>Array(n+1).fill(0));es.forEach(([a,b])=>{g[a][b]=g[b][a]=1});return g};
+    const nb=(g,u)=>{const r=[];for(let v=1;v<g.length;v++)if(v!==u&&g[u][v])r.push(v);return r};
+    function lcG(g,u){const h=g.map(r=>r.slice()),N=nb(g,u),add=[],rem=[];
+      for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j];h[a][b]=h[b][a]=1-g[a][b];(g[a][b]?rem:add).push([a,b])}
+      return{h,add,rem,N}}
+    const edges=g=>{const r=[];for(let a=1;a<g.length;a++)for(let b=a+1;b<g.length;b++)if(g[a][b])r.push([a,b]);return r};
+    const key=g=>edges(g).map(e=>e[0]+'-'+e[1]).join(',');
+    const eTxt=L=>L.map(e=>e.join('')).join(', ');
+    function rankF2(M){M=M.map(r=>r.slice());let r=0;const C=M.length?M[0].length:0;
+      for(let c=0;c<C&&r<M.length;c++){let p=-1;for(let i=r;i<M.length;i++)if(M[i][c]){p=i;break}if(p<0)continue;[M[r],M[p]]=[M[p],M[r]];
+        for(let i=0;i<M.length;i++)if(i!==r&&M[i][c])M[i]=M[i].map((x,j)=>x^M[r][j]);r++}return r}
+    const cutRank=(g,A)=>{const B=[];for(let v=1;v<g.length;v++)if(!A.includes(v))B.push(v);return rankF2(A.map(a=>B.map(b=>g[a][b])))};
+    const chips=(root,fn)=>root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.scen)}));
+    const K222=gFrom(6,[[1,3],[1,4],[1,5],[1,6],[2,3],[2,4],[2,5],[2,6],[3,5],[3,6],[4,5],[4,6]]);
+    const R3=gFrom(6,[[1,3],[3,5],[1,5],[1,2],[3,4],[5,6]]);
+    const NF0=gFrom(6,[[1,2],[1,3],[1,4],[3,5],[4,5],[5,6]]),NF1=gFrom(6,[[1,2],[1,3],[1,4],[3,5],[4,5],[5,6],[3,4]]);
+
+    // ---------- cut-rank by elimination ----------
+    (function(){
+      const root=document.getElementById('pNpRank'),P=Player(root);
+      const SC={k222:{g:K222,A:[1,3,5],B:[2,4,6],nm:'K₂,₂,₂'},r3:{g:R3,A:[1,3,5],B:[2,4,6],nm:'R₃'},path:{g:gFrom(3,[[1,2],[2,3]]),A:[1,3],B:[2],nm:'the path 1−2−3'}};
+      function load(k){const s=SC[k];let M=s.A.map(a=>s.B.map(b=>s.g[a][b])),L=s.A.map(a=>String(a));
+        const F=[{M:M.map(r=>r.slice()),L:L.slice(),t:'The block Γ<sub>AB</sub>',c:`For ${s.nm} with A = {${s.A.join(', ')}}, the rows are the vertices of A and the columns those of B = {${s.B.join(', ')}}. A 1 marks an edge across the cut. Row ${s.A[0]} reads ${M[0].join('')}.`}];
+        let r=0;const piv=[];
+        for(let c=0;c<s.B.length&&r<M.length;c++){let p=-1;for(let i=r;i<M.length;i++)if(M[i][c]){p=i;break}
+          if(p<0){F.push({M:M.map(x=>x.slice()),L:L.slice(),piv:piv.slice(),col:c,t:`Column ${s.B[c]}`,c:`No remaining row has a 1 in column ${s.B[c]}, so this column gives no pivot.`});continue}
+          if(p!==r){[M[r],M[p]]=[M[p],M[r]];[L[r],L[p]]=[L[p],L[r]]}
+          piv.push([r,c]);F.push({M:M.map(x=>x.slice()),L:L.slice(),piv:piv.slice(),hi:[r,c],t:`Pivot in column ${s.B[c]}`,c:`Row ${L[r]} has a 1 in column ${s.B[c]} and becomes pivot number ${piv.length}.`});
+          for(let i=0;i<M.length;i++)if(i!==r&&M[i][c]){const old=M[i].join('');M[i]=M[i].map((x,j)=>x^M[r][j]);const nm=L[i]+' + '+L[r];L[i]=nm;
+            F.push({M:M.map(x=>x.slice()),L:L.slice(),piv:piv.slice(),hi:[r,c],tgt:i,t:'Add rows mod 2',c:`Row ${nm.split(' + ').slice(0,-1).join(' + ')} also has a 1 there, so add row ${L[r]} to it: ${old} + ${M[r].join('')} = ${M[i].join('')}, since 1 + 1 = 0.${M[i].every(x=>!x)?' The row is now all zeros: it was the sum of the others.':''}`})}
+          r++}
+        F.push({M,L,piv,end:true,t:'Rank',c:`There ${piv.length>1?'are':'is'} ${piv.length} pivot${piv.length>1?'s':''}, so the cut-rank is ${piv.length} and S<sub>A</sub> = ${piv.length} ebit${piv.length>1?'s':''} by (3).${k==='k222'?' The three rows 011, 101, 110 add up to zero, which is why one row was lost.':k==='r3'?' Each vertex of A has its own private neighbor in B, so nothing cancels.':' Both ends see the same single vertex, so their rows coincide.'}`});
+        F.delay=4200;
+        P.load(F,(fr,el)=>{const R=fr.M.length,C=fr.M[0].length,cs=40,x0=170-C*cs/2+30,y0=50;
+          fr.M.forEach((row,i)=>{el('text',{x:x0-12,y:y0+i*cs+cs/2+4,class:'lab',style:'text-anchor:end;fill:'+(fr.tgt===i?'var(--cool)':'var(--fg)')}).textContent='row '+fr.L[i];
+            row.forEach((v,j)=>{const isP=fr.piv&&fr.piv.some(([a,b])=>a===i&&b===j),hi=fr.hi&&fr.hi[0]===i&&fr.hi[1]===j;
+              el('rect',{x:x0+j*cs,y:y0+i*cs,width:cs-4,height:cs-4,rx:5,fill:hi?'var(--accent)':isP?'var(--raise)':'var(--bg)',stroke:fr.tgt===i?'var(--cool)':'var(--line)','stroke-width':fr.tgt===i?2:1});
+              el('text',{x:x0+j*cs+(cs-4)/2,y:y0+i*cs+cs/2+3,class:'lab',style:'font-size:14px;fill:'+(hi?'var(--accent-ink)':v?'var(--fg)':'var(--muted)')}).textContent=v;})});
+          fr.M[0].forEach((_,j)=>el('text',{x:x0+j*cs+(cs-4)/2,y:y0-10,class:'lab'}).textContent=SC[k].B[j]);
+          el('text',{x:x0+C*cs/2,y:y0-26,class:'lab'}).textContent='columns: vertices of B';
+          el('text',{x:170,y:y0+R*cs+24,class:'lab',style:'fill:'+(fr.end?'var(--accent)':'var(--muted)')}).textContent=fr.end?`rank over 𝔽₂ = ${fr.piv.length}`:`pivots so far: ${fr.piv?fr.piv.length:0}`;});}
+      chips(root,load);load('k222');
+    })();
+
+    // ---------- the three-vertex orbit ----------
+    (function(){
+      const root=document.getElementById('pNpLc3'),P=Player(root);
+      const POS={1:[70,120],2:[170,40],3:[270,120]};
+      const name=g=>{const E=edges(g);if(E.length===3)return'the triangle';const deg=[0,1,2,3].map(v=>v?nb(g,v).length:0),c=deg.indexOf(2);const o=[1,2,3].filter(v=>v!==c);return`the path ${o[0]}−${c}−${o[1]}`};
+      const gens=g=>[1,2,3].map(u=>'g'+sub(u)+' = X'+sub(u)+nb(g,u).map(v=>'Z'+sub(v)).join('')).join('  ·  ');
+      const signs=g=>{const E=edges(g),r=[];for(let x=0;x<8;x++){const b=[0,(x>>2)&1,(x>>1)&1,x&1];r.push({s:b.slice(1).join(''),neg:E.reduce((t,[a,c])=>t+b[a]*b[c],0)%2===1})}return r};
+      let g=gFrom(3,[[1,2],[2,3]]);const seen=new Set([key(g)]);
+      const F=[{g,t:'Start: the path 1−2−3',c:`Two CZ gates, on 12 and 23. The amplitude of |x₁x₂x₃⟩ is (−1)^(x₁x₂ + x₂x₃)/(2√2): negative for ${signs(g).filter(s=>s.neg).map(s=>s.s).join(' and ')}, positive for the other six. Each g<sub>u</sub> has X on u and Z on its neighbors.`}];
+      [2,1,3,1,3].forEach(u=>{const R=lcG(g,u);const before=name(g);g=R.h;const nw=!seen.has(key(g));seen.add(key(g));
+        let c;if(R.N.length<2)c=`Vertex ${u} has only one neighbor, ${R.N[0]}, so there is no pair to toggle and ∗${u} changes nothing. The graph stays ${before}.`;
+        else c=`The neighbors of ${u} are ${R.N.join(' and ')}. Their edge is ${R.add.length?'absent, so it is added':'present, so it is removed'}, giving ${name(g)}.${nw?'':' This graph was seen before.'} Negative amplitudes now: ${signs(g).filter(s=>s.neg).map(s=>s.s).join(', ')||'none'}.`;
+        F.push({g,u,add:R.add,rem:R.rem,t:`∗${u}`,c});});
+      F.push({g,end:true,t:'The whole orbit',c:`In all, ${seen.size} distinct graphs appeared: the triangle and the three paths, which are all the connected graphs on three labeled vertices. Every single qubit carries one ebit in each of them, as it must, since local Cliffords cannot change entanglement.`});
+      F.delay=4800;
+      P.load(F,(fr,el)=>{const G=fr.g;
+        (fr.rem||[]).forEach(([a,b])=>el('line',{x1:POS[a][0],y1:POS[a][1],x2:POS[b][0],y2:POS[b][1],stroke:'var(--bad)','stroke-width':2.5,'stroke-dasharray':'5 4'}));
+        edges(G).forEach(([a,b])=>{const ad=(fr.add||[]).some(e=>e[0]===a&&e[1]===b);el('line',{x1:POS[a][0],y1:POS[a][1],x2:POS[b][0],y2:POS[b][1],stroke:ad?'var(--accent)':'var(--muted)','stroke-width':ad?3.5:2.5})});
+        [1,2,3].forEach(v=>{const[x,y]=POS[v];el('circle',{cx:x,cy:y,r:16,fill:'var(--raise)',stroke:fr.u===v?'var(--cool)':'var(--line)','stroke-width':fr.u===v?3:2});el('text',{x,y:y+4,class:'lab',style:'font-size:13px;fill:var(--fg)'}).textContent=v});
+        signs(G).forEach((s,i)=>{const x=14+i*40;el('rect',{x,y:160,width:34,height:38,rx:5,fill:s.neg?'var(--bad)':'var(--bg)',stroke:'var(--line)'});
+          el('text',{x:x+17,y:175,class:'lab',style:'fill:'+(s.neg?'var(--accent-ink)':'var(--muted)')}).textContent=s.s;
+          el('text',{x:x+17,y:192,class:'lab',style:'font-size:13px;fill:'+(s.neg?'var(--accent-ink)':'var(--fg)')}).textContent=s.neg?'−':'+';});
+        el('text',{x:170,y:218,class:'lab'}).textContent='sign of each amplitude ⟨x|G⟩';
+        el('text',{x:170,y:240,class:'lab',style:'fill:var(--fg)'}).textContent=gens(G);});
+    })();
+
+    // ---------- the junction of Example B ----------
+    const PAIRS=[[1,2],[3,4],[5,6]];
+    function config(g){const inP=v=>PAIRS.findIndex(p=>p.includes(v));
+      const out=v=>nb(g,v).some(w=>inP(w)!==inP(v));
+      const T=PAIRS.map(([a,b])=>{const ea=out(a),eb=out(b),eab=g[a][b];
+        if(ea&&eb&&eab)return{r:'c',d:'clique'};if(ea&&eb)return{r:'sc',d:'star facing b'};return{r:'ss',d:'star at '+(ea?a:b)}});
+      const adj=(i,j)=>PAIRS[i].some(a=>PAIRS[j].some(b=>g[a][b]));const A=[[0,1],[0,2],[1,2]].map(([i,j])=>adj(i,j));
+      let rb,bd;if(A.every(x=>x)){rb=['c','c','c'];bd='clique'}else{const c=[0,1,2].find(i=>[0,1,2].filter(j=>j!==i).every(j=>adj(i,j)));rb=[0,1,2].map(i=>i===c?'sc':'ss');bd='star facing t'+sub(PAIRS[c].join(''))}
+      const x=T.map((t,i)=>t.r==='ss'||(rb[i]==='sc'&&t.r==='c')?1:0);
+      return{T,rb,bd,x,nu:x.reduce((a,b)=>a+b,0)%2,S:cutRank(g,[1,3,5])}}
+    function bfsPath(s,goal){const ks=key(s),kg=key(goal),prev=new Map([[ks,null]]),q=[s];
+      while(q.length){const g=q.shift(),k=key(g);if(k===kg)break;for(let u=1;u<=6;u++){const h=lcG(g,u).h,kh=key(h);if(!prev.has(kh)){prev.set(kh,[k,u]);q.push(h)}}}
+      const ops=[];let k=kg;while(prev.get(k)){const[pk,u]=prev.get(k);ops.unshift(u);k=pk}return ops}
+    (function(){
+      const root=document.getElementById('pNpJunction'),P=Player(root);
+      const POS={1:[120,78],2:[52,34],3:[220,78],4:[288,34],5:[170,150],6:[170,200]};
+      function load(k){let start,ops,goal=null,gn='';
+        if(k==='even'){start=NF0;ops=[3,1,5,1];goal=K222;gn='K₂,₂,₂'}
+        else if(k==='odd'){start=NF1;goal=R3;ops=[...bfsPath(NF1,R3),1,2];gn='R₃, the triangle 1, 3, 5 with leaves 2, 4, 6'}
+        else{start=Math.random()<.5?NF0:NF1;ops=Array.from({length:8},()=>1+Math.floor(Math.random()*6))}
+        let g=start,C=config(g);const F=[{g,C,t:'Start',c:`${k==='odd'?'The normal form with ν = 1: the graph 12, 13, 14, 35, 45, 56 plus the edge 34, which makes t₃₄ a clique.':k==='even'?'The normal form with ν = 0, edges 12, 13, 14, 35, 45, 56. The junction b is the star facing t₃₄.':'A normal form, then eight random moves.'} Bits ${C.x.join(', ')}, so ν<sub>b</sub> = ${C.nu}. The cut A = {1, 3, 5} carries ${C.S} ebits.${k==='odd'?` A breadth-first search in your browser found the shortest route to R₃: ${ops.slice(0,-2).map(u=>'∗'+u).join(' ')}. After it come ∗1 ∗2, which move the center of t₁₂ from 1 to 2 as in the paper\'s Fig. 2g to 2h.`:''}`}];
+        ops.forEach((u,i)=>{const R=lcG(g,u),C0=C;g=R.h;C=config(g);
+          const ch=R.add.length+R.rem.length?`Neighbors of ${u}: ${R.N.join(', ')}. ${R.add.length?'Added '+eTxt(R.add)+'. ':''}${R.rem.length?'Removed '+eTxt(R.rem)+'. ':''}`:`Vertex ${u} has ${R.N.length?'a single neighbor':'no neighbor'}, so nothing changes. `;
+          const flips=[0,1,2].filter(j=>C.x[j]!==C0.x[j]).map(j=>'t'+sub(PAIRS[j].join('')));
+          const bc=C.bd!==C0.bd?`The junction changed from ${C0.bd} to ${C.bd}. `:'';
+          let c=ch+bc+(flips.length?`Bits flipped at ${flips.join(' and ')}: now ${C.x.join(', ')}. `:`No bit at b changed. `)+`ν<sub>b</sub> = ${C.nu} and S<sub>A</sub> = ${C.S}.`;
+          if(goal&&key(g)===key(goal))c+=` This is ${gn}.`;
+          F.push({g,C,u,add:R.add,rem:R.rem,t:`Move ${i+1}: ∗${u}`,c});});
+        F.delay=5200;
+        P.load(F,(fr,el)=>{const G=fr.g,C=fr.C;
+          (fr.rem||[]).forEach(([a,b])=>el('line',{x1:POS[a][0],y1:POS[a][1],x2:POS[b][0],y2:POS[b][1],stroke:'var(--bad)','stroke-width':2,'stroke-dasharray':'5 4'}));
+          edges(G).forEach(([a,b])=>{const ad=(fr.add||[]).some(e=>e[0]===a&&e[1]===b);el('line',{x1:POS[a][0],y1:POS[a][1],x2:POS[b][0],y2:POS[b][1],stroke:ad?'var(--accent)':'var(--muted)','stroke-width':ad?3:1.8})});
+          for(let v=1;v<=6;v++){const[x,y]=POS[v];if(v%2)el('circle',{cx:x,cy:y,r:19,fill:'none',stroke:'var(--cool)','stroke-width':1.4});
+            el('circle',{cx:x,cy:y,r:13,fill:'var(--raise)',stroke:fr.u===v?'var(--accent)':'var(--line)','stroke-width':fr.u===v?3:2});el('text',{x,y:y+4,class:'lab',style:'font-size:12px;fill:var(--fg)'}).textContent=v}
+          PAIRS.forEach((p,i)=>{const y=236+i*15;el('text',{x:14,y,class:'lab',style:'text-anchor:start;fill:var(--fg)'}).textContent='t'+sub(p.join(''));
+            el('text',{x:44,y,class:'lab',style:'text-anchor:start'}).textContent=C.T[i].d;
+            el('text',{x:170,y,class:'lab',style:'text-anchor:start'}).textContent=`${C.T[i].r} → b, b: ${C.rb[i]}`;
+            el('text',{x:326,y,class:'lab',style:'text-anchor:end;fill:'+(C.x[i]?'var(--accent)':'var(--muted)')}).textContent='x = '+C.x[i];});
+          el('text',{x:14,y:286,class:'lab',style:'text-anchor:start;fill:var(--fg)'}).textContent='b';
+          el('text',{x:44,y:286,class:'lab',style:'text-anchor:start'}).textContent=C.bd;
+          el('text',{x:326,y:286,class:'lab',style:'text-anchor:end;font-weight:600;fill:var(--accent)'}).textContent=`ν = ${C.nu}  ·  S(A) = ${C.S}`;});}
+      chips(root,load);load('even');
+    })();
+
+    // ---------- orbit counting ----------
+    (function(){
+      const root=document.getElementById('pNpCount'),P=Player(root);
+      const mul=(a,b)=>[a[0]*b[0]+a[1]*b[1],a[0]*b[1]+a[1]*b[0]],prod=L=>L.reduce(mul,[1,0]),add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+      const RR={'c0':'sc','c1':'ss','sc0':'sc','sc1':'c','ss0':'c','ss1':'ss'},SG={'c0':1,'c1':0,'sc0':0,'sc1':0,'ss0':1,'ss1':1};
+      function Dn(L,Ws){const D={c:prod(Ws.map(w=>w.c)),sc:prod(Ws.map(w=>w.ss))};let s=D.sc.map(x=>L*x);
+        Ws.forEach((w,j)=>{s=add(s,mul(w.sc,prod(Ws.filter((_,i)=>i!==j).map(v=>v.ss))))});D.ss=s;return D}
+      function Wn(D,junc,nu){const o={};['c','sc','ss'].forEach(q=>{o[q]=[0,1].map(d=>{const r=RR[q+d];return junc?D[r][(nu+SG[q+d])%2]:D[r][0]+D[r][1]})});return o}
+      const pf=p=>`${p[0]} + ${p[1]}z`,pc=p=>`${p[0]}+${p[1]}z`;
+      function orbitSize(n,es){const id=(a,b)=>{if(a>b)[a,b]=[b,a];return(a-1)*n-(a-1)*a/2+(b-a-1)};let g0=0;es.forEach(([a,b])=>g0+=2**id(a,b));
+        const has=(g,a,b)=>Math.floor(g/2**id(a,b))%2===1;const seen=new Set([g0]),q=[g0];
+        while(q.length){const g=q.pop();for(let u=1;u<=n;u++){const N=[];for(let v=1;v<=n;v++)if(v!==u&&has(g,u,v))N.push(v);let h=g;
+          for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const e=2**id(N[i],N[j]);h=has(h,N[i],N[j])?h-e:h+e}if(!seen.has(h)){seen.add(h);q.push(h)}}}
+        return seen.size}
+      function load(ks){const k=+ks,leaf=Wn({c:[1,0],sc:[1,0],ss:[2,0]},false),Db=Dn(0,Array(k-1).fill(leaf)),Wb=[0,1].map(nu=>Wn(Db,true,nu)),Dr=Wb.map(w=>Dn(2,[w])),sz=Dr.map(d=>d.c[0]+d.c[1]+d.ss[0]+d.ss[1]);
+        const n=2*k,base=[[1,2]];for(let j=3;j<=k;j++)base.push([2*j-1,2*j]);[3,4].forEach(a=>[1,...Array.from({length:k-2},(_,j)=>2*j+5)].forEach(b=>base.push([a,b])));
+        const nuBase=(k-1)%2,bf=[orbitSize(n,base),orbitSize(n,[...base,[3,4]])],bfBy=nuBase===0?bf:[bf[1],bf[0]];
+        const leaves=Array.from({length:k-1},(_,j)=>'t'+sub((2*j+3)+''+(2*j+4)));
+        const F=[
+          {s:0,t:'The tree',c:`Root at t₁₂ (it holds vertex 1). Its child is the junction b, with L = 0 graph vertices and K = ${k-1} children ${leaves.join(', ')}, each with L = 2 graph vertices and no children.`},
+          {s:1,t:'The leaves',c:`A childless node has D(c) = D(sc) = 1 and D(ss) = L = 2. Leaves are occupied, so both parities count, and Lemma IV.2 sorts the configurations by the bit δ they send up: W(c) = ${pf(leaf.c)}, W(sc) = ${pf(leaf.sc)}, W(ss) = ${pf(leaf.ss)}.`},
+          {s:2,t:'Combine at the junction',c:`Products with z² = 1, equation (12): D<sub>b</sub>(c) = W(c)${k>2?'⊛…':''} = ${pf(Db.c)}, D<sub>b</sub>(sc) = ${pf(Db.sc)}, and D<sub>b</sub>(ss) = sum over the child that b faces of W(sc) ⊛ the other W(ss) = ${pf(Db.ss)}. The power of z is the parity of the children's bits.`},
+          {s:3,nu:0,t:'Impose ν<sub>b</sub> = 0',c:`Each role q of t₁₂ toward b fixes r and the parent's bit σ, and only parity ε + σ = ν<sub>b</sub> survives: W<sub>b</sub>(c) = ${pf(Wb[0].c)}, W<sub>b</sub>(sc) = ${pf(Wb[0].sc)}, W<sub>b</sub>(ss) = ${pf(Wb[0].ss)}.`},
+          {s:3,nu:1,t:'Impose ν<sub>b</sub> = 1',c:`The same with the other parity: W<sub>b</sub>(c) = ${pf(Wb[1].c)}, W<sub>b</sub>(sc) = ${pf(Wb[1].sc)}, W<sub>b</sub>(ss) = ${pf(Wb[1].ss)}.`},
+          {s:4,nu:0,t:'Root, ν<sub>b</sub> = 0',c:`At the root, L = 2 and one child: D(c) = W<sub>b</sub>(c) = ${pf(Dr[0].c)} and D(ss) = 2 W<sub>b</sub>(ss) + W<sub>b</sub>(sc) = ${pf(Dr[0].ss)}. Orbit size ${Dr[0].c.join(' + ')} + ${Dr[0].ss.join(' + ')} = ${sz[0]}.${k===3?' This is the orbit of K₂,₂,₂.':''}`},
+          {s:4,nu:1,t:'Root, ν<sub>b</sub> = 1',c:`D(c) = ${pf(Dr[1].c)}, D(ss) = ${pf(Dr[1].ss)}, orbit size ${sz[1]}.${k===3?' This is the orbit of R₃.':''} In total ${sz[0]+sz[1]} DH graphs have this tree.`},
+          {s:5,t:'Brute-force check',c:`Your browser just generated both orbits by applying local complementations until nothing new appeared: ${bfBy[0]} graphs with ν<sub>b</sub> = 0 and ${bfBy[1]} with ν<sub>b</sub> = 1. ${bfBy[0]===sz[0]&&bfBy[1]===sz[1]?'Both agree with the dynamic program.':'They disagree with the dynamic program.'}${k===3?' The paper reports 40 and 41.':' These four-pair numbers are our computation.'}`}];
+        F.delay=5600;
+        P.load(F,(fr,el)=>{const RX=110,RY=34,BX=110,BY=104,LY=178,lx=j=>k===3?[60,170][j]:[40,110,180][j];
+          el('line',{x1:RX,y1:RY,x2:BX,y2:BY,class:'edge'});leaves.forEach((_,j)=>el('line',{x1:BX,y1:BY,x2:lx(j),y2:LY,class:'edge'}));
+          const on=(s)=>fr.s===s;
+          el('circle',{cx:RX,cy:RY,r:15,fill:on(4)?'var(--accent)':'var(--raise)',stroke:'var(--line)','stroke-width':2});el('text',{x:RX,y:RY+4,class:'lab',style:'fill:'+(on(4)?'var(--accent-ink)':'var(--fg)')}).textContent='t₁₂';
+          el('rect',{x:BX-14,y:BY-14,width:28,height:28,rx:4,fill:on(2)||on(3)?'var(--accent)':'var(--bg)',stroke:'var(--deep)','stroke-width':2});el('text',{x:BX,y:BY+4,class:'lab',style:'fill:'+(on(2)||on(3)?'var(--accent-ink)':'var(--fg)')}).textContent='b';
+          leaves.forEach((nm,j)=>{el('circle',{cx:lx(j),cy:LY,r:15,fill:on(1)?'var(--accent)':'var(--raise)',stroke:'var(--line)','stroke-width':2});el('text',{x:lx(j),y:LY+4,class:'lab',style:'fill:'+(on(1)?'var(--accent-ink)':'var(--fg)')}).textContent=nm;});
+          const T=(x,y,s,col)=>el('text',{x,y,class:'lab',style:'text-anchor:start;fill:'+(col||'var(--muted)')}).textContent=s;
+          if(fr.s>=1){T(8,LY+30,`W(c) = ${pc(leaf.c)}   W(sc) = ${pc(leaf.sc)}`,on(1)?'var(--fg)':null);T(8,LY+45,`W(ss) = ${pc(leaf.ss)}   (each leaf)`,on(1)?'var(--fg)':null);}
+          if(fr.s>=2){T(134,BY-22,`D(c) = ${pc(Db.c)}`,on(2)?'var(--fg)':null);T(134,BY-8,`D(sc) = ${pc(Db.sc)}`,on(2)?'var(--fg)':null);T(134,BY+6,`D(ss) = ${pc(Db.ss)}`,on(2)?'var(--fg)':null);}
+          if(fr.s>=3){const nu=fr.nu==null?1:fr.nu,w=Wb[nu];T(134,BY+26,`ν=${nu}: W(c) ${pc(w.c)}, W(sc) ${pc(w.sc)}`,on(3)?'var(--fg)':null);T(134,BY+40,`        W(ss) ${pc(w.ss)}`,on(3)?'var(--fg)':null);}
+          if(fr.s>=4){const nu=fr.nu==null?1:fr.nu;T(134,RY-8,`ν=${nu}: D(c) = ${pc(Dr[nu].c)}`,on(4)?'var(--fg)':null);T(134,RY+6,`      D(ss) = ${pc(Dr[nu].ss)}`,on(4)?'var(--fg)':null);T(134,RY+20,`      orbit size ${sz[nu]}`,'var(--accent)');}
+          if(fr.s>=5)T(8,244,`brute force: ${bfBy[0]} and ${bfBy[1]}  ·  program: ${sz[0]} and ${sz[1]}`,'var(--ok)');});}
+      chips(root,load);load('3');
     })();
   })();
 })();
