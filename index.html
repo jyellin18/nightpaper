@@ -17734,10 +17734,424 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<!-- ================= PAPER: 2612.30920 ================= -->
+<div class="wrap" id="view-p-2612-30920" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Mon, Dec 21</span></div>
+  <div class="paperhead">
+    <h1>Positive Bases of Size 2n − 1 with Maximal Cosine Measure</h1>
+    <p class="meta">Gabriel Jarry-Bolduc · submitted to arXiv Dec 18, 2026 · math.OC, cross-listed in math.CO · <a href="https://arxiv.org/abs/2612.30920" target="_blank" rel="noopener">arXiv 2612.30920</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">If you may test a function along only 2n − 1 fixed directions in n dimensions, and you want the true downhill direction never to be far from one of them, the best you can guarantee is an angle whose cosine is 1/√(n + 2), and only one arrangement achieves it: three directions at 120° in a plane, plus n − 2 opposite pairs at right angles to that plane and to each other. Directions like these drive direct-search methods, which minimize a function without derivatives by trying small steps along each direction in turn, and the cosine 1/√(n + 2) is the paper's answer to how well 2n − 1 of them can cover every possible downhill direction. Gabriel Jarry-Bolduc proves it with almost nothing but the Pythagorean theorem and two weighted averages. Each direction defines a plane tangent to the unit sphere; the tangent planes cut out a polytope around the sphere, and one far corner of that polytope is enough to bound the cosine. The paper builds that corner one direction at a time and shows that a weighted average of three such corners is always at squared distance at least n + 2. This settles, for the size 2n − 1, a conjecture of Hare, Jarry-Bolduc and Planiden, and for n = 3 it recovers with a short proof the fact that the triangular bipyramid is the best way to cover the sphere with five caps.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a positive spanning set and a positive basis are, why such a set always contains a descent direction, and why its size lies between n + 1 and 2n;</li>
+        <li>what the cosine measure cm(D) of Definition 2.2 measures, and why in the plane it is the cosine of half the widest angular gap;</li>
+        <li>why one far admissible point bounds the cosine measure (Lemma 2.3), and how to compute the corner of a set of directions, including formula (1);</li>
+        <li>how adding one direction pushes a corner outward by an amount the Pythagorean theorem gives exactly (Lemma 3.1, Eq. 2), and why the better vector of a pair pushes it at least as far as a point on its chord (Lemma 3.2, Eq. 3);</li>
+        <li>how these two lemmas give Nævdal's bound 1/√n for 2n directions in a few lines (Example 3.3);</li>
+        <li>the structure theorem for positive bases of size 2n − 1: one triangle, n − 2 further pairs, and crossing points on one line (Theorem 3.4);</li>
+        <li>the three facts about the corners of a triangle in Lemma 3.7, and why their weighted squared norms average at least 4 (Eq. 6);</li>
+        <li>how the main bound cm(D) ≤ 1/√(n + 2) of Theorem 3.9 follows from (7), (8) and (9), and why equality forces the optimal arrangement.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>n</dt><dd>the dimension of the space ℝ<sup>n</sup></dd>
+        <dt>D</dt><dd>a finite set of unit vectors (directions) in ℝ<sup>n</sup></dd>
+        <dt>x<sup>⊤</sup>y, ‖x‖</dt><dd>inner product and Euclidean length</dd>
+        <dt>e<sub>1</sub>, …, e<sub>n</sub></dt><dd>coordinate vectors</dd>
+        <dt>pspan(D)</dt><dd>positive span: all combinations of elements of D with nonnegative coefficients</dd>
+        <dt>cm(D)</dt><dd>cosine measure, Definition 2.2</dd>
+        <dt>admissible</dt><dd>a point x with x<sup>⊤</sup>d ≤ 1 for every d in D</dd>
+        <dt>B, span(B)</dt><dd>a matrix whose columns are linearly independent vectors of D, and the subspace they span</dd>
+        <dt>x<sub>B</sub></dt><dd>the corner of B, Definition 2.4: the point of span(B) with x<sub>B</sub><sup>⊤</sup>b = 1 for every column b</dd>
+        <dt>[B d]</dt><dd>B with the extra column d</dd>
+        <dt>δ</dt><dd>distance from a new direction d to span(B)</dd>
+        <dt>gap</dt><dd>1 − p<sup>⊤</sup>x<sub>B</sub>, the gap of a point p at the corner x<sub>B</sub></dd>
+        <dt>s, v<sub>k</sub>, w<sub>k</sub></dt><dd>the shared vector and the pairs of Theorem 3.4</dd>
+        <dt>c<sub>k</sub>, κ<sub>k</sub></dt><dd>crossing point of pair k on the line of s, with c<sub>k</sub> = −κ<sub>k</sub>s</dd>
+        <dt>L</dt><dd>the plane of the triangle {s, v<sub>1</sub>, w<sub>1</sub>}</dd>
+        <dt>d<sub>j</sub>, λ<sub>j</sub>, t<sub>j</sub></dt><dd>the triangle's vectors d<sub>1</sub> = s, d<sub>2</sub> = v<sub>1</sub>, d<sub>3</sub> = w<sub>1</sub>, their balancing weights (5), and the corner t<sub>j</sub> of the two vectors other than d<sub>j</sub></dd>
+        <dt>a<sub>j</sub></dt><dd>(1 − λ<sub>j</sub>)/λ<sub>j</sub></dd>
+        <dt>x<sub>j</sub>, M</dt><dd>the three far corners of Lemma 3.8, and the largest of their squared norms</dd>
+        <dt>g<sub>jk</sub></dt><dd>1 − c<sub>k</sub><sup>⊤</sup>t<sub>j</sub>, the gap of crossing point k at corner t<sub>j</sub></dd>
+      </dl>
+      <p class="note">In the prose vectors are plain letters; in displayed formulas they are bold, as in the paper.</p>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: three directions in the plane.</b> Three triangles of unit vectors, all small enough to check by hand. A1 is the paper's Example 2.5, {e<sub>1</sub>, e<sub>2</sub>, w} with w = −(e<sub>1</sub> + e<sub>2</sub>)/√2. A2 is the paper's Example 3.6, s = (0, 1), v<sub>1</sub> = (24/25, −7/25), w<sub>1</sub> = (−4/5, −3/5), chosen so that every number is a fraction. A3 is the regular triangle, three unit vectors at 120°.</li>
+        <li><b>Example B: five directions in space.</b> The paper's Example 3.5 in two versions, both containing the triangle A1 in the plane of e<sub>1</sub> and e<sub>2</sub> with s = e<sub>2</sub>, v<sub>1</sub> = e<sub>1</sub>, w<sub>1</sub> = −(e<sub>1</sub> + e<sub>2</sub>)/√2, and adding v<sub>2</sub> = e<sub>3</sub>. In B1 the fifth vector is w<sub>2</sub> = −(e<sub>3</sub> + e<sub>2</sub>)/√2, in B2 it is w<sub>2</sub> = −e<sub>3</sub>. B3 is the optimal set 𝔻<sub>3,5</sub>, the triangular bipyramid.</li>
+      </ul>
+      <p class="note">The paper gives 0.383 for A1 as an upper bound and 0.281, 0.357 and 0.447 as the exact cosine measures of B1, B2 and B3; we computed the exact values 0.383, 0.447 and 0.5 for A1, A2 and A3. The animations recompute all of them in your browser by enumerating corners. A seven-vector set in ℝ<sup>4</sup>, Example C, appears in the last animation and is ours.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Positive bases">
+      <span class="num">1 · POSITIVE BASES</span>
+      <h2>Which sets of directions are good enough to search with?</h2>
+      <p>Suppose a function f on ℝ<sup>n</sup> can be evaluated but not differentiated, because it is the output of a simulation or a black box. A direct-search method keeps a current point x and a step length α, and polls: it evaluates f(x + αd) for each direction d in a fixed finite set D. If some poll point is lower, the method moves there; if none is, it shrinks α and polls again. This background is standard (the paper cites the textbook of Audet and Hare for it). Whether the method can make progress depends entirely on D. If every direction in D points uphill, the method is stuck even though the function could be decreased.</p>
+      <p>The first requirement is that no matter where the downhill direction is, some element of D has a component along it. This is a statement about nonnegative combinations, because a step backwards along d is not available unless −d is itself in D.</p>
+      <div class="def"><span class="label">Definition 2.1 · positive spanning set and positive basis</span>
+        <p>Let D be a finite set of unit vectors in ℝ<sup>n</sup>. Its positive span is</p>
+        <div class="math" data-tex="\operatorname{pspan}(D)=\Big\{\sum_{\mathbf d\in D}\lambda_{\mathbf d}\,\mathbf d:\ \lambda_{\mathbf d}\ge 0\Big\}."></div>
+        <p>The set D is a positive spanning set of ℝ<sup>n</sup> if pspan(D) = ℝ<sup>n</sup>. It is positively independent if no d in D lies in pspan(D ∖ {d}). It is a positive basis if it is both.</p>
+        <p>In words: every vector of the space can be reached by walking forwards along the directions of D, and no direction can be dropped without losing that property.</p>
+      </div>
+      <p>The reason this is the right requirement is a classical criterion. A set D positively spans ℝ<sup>n</sup> exactly when every nonzero vector v has some d in D with v<sup>⊤</sup>d &lt; 0 (in an equivalent form this is Theorem 9 in Hare and Jarry-Bolduc, 2020, which cites it from earlier work). Taking v to be the gradient ∇f(x), some direction of D has ∇f(x)<sup>⊤</sup>d &lt; 0, and by Taylor's theorem f(x + αd) &lt; f(x) for every small enough α. So a positive spanning set always contains a descent direction, which is what the paper's introduction means by "at least one direction of the set points downhill."</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does positive spanning give a direction with v<sup>⊤</sup>d &lt; 0?</span></summary><div class="pfbody">
+        <p>This is the easy half of the criterion, and the argument is ours. Let v ≠ 0. Since −v is in pspan(D), write −v = Σ λ<sub>d</sub> d with every λ<sub>d</sub> ≥ 0. Taking the inner product with v,</p>
+        <div class="math" data-tex="-\lVert\mathbf v\rVert^2=\sum_{\mathbf d\in D}\lambda_{\mathbf d}\,\mathbf v^{\top}\mathbf d."></div>
+        <p>The left side is negative, so at least one term on the right is negative, and since its coefficient λ<sub>d</sub> is nonnegative, that term has v<sup>⊤</sup>d &lt; 0.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A1.</b> The set {e<sub>1</sub>, e<sub>2</sub>, w} with w = −(e<sub>1</sub> + e<sub>2</sub>)/√2 is a positive basis of the plane. To reach a target (x<sub>1</sub>, x<sub>2</sub>), let t be the largest of 0, −x<sub>1</sub> and −x<sub>2</sub>. Then</p>
+      <div class="math" data-tex="(x_1,x_2)=(x_1+t)\,\mathbf e_1+(x_2+t)\,\mathbf e_2+\sqrt2\,t\,\mathbf w,"></div>
+      <p>because √2 t w = −t(e<sub>1</sub> + e<sub>2</sub>), and all three coefficients are nonnegative by the choice of t. For instance (−1, 0) = 0·e<sub>1</sub> + 1·e<sub>2</sub> + √2·w. No vector can be dropped: e<sub>2</sub> and w both have first coordinate at most 0, so their nonnegative combinations never reach e<sub>1</sub>, and similarly for the other two. This decomposition is our worked example.</p>
+      <p>How many directions does a positive basis need? A linear basis of n vectors is not enough: its nonnegative combinations are the points with nonnegative coordinates in that basis, which misses the negative of any basis vector. One more direction suffices, as in the minimal positive basis {e<sub>1</sub>, …, e<sub>n</sub>, −(e<sub>1</sub> + ⋯ + e<sub>n</sub>)/√n} of the paper, whose planar case is A1. At the other end, the coordinate directions and their opposites {±e<sub>1</sub>, …, ±e<sub>n</sub>} form a positive basis of size 2n.</p>
+      <div class="fact"><span class="label">Fact · Davis (1954), cited by the paper</span>
+        <p>A positive basis of ℝ<sup>n</sup> has at least n + 1 and at most 2n elements. Sizes n + 1 and 2n are called minimal and maximal, and the paper notes that every size in between occurs.</p>
+      </div>
+      <p>Each direction costs one function evaluation per poll, so fewer directions are cheaper. The paper's question is how good a positive basis of a given size can be, and the size it answers is 2n − 1, one short of maximal.</p>
+      <p class="short"><b>In short:</b> a positive spanning set reaches every vector by nonnegative combinations, which guarantees a descent direction among its members; a positive basis is one with no redundant member, and it has between n + 1 and 2n directions.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · The cosine measure">
+      <span class="num">2 · THE COSINE MEASURE</span>
+      <h2>How close to the true downhill direction is the best direction in the set?</h2>
+      <p>Every positive basis contains some descent direction, but that direction may be almost perpendicular to the gradient, in which case the decrease it gives is tiny. The quality of a set is therefore the angle between an arbitrary direction u (think of u as −∇f/‖∇f‖) and the element of D closest to it, in the worst case over u.</p>
+      <div class="def"><span class="label">Definition 2.2 · cosine measure</span>
+        <p>The cosine measure of a nonempty finite set D of unit vectors of ℝ<sup>n</sup> is</p>
+        <div class="math" data-tex="\operatorname{cm}(D)=\min_{\substack{\mathbf u\in\mathbb R^n\\ \lVert\mathbf u\rVert=1}}\ \max_{\mathbf d\in D}\ \mathbf u^{\top}\mathbf d."></div>
+        <p>In words: for each unit direction u, find the member of D that makes the smallest angle with it; cm(D) is the cosine of the largest such angle over all u.</p>
+      </div>
+      <p>Since unit vectors have u<sup>⊤</sup>d = cos ∠(u, d), the inner maximum picks the nearest direction and the outer minimum hunts for the direction of the space that is worst served. A positive spanning set has cm(D) &gt; 0, by the criterion of Section 1 applied to v = −u. The paper cites Kolda, Lewis and Torczon (2003) and Dodangeh, Vicente and Zhang (2016) for the fact that the worst-case guarantees of direct search depend on this number. The first-order reason is our gloss: the best direction gives ∇f<sup>⊤</sup>d ≤ −cm(D)·‖∇f‖, so a step of length α decreases f by about α cm(D) ‖∇f‖ at least. A larger cosine measure means more decrease per poll, and more directions usually buy a larger cosine measure, so the two goals compete.</p>
+      <p>The paper also points out a second reading. Put a spherical cap of angular radius θ around each direction of D on the unit sphere. The caps cover the sphere exactly when every u is within angle θ of some d, so the smallest covering radius has cos θ = cm(D). Finding the best positive basis of a given size is therefore a sphere-covering problem with the extra condition that the centers form a positive basis.</p>
+      <p><b>Example A1.</b> On the unit circle the three directions sit at angles 0° (e<sub>1</sub>), 90° (e<sub>2</sub>) and 225° (w). The gaps between consecutive directions are 90°, 135° and 135°. A direction in the middle of a 135° gap is 67.5° from both of its neighbors, and no direction is farther from all three, so cm(A1) = cos 67.5° ≈ 0.383, the value of the paper's upper bound in Example 2.5.</p>
+      <p><b>Example A2.</b> The directions s, v<sub>1</sub>, w<sub>1</sub> sit at 90°, about −16.26° and about 216.87°, with gaps 106.26°, 126.87° and 126.87°. Half of 126.87° is 63.43°, whose cosine is 1/√5 ≈ 0.447. <b>Example A3</b> has three gaps of 120°, so cm = cos 60° = 1/2, and the maximal set {±e<sub>1</sub>, ±e<sub>2</sub>} has four gaps of 90° and cm = cos 45° = 1/√2. These three computations are ours.</p>
+      <div class="fact"><span class="label">Fact · the plane (our remark)</span>
+        <p>For directions in the plane, cm(D) is the cosine of half the largest angular gap between consecutive directions. So among sets of three, the regular triangle is best, with cm = 1/2, and among sets of four, the square is best, with cm = 1/√2.</p>
+      </div>
+      <p>In three or more dimensions there is no such simple recipe, because the worst direction can sit in the middle of a gap bounded by several directions at once. The paper's tool for that case is the subject of Section 3.</p>
+      <p class="short"><b>In short:</b> cm(D) of Definition 2.2 is the cosine of the worst angle between a direction of the space and the nearest member of D; it is the cosine of the covering radius of caps centered at D, and in the plane it is the cosine of half the widest gap.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Corners">
+      <span class="num">3 · CORNERS</span>
+      <h2>How can one point certify that a cosine measure is small?</h2>
+      <p>Computing cm(D) means minimizing over all unit vectors, which is awkward. Bounding it from above is easier: one bad direction u is enough. The paper finds bad directions with a polytope. Each d in D defines the half-space {x : x<sup>⊤</sup>d ≤ 1}, whose boundary is the plane tangent to the unit sphere at d. A point is <span class="term">admissible</span> for D if it lies in all of these half-spaces, that is, x<sup>⊤</sup>d ≤ 1 for every d in D. The admissible points form a polytope wrapped around the unit ball with one face per direction, a viewpoint the paper credits to Hare and Sun (2026).</p>
+      <div class="fact"><span class="label">Lemma 2.3 · a far admissible point</span>
+        <p>Let D be a nonempty finite set of unit vectors in ℝ<sup>n</sup> and let x ≠ 0 be admissible for D. Then cm(D) ≤ 1/‖x‖.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does one far point bound the minimum over all directions?</span></summary><div class="pfbody">
+        <p>The unit vector u = x/‖x‖ satisfies u<sup>⊤</sup>d = x<sup>⊤</sup>d/‖x‖ ≤ 1/‖x‖ for every d in D, by admissibility. So max<sub>d</sub> u<sup>⊤</sup>d ≤ 1/‖x‖ for this particular u, and cm(D) is the smallest value of that maximum over all unit u.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The far points of a polytope are its vertices, and a vertex in ℝ<sup>n</sup> is where n faces meet. That suggests the following object.</p>
+      <div class="def"><span class="label">Definition 2.4 · corner</span>
+        <p>Let the columns of B be linearly independent unit vectors of ℝ<sup>n</sup>. The corner of B is the point x<sub>B</sub> of span(B) with x<sub>B</sub><sup>⊤</sup>b = 1 for every column b of B.</p>
+        <p>In words: the corner is the point where the tangent planes of the chosen directions meet, taken inside the subspace those directions span.</p>
+      </div>
+      <p>The corner exists and is unique. Writing x = By for a point of span(B), the conditions read B<sup>⊤</sup>By = 1, the vector of ones, and the Gram matrix B<sup>⊤</sup>B is invertible because the columns are independent. Hence</p>
+      <div class="math" data-tex="\mathbf x_{\mathbf B}=\mathbf B\,(\mathbf B^{\top}\mathbf B)^{-1}\mathbf 1 ."></div>
+      <p>Its norm is at least 1, because 1 = x<sub>B</sub><sup>⊤</sup>b ≤ ‖x<sub>B</sub>‖ for any column b, by the Cauchy–Schwarz inequality; with two or more columns the norm is strictly greater than 1. The corner of a single unit vector is the vector itself. For two independent unit vectors a and b the paper records</p>
+      <div class="math" data-tex="\mathbf x=\frac{\mathbf a+\mathbf b}{1+\mathbf a^{\top}\mathbf b}\qquad\text{and}\qquad\lVert\mathbf x\rVert^{2}=\frac{2}{1+\mathbf a^{\top}\mathbf b}."></div>
+      <p class="eqn">(1)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is that the corner of two vectors?</span></summary><div class="pfbody">
+        <p>The point lies in span{a, b}. Its inner product with a is (1 + a<sup>⊤</sup>b)/(1 + a<sup>⊤</sup>b) = 1, and the same holds for b. Its squared norm is ‖a + b‖<sup>2</sup>/(1 + a<sup>⊤</sup>b)<sup>2</sup> = (2 + 2a<sup>⊤</sup>b)/(1 + a<sup>⊤</sup>b)<sup>2</sup> = 2/(1 + a<sup>⊤</sup>b). The denominator is positive because a ≠ −b.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>If the columns of B form a basis of ℝ<sup>n</sup> contained in D and the corner is admissible, Lemma 2.3 gives cm(D) ≤ 1/‖x<sub>B</sub>‖. The paper notes that the unit vector x<sub>B</sub>/‖x<sub>B</sub>‖ makes the same inner product 1/‖x<sub>B</sub>‖ with every column of B, which is the quantity the exact algorithm of Hare and Jarry-Bolduc (2020) computes for each basis.</p>
+      <p><b>Example A1.</b> The admissible points satisfy x<sub>1</sub> ≤ 1, x<sub>2</sub> ≤ 1 and x<sub>1</sub> + x<sub>2</sub> ≥ −√2, a triangle. The set contains three bases of the plane, and their corners are the triangle's vertices: p<sub>3</sub> = (1, 1) for [e<sub>1</sub> e<sub>2</sub>], p<sub>1</sub> = (1, −1 − √2) for [e<sub>1</sub> w] and p<sub>2</sub> = (−1 − √2, 1) for [e<sub>2</sub> w]. By (1), with e<sub>1</sub><sup>⊤</sup>w = −1/√2, the far ones have ‖p<sub>1</sub>‖<sup>2</sup> = 2/(1 − 1/√2) = 4 + 2√2, and Lemma 2.3 gives cm ≤ 1/√(4 + 2√2) = cos 67.5° ≈ 0.383. The bound is the exact value found in Section 2.</p>
+      <p>That the bound was exact is no accident, and the reason is our addition. For a unit direction u, the admissible polytope extends from the origin in direction u exactly to the point u/h(u), where h(u) = max<sub>d</sub> u<sup>⊤</sup>d. Minimizing h is the same as maximizing that distance, so 1/cm(D) is the largest distance from the origin to an admissible point. A convex function such as the distance attains its maximum over a polytope at a vertex, and every vertex is an admissible corner of some basis in D.</p>
+      <div class="fact"><span class="label">Fact · cosine measure from corners (our formulation)</span>
+        <p>If D positively spans ℝ<sup>n</sup>, then cm(D) = 1/max ‖x<sub>B</sub>‖, the maximum taken over the bases B contained in D whose corners are admissible. Every animation below computes cm(D) this way.</p>
+      </div>
+      <p>The animation draws the admissible polygon of each planar example. It finds every corner, keeps the admissible ones, draws the circle through the farthest, and then checks the answer independently by evaluating max<sub>d</sub> u<sup>⊤</sup>d for 3600 directions u; the radial curve 1/max<sub>d</sub> u<sup>⊤</sup>d that this traces is the boundary of the polygon.</p>
+      <div class="player" id="pPbCorners">
+        <div class="ptitle"><span class="label">Animation · admissible polygon and its corners</span>
+          <div class="scen"><button class="chip" data-scen="a1" aria-pressed="true">A1</button><button class="chip" data-scen="a2" aria-pressed="false">A2</button><button class="chip" data-scen="a3" aria-pressed="false">A3</button><button class="chip" data-scen="pairs" aria-pressed="false">two pairs</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Unit circle with direction arrows, their tangent lines forming a polygon, the corners of the polygon and a circle through the farthest corner."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> any admissible x ≠ 0 gives cm(D) ≤ 1/‖x‖ (Lemma 2.3); the natural candidates are corners x<sub>B</sub> = B(B<sup>⊤</sup>B)<sup>−1</sup>1, with ‖x‖<sup>2</sup> = 2/(1 + a<sup>⊤</sup>b) for two vectors (1), and the farthest admissible corner gives cm(D) exactly.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Adding directions">
+      <span class="num">4 · ADDING DIRECTIONS</span>
+      <h2>How far does one more direction push a corner?</h2>
+      <p>To use Lemma 2.3 in n dimensions, the paper needs a basis of ℝ<sup>n</sup> inside D whose corner is both far and admissible, without knowing D explicitly. The plan is to build the basis one vector at a time and keep exact track of the corner's distance from the origin. The basic step has a clean answer.</p>
+      <div class="fact"><span class="label">Lemma 3.1 · adding a vector</span>
+        <p>Let the columns of B be linearly independent unit vectors of ℝ<sup>n</sup>, and let d be a unit vector outside span(B), at distance δ &gt; 0 from it. Then the corner moves orthogonally to span(B): x<sub>[B d]</sub> − x<sub>B</sub> is orthogonal to span(B). Moreover</p>
+        <div class="math" data-tex="\lVert\mathbf x_{[\mathbf B\ \mathbf d]}\rVert^{2}=\lVert\mathbf x_{\mathbf B}\rVert^{2}+\Big(\frac{1-\mathbf d^{\top}\mathbf x_{\mathbf B}}{\delta}\Big)^{2}."></div>
+        <p class="eqn">(2)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where does the new corner sit, and why is the Pythagorean theorem enough?</span></summary><div class="pfbody">
+        <p>Split d = z + q with z in span(B) and q orthogonal to span(B). Then ‖q‖ = δ, and q<sup>⊤</sup>d = q<sup>⊤</sup>q = δ<sup>2</sup>. Consider the point</p>
+        <div class="math" data-tex="\mathbf x=\mathbf x_{\mathbf B}+t\,\mathbf q,\qquad t=\frac{1-\mathbf d^{\top}\mathbf x_{\mathbf B}}{\delta^{2}}."></div>
+        <p>It lies in span([B d]), since q = d − z. For each column b of B, x<sup>⊤</sup>b = x<sub>B</sub><sup>⊤</sup>b = 1 because q is orthogonal to b. Also x<sup>⊤</sup>d = d<sup>⊤</sup>x<sub>B</sub> + tδ<sup>2</sup> = d<sup>⊤</sup>x<sub>B</sub> + (1 − d<sup>⊤</sup>x<sub>B</sub>) = 1. So x is the corner of [B d], and it differs from x<sub>B</sub> by a multiple of q. Since q is orthogonal to x<sub>B</sub>, which lies in span(B), the Pythagorean theorem gives ‖x‖<sup>2</sup> = ‖x<sub>B</sub>‖<sup>2</sup> + t<sup>2</sup>δ<sup>2</sup>, which is (2).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper names the numerator. For any point p, the <span class="term">gap</span> of p at the corner x<sub>B</sub> is 1 − p<sup>⊤</sup>x<sub>B</sub>. For a unit vector d, its absolute value is the distance from the old corner to the tangent plane of d, and it can be negative when d<sup>⊤</sup>x<sub>B</sub> &gt; 1, which is possible because the corner can be far outside the unit ball. The new corner lies on that tangent plane, and to reach it the corner travels a distance |gap|/δ at right angles to span(B). By (2) the square of that distance is added to the squared norm. When d is orthogonal to span(B), its gap is 1 and δ = 1, and it adds exactly 1.</p>
+      <p><b>The planar case.</b> Take B = [e<sub>1</sub>], whose corner is e<sub>1</sub> itself, and a unit vector d at angle θ. Then the gap is 1 − cos θ and δ = |sin θ|, so the added amount is</p>
+      <div class="math" data-tex="\Big(\frac{1-\cos\theta}{\sin\theta}\Big)^{2}=\tan^{2}\frac{\theta}{2},\qquad \lVert\mathbf x\rVert^{2}=1+\tan^{2}\frac{\theta}{2}=\frac{1}{\cos^{2}(\theta/2)},"></div>
+      <p>which agrees with (1), since 2/(1 + cos θ) = 1/cos<sup>2</sup>(θ/2). The half-angle form is our computation. For θ = 60° the new direction adds only tan<sup>2</sup> 30° = 1/3, but its opposite, at 240°, adds tan<sup>2</sup> 120° = 3. These are the numbers of the paper's Figure 3(a).</p>
+      <p>The second lemma handles the situation that will recur: a pair of directions whose chord passes through span(B). One of the two is always at least as useful as the crossing point predicts.</p>
+      <div class="fact"><span class="label">Lemma 3.2 · a pair</span>
+        <p>Let the columns of B be linearly independent unit vectors of ℝ<sup>n</sup>, let v and w be unit vectors, and let c be a point of the segment from v to w other than its endpoints. Suppose c lies in span(B) and v does not. Then w does not either, and</p>
+        <div class="math" data-tex="\max_{\mathbf d\in\{\mathbf v,\mathbf w\}}\lVert\mathbf x_{[\mathbf B\ \mathbf d]}\rVert^{2}\ \ge\ \lVert\mathbf x_{\mathbf B}\rVert^{2}+(1-\mathbf c^{\top}\mathbf x_{\mathbf B})^{2}."></div>
+        <p class="eqn">(3)</p>
+        <p>If c<sup>⊤</sup>x<sub>B</sub> ≠ 1 and equality holds in (3), then v or w is orthogonal to span(B).</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why must one of the two vectors push at least as far as the crossing point?</span></summary><div class="pfbody">
+        <p>If w were in span(B), the line through c and w would lie in span(B), and v with it. So w is outside span(B), and Lemma 3.1 applies to both vectors.</p>
+        <p>The point c is a weighted average of v and w with positive weights, so its gap τ = 1 − c<sup>⊤</sup>x<sub>B</sub> is the same weighted average of the gaps of v and w. An average lies between its two terms, so one of the vectors has a gap r with |r| ≥ |τ|. A unit vector is at distance at most 1 from any subspace, so δ ≤ 1, and by (2) that vector adds (r/δ)<sup>2</sup> ≥ r<sup>2</sup> ≥ τ<sup>2</sup>. That proves (3).</p>
+        <p>If τ ≠ 0 and (3) is an equality, then (r/δ)<sup>2</sup> = r<sup>2</sup> = τ<sup>2</sup> with r ≠ 0, which forces δ = 1. A unit vector at distance 1 from a subspace is orthogonal to it.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>The planar case again.</b> With B = [e<sub>1</sub>], an opposite pair d, −d at angles θ and θ + 180° has its midpoint c = 0 in span(B), with gap 1. The two added amounts are tan<sup>2</sup>(θ/2) and cot<sup>2</sup>(θ/2), whose product is 1, so the larger is at least 1, as (3) promises. Equality needs tan<sup>2</sup>(θ/2) = 1, that is θ = 90°, the orthogonal case.</p>
+      <p>The animation runs Lemma 3.1 in the plane with B = [e<sub>1</sub>] for several directions, and then Lemma 3.2 for three pairs, including one whose chord crosses the line of e<sub>1</sub> away from the origin.</p>
+      <div class="player" id="pPbPush">
+        <div class="ptitle"><span class="label">Animation · one more direction moves the corner</span></div>
+        <div class="stage"><svg viewBox="0 0 340 270" role="img" aria-label="The unit circle, the tangent line of e1, a new direction with its tangent line, and the corner moving along the first tangent line to meet the second."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The two lemmas already reprove a known theorem. A positive basis of size 2n has the form D = {±v<sub>1</sub>, …, ±v<sub>n</sub>} for a linear basis v<sub>1</sub>, …, v<sub>n</sub> of unit vectors (the paper cites Romanowicz, 1987, and Regis, 2016).</p>
+      <div class="fact"><span class="label">Example 3.3 · the maximal size</span>
+        <p>Every positive basis of 2n unit vectors has cm(D) ≤ 1/√n, with equality only if v<sub>1</sub>, …, v<sub>n</sub> are orthonormal. This is Nævdal's bound (2019, Theorem 2).</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the two lemmas give 1/√n?</span></summary><div class="pfbody">
+        <p>Start with B = [v<sub>1</sub>], whose corner has squared norm 1. For k = 2, …, n in turn, the midpoint of v<sub>k</sub> and −v<sub>k</sub> is c = 0, which lies in span(B) and has gap 1 − 0<sup>⊤</sup>x<sub>B</sub> = 1. By Lemma 3.2 the better of v<sub>k</sub> and −v<sub>k</sub> adds at least 1; add it to B. After n − 1 steps B is a basis of ℝ<sup>n</sup> contained in D with ‖x<sub>B</sub>‖<sup>2</sup> ≥ n.</p>
+        <p>The corner is admissible: for each k, one of ±v<sub>k</sub> is a column of B, so x<sub>B</sub><sup>⊤</sup>v<sub>k</sub> = ±1 and both x<sub>B</sub><sup>⊤</sup>v<sub>k</sub> and −x<sub>B</sub><sup>⊤</sup>v<sub>k</sub> are at most 1. Lemma 2.3 gives cm(D) ≤ 1/√n.</p>
+        <p>If cm(D) = 1/√n, then ‖x<sub>B</sub>‖<sup>2</sup> ≤ n by Lemma 2.3, so every step added exactly 1, and the equality case of Lemma 3.2 makes each v<sub>k</sub> orthogonal to v<sub>1</sub>, …, v<sub>k−1</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>For n = 2 this is the paper's Figure 3. With v<sub>2</sub> at 60° from v<sub>1</sub> (the "two pairs" scenario of the first animation), −v<sub>2</sub> is the better choice and the farthest corners are at distance 2, so cm ≤ 1/2. With v<sub>2</sub> orthogonal to v<sub>1</sub>, both choices add exactly 1, giving cm ≤ 1/√2, the square.</p>
+      <p class="short"><b>In short:</b> adding d moves the corner at right angles to span(B) and adds (gap/δ)<sup>2</sup> to its squared norm (2); of a pair whose chord crosses span(B) at c, the better vector adds at least the squared gap of c (3), with equality only for a vector orthogonal to span(B); opposite pairs then give 1/√n for size 2n.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Structure of size 2n − 1">
+      <span class="num">5 · THE STRUCTURE OF SIZE 2n − 1</span>
+      <h2>What does a positive basis with one vector fewer than maximal look like?</h2>
+      <p>For size 2n, every direction has its opposite in the set, and the proof of Example 3.3 used exactly that. Removing one vector breaks one pair, and the question is what the remaining vectors are forced to look like. The answer is a theorem from recent work that the paper imports.</p>
+      <div class="fact"><span class="label">Theorem 3.4 · structure theorem (Cornaz, Kerleau and Royer, 2025; Kerleau, 2025)</span>
+        <p>Let n ≥ 2 and let D be a positive basis of ℝ<sup>n</sup> consisting of 2n − 1 unit vectors. Then its elements can be labelled</p>
+        <div class="math" data-tex="D=\{\mathbf s\}\cup\{\mathbf v_1,\mathbf w_1\}\cup\dots\cup\{\mathbf v_{n-1},\mathbf w_{n-1}\}"></div>
+        <p>so that s, v<sub>1</sub>, …, v<sub>n−1</sub> is a linear basis of ℝ<sup>n</sup> and, for every k, the segment from v<sub>k</sub> to w<sub>k</sub> contains a point c<sub>k</sub> of the segment from the origin to −s, with c<sub>k</sub> ≠ −s. Moreover c<sub>1</sub> ≠ 0. Conversely, every set of this form is a positive basis of ℝ<sup>n</sup>.</p>
+      </div>
+      <p>In words: one special vector s, the <span class="term">shared vector</span>, and n − 1 pairs. The chord joining the two vectors of each pair crosses the line of s at a point c<sub>k</sub>, the <span class="term">crossing point</span>, which lies on the side of −s and strictly inside the unit ball. If c<sub>k</sub> = 0 the chord passes through the origin, so w<sub>k</sub> = −v<sub>k</sub> and the pair is <span class="term">uncoupled</span>; otherwise the pair is <span class="term">coupled</span> to s. At least one pair is coupled, since c<sub>1</sub> ≠ 0.</p>
+      <p>Because c<sub>k</sub> is a multiple of s and lies strictly between v<sub>k</sub> and w<sub>k</sub>, the vector w<sub>k</sub> is a combination of s and v<sub>k</sub> with nonzero coefficient on v<sub>k</sub>, so</p>
+      <div class="math" data-tex="\operatorname{span}\{\mathbf s,\mathbf v_k\}=\operatorname{span}\{\mathbf s,\mathbf w_k\}."></div>
+      <p class="eqn">(4)</p>
+      <p>For a coupled pair the three vectors s, v<sub>k</sub>, w<sub>k</sub> therefore lie in one plane, and the paper calls them a <span class="term">triangle</span> of D. The pairs are numbered so that c<sub>1</sub> is the crossing point farthest from the origin. From now on "the triangle" means {s, v<sub>1</sub>, w<sub>1</sub>}, and its plane is L = span{s, v<sub>1</sub>}. With this numbering every c<sub>k</sub> lies on the segment from 0 to c<sub>1</sub>, a fact used in Section 7.</p>
+      <p><b>Example A.</b> For n = 2 there is one pair and the set is its own triangle. In A2, the chord from v<sub>1</sub> = (24/25, −7/25) to w<sub>1</sub> = (−4/5, −3/5) crosses the vertical axis at c<sub>1</sub> = −(5/11)s, as the paper computes. In A1, with s = e<sub>2</sub>, v<sub>1</sub> = e<sub>1</sub> and w<sub>1</sub> = w, it crosses at −(√2 − 1)s ≈ −0.414 s.</p>
+      <p><b>Example B.</b> Both B1 and B2 contain the triangle A1 in the plane of e<sub>1</sub> and e<sub>2</sub>. In B2 the second pair is {e<sub>3</sub>, −e<sub>3</sub>}, whose chord passes through the origin: uncoupled. In B1 it is {e<sub>3</sub>, −(e<sub>3</sub> + e<sub>2</sub>)/√2}, a copy of the first triangle turned into the plane of e<sub>2</sub> and e<sub>3</sub>, and its chord crosses the line of s at c<sub>2</sub> = c<sub>1</sub> = −(√2 − 1)s: coupled. In the bipyramid B3, with s = (1, 0, 0), the triangle is regular, c<sub>1</sub> = −s/2, and the pair {±e<sub>3</sub>} is uncoupled.</p>
+      <p>The paper's Example 3.5 shows that coupling is costly. Start with B = [s], whose corner has squared norm 1. Adding w<sub>1</sub> has gap 1 + 1/√2 and distance δ = 1/√2 from the line of s, so by (2) it adds (1 + 1/√2)<sup>2</sup>/(1/2) = 3 + 2√2. Adding w<sub>2</sub> in B1 adds 3 + 2√2 again, but adding a vector of the uncoupled pair in B2 adds only 1, since it is orthogonal to everything so far. Both final corners are admissible, so</p>
+      <div class="math" data-tex="\operatorname{cm}(B1)\le\frac{1}{\sqrt{7+4\sqrt2}}\approx0.281,\qquad \operatorname{cm}(B2)\le\frac{1}{\sqrt{5+2\sqrt2}}\approx0.357,"></div>
+      <p>and the paper reports that both bounds are the exact values, which our corner enumeration confirms.</p>
+      <p class="short"><b>In short:</b> a positive basis of size 2n − 1 is a shared vector s and n − 1 pairs whose chords cross the line of s on the side of −s (Theorem 3.4); coupled pairs make planar triangles with s (4), at least one pair is coupled, and coupling lowers the cosine measure.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · The triangle">
+      <span class="num">6 · THE TRIANGLE</span>
+      <h2>Why are the corners of a triangle far from the origin on average?</h2>
+      <p>The triangle {s, v<sub>1</sub>, w<sub>1</sub>} is what separates size 2n − 1 from size 2n, and the bound n + 2 will come from it contributing 4 where an opposite pair contributes 1. Write d<sub>1</sub> = s, d<sub>2</sub> = v<sub>1</sub>, d<sub>3</sub> = w<sub>1</sub>. By Theorem 3.4 with n = 2 these three vectors positively span L, and so (by a result of Regis, 2016, Theorem 2.5, cited by the paper) they balance: there are positive weights with sum 1 such that</p>
+      <div class="math" data-tex="\lambda_{1}\mathbf d_{1}+\lambda_{2}\mathbf d_{2}+\lambda_{3}\mathbf d_{3}=\mathbf 0 ."></div>
+      <p class="eqn">(5)</p>
+      <p>In words, a weighted average of the three directions is the origin; physically, three forces of sizes λ<sub>j</sub> along the d<sub>j</sub> are in equilibrium. By (4) and (5) any two of the vectors span L, so the weights are unique. The triangle has three corners, one for each choice of two of its vectors: t<sub>j</sub> is the corner of the two vectors other than d<sub>j</sub>.</p>
+      <div class="fact"><span class="label">Lemma 3.7 · the triangle</span>
+        <p>(i) Each corner lies behind the vector it leaves out: t<sub>j</sub><sup>⊤</sup>d<sub>j</sub> = −(1 − λ<sub>j</sub>)/λ<sub>j</sub> &lt; 0.</p>
+        <p>(ii) The corners balance with the same weights: λ<sub>1</sub>t<sub>1</sub> + λ<sub>2</sub>t<sub>2</sub> + λ<sub>3</sub>t<sub>3</sub> = 0.</p>
+        <p>(iii) The weighted average of their squared norms is at least 4:</p>
+        <div class="math" data-tex="\lambda_{1}\lVert\mathbf t_{1}\rVert^{2}+\lambda_{2}\lVert\mathbf t_{2}\rVert^{2}+\lambda_{3}\lVert\mathbf t_{3}\rVert^{2}\ \ge\ 4 ."></div>
+        <p class="eqn">(6)</p>
+        <p>Equality holds if and only if the triangle is a regular simplex of L, three unit vectors at 120°.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the weights control where the corners are?</span></summary><div class="pfbody">
+        <p><b>(i)</b> Take the inner product of (5) with t<sub>j</sub>. Since t<sub>j</sub><sup>⊤</sup>d<sub>i</sub> = 1 for the two indices i ≠ j, this gives λ<sub>j</sub> t<sub>j</sub><sup>⊤</sup>d<sub>j</sub> + (1 − λ<sub>j</sub>) = 0.</p>
+        <p><b>(ii)</b> Let y = λ<sub>1</sub>t<sub>1</sub> + λ<sub>2</sub>t<sub>2</sub> + λ<sub>3</sub>t<sub>3</sub>, which lies in L. For each i, y<sup>⊤</sup>d<sub>i</sub> = λ<sub>i</sub> t<sub>i</sub><sup>⊤</sup>d<sub>i</sub> + Σ<sub>j≠i</sub> λ<sub>j</sub> = λ<sub>i</sub>t<sub>i</sub><sup>⊤</sup>d<sub>i</sub> + (1 − λ<sub>i</sub>) = 0 by (i). A vector of L orthogonal to d<sub>1</sub> and d<sub>2</sub>, which span L, is zero.</p>
+        <p><b>(iii)</b> Let a<sub>j</sub> = (1 − λ<sub>j</sub>)/λ<sub>j</sub>. A vector is at least as long as its component along a unit vector, so ‖t<sub>j</sub>‖ ≥ |t<sub>j</sub><sup>⊤</sup>d<sub>j</sub>| = a<sub>j</sub> by (i). The a<sub>j</sub> have weighted average Σ λ<sub>j</sub>a<sub>j</sub> = Σ (1 − λ<sub>j</sub>) = 3 − 1 = 2. Hence</p>
+        <div class="math" data-tex="\sum_{j=1}^{3}\lambda_j\lVert\mathbf t_j\rVert^2\ \ge\ \sum_{j=1}^{3}\lambda_j a_j^2=\sum_{j=1}^{3}\lambda_j(a_j-2)^2+4\sum_{j=1}^{3}\lambda_j a_j-4\sum_{j=1}^{3}\lambda_j=\sum_{j=1}^{3}\lambda_j(a_j-2)^2+8-4\ \ge\ 4."></div>
+        <p><b>Equality.</b> It forces a<sub>j</sub> = 2 for every j, so every λ<sub>j</sub> = 1/3, and ‖t<sub>j</sub>‖ = |t<sub>j</sub><sup>⊤</sup>d<sub>j</sub>|, so t<sub>j</sub> is a multiple of d<sub>j</sub>, namely t<sub>j</sub> = −2d<sub>j</sub>. For i ≠ j this gives 1 = t<sub>j</sub><sup>⊤</sup>d<sub>i</sub> = −2 d<sub>j</sub><sup>⊤</sup>d<sub>i</sub>, so all inner products are −1/2. Conversely the regular simplex sums to zero, its weights are 1/3, and by (1) each corner has squared norm 2/(1 − 1/2) = 4.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The proof of (iii) is the variance identity "the mean of the squares is the square of the mean plus the spread" applied to the numbers a<sub>j</sub>, with mean 2: so the weighted mean of a<sub>j</sub><sup>2</sup> is at least 2<sup>2</sup> = 4. The phrasing as a variance is ours.</p>
+      <p><b>Example A2</b> (the paper's Example 3.6). The weights are λ<sub>1</sub> = λ<sub>2</sub> = 5/16 and λ<sub>3</sub> = 3/8. By (1) the corners are t<sub>1</sub> = (2/5, −11/5), t<sub>2</sub> = (−2, 1) and t<sub>3</sub> = (4/3, 1). Each lies behind the vector it leaves out: t<sub>1</sub><sup>⊤</sup>d<sub>1</sub> = t<sub>2</sub><sup>⊤</sup>d<sub>2</sub> = −11/5, which is −(1 − 5/16)/(5/16), and t<sub>3</sub><sup>⊤</sup>d<sub>3</sub> = −5/3, which is −(1 − 3/8)/(3/8). The corners balance, (5/16)t<sub>1</sub> + (5/16)t<sub>2</sub> + (3/8)t<sub>3</sub> = 0, and their squared norms are 5, 5 and 25/9, so</p>
+      <div class="math" data-tex="\frac{5}{16}\cdot5+\frac{5}{16}\cdot5+\frac{3}{8}\cdot\frac{25}{9}=\frac{25}{6}\ \ge\ 4 ."></div>
+      <p><b>Example A1.</b> Here e<sub>1</sub> + e<sub>2</sub> + √2 w = 0, so the weights are (1, 1, √2)/(2 + √2) ≈ (0.293, 0.293, 0.414) for (s, v<sub>1</sub>, w<sub>1</sub>) = (e<sub>2</sub>, e<sub>1</sub>, w). The corners are t<sub>1</sub> = (1, −1 − √2), t<sub>2</sub> = (−1 − √2, 1) and t<sub>3</sub> = (1, 1), with squared norms 4 + 2√2, 4 + 2√2 and 2, and the weighted average is 2 + 2√2 ≈ 4.83. This computation is ours. <b>Example A3</b> has all weights 1/3 and all corners at squared distance 4, the equality case.</p>
+      <p>The animation computes the weights, the corners, the components t<sub>j</sub><sup>⊤</sup>d<sub>j</sub> and the balance of the corners for each triangle, and ends with the weighted average of (6). The "skinny" triangle has s = (0, 1) and v<sub>1</sub>, w<sub>1</sub> at −20° and 200°, so its weights are very unequal; it is our example.</p>
+      <div class="player" id="pPbTri">
+        <div class="ptitle"><span class="label">Animation · Lemma 3.7 on a triangle</span>
+          <div class="scen"><button class="chip" data-scen="a2" aria-pressed="true">A2</button><button class="chip" data-scen="a1" aria-pressed="false">A1</button><button class="chip" data-scen="a3" aria-pressed="false">A3</button><button class="chip" data-scen="skinny" aria-pressed="false">skinny</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Three directions in the plane with their balancing weights, the three corners of their tangent lines, and a bar chart of weights or squared norms."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>For n = 2, the set D is its own triangle, all three corners are admissible, and the largest of the three squared norms is at least their weighted average, 4. So cm(D) ≤ 1/2 for every positive basis of three unit vectors in the plane, which the paper notes is the planar case of Nævdal's Theorem 1, and which matches the gap rule of Section 2.</p>
+      <p class="short"><b>In short:</b> the triangle balances with weights λ<sub>j</sub> (5); each corner t<sub>j</sub> has component −(1 − λ<sub>j</sub>)/λ<sub>j</sub> along the vector it omits, the corners balance with the same weights, and their weighted squared norms average at least 4, with equality only for the regular triangle (6).</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · The bound">
+      <span class="num">7 · THE BOUND</span>
+      <h2>How do three corners of a triangle become a bound in n dimensions?</h2>
+      <p>Lemma 3.7 gives three corners in the plane L with squared norms averaging at least 4. The remaining n − 2 pairs must lift each of them to a corner of a full basis of ℝ<sup>n</sup> that is still admissible, and Lemma 3.2 says how much each pair adds. The paper's lemma does both at once.</p>
+      <div class="fact"><span class="label">Lemma 3.8 · three far corners</span>
+        <p>Let D be as in Theorem 3.4, with c<sub>1</sub> the crossing point farthest from the origin. For each corner t<sub>j</sub> of the triangle, D contains a basis of ℝ<sup>n</sup> whose corner x<sub>j</sub> is admissible for D and satisfies</p>
+        <div class="math" data-tex="\lVert\mathbf x_{j}\rVert^{2}\ \ge\ \lVert\mathbf t_{j}\rVert^{2}+\sum_{k=2}^{n-1}\big(1-\mathbf c_{k}^{\top}\mathbf t_{j}\big)^{2},\qquad j\in\{1,2,3\}."></div>
+        <p class="eqn">(7)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How is the basis built, and why is its corner admissible?</span></summary><div class="pfbody">
+        <p><b>Building.</b> Fix j and start with B made of the two triangle vectors other than d<sub>j</sub>. Its corner is t<sub>j</sub> and span(B) = L. Take the pairs k = 2, …, n − 1 in order, and add to B the better of v<sub>k</sub> and w<sub>k</sub>, the one that pushes the corner farther. At step k, span(B) contains L and hence c<sub>k</sub>; by (4) it equals span{s, v<sub>1</sub>, …, v<sub>k−1</sub>}, so it does not contain v<sub>k</sub>, and Lemma 3.2 applies. By Lemma 3.1 every earlier step moved the corner orthogonally to span(B) ⊇ L, while c<sub>k</sub> lies in L, so the gap of c<sub>k</sub> at the current corner is still 1 − c<sub>k</sub><sup>⊤</sup>t<sub>j</sub>, and the better vector adds at least its square. At the end B is a basis of ℝ<sup>n</sup> contained in D, and its corner x<sub>j</sub> satisfies (7).</p>
+        <p><b>Admissibility of s and the crossing points.</b> Write c<sub>k</sub> = −κ<sub>k</sub>s. Then κ<sub>1</sub> &gt; 0 because c<sub>1</sub> ≠ 0, and 0 ≤ κ<sub>k</sub> ≤ κ<sub>1</sub> because c<sub>k</sub> lies between 0 and c<sub>1</sub>. If s is a column of B, then x<sub>j</sub><sup>⊤</sup>s = 1 and x<sub>j</sub><sup>⊤</sup>c<sub>k</sub> = −κ<sub>k</sub> ≤ 0. Otherwise v<sub>1</sub> and w<sub>1</sub> are columns, and c<sub>1</sub> is a weighted average of them, so x<sub>j</sub><sup>⊤</sup>c<sub>1</sub> = 1; then x<sub>j</sub><sup>⊤</sup>s = −1/κ<sub>1</sub> &lt; 0 and x<sub>j</sub><sup>⊤</sup>c<sub>k</sub> = κ<sub>k</sub>/κ<sub>1</sub> ≤ 1. Either way x<sub>j</sub><sup>⊤</sup>s ≤ 1 and x<sub>j</sub><sup>⊤</sup>c<sub>k</sub> ≤ 1 for every k.</p>
+        <p><b>Admissibility of the pair vectors.</b> Every vector that is a column of B has inner product exactly 1 with x<sub>j</sub>. Suppose w<sub>k</sub> is not a column (the case of v<sub>k</sub> is the same). Then v<sub>k</sub> is a column by construction, and c<sub>k</sub> = θv<sub>k</sub> + (1 − θ)w<sub>k</sub> with 0 &lt; θ &lt; 1, so x<sub>j</sub><sup>⊤</sup>c<sub>k</sub> = θ + (1 − θ) x<sub>j</sub><sup>⊤</sup>w<sub>k</sub>. Since x<sub>j</sub><sup>⊤</sup>c<sub>k</sub> ≤ 1, this forces x<sub>j</sub><sup>⊤</sup>w<sub>k</sub> ≤ 1. So x<sub>j</sub> is admissible.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The ordering of the pairs by crossing point is what makes the corners admissible: a crossing point can only fail the test if it lies beyond c<sub>1</sub>, and none does. Now the main theorem combines three weighted averages, one of them from the triangle and one from each further pair.</p>
+      <div class="fact"><span class="label">Theorem 3.9 · optimal positive bases of size 2n − 1</span>
+        <p>Let n ≥ 2 and let D be a positive basis of ℝ<sup>n</sup> consisting of 2n − 1 unit vectors. Then</p>
+        <div class="math" data-tex="\operatorname{cm}(D)\ \le\ \frac{1}{\sqrt{n+2}} ."></div>
+        <p>Equality holds if and only if D consists of a regular simplex of a plane L and n − 2 pairs {±q<sub>2</sub>}, …, {±q<sub>n−1</sub>}, where q<sub>2</sub>, …, q<sub>n−1</sub> is an orthonormal basis of the orthogonal complement of L.</p>
+      </div>
+      <p>Let M be the largest of the three squared norms ‖x<sub>j</sub>‖<sup>2</sup>. By Lemma 2.3, cm(D) ≤ 1/√M, so it suffices to show M ≥ n + 2. The largest of three numbers is at least any weighted average of them, and the paper uses the triangle's weights. Writing g<sub>jk</sub> = 1 − c<sub>k</sub><sup>⊤</sup>t<sub>j</sub> for the gap of c<sub>k</sub> at t<sub>j</sub>, inequality (7) gives</p>
+      <div class="math" data-tex="M=\sum_{j=1}^{3}\lambda_jM\ \ge\ \sum_{j=1}^{3}\lambda_j\lVert\mathbf x_j\rVert^2\ \ge\ \sum_{j=1}^{3}\lambda_j\Big(\lVert\mathbf t_j\rVert^2+\sum_{k=2}^{n-1}g_{jk}^2\Big)=\sum_{j=1}^{3}\lambda_j\lVert\mathbf t_j\rVert^2+\sum_{k=2}^{n-1}\sum_{j=1}^{3}\lambda_j\,g_{jk}^2 ."></div>
+      <p class="eqn">(8)</p>
+      <p>The first sum is at least 4 by (6). For each pair, the three gaps g<sub>1k</sub>, g<sub>2k</sub>, g<sub>3k</sub> have weighted average 1 − c<sub>k</sub><sup>⊤</sup>(λ<sub>1</sub>t<sub>1</sub> + λ<sub>2</sub>t<sub>2</sub> + λ<sub>3</sub>t<sub>3</sub>) = 1 by Lemma 3.7(ii), and the same variance identity as before gives</p>
+      <div class="math" data-tex="\sum_{j=1}^{3}\lambda_j\,g_{jk}^2=\sum_{j=1}^{3}\lambda_j\,(g_{jk}-1)^2+2\sum_{j=1}^{3}\lambda_j\,g_{jk}-\sum_{j=1}^{3}\lambda_j=\sum_{j=1}^{3}\lambda_j\,(g_{jk}-1)^2+2-1\ \ge\ 1 ."></div>
+      <p class="eqn">(9)</p>
+      <p>So M ≥ 4 + (n − 2) = n + 2, and the bound is proved. The triangle contributes 4 because its corners balance around the origin at average squared distance at least 4, and each further pair contributes at least 1 because the gaps of its crossing point average exactly 1 over the three corners.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does equality force the regular triangle and orthogonal opposite pairs?</span></summary><div class="pfbody">
+        <p>If cm(D) = 1/√(n + 2), then M ≤ n + 2 by Lemma 2.3, so every inequality in (8) is an equality; because the weights are positive, (7) is an equality for every j. Equality in (6) makes the triangle a regular simplex of L. Equality in (9) gives g<sub>jk</sub> = 1, so c<sub>k</sub><sup>⊤</sup>t<sub>j</sub> = 0 for every j. Since c<sub>k</sub> is a multiple of s and t<sub>2</sub><sup>⊤</sup>s = 1, this forces c<sub>k</sub> = 0, so w<sub>k</sub> = −v<sub>k</sub> for every k ≥ 2: all further pairs are uncoupled. Finally, equality in (7) means each pair added exactly its squared gap, 1, and the equality case of Lemma 3.2 makes v<sub>k</sub> or −v<sub>k</sub> orthogonal to span(B) at step k, which contains L and v<sub>2</sub>, …, v<sub>k−1</sub>. So v<sub>2</sub>, …, v<sub>n−1</sub> are orthogonal to each other and to L, and q<sub>k</sub> = v<sub>k</sub>.</p>
+        <p>Conversely, the stated set is made of regular simplices in mutually orthogonal subspaces of dimensions 2, 1, …, 1, and its cosine measure is (2<sup>2</sup> + 1<sup>2</sup> + ⋯ + 1<sup>2</sup>)<sup>−1/2</sup> = 1/√(n + 2), a formula the paper cites from Hare, Jarry-Bolduc and Planiden (2023, Theorem 33 and Corollary 34).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example B2.</b> The triangle A1 gives weights ≈ (0.293, 0.293, 0.414) and corner squared norms 4 + 2√2, 4 + 2√2, 2. The uncoupled pair has c<sub>2</sub> = 0, so every gap g<sub>j2</sub> is 1, and since e<sub>3</sub> is orthogonal to L it adds exactly 1. The three far corners have squared norms 5 + 2√2, 5 + 2√2 and 3, so M = 5 + 2√2 ≈ 7.83 and cm ≤ 0.357, the exact value of Section 5.</p>
+      <p><b>Example B1.</b> Now c<sub>2</sub> = −(√2 − 1)s, and the gaps at the three corners are 0, √2 and √2; their weighted average is (0.293 + 0.414)·√2 = 1, as Lemma 3.7(ii) requires. At t<sub>1</sub> the guarantee of Lemma 3.2 is only 0, but e<sub>3</sub> adds 1; at t<sub>2</sub> and t<sub>3</sub> the better vector is w<sub>2</sub>, adding 3 + 2√2 ≈ 5.83 where the guarantee is 2. The squared norms are 5 + 2√2, 7 + 4√2 and 5 + 2√2, so M = 7 + 4√2 ≈ 12.66 and cm ≤ 0.281, again exact. <b>Example B3</b> has all three corners at squared norm 4 + 1 = 5 = n + 2, the equality case. These walk-throughs of Lemma 3.8 are ours; the final values match the paper's Example 3.5 and Figure 6.</p>
+      <p>The animation runs Lemma 3.8 and the averaging of (8) and (9) on each set. Each bar is one of the three far corners x<sub>j</sub>, stacked from ‖t<sub>j</sub>‖<sup>2</sup> and the amount each pair adds; a thin white tick inside each pair's block marks the squared gap that Lemma 3.2 guarantees. Example C is ours: the triangle A2 in the plane of e<sub>1</sub> and e<sub>2</sub>, a coupled pair e<sub>3</sub> and (0, −8/17, −15/17, 0) crossing at −s/4, and an uncoupled pair ±(0, 0, 3/5, 4/5) that is not orthogonal to e<sub>3</sub>.</p>
+      <div class="player" id="pPbBuild">
+        <div class="ptitle"><span class="label">Animation · building three far corners</span>
+          <div class="scen"><button class="chip" data-scen="b2" aria-pressed="true">B2</button><button class="chip" data-scen="b1" aria-pressed="false">B1</button><button class="chip" data-scen="b3" aria-pressed="false">B3</button><button class="chip" data-scen="c" aria-pressed="false">C in ℝ⁴</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Three stacked bars, one per corner of the triangle, growing as each pair is added, with lines at n plus 2 and at the weighted average."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> from each corner of the triangle, adding the better vector of every further pair gives an admissible corner x<sub>j</sub> with (7); averaging with the triangle's weights, the triangle contributes at least 4 (6) and each pair at least 1 (9), so M ≥ n + 2 and cm(D) ≤ 1/√(n + 2), with equality only for a regular triangle plus orthonormal opposite pairs.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · What is settled">
+      <span class="num">8 · WHAT IS SETTLED</span>
+      <h2>Where does this sit among the known optimal positive bases?</h2>
+      <p>For each size between n + 1 and 2n the natural candidates are the orthogonally structured positive bases of Hare, Jarry-Bolduc and Planiden: split ℝ<sup>n</sup> into mutually orthogonal subspaces of dimensions m<sub>1</sub>, …, m<sub>k</sub> with sum n, and place a regular simplex in each. This gives a positive basis of size n + k, and its cosine measure is (m<sub>1</sub><sup>2</sup> + ⋯ + m<sub>k</sub><sup>2</sup>)<sup>−1/2</sup> (the paper cites Hare et al., 2024, Theorem 3.2). That value is largest when the m<sub>i</sub> differ by at most one.</p>
+      <div class="fact"><span class="label">Conjecture 2.6 · Hare, Jarry-Bolduc and Planiden (2023)</span>
+        <p>Let n + 1 &lt; s &lt; 2n and k = s − n, and let m<sub>1</sub>, …, m<sub>k</sub> be positive integers with sum n that differ by at most one. Then every positive basis D of ℝ<sup>n</sup> with s unit vectors satisfies</p>
+        <div class="math" data-tex="\operatorname{cm}(D)\ \le\ \frac{1}{\sqrt{m_1^2+\dots+m_k^2}},"></div>
+        <p>with equality for regular simplices in mutually orthogonal subspaces of dimensions m<sub>1</sub>, …, m<sub>k</sub>.</p>
+      </div>
+      <p>For size 2n − 1 we have k = n − 1, so one subspace has dimension 2 and the rest dimension 1, giving 2<sup>2</sup> + (n − 2) = n + 2. Theorem 3.9 is exactly the conjecture at this size, together with uniqueness up to isometry. The status by size, as the paper describes it:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Size</th><th>Maximal cm</th><th>Optimal set</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>n + 1</td><td class="n">1/n</td><td>regular simplex</td><td>Nævdal 2019, Thm 1</td></tr>
+          <tr><td>n + 2</td><td class="n">(m<sub>1</sub><sup>2</sup> + m<sub>2</sub><sup>2</sup>)<sup>−1/2</sup></td><td>two simplices, dimensions as equal as possible</td><td>Böröczky and Wintsche 2003 (sphere covering)</td></tr>
+          <tr><td>n + 3 to 2n − 2</td><td>open</td><td>conjectured: Conjecture 2.6</td><td>Hare et al. 2023</td></tr>
+          <tr><td>2n − 1</td><td class="n">1/√(n + 2)</td><td>regular triangle plus n − 2 orthonormal pairs</td><td>this paper, Thm 3.9</td></tr>
+          <tr><td>2n</td><td class="n">1/√n</td><td>±(orthonormal basis)</td><td>Nævdal 2019, Thm 2; Example 3.3</td></tr>
+        </tbody>
+      </table></div>
+      <p>The bound is also a sphere-covering result. For n = 3 the optimal set is 𝔻<sub>3,5</sub>, a regular triangle on the equator plus the two poles, whose five points are the vertices of a triangular bipyramid, with cm = 1/√5 ≈ 0.447. Schütte proved in 1955 that this arrangement gives the best covering of the sphere by five equal caps, and the paper recovers, with a short proof, the part of that theorem that concerns positive bases. Böröczky and Wintsche conjectured that the orthogonally structured sets also give the best coverings for every number of points from n + 3 to 2n when n ≥ 4.</p>
+      <p>A consequence that the paper does not state, and which is our own bookkeeping from the table: in dimensions n ≤ 4 every size from n + 1 to 2n is now covered by a proved result, because for n = 4 the sizes 5, 6, 7, 8 are n + 1, n + 2, 2n − 1 and 2n. The first open case is size 8 in ℝ<sup>5</sup>, where k = 3, the dimensions are m = (2, 2, 1), and the conjecture predicts a maximal cosine measure of 1/√(4 + 4 + 1) = 1/3.</p>
+      <p class="short"><b>In short:</b> Theorem 3.9 proves Conjecture 2.6 at size 2n − 1, so the maximal cosine measure is now known at sizes n + 1, n + 2, 2n − 1 and 2n; in ℝ<sup>3</sup> it recovers the bipyramid as the best five-direction set.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is a proof with worked examples and no experiments. Its results and the values of its examples:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Result</th><th>Statement</th></tr></thead>
+        <tbody>
+          <tr><td>Lemma 2.3</td><td>admissible x ≠ 0 implies cm(D) ≤ 1/‖x‖</td></tr>
+          <tr><td>Eq. (1)</td><td>corner of two unit vectors has ‖x‖<sup>2</sup> = 2/(1 + a<sup>⊤</sup>b)</td></tr>
+          <tr><td>Lemma 3.1, Eq. (2)</td><td>a new direction adds ((1 − d<sup>⊤</sup>x<sub>B</sub>)/δ)<sup>2</sup></td></tr>
+          <tr><td>Lemma 3.2, Eq. (3)</td><td>the better vector of a pair adds at least the squared gap of its crossing point</td></tr>
+          <tr><td>Example 3.3</td><td>size 2n: cm ≤ 1/√n, equality only for orthonormal pairs</td></tr>
+          <tr><td>Lemma 3.7, Eq. (6)</td><td>triangle corners: weighted squared norms ≥ 4, equality only for the regular triangle</td></tr>
+          <tr><td>Lemma 3.8, Eq. (7)</td><td>three admissible corners x<sub>j</sub> with the stated lower bounds</td></tr>
+          <tr><td>Theorem 3.9</td><td>size 2n − 1: cm ≤ 1/√(n + 2), unique optimum up to isometry</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Example</th><th>Quantity</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>2.5 (A1)</td><td>farthest corner, cm bound</td><td class="n">√(4 + 2√2); cos 67.5° ≈ 0.383</td></tr>
+          <tr><td>3.3, Fig. 3(a)</td><td>v<sub>2</sub> at 60°: adds 1/3, −v<sub>2</sub> adds 3; cm bound</td><td class="n">1/2</td></tr>
+          <tr><td>3.3, Fig. 3(b)</td><td>orthonormal pairs; cm bound</td><td class="n">1/√2</td></tr>
+          <tr><td>3.5 (B1)</td><td>coupled, exact cm</td><td class="n">1/√(7 + 4√2) ≈ 0.281</td></tr>
+          <tr><td>3.5 (B2)</td><td>uncoupled, exact cm</td><td class="n">1/√(5 + 2√2) ≈ 0.357</td></tr>
+          <tr><td>3.5</td><td>w<sub>1</sub> added to [s]</td><td class="n">3 + 2√2</td></tr>
+          <tr><td>3.6 (A2)</td><td>c<sub>1</sub>; weights</td><td class="n">−(5/11)s; 5/16, 5/16, 3/8</td></tr>
+          <tr><td>3.6 (A2)</td><td>corner squared norms; weighted average</td><td class="n">5, 5, 25/9; 25/6</td></tr>
+          <tr><td>Fig. 6 (B3)</td><td>𝔻<sub>3,5</sub>: c<sub>1</sub>; cm</td><td class="n">−s/2; 1/√5 ≈ 0.447</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We recomputed every value above by enumerating all bases in each set, keeping the admissible corners and taking the farthest, and confirmed the enumeration against random sampling of directions. We also generated 700 random positive bases of size 2n − 1 for n = 2, 3, 4 from the form of Theorem 3.4; the largest value of cm(D)·√(n + 2) we found was 0.884, consistent with the theorem. These checks are ours and are not in the paper.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is proved.</b> Given the structure theorem, the bound cm(D) ≤ 1/√(n + 2) and the characterization of the equality case are proved in full in about two pages, from Lemma 2.3, Lemmas 3.1 and 3.2 (the Pythagorean theorem and the fact that an average lies between its terms), Lemma 3.7 and Lemma 3.8. Every step is elementary and this chapter reproduces all of them. The same lemmas reprove Nævdal's bound for size 2n (Example 3.3) and his bound for three vectors in the plane.</p>
+      <p><b>What is imported.</b> Two cited results carry real weight. The structure theorem (Theorem 3.4) comes from Cornaz, Kerleau and Royer (2025) and Kerleau's thesis (2025), and the whole proof depends on it; the paper restates it for unit vectors but does not reprove it. The "if" direction of the equality case uses the cosine measure of orthogonally structured sets from Hare, Jarry-Bolduc and Planiden (2023). The balancing weights (5) rest on a cited theorem of Regis (2016), and the size range n + 1 to 2n on Davis (1954). The numerical claim that the bounds in Example 3.5 are exact refers to the algorithm of Hare and Jarry-Bolduc (2020).</p>
+      <p><b>Scope.</b> The result covers one size, 2n − 1. Conjecture 2.6 remains open for sizes n + 3 to 2n − 2, which first matters at n = 5. The paper's method uses the special shape of size 2n − 1, one triangle and pairs, and it does not say whether a similar corner-building argument could handle sets with two or more triangles in different planes. The cosine measure is a worst-case quantity; the paper makes no claims about the average performance of direct search with the optimal set.</p>
+      <p><b>AI use.</b> The paper states that the author used Claude between October and December 2026 for checking parts of the proofs, numerical checks and literature search, that it was used to develop and refine the arguments of Section 3 that build a basis one vector at a time (Lemmas 3.1, 3.2, 3.7 and 3.8 and the proof of Theorem 3.9), and for rewording and figures, and that the author verified all of it and takes full responsibility.</p>
+      <p><b>Why it is worth knowing.</b> The proof is a model of how to bound a min-max quantity: exhibit one witness (an admissible corner), build the witness greedily, and when no single choice is guaranteed to be good, average over several choices with weights that make the average computable. The two inequalities that close the argument, (6) and (9), are the same variance identity, mean of squares at least square of mean, applied once to numbers with mean 2 and once to numbers with mean 1. The comparison to a variance is ours, not the paper's.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>G. Jarry-Bolduc, <a href="https://arxiv.org/abs/2612.30920" target="_blank" rel="noopener">Positive bases of size 2n − 1 with maximal cosine measure</a>, arXiv:2612.30920 (2026). The paper; the <a href="https://arxiv.org/html/2612.30920" target="_blank" rel="noopener">HTML version</a> has Figures 1 to 6, including the three-dimensional pictures of Example 3.5 and of the bipyramid.</p>
+        <p>W. Hare and G. Jarry-Bolduc, <a href="https://arxiv.org/abs/2004.03507" target="_blank" rel="noopener">A deterministic algorithm to compute the cosine measure of a finite positive spanning set</a>, arXiv:2004.03507 (2020). Background on positive spanning sets, the descent-direction criterion used in Section 1, and the exact algorithm the paper cites.</p>
+        <p>W. Hare, G. Jarry-Bolduc and C. Planiden, <a href="https://arxiv.org/abs/2112.08212" target="_blank" rel="noopener">Nicely structured positive bases with maximal cosine measure</a>, arXiv:2112.08212 (2021; Optimization Letters 2023). The orthogonally structured positive bases and the conjecture that this paper settles at size 2n − 1.</p>
+        <p class="note">We read the full text of the first, the introduction and preliminaries of the second, and the abstract of the third. The planar half-angle formula, the gap rule for the plane, the characterization of cm(D) by admissible corners, Examples A1 and A3 beyond what the paper states, the step-by-step runs of Lemma 3.8 on Examples B, Example C, the skinny triangle, and the animations' computations are ours; all lemma, theorem, example, figure and equation numbers are the paper's.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.30920v1. Lemma, theorem, example, figure and equation numbers match the paper; the section numbers of this chapter are our own (paper Section 2 is our Sections 1 to 3, Section 3 our Sections 4 to 7).</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-30920',date:'2026-12-21',title:'Positive Bases of Size 2n \u2212 1 with Maximal Cosine Measure',authors:'Jarry-Bolduc',field:'math.OC',tags:['direct search','positive bases','sphere covering'],mins:35,
+     dek:'Direct search tests a function along a fixed set of directions, and the cosine measure says how far the true downhill direction can be from the nearest of them: with 2n \u2212 1 directions in n dimensions this paper proves the best possible value is 1/\u221a(n + 2), reached only by three directions at 120\u00b0 in a plane plus n \u2212 2 opposite pairs at right angles to it. The proof finds one far corner of the polytope cut out by the tangent planes of the directions, building it one direction at a time with the Pythagorean theorem and two weighted averages.'},
     {id:'2612-29324',date:'2026-12-20',title:'Complete Classification of Distance-Hereditary Graphs and Graph States',authors:'Haller, Moessner, Claeys',field:'quant-ph',tags:['graph states','local complementation','split decomposition'],mins:45,
      dek:'Toggle every edge among the neighbors of one vertex and the graph state changes only by single-qubit gates, so the classes of these moves are classes of entanglement. For graphs built from stars and cliques along a tree, this paper finds the complete answer: the tree plus one parity bit per empty inner node, giving exactly 2<sup>\u03b2</sup> classes, and each bit is the parity of the entanglement across one cut.'},
     {id:'2612-29309',date:'2026-12-19',title:'Finite-Horizon Win Probabilities in Litt\u2019s Game',authors:'Laschos',field:'math.CO',tags:['pattern counting','generating functions','probability'],mins:45,
@@ -23538,6 +23952,184 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
           if(fr.s>=4){const nu=fr.nu==null?1:fr.nu;T(134,RY-8,`ν=${nu}: D(c) = ${pc(Dr[nu].c)}`,on(4)?'var(--fg)':null);T(134,RY+6,`      D(ss) = ${pc(Dr[nu].ss)}`,on(4)?'var(--fg)':null);T(134,RY+20,`      orbit size ${sz[nu]}`,'var(--accent)');}
           if(fr.s>=5)T(8,244,`brute force: ${bfBy[0]} and ${bfBy[1]}  ·  program: ${sz[0]} and ${sz[1]}`,'var(--ok)');});}
       chips(root,load);load('3');
+    })();
+  })();
+
+  // ================= 2612.30920: positive bases and the cosine measure =================
+  (function(){
+    if(!document.getElementById('pPbCorners'))return;
+    const chips=(root,fn)=>root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.scen)}));
+    const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),nrm=a=>Math.sqrt(dot(a,a)),add=(a,b)=>a.map((x,i)=>x+b[i]),scl=(k,a)=>a.map(x=>k*x),sub2=(a,b)=>a.map((x,i)=>x-b[i]),unit=a=>scl(1/nrm(a),a);
+    const fx=(v,d)=>{d=d==null?3:d;if(Math.abs(v)<0.5*Math.pow(10,-d))v=0;return(v<0?'−':'')+Math.abs(v).toFixed(d)};
+    const fv=(a,d)=>'('+a.map(x=>fx(x,d==null?2:d)).join(', ')+')';
+    const deg=a=>{let t=Math.atan2(a[1],a[0])*180/Math.PI;return t};
+    function solve(A,b){const n=A.length,M=A.map((r,i)=>[...r,b[i]]);
+      for(let c=0;c<n;c++){let p=c;for(let i=c+1;i<n;i++)if(Math.abs(M[i][c])>Math.abs(M[p][c]))p=i;if(Math.abs(M[p][c])<1e-10)return null;[M[c],M[p]]=[M[p],M[c]];
+        for(let i=0;i<n;i++)if(i!==c){const f=M[i][c]/M[c][c];for(let j=c;j<=n;j++)M[i][j]-=f*M[c][j]}}
+      return M.map((r,i)=>r[n]/r[i])}
+    function corner(cols){const G=cols.map(a=>cols.map(b=>dot(a,b)));const y=solve(G,cols.map(()=>1));if(!y)return null;return cols.reduce((x,b,i)=>add(x,scl(y[i],b)),cols[0].map(()=>0))}
+    function combos(m,k){const out=[],cur=[];(function rec(s){if(cur.length===k){out.push(cur.slice());return}for(let i=s;i<m;i++){cur.push(i);rec(i+1);cur.pop()}})(0);return out}
+    const admissible=(x,D)=>D.every(d=>dot(x,d)<=1+1e-9);
+    function cornersOf(D){const n=D[0].length,res=[];combos(D.length,n).forEach(S=>{const x=corner(S.map(i=>D[i]));if(x)res.push({S,x,r2:dot(x,x),adm:admissible(x,D)})});return res}
+    function exactCm(D){let best=null;cornersOf(D).forEach(c=>{if(c.adm&&(!best||c.r2>best.r2))best=c});return{cm:1/Math.sqrt(best.r2),best}}
+    const R3=Math.sqrt(3),R2=Math.SQRT2,ang=t=>[Math.cos(t*Math.PI/180),Math.sin(t*Math.PI/180)];
+
+    // ---------- animation 1: admissible polygon ----------
+    (function(){
+      const root=document.getElementById('pPbCorners'),P=Player(root);
+      const SC={
+        a1:{name:'A1',D:[[1,0],[0,1],[-1/R2,-1/R2]],lab:['e₁','e₂','w']},
+        a2:{name:'A2',D:[[0,1],[24/25,-7/25],[-4/5,-3/5]],lab:['s','v₁','w₁']},
+        a3:{name:'A3',D:[ang(90),ang(210),ang(330)],lab:['d₁','d₂','d₃']},
+        pairs:{name:'two pairs',D:[[1,0],[0.5,R3/2],[-1,0],[-0.5,-R3/2]],lab:['v₁','v₂','−v₁','−v₂']}};
+      function load(key){const sc=SC[key],D=sc.D,C=cornersOf(D),A=C.filter(c=>c.adm),best=A.reduce((a,b)=>b.r2>a.r2?b:a),R=Math.sqrt(best.r2);
+        const far=A.filter(c=>Math.abs(c.r2-best.r2)<1e-7);
+        const poly=A.slice().sort((a,b)=>Math.atan2(a.x[1],a.x[0])-Math.atan2(b.x[1],b.x[0]));
+        // sweep
+        let hmin=9,umin=0;const curve=[];for(let i=0;i<3600;i++){const u=ang(i/10),h=Math.max(...D.map(d=>dot(u,d)));if(h<hmin){hmin=h;umin=i/10}if(i%10===0)curve.push(scl(1/h,u))}
+        const angs=D.map(d=>(deg(d)+360)%360).sort((a,b)=>a-b),gaps=angs.map((a,i)=>((i+1<angs.length?angs[i+1]:angs[0]+360)-a)),gmax=Math.max(...gaps);
+        const S=Math.min(44,104/R),cx=170,cy=126,X=p=>cx+S*p[0],Y=p=>cy-S*p[1];
+        const lst=D.map((d,i)=>`${sc.lab[i]} = ${fv(d)} at ${fx((deg(d)+360)%360,1)}°`).join('; ');
+        const cl=c=>c.S.map(i=>sc.lab[i]).join(', ');
+        const F=[
+          {k:0,t:'The directions',c:`Set ${sc.name}: ${lst}. Each is a unit vector, drawn from the origin to the unit circle.`},
+          {k:1,t:'Tangent lines',c:`Each direction d gets the line x<sup>⊤</sup>d = 1, tangent to the circle at d. The admissible points, with x<sup>⊤</sup>d ≤ 1 for every d, form the shaded polygon wrapped around the circle.`},
+          {k:2,t:'The corners',c:`Every pair of independent directions has a corner where their tangent lines meet, x<sub>B</sub> = B(B<sup>⊤</sup>B)<sup>−1</sup>1. Squared norms: ${C.map(c=>`[${cl(c)}] ${fx(c.r2,3)}${c.adm?'':' (not admissible)'}`).join('; ')}. ${C.every(c=>c.adm)?'All of them are admissible: they are the vertices of the polygon.':''}`},
+          {k:3,t:'The farthest corner',c:`The farthest admissible corner${far.length>1?'s are':' is'} at distance ${fx(R,4)}, squared ${fx(best.r2,4)}. By Lemma 2.3, cm ≤ 1/${fx(R,4)} = ${fx(1/R,4)}, and the arrow points in the worst direction for this set.`},
+          {k:4,t:'Independent check',c:`For 3600 unit directions u we computed max<sub>d</sub> u<sup>⊤</sup>d directly. The smallest value found is ${fx(hmin,4)}, at u = ${fx(umin,1)}°. The dashed curve is u/max<sub>d</sub> u<sup>⊤</sup>d for every u, and it runs exactly along the polygon's edges, which is why the farthest corner gives the exact value.`},
+          {k:5,t:'The cosine measure',c:`The cosine measure is cm(${sc.name}) = ${fx(1/R,4)}, the cosine of ${fx(Math.acos(1/R)*180/Math.PI,2)}°. The widest gap between neighboring directions is ${fx(gmax,2)}°, and half of it is the same angle, as the planar rule of Section 2 predicts.${key==='a3'?' This is the best any three directions can do in the plane.':''}${key==='pairs'?' This is Figure 3(a) of the paper: the bound 1/2 of Example 3.3.':''}`}];
+        F.delay=5600;
+        P.load(F,(fr,el)=>{const k=fr.k;
+          if(k>=1){el('polygon',{points:poly.map(c=>X(c.x)+','+Y(c.x)).join(' '),fill:'var(--cool)','fill-opacity':.13,stroke:'none'});
+            D.forEach(d=>{const p=[-d[1],d[0]],L=4;el('line',{x1:X(add(d,scl(-L,p))),y1:Y(add(d,scl(-L,p))),x2:X(add(d,scl(L,p))),y2:Y(add(d,scl(L,p))),stroke:'var(--cool)','stroke-width':1.2,opacity:.75})})}
+          el('circle',{cx,cy,r:S,fill:'none',stroke:'var(--line)','stroke-width':1.5});
+          if(k>=3)el('circle',{cx,cy,r:S*R,fill:'none',stroke:'var(--bad)','stroke-width':1,'stroke-dasharray':'4 4'});
+          if(k>=4)el('polyline',{points:curve.concat([curve[0]]).map(p=>X(p)+','+Y(p)).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':2,'stroke-dasharray':'3 3'});
+          D.forEach((d,i)=>{el('line',{x1:cx,y1:cy,x2:X(d),y2:Y(d),stroke:'var(--fg)','stroke-width':2});el('circle',{cx:X(d),cy:Y(d),r:3,fill:'var(--fg)'});
+            const o=scl(1.32,d);el('text',{x:X(o),y:Y(o)+4,class:'lab',style:'fill:var(--fg)'}).textContent=sc.lab[i]});
+          if(k>=2)C.forEach(c=>{const isF=k>=3&&far.includes(c);el('circle',{cx:X(c.x),cy:Y(c.x),r:isF?5:4,fill:c.adm?(isF?'var(--bad)':'var(--accent)'):'none',stroke:c.adm?'none':'var(--muted)'});
+            const o=scl(1+12/(S*Math.sqrt(c.r2)),c.x);el('text',{x:Math.max(14,Math.min(326,X(o))),y:Math.max(10,Math.min(246,Y(o)+4)),class:'lab',style:'fill:var(--accent)'}).textContent=fx(c.r2,2)});
+          if(k>=3){far.forEach(c=>{const e=scl(1-5/(S*R),c.x);el('line',{x1:cx,y1:cy,x2:X(e),y2:Y(e),stroke:'var(--bad)','stroke-width':1.6})})}
+          if(k>=4){const u=ang(umin);el('line',{x1:cx,y1:cy,x2:X(scl(1.15,u)),y2:Y(scl(1.15,u)),stroke:'var(--ok)','stroke-width':2})}
+          el('text',{x:8,y:16,class:'lab',style:'text-anchor:start'}).textContent=k>=3?`cm ≤ 1/${fx(R,3)} = ${fx(1/R,3)}`:sc.name;
+          if(k>=2)el('text',{x:8,y:244,class:'lab',style:'text-anchor:start'}).textContent='numbers: squared norms of corners';});}
+      chips(root,load);load('a1');
+    })();
+
+    // ---------- animation 2: Lemmas 3.1 and 3.2 in the plane ----------
+    (function(){
+      const root=document.getElementById('pPbPush'),P=Player(root);
+      const S=36,cx=104,cy=150,X=p=>cx+S*p[0],Y=p=>cy-S*p[1],xB=[1,0];
+      function push(d){const gap=1-dot(d,xB),del=Math.abs(d[1]),incr=(gap/del)**2;return{d,gap,del,incr,nc:[1,gap/d[1]],r2:1+incr}}
+      const F=[];
+      F.push({t:'The start',ds:[],c:'Start with B = [e₁]. Its span is the horizontal axis (dashed), its corner is e₁ itself, at squared distance 1, and its tangent line is x₁ = 1. Any new corner must stay on that line, because it still has inner product 1 with e₁.'});
+      [30,60,90,120,150].forEach(th=>{const r=push(ang(th));F.push({t:`Direction at ${th}°`,ds:[r],c:`The gap is 1 − d<sup>⊤</sup>x<sub>B</sub> = 1 − cos ${th}° = ${fx(r.gap)}, and d is at distance δ = sin ${th}° = ${fx(r.del)} from the axis. The corner slides up the line x₁ = 1 by gap/δ = ${fx(r.gap/r.del)} until it meets the tangent line of d. By (2) it adds (gap/δ)² = ${fx(r.incr)} = tan²(${th/2}°), so ‖x‖² = ${fx(r.r2)}.`})});
+      const pr=(a,b,txt,t)=>{const ra=push(ang(a)),rb=push(ang(b)),va=ang(a),vb=ang(b),tt=va[1]/(va[1]-vb[1]),c=add(va,scl(tt,sub2(vb,va))),tau=1-dot(c,xB);
+        F.push({t,ds:[ra,rb],c0:c,c:`${txt} The chord from ${a}° to ${b}° crosses the axis at c = (${fx(c[0])}, 0), whose gap is τ = ${fx(tau)}. The two vectors add ${fx(ra.incr)} and ${fx(rb.incr)}. The better one adds ${fx(Math.max(ra.incr,rb.incr))} ≥ τ² = ${fx(tau*tau)}, as Lemma 3.2 promises.${Math.abs(Math.max(ra.incr,rb.incr)-tau*tau)<1e-9?' Equality: both vectors are orthogonal to the axis.':''}`})};
+      pr(60,240,'An opposite pair, as in Figure 3(a).','Pair at 60° and 240°');
+      pr(90,270,'An opposite pair orthogonal to span(B).','Pair at 90° and 270°');
+      pr(100,220,'A pair that is not opposite.','Pair at 100° and 220°');
+      F.delay=6000;
+      P.load(F,(fr,el)=>{
+        el('line',{x1:0,y1:cy,x2:340,y2:cy,stroke:'var(--line)','stroke-width':1.2,'stroke-dasharray':'5 4'});
+        el('text',{x:8,y:cy-6,class:'lab',style:'text-anchor:start'}).textContent='span(B)';
+        el('circle',{cx,cy,r:S,fill:'none',stroke:'var(--line)','stroke-width':1.5});
+        el('line',{x1:X([1,-4]),y1:Y([1,-4]),x2:X([1,4]),y2:Y([1,4]),stroke:'var(--cool)','stroke-width':1.2});
+        el('line',{x1:cx,y1:cy,x2:X(xB),y2:Y(xB),stroke:'var(--fg)','stroke-width':2});
+        el('text',{x:X([1.25,-0.3]),y:Y([1.25,-0.3]),class:'lab',style:'fill:var(--fg)'}).textContent='e₁';
+        el('circle',{cx:X(xB),cy:Y(xB),r:4,fill:'var(--accent)'});
+        const cols=['var(--bad)','var(--deep)'];
+        fr.ds.forEach((r,i)=>{const d=r.d,p=[-d[1],d[0]],L=6,col=cols[i];
+          el('line',{x1:X(add(d,scl(-L,p))),y1:Y(add(d,scl(-L,p))),x2:X(add(d,scl(L,p))),y2:Y(add(d,scl(L,p))),stroke:col,'stroke-width':1,opacity:.7,'stroke-dasharray':'4 3'});
+          el('line',{x1:cx,y1:cy,x2:X(d),y2:Y(d),stroke:col,'stroke-width':2});
+          el('line',{x1:X(xB),y1:Y(xB),x2:X(r.nc),y2:Y(r.nc),stroke:col,'stroke-width':2.5});
+          el('circle',{cx:X(r.nc),cy:Y(r.nc),r:4.5,fill:col});
+          el('text',{x:X(r.nc)+8,y:Y(r.nc)+4,class:'lab',style:'text-anchor:start;fill:'+col}).textContent='‖x‖² = '+fx(r.r2,2)});
+        if(fr.c0){el('line',{x1:X(fr.ds[0].d),y1:Y(fr.ds[0].d),x2:X(fr.ds[1].d),y2:Y(fr.ds[1].d),stroke:'var(--ok)','stroke-width':1.5});el('circle',{cx:X(fr.c0),cy:Y(fr.c0),r:4,fill:'var(--ok)'});
+          el('text',{x:X(fr.c0),y:Y(fr.c0)+16,class:'lab',style:'fill:var(--ok)'}).textContent='c'}
+        el('rect',{x:226,y:4,width:112,height:fr.ds.length?52+fr.ds.length*60:40,rx:6,fill:'var(--surface)',opacity:.92});
+        const T=(y,s,col)=>el('text',{x:232,y,class:'lab',style:'text-anchor:start;fill:'+(col||'var(--muted)')}).textContent=s;
+        T(18,'old corner e₁');T(31,'‖x‖² = 1');
+        fr.ds.forEach((r,i)=>{const y0=52+i*60;T(y0,`d at ${fx((deg(r.d)+360)%360,0)}°`,cols[i]);T(y0+14,`gap ${fx(r.gap,3)}`);T(y0+28,`δ ${fx(r.del,3)}`);T(y0+42,`adds ${fx(r.incr,3)}`,'var(--fg)')});});
+    })();
+
+    // ---------- animation 3: Lemma 3.7 ----------
+    (function(){
+      const root=document.getElementById('pPbTri'),P=Player(root);
+      const SC={a2:{name:'A2',D:[[0,1],[24/25,-7/25],[-4/5,-3/5]]},a1:{name:'A1',D:[[0,1],[1,0],[-1/R2,-1/R2]]},a3:{name:'A3',D:[ang(90),ang(210),ang(330)]},skinny:{name:'skinny',D:[[0,1],ang(-20),ang(200)]}};
+      const lab=['d₁ = s','d₂ = v₁','d₃ = w₁'],cols=['var(--cool)','var(--accent)','var(--deep)'];
+      function load(key){const sc=SC[key],d=sc.D;
+        // weights: d3 = a d1 + b d2  -> a d1 + b d2 - d3 = 0
+        const G=[[dot(d[0],d[0]),dot(d[0],d[1])],[dot(d[1],d[0]),dot(d[1],d[1])]],ab=solve(G,[dot(d[0],d[2]),dot(d[1],d[2])]);
+        let lam=[-ab[0],-ab[1],1];const sm=lam[0]+lam[1]+lam[2];lam=lam.map(x=>x/sm);
+        const t=[0,1,2].map(j=>corner([0,1,2].filter(i=>i!==j).map(i=>d[i]))),r2=t.map(x=>dot(x,x)),a=lam.map(l=>(1-l)/l),bal=t.reduce((s,x,j)=>add(s,scl(lam[j],x)),[0,0]);
+        const avg=lam.reduce((s,l,j)=>s+l*r2[j],0),avgA=lam.reduce((s,l,j)=>s+l*a[j],0),avgA2=lam.reduce((s,l,j)=>s+l*a[j]*a[j],0);
+        const Rm=Math.sqrt(Math.max(...r2)),S=Math.min(40,100/Rm),cx=112,cy=125,X=p=>cx+S*p[0],Y=p=>cy-S*p[1];
+        const F=[
+          {k:0,t:'Weights that balance',c:`Set ${sc.name} has d₁ = ${fv(d[0])}, d₂ = ${fv(d[1])}, d₃ = ${fv(d[2])}. Solving (5) gives λ = (${lam.map(x=>fx(x,4)).join(', ')}). The bars show the weights; the check λ₁d₁ + λ₂d₂ + λ₃d₃ = ${fv(lam.reduce((s,l,j)=>add(s,scl(l,d[j])),[0,0]),4)}.`},
+          {k:1,t:'Three corners',c:`The tangent lines form a triangle. Its vertex t<sub>j</sub> is the corner of the two vectors other than d<sub>j</sub>: t₁ = ${fv(t[0])}, t₂ = ${fv(t[1])}, t₃ = ${fv(t[2])}, with squared norms ${r2.map(x=>fx(x,3)).join(', ')}.`},
+          {k:2,t:'Each corner lies behind',c:`Projecting t<sub>j</sub> on the line of d<sub>j</sub> gives t<sub>j</sub><sup>⊤</sup>d<sub>j</sub> = ${t.map((x,j)=>fx(dot(x,d[j]),3)).join(', ')}, and −(1 − λ<sub>j</sub>)/λ<sub>j</sub> = ${a.map(x=>fx(-x,3)).join(', ')}: Lemma 3.7(i). Each corner is on the far side of the origin from the direction it omits.`},
+          {k:3,t:'The corners balance',c:`Laying λ₁t₁, λ₂t₂, λ₃t₃ head to tail from the origin returns to ${fv(bal,4)}: Lemma 3.7(ii). The corners balance with the same weights as the directions.`},
+          {k:4,t:'The average is at least 4',c:`The numbers a<sub>j</sub> = (1 − λ<sub>j</sub>)/λ<sub>j</sub> = ${a.map(x=>fx(x,3)).join(', ')} average ${fx(avgA,3)} with the weights, so their squares average ${fx(avgA2,3)} ≥ 4. The squared norms are at least the a<sub>j</sub>², and average ${fx(avg,3)} ≥ 4, which is (6).${key==='a3'?' Every a<sub>j</sub> equals 2 and every corner is −2d<sub>j</sub>: the equality case.':''} The farthest corner gives cm ≤ ${fx(1/Rm,4)}.`}];
+        F.delay=5600;
+        P.load(F,(fr,el)=>{const k=fr.k;
+          el('circle',{cx,cy,r:S,fill:'none',stroke:'var(--line)','stroke-width':1.5});
+          if(k>=1){el('polygon',{points:t.map(x=>X(x)+','+Y(x)).join(' '),fill:'var(--cool)','fill-opacity':.12,stroke:'var(--cool)','stroke-width':1,'stroke-opacity':.6})}
+          if(k===2)t.forEach((x,j)=>{const pj=scl(dot(x,d[j]),d[j]);el('line',{x1:X([0,0]),y1:Y([0,0]),x2:X(pj),y2:Y(pj),stroke:cols[j],'stroke-width':1,'stroke-dasharray':'2 3'});el('line',{x1:X(x),y1:Y(x),x2:X(pj),y2:Y(pj),stroke:cols[j],'stroke-width':1,'stroke-dasharray':'4 3'});el('circle',{cx:X(pj),cy:Y(pj),r:2.5,fill:cols[j]})});
+          d.forEach((v,j)=>{el('line',{x1:cx,y1:cy,x2:X(v),y2:Y(v),stroke:cols[j],'stroke-width':2.2});const o=scl(1.45,v);el('text',{x:X(o),y:Y(o)+4,class:'lab',style:'fill:'+cols[j]}).textContent='d'+'₁₂₃'[j]});
+          if(k>=1)t.forEach((x,j)=>{el('circle',{cx:X(x),cy:Y(x),r:4,fill:cols[j]});const o=scl(1+13/(S*Math.sqrt(r2[j])),x);el('text',{x:Math.max(10,Math.min(222,X(o))),y:Math.max(10,Math.min(246,Y(o)+4)),class:'lab',style:'fill:'+cols[j]}).textContent='t'+'₁₂₃'[j]});
+          if(k===3){let p=[0,0];t.forEach((x,j)=>{const q=add(p,scl(lam[j],x));el('line',{x1:X(p),y1:Y(p),x2:X(q),y2:Y(q),stroke:cols[j],'stroke-width':3});p=q});el('circle',{cx:X(p),cy:Y(p),r:4,fill:'none',stroke:'var(--ok)','stroke-width':2})}
+          // right panel
+          const bx=j=>250+j*26,base=200;el('line',{x1:236,y1:base,x2:334,y2:base,stroke:'var(--line)'});
+          if(k<4){const H=140;lam.forEach((l,j)=>{el('rect',{x:bx(j)-9,y:base-H*l,width:18,height:H*l,rx:2,fill:cols[j]});el('text',{x:bx(j),y:base-H*l-5,class:'lab'}).textContent=fx(l,2);el('text',{x:bx(j),y:base+14,class:'lab'}).textContent='λ'+'₁₂₃'[j]});el('text',{x:285,y:20,class:'lab'}).textContent='weights λ'}
+          else{const top=Math.max(...r2,4.5),H=150/top;r2.forEach((v,j)=>{el('rect',{x:bx(j)-9,y:base-H*v,width:18,height:H*v,rx:2,fill:cols[j]});el('text',{x:bx(j),y:base-H*v-5,class:'lab'}).textContent=fx(v,1);el('text',{x:bx(j),y:base+14,class:'lab'}).textContent='t'+'₁₂₃'[j]});el('text',{x:285,y:20,class:'lab'}).textContent='squared norms ‖tⱼ‖²';el('text',{x:285,y:34,class:'lab',style:'fill:var(--ok)'}).textContent='weighted avg '+fx(avg,2);
+            el('line',{x1:236,y1:base-4*H,x2:322,y2:base-4*H,stroke:'var(--bad)','stroke-dasharray':'4 3'});el('text',{x:336,y:base-4*H+4,class:'lab',style:'text-anchor:end;fill:var(--bad)'}).textContent='4';
+            el('line',{x1:236,y1:base-avg*H,x2:322,y2:base-avg*H,stroke:'var(--ok)','stroke-width':1.5});}
+          el('text',{x:8,y:16,class:'lab',style:'text-anchor:start'}).textContent=sc.name;});}
+      chips(root,load);load('a2');
+    })();
+
+    // ---------- animation 4: Lemma 3.8 and Theorem 3.9 ----------
+    (function(){
+      const root=document.getElementById('pPbBuild'),P=Player(root);
+      const E=(n,i)=>Array.from({length:n},(_,j)=>j===i?1:0);
+      const SC={
+        b2:{name:'B2',s:E(3,1),pairs:[[E(3,0),[-1/R2,-1/R2,0]],[E(3,2),[0,0,-1]]]},
+        b1:{name:'B1',s:E(3,1),pairs:[[E(3,0),[-1/R2,-1/R2,0]],[E(3,2),[0,-1/R2,-1/R2]]]},
+        b3:{name:'B3',s:[1,0,0],pairs:[[[-0.5,R3/2,0],[-0.5,-R3/2,0]],[E(3,2),[0,0,-1]]]},
+        c:{name:'C',s:E(4,1),pairs:[[[24/25,-7/25,0,0],[-4/5,-3/5,0,0]],[E(4,2),[0,-8/17,-15/17,0]],[[0,0,3/5,4/5],[0,0,-3/5,-4/5]]]}};
+      function load(key){const sc=SC[key],s=sc.s,n=s.length,pairs=sc.pairs,D=[s].concat(...pairs);
+        const Pp=x=>sub2(x,scl(dot(x,s),s));
+        const cs=pairs.map(([v,w])=>{const pv=Pp(v),pd=Pp(sub2(w,v)),tt=-dot(pv,pd)/dot(pd,pd);return add(v,scl(tt,sub2(w,v)))});
+        const d=[s,pairs[0][0],pairs[0][1]];
+        const G=[[dot(d[0],d[0]),dot(d[0],d[1])],[dot(d[1],d[0]),dot(d[1],d[1])]],ab=solve(G,[dot(d[0],d[2]),dot(d[1],d[2])]);
+        let lam=[-ab[0],-ab[1],1];const sm=lam[0]+lam[1]+lam[2];lam=lam.map(x=>x/sm);
+        const runs=[0,1,2].map(j=>{let cols=[0,1,2].filter(i=>i!==j).map(i=>d[i]),x=corner(cols);const t=x,segs=[{v:dot(x,x)}],info=[];
+          for(let k=1;k<pairs.length;k++){const g=1-dot(cs[k],t),opts=pairs[k].map(c=>{const y=corner(cols.concat([c]));return{c,y,r2:dot(y,y)}}),bi=opts[0].r2>=opts[1].r2-1e-12?0:1,b=opts[bi];
+            info.push({g,which:bi?'w':'v',addv:b.r2-dot(x,x)});segs.push({v:b.r2-dot(x,x),g2:g*g});cols=cols.concat([b.c]);x=b.y}
+          return{t,x,segs,info,r2:dot(x,x),maxIp:Math.max(...D.map(e=>dot(x,e)))}});
+        const M=Math.max(...runs.map(r=>r.r2)),ex=exactCm(D).cm,nm=k=>k+1;
+        const F=[];
+        const avgT=lam.reduce((a,l,j)=>a+l*runs[j].segs[0].v,0);
+        F.push({upto:0,t:'Start from the triangle',c:`Set ${sc.name} in ℝ${n===3?'³':'⁴'} has ${2*n-1} directions and crossing points c = ${cs.map(c=>Math.abs(dot(c,s))<1e-9?'0':'−'+fx(Math.abs(dot(c,s)),3)+'s').join(', ')}. The triangle's weights are λ = (${lam.map(x=>fx(x,3)).join(', ')}) and its corners have squared norms ${runs.map(r=>fx(r.segs[0].v,3)).join(', ')}, weighted average ${fx(avgT,3)} ≥ 4 by (6).`});
+        for(let k=1;k<pairs.length;k++){const gs=runs.map(r=>r.info[k-1].g),avgG=lam.reduce((a,l,j)=>a+l*gs[j],0),avgG2=lam.reduce((a,l,j)=>a+l*gs[j]*gs[j],0);
+          F.push({upto:k,t:`Add pair ${nm(k)}`,c:`At the three corners the crossing point c${'₀₁₂₃₄'[nm(k)]} has gaps ${gs.map(g=>fx(g,3)).join(', ')}: weighted average ${fx(avgG,3)}, squares averaging ${fx(avgG2,3)} ≥ 1, as in (9). From each corner the better vector is ${runs.map(r=>r.info[k-1].which+'₀₁₂₃₄'[nm(k)]).join(', ')}, adding ${runs.map(r=>fx(r.info[k-1].addv,3)).join(', ')}; the white ticks mark the squared gaps that Lemma 3.2 guarantees.`})}
+        F.push({upto:pairs.length-1,adm:true,t:'Admissible corners',c:`Each bar is now the corner of a basis of ℝ${n===3?'³':'⁴'} inside the set, with squared norms ${runs.map(r=>fx(r.r2,3)).join(', ')}. The largest inner product of each corner with any direction of the set is ${runs.map(r=>fx(r.maxIp,4)).join(', ')}, never above 1, so all three are admissible, as Lemma 3.8 proves.`});
+        F.push({upto:pairs.length-1,adm:true,fin:true,t:'The bound',c:`The largest squared norm is M = ${fx(M,3)} ≥ n + 2 = ${n+2}, so cm ≤ 1/√M = ${fx(1/Math.sqrt(M),4)} ≤ 1/√${n+2} = ${fx(1/Math.sqrt(n+2),4)}. Enumerating every corner gives the exact value cm = ${fx(ex,4)}.${key==='b3'?' Every bar ends exactly at n + 2: this is the optimal set.':''}`});
+        F.delay=6200;
+        const top=Math.max(M,n+2)*1.08,base=206,H=166/top,bx=j=>100+j*80,bw=42,segCol=['var(--cool)','var(--accent)','var(--deep)','var(--ok)'];
+        P.load(F,(fr,el)=>{
+          el('line',{x1:4,y1:base,x2:336,y2:base,stroke:'var(--line)'});
+          runs.forEach((r,j)=>{let y=base;r.segs.forEach((sg,k)=>{if(k>fr.upto)return;const h=sg.v*H;el('rect',{x:bx(j)-bw/2,y:y-h,width:bw,height:Math.max(h,0.5),fill:segCol[Math.min(k,3)],opacity:k===fr.upto&&!fr.adm?1:.82});
+              if(k>0&&sg.g2!=null){el('line',{x1:bx(j)-bw/2,y1:y-sg.g2*H,x2:bx(j)+bw/2,y2:y-sg.g2*H,stroke:'var(--fg)','stroke-width':1.5})}y-=h});
+            const tot=r.segs.slice(0,fr.upto+1).reduce((a,sg)=>a+sg.v,0);el('text',{x:bx(j),y:y-6,class:'lab',style:'fill:var(--fg)'}).textContent=fx(tot,2)+(fr.adm?(r.maxIp<=1+1e-9?' ✓':''):'');
+            el('text',{x:bx(j),y:base+14,class:'lab'}).textContent='j = '+(j+1);el('text',{x:bx(j),y:base+27,class:'lab'}).textContent='λ = '+fx(lam[j],3)});
+          el('line',{x1:4,y1:base-(n+2)*H,x2:336,y2:base-(n+2)*H,stroke:'var(--bad)','stroke-dasharray':'5 4'});el('text',{x:4,y:base-(n+2)*H-4,class:'lab',style:'text-anchor:start;fill:var(--bad)'}).textContent='n + 2 = '+(n+2);
+          const avg=lam.reduce((a,l,j)=>a+l*runs[j].segs.slice(0,fr.upto+1).reduce((b,sg)=>b+sg.v,0),0);
+          el('line',{x1:4,y1:base-avg*H,x2:336,y2:base-avg*H,stroke:'var(--ok)','stroke-width':1.2});el('text',{x:4,y:base-avg*H+12,class:'lab',style:'text-anchor:start;fill:var(--ok)'}).textContent='avg '+fx(avg,2);
+          el('text',{x:8,y:14,class:'lab',style:'text-anchor:start'}).textContent=sc.name+(fr.fin?' · cm = '+fx(ex,4):'');
+          el('text',{x:332,y:14,class:'lab',style:'text-anchor:end'}).textContent='blue: ‖tⱼ‖², then one block per pair';});}
+      chips(root,load);load('b2');
     })();
   })();
 })();
