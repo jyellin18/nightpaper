@@ -18146,10 +18146,483 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<!-- ================= PAPER: 2612.31677 ================= -->
+<div class="wrap" id="view-p-2612-31677" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Tue, Dec 22</span></div>
+  <div class="paperhead">
+    <h1>On the Moments of Sums of Pairwise Independent Continuous Random Variables</h1>
+    <p class="meta">Mehdi Molkaraie · submitted to arXiv Dec 18, 2026 · math.PR · <a href="https://arxiv.org/abs/2612.31677" target="_blank" rel="noopener">arXiv 2612.31677</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">Take n independent uniform numbers between 0 and 1, add them up in every one of the 2<sup>n</sup> − 1 nonempty combinations, and keep only the part after the decimal point: the result is N = 2<sup>n</sup> − 1 uniform variables, any two of which are independent, and their sum has exactly the mean and variance of N fully independent uniforms, yet its fourth moment, after standardizing, does not tend to the normal value 3 but grows without bound, like (3/5)N<sup>log<sub>2</sub>(3/2)</sup>. Pairwise independence is a workhorse of computer science, because it is cheap to manufacture and it is all that variance arguments such as Chebyshev's inequality need. Mehdi Molkaraie's short paper shows precisely where it stops being enough. The fourth moment of the sum involves groups of three and four variables at once, and these groups can be linearly dependent. The paper classifies every such dependence among nonzero 0/1 vectors, counts each kind with Stirling numbers of the second kind, evaluates the needed integrals, and finds that one kind of dependence, a + b = c + d, carries the divergence.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>the difference between pairwise and mutual independence, with the discrete constructions behind (1) and (2);</li>
+        <li>why X<sub>1</sub>, X<sub>2</sub> and the fractional part {X<sub>1</sub> + X<sub>2</sub>} are pairwise independent uniforms (Proposition 1, Eqs. 4 to 7);</li>
+        <li>why fractional parts {a<sup>⊤</sup>U} are mutually independent exactly when the vectors a are linearly independent (Proposition 2, Eq. 8), and how that gives N pairwise independent uniforms (Proposition 3, Eq. 9);</li>
+        <li>why the sum S of (10) has mean N/2 and variance N/12, is symmetric about N/2 (Eq. 13), and so has its odd moments fixed by its even ones (Eqs. 36 to 38);</li>
+        <li>how the fourth moment splits into five kinds of terms (Eq. 14), and which of them feel more than pairwise independence;</li>
+        <li>the classification of dependent triples (Proposition 4) and quadruples (Proposition 5, Eqs. 22 to 25), and how Stirling numbers of the second kind count them;</li>
+        <li>the exact fourth moment (35), and why the standardized fourth moment (42) behaves like (3/5)N<sup>log<sub>2</sub>(3/2)</sup> (Eq. 45).</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>{x}</dt><dd>fractional part x − ⌊x⌋, a number in [0, 1); the paper also writes it x mod 1</dd>
+        <dt>Unif(0, 1)</dt><dd>uniform distribution on the interval (0, 1)</dd>
+        <dt>Bern(1/2)</dt><dd>a fair 0/1 coin</dd>
+        <dt>n</dt><dd>number of independent inputs U<sub>1</sub>, …, U<sub>n</sub></dd>
+        <dt>U</dt><dd>the column vector (U<sub>1</sub>, …, U<sub>n</sub>)<sup>⊤</sup> of iid Unif(0, 1) inputs</dd>
+        <dt>𝒯</dt><dd>the set {0, 1}<sup>n</sup> ∖ {0<sup>n</sup>} of nonzero binary vectors of length n</dd>
+        <dt>N</dt><dd>|𝒯| = 2<sup>n</sup> − 1, the number of variables</dd>
+        <dt>a, b, c, d</dt><dd>vectors in 𝒯</dd>
+        <dt>X<sub>a</sub></dt><dd>{a<sup>⊤</sup>U}, the fractional part of the sum of the inputs selected by a</dd>
+        <dt>S</dt><dd>Σ<sub>a∈𝒯</sub> X<sub>a</sub>, Eq. (10)</dd>
+        <dt>Z</dt><dd>(S − E[S])/Var[S]<sup>1/2</sup>, the standardized sum (39)</dd>
+        <dt>Z<sub>iid</sub>, Z<sub>pid</sub></dt><dd>Z for N independent uniforms and for the pairwise independent construction</dd>
+        <dt>S(m, k)</dt><dd>Stirling number of the second kind: ways to split an m-element set into k nonempty unlabeled blocks</dd>
+        <dt>U, V, W</dt><dd>inside an expectation such as E[UV{U+V}]: iid Unif(0, 1) variables</dd>
+        <dt>X ⫫ Y</dt><dd>X and Y are independent</dd>
+        <dt>rank, row, ker</dt><dd>rank, row space and null space of a matrix</dd>
+      </dl>
+      <p class="note">The letter S is used both for the sum and for Stirling numbers, as in the paper; a Stirling number always has two arguments.</p>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: n = 2, three variables.</b> The vectors are 10, 01 and 11, so the variables are X<sub>10</sub> = U<sub>1</sub>, X<sub>01</sub> = U<sub>2</sub> and X<sub>11</sub> = {U<sub>1</sub> + U<sub>2</sub>}. This is the paper's Proposition 1, and every integral it needs can be done by hand.</li>
+        <li><b>Example B: n = 3, seven variables.</b> The vectors are the seven nonzero 0/1 vectors of length 3: 100, 010, 001, 110, 101, 011, 111. Small enough to list every dependent triple and every quadruple, and large enough that all four kinds of dependent quadruple of Proposition 5 already occur.</li>
+      </ul>
+      <p class="note">The paper treats general n and does not single out n = 3; the counts and moments for Example B below are obtained by putting n = 3 into the paper's formulas, and we checked each of them by direct enumeration and simulation.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Two kinds of independence">
+      <span class="num">1 · TWO KINDS OF INDEPENDENCE</span>
+      <h2>What does it mean for random variables to be independent only in pairs?</h2>
+      <p>Independence of two random variables means that knowing one tells you nothing about the other. For a whole collection there are two ways to extend this. The strong one, <span class="term">mutual independence</span>, says that every subcollection behaves independently: the joint probability of any set of events, one per variable, factors into the product of the individual probabilities. The weak one only asks this of each pair.</p>
+      <div class="def"><span class="label">Definition · pairwise independence (Eq. 1)</span>
+        <p>Binary random variables X<sub>1</sub>, …, X<sub>n</sub> are pairwise independent if</p>
+        <div class="math" data-tex="\Pr(X_i=x,\,X_j=y)=\Pr(X_i=x)\,\Pr(X_j=y)"></div>
+        <p class="eqn">(1)</p>
+        <p>for all 1 ≤ i &lt; j ≤ n and all values x, y. For continuous variables the same is asked of the joint distribution function of every pair, F<sub>X<sub>i</sub>,X<sub>j</sub></sub>(x, y) = F<sub>X<sub>i</sub></sub>(x)F<sub>X<sub>j</sub></sub>(y), which is how the paper checks it in Proposition 1.</p>
+        <p>In words: any two of the variables, looked at on their own, are independent, but three or more taken together may be tied to each other.</p>
+      </div>
+      <p>The standard example, which the paper takes from Mitzenmacher and Upfal, uses two fair coins U<sub>1</sub>, U<sub>2</sub> and their parity U<sub>1</sub> + U<sub>2</sub> mod 2. The four equally likely outcomes are</p>
+      <div class="tbl"><table>
+        <thead><tr><th>U<sub>1</sub></th><th>U<sub>2</sub></th><th>(U<sub>1</sub> + U<sub>2</sub>) mod 2</th></tr></thead>
+        <tbody><tr><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr><tr><td class="n">0</td><td class="n">1</td><td class="n">1</td></tr><tr><td class="n">1</td><td class="n">0</td><td class="n">1</td></tr><tr><td class="n">1</td><td class="n">1</td><td class="n">0</td></tr></tbody>
+      </table></div>
+      <p>Each column is a fair coin, and every pair of columns shows each of the four combinations 00, 01, 10, 11 exactly once, so each pair is independent. All three together are not: the third column is determined by the first two, and the outcome (1, 1, 1) never occurs although the product of the three marginal probabilities is 1/8. The paper also gives the multiplicative version, V<sub>1</sub>, V<sub>2</sub> and V<sub>1</sub>V<sub>2</sub> for independent signs uniform on {−1, 1}, which is the same example written with ±1 instead of 0/1.</p>
+      <p>The construction scales up. Given independent fair coins U<sub>1</sub>, …, U<sub>n</sub>, let 𝒮<sub>j</sub> run over the nonempty subsets of {1, …, n} and set</p>
+      <div class="math" data-tex="X_j=\Big(\sum_{i\in\mathcal S_j}U_i\Big)\bmod 2 ."></div>
+      <p class="eqn">(2)</p>
+      <p>This gives 2<sup>n</sup> − 1 pairwise independent fair coins from only n truly random ones. That exponential saving is why pairwise independence matters in computing: the paper cites its role in hashing and in derandomizing algorithms, where one wants randomness that is cheap to generate or to enumerate.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why are two of the parities in (2) always independent?</span></summary><div class="pfbody">
+        <p>This short argument is ours; the paper cites Mitzenmacher and Upfal for the fact. Take two different nonempty subsets 𝒮 and 𝒮′. Some index i lies in one but not the other, say in 𝒮′ only. Fix every coin except U<sub>i</sub>. Then the parity over 𝒮 is fixed, while the parity over 𝒮′ is flipped by U<sub>i</sub>, so it is 0 or 1 with probability 1/2 each whatever the value of the first. That is independence of the pair, given that each parity is itself a fair coin, which holds by the same flipping argument.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The reason pairwise independence is enough for many purposes is that the variance of a sum only involves pairs. Expanding (X<sub>1</sub> + ⋯ + X<sub>N</sub>)<sup>2</sup> produces squares X<sub>i</sub><sup>2</sup> and cross terms X<sub>i</sub>X<sub>j</sub>, never three different variables at once. So the variance of a sum of pairwise independent variables equals the sum of their variances, exactly as if they were fully independent, and any bound that only uses the variance, Chebyshev's inequality being the basic one, carries over unchanged. The fourth power of a sum, by contrast, produces products of three and four different variables, and that is where the paper looks.</p>
+      <p class="short"><b>In short:</b> pairwise independence (1) constrains only pairs; parities of subsets of n coins (2) give 2<sup>n</sup> − 1 pairwise independent coins; second moments cannot tell the difference from full independence, but fourth moments can.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Fractional parts">
+      <span class="num">2 · FRACTIONAL PARTS OF SUMS</span>
+      <h2>What plays the role of the parity for continuous variables?</h2>
+      <p>For uniform variables on (0, 1), the analogue of adding mod 2 is adding mod 1: add the numbers and keep only the part after the decimal point. The paper writes</p>
+      <div class="math" data-tex="(X_1+X_2)\bmod 1=X_1+X_2-\lfloor X_1+X_2\rfloor=\{X_1+X_2\},"></div>
+      <p class="eqn">(3)</p>
+      <p>where {·} is the fractional part. For example {0.7 + 0.6} = {1.3} = 0.3. Picture the interval [0, 1) bent into a circle of circumference 1: adding mod 1 is turning around that circle, and the uniform distribution is the one that does not change when the circle is turned. The paper first mentions a version with tangents, from Pitman and Williams: for independent Q<sub>1</sub>, Q<sub>2</sub> uniform on (0, π), the variables tan Q<sub>1</sub>, tan Q<sub>2</sub> and −tan((Q<sub>1</sub> + Q<sub>2</sub>) mod π) are pairwise independent, but they satisfy X<sub>1</sub> + X<sub>2</sub> + X<sub>3</sub> = X<sub>1</sub>X<sub>2</sub>X<sub>3</sub>, so they cannot be mutually independent. The rest of the paper works with fractional parts directly.</p>
+      <div class="fact"><span class="label">Proposition 1</span>
+        <p>If X<sub>1</sub> and X<sub>2</sub> are independent Unif(0, 1), then X<sub>1</sub>, X<sub>2</sub> and X<sub>3</sub> = {X<sub>1</sub> + X<sub>2</sub>} are pairwise independent and each is uniformly distributed on (0, 1).</p>
+      </div>
+      <p>This is Example A. The proof is a computation of areas inside the unit square, where the point (X<sub>1</sub>, X<sub>2</sub>) is uniformly spread. First, X<sub>3</sub> ≤ x happens in two ways: either the sum is already at most x, or the sum lies between 1 and 1 + x, so that subtracting 1 leaves at most x. That is</p>
+      <div class="math" data-tex="F_{X_3}(x)=\Pr(X_3\le x)=\Pr(0\le X_1+X_2\le x)+\Pr(1\le X_1+X_2\le 1+x)"></div>
+      <p class="eqn">(4)</p>
+      <p>and the two regions are a small triangle in the lower-left corner and a band just above the diagonal X<sub>1</sub> + X<sub>2</sub> = 1. Their areas give</p>
+      <div class="math" data-tex="F_{X_3}(x)=\frac{x^2}{2}+\frac12-\frac{(1-x)^2}{2}=x ."></div>
+      <p class="eqn">(5)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where do the three areas in (5) come from?</span></summary><div class="pfbody">
+        <p>The region X<sub>1</sub> + X<sub>2</sub> ≤ x is a right triangle with legs x, of area x<sup>2</sup>/2. The region X<sub>1</sub> + X<sub>2</sub> ≥ 1 is the upper-right triangle of the square, of area 1/2. From it remove the part where X<sub>1</sub> + X<sub>2</sub> &gt; 1 + x, a corner triangle with legs 1 − x and area (1 − x)<sup>2</sup>/2. Expanding, x<sup>2</sup>/2 + 1/2 − (1 − 2x + x<sup>2</sup>)/2 = x.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>A distribution function equal to x on (0, 1), with 0 below and 1 above, is the uniform one, so X<sub>3</sub> is uniform. For independence of X<sub>1</sub> and X<sub>3</sub> the paper computes their joint distribution function, splitting by whether x &gt; y or y ≥ x. With u for the value of X<sub>1</sub> and v for X<sub>2</sub>,</p>
+      <div class="math" data-tex="F_{X_1,X_3}(x,y)=\int_0^y\!\!\int_0^{y-u}dv\,du+\int_0^y\!\!\int_{1-u}^{1}dv\,du+\int_y^x\!\!\int_{1-u}^{1-u+y}dv\,du=xy\quad(x>y),"></div>
+      <p class="eqn">(6)</p>
+      <div class="math" data-tex="F_{X_1,X_3}(x,y)=\int_0^x\!\!\int_0^{y-u}dv\,du+\int_0^x\!\!\int_{1-u}^{1}dv\,du=xy\quad(y\ge x)."></div>
+      <p class="eqn">(7)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How are the limits of integration in (6) found, and why does it come out to xy?</span></summary><div class="pfbody">
+        <p>Fix X<sub>1</sub> = u ≤ x and ask for which v the fractional part {u + v} is at most y. Without wrap-around, u + v ≤ y means v ≤ y − u, possible only when u ≤ y. With wrap-around, 1 ≤ u + v ≤ 1 + y means 1 − u ≤ v ≤ 1 − u + y, cut off at v = 1. For u ≤ y the upper limit 1 − u + y is at least 1, so the band is [1 − u, 1]; for u &gt; y it is the full interval [1 − u, 1 − u + y], of length y. These are the three integrals of (6).</p>
+        <p>Evaluating them: ∫<sub>0</sub><sup>y</sup>(y − u) du = y<sup>2</sup>/2, ∫<sub>0</sub><sup>y</sup>u du = y<sup>2</sup>/2, and ∫<sub>y</sub><sup>x</sup>y du = y(x − y). The total is y<sup>2</sup> + xy − y<sup>2</sup> = xy. In (7) only the first two kinds of u occur, now for u from 0 to x, and xy − x<sup>2</sup>/2 + x<sup>2</sup>/2 = xy. This arithmetic is ours; the paper states the results.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Since F<sub>X<sub>1</sub>,X<sub>3</sub></sub>(x, y) = F<sub>X<sub>1</sub></sub>(x)F<sub>X<sub>3</sub></sub>(y), the pair is independent; X<sub>2</sub> and X<sub>3</sub> follow by symmetry, and X<sub>1</sub>, X<sub>2</sub> are independent by assumption. The three are not mutually independent, because X<sub>3</sub> is a function of the other two.</p>
+      <p>The animation computes all of this on samples. It shades the region of (4) for three values of x, counts how many of 4000 random points (U<sub>1</sub>, U<sub>2</sub>) fall inside, and compares with (5). Then it plots X<sub>1</sub> against X<sub>3</sub>, which fills the square evenly, and finally plots X<sub>1</sub> + X<sub>2</sub> against X<sub>3</sub>, where every point lands on a sawtooth: knowing two of the variables pins down the third.</p>
+      <div class="player" id="pPiSquare">
+        <div class="ptitle"><span class="label">Animation · Proposition 1 on 4000 samples</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="The unit square of values of X1 and X2 with sampled points, the shaded region where the fractional part of the sum is at most x, and scatter plots of X1 against X3."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> adding mod 1 is the continuous parity (3); for two independent uniforms, the area computations (4) to (7) show that {X<sub>1</sub> + X<sub>2</sub>} is uniform and independent of each of them, though not of both together.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Many variables">
+      <span class="num">3 · MANY VARIABLES FROM FEW</span>
+      <h2>Which collections of fractional parts are independent?</h2>
+      <p>To make many variables from n inputs, select a subset of the inputs with a 0/1 vector a and take the fractional part of the selected sum, X<sub>a</sub> = {a<sup>⊤</sup>U}. With n = 2, a = 11 gives {U<sub>1</sub> + U<sub>2</sub>}. The question is which families of such variables are independent, and the answer is pure linear algebra.</p>
+      <div class="fact"><span class="label">Proposition 2</span>
+        <p>Let U = (U<sub>1</sub>, …, U<sub>n</sub>)<sup>⊤</sup> have iid Unif(0, 1) entries and let a<sub>1</sub>, …, a<sub>k</sub> ∈ 𝒯. The random variables</p>
+        <div class="math" data-tex="X_{\mathbf a_i}=\{\mathbf a_i^{\intercal}\mathbf U\},\qquad i=1,2,\ldots,k,"></div>
+        <p class="eqn">(8)</p>
+        <p>are mutually independent if and only if a<sub>1</sub>, …, a<sub>k</sub> are linearly independent over ℝ.</p>
+      </div>
+      <p>In words: a set of selected sums, reduced mod 1, behaves like a set of fresh independent uniforms precisely when no selection vector is a real linear combination of the others. When the vectors are independent, every one of the variables X<sub>a<sub>i</sub></sub> is uniform, since a single nonzero vector is a linearly independent set; the paper records the consequence E[X<sub>a</sub><sup>k</sup>] = ∫<sub>0</sub><sup>1</sup>x<sup>k</sup>dx = 1/(k + 1), used everywhere below.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does linear independence give a uniform point in the k-cube?</span></summary><div class="pfbody">
+        <p>The paper gives a sketch, which we expand slightly. Put A = [a<sub>1</sub>, …, a<sub>k</sub>], an n × k matrix with 0/1 entries, and X = {A<sup>⊤</sup>U}, taken componentwise.</p>
+        <p><b>If the a<sub>i</sub> are independent.</b> Then rank(A) = k, so for every shift t ∈ ℝ<sup>k</sup> there is v ∈ ℝ<sup>n</sup> with A<sup>⊤</sup>v = t. Shifting each input around the circle, {U + v}, leaves the distribution of U unchanged, because a uniform variable on the circle stays uniform when the circle is turned. Since A has integer entries, adding whole numbers to the inputs only adds whole numbers to the sums, so {A<sup>⊤</sup>{U + v}} = {A<sup>⊤</sup>U + t} = {X + t}. Therefore X has the same distribution as {X + t} for every t: its law is unchanged by every turn of the k-dimensional torus. Cut the unit k-cube into m<sup>k</sup> congruent small cubes; shifts carry each small cube onto every other, so each has probability m<sup>−k</sup>. Letting m grow shows X is uniform on (0, 1)<sup>k</sup>, which means its coordinates are independent uniforms.</p>
+        <p><b>If they are dependent.</b> Then rank(A) &lt; k, and because A has integer entries its null space contains a nonzero integer vector b (solve with rational arithmetic and clear denominators). Almost surely b<sup>⊤</sup>X ≡ b<sup>⊤</sup>A<sup>⊤</sup>U = (Ab)<sup>⊤</sup>U = 0 mod 1, so the integer combination b<sup>⊤</sup>X of the variables is always a whole number. If the X<sub>a<sub>i</sub></sub> were independent uniforms, b<sup>⊤</sup>X would have a continuous distribution and would be a whole number with probability 0.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Two different nonzero 0/1 vectors are never multiples of each other, because a real multiple of a 0/1 vector is again 0/1 only for the factors 0 and 1. So any two distinct vectors of 𝒯 are linearly independent, and Proposition 2 with k = 2 gives the continuous analogue of (2).</p>
+      <div class="fact"><span class="label">Proposition 3</span>
+        <p>With U<sub>1</sub>, …, U<sub>n</sub> independent Unif(0, 1) and 𝒮<sub>j</sub> running over the nonempty subsets of {1, …, n}, the variables</p>
+        <div class="math" data-tex="X_j=\Big\{\sum_{i\in\mathcal S_j}U_i\Big\}"></div>
+        <p class="eqn">(9)</p>
+        <p>are N = 2<sup>n</sup> − 1 pairwise independent Unif(0, 1) random variables.</p>
+      </div>
+      <p><b>Example B.</b> With n = 3 there are seven variables, one per nonzero vector of length 3. The triple 100, 010, 110 is linearly dependent, since 110 = 100 + 010, so X<sub>110</sub> = {X<sub>100</sub> + X<sub>010</sub>} is determined by the other two. The triple 110, 101, 011 is linearly independent over ℝ, because the determinant of the matrix with these columns is −2, so X<sub>110</sub>, X<sub>101</sub>, X<sub>011</sub> are mutually independent even though, mod 2, the three vectors add to zero. This is an important difference from the discrete construction, and the remark is ours: the continuous construction is governed by linear algebra over the real numbers, not mod 2, so it has fewer dependencies among triples, but it has new kinds among quadruples, such as 110 + 101 + 011 = 2 · 111.</p>
+      <p class="short"><b>In short:</b> fractional parts {a<sup>⊤</sup>U} are mutually independent exactly when the vectors a are linearly independent over ℝ (Proposition 2, Eq. 8); since distinct 0/1 vectors are pairwise independent, the 2<sup>n</sup> − 1 nonzero vectors give N pairwise independent uniforms (Proposition 3, Eq. 9).</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Mean and variance">
+      <span class="num">4 · MEAN, VARIANCE AND SYMMETRY</span>
+      <h2>How much of the sum's distribution matches the independent case?</h2>
+      <p>The object of study is the sum of all N variables,</p>
+      <div class="math" data-tex="S=\sum_{\mathbf a\in\mathcal T}X_{\mathbf a},\qquad X_{\mathbf a}=\{\mathbf a^{\intercal}\mathbf U\}."></div>
+      <p class="eqn">(10)</p>
+      <p>Linearity of expectation needs no independence at all, so E[S] = N/2. For the second moment, squaring gives N squares and N(N − 1) ordered cross terms, and pairwise independence factors each cross term:</p>
+      <div class="math" data-tex="\operatorname E[S^2]=\sum_{\mathbf a\in\mathcal T}\operatorname E[X_{\mathbf a}^2]+\sum_{\mathbf a\neq\mathbf b}\operatorname E[X_{\mathbf a}]\operatorname E[X_{\mathbf b}]=\frac{N(3N+1)}{12}."></div>
+      <p class="eqn">(11)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does (11) simplify, and what variance does it give?</span></summary><div class="pfbody">
+        <p>Each square has E[X<sub>a</sub><sup>2</sup>] = 1/3 and each cross term (1/2)(1/2) = 1/4, so E[S<sup>2</sup>] = N/3 + N(N − 1)/4 = (4N + 3N<sup>2</sup> − 3N)/12 = N(3N + 1)/12. Subtracting E[S]<sup>2</sup> = N<sup>2</sup>/4 = 3N<sup>2</sup>/12 leaves Var[S] = N/12.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>So Var[S] = N/12, the same as for N independent uniforms, each of variance 1/12. <b>Example A</b>: with N = 3, E[S] = 3/2 and E[S<sup>2</sup>] = 3 · 10/12 = 5/2. A consequence the paper does not spell out but which is the reason pairwise independence is popular, our remark: Chebyshev's inequality gives Pr(|S − N/2| ≥ t) ≤ N/(12t<sup>2</sup>), exactly the bound one would get with full independence.</p>
+      <p>There is also a symmetry. Replacing every input U<sub>i</sub> by 1 − U<sub>i</sub> does not change the distribution of U, and it turns each {a<sup>⊤</sup>U} into 1 − {a<sup>⊤</sup>U} (except on a set of probability zero where a<sup>⊤</sup>U is a whole number). Hence</p>
+      <div class="math" data-tex="(X_{\mathbf a})_{\mathbf a\in\mathcal T}\overset{\mathrm d}{=}(1-X_{\mathbf a})_{\mathbf a\in\mathcal T}"></div>
+      <p class="eqn">(12)</p>
+      <div class="math" data-tex="S\overset{\mathrm d}{=}N-S ,"></div>
+      <p class="eqn">(13)</p>
+      <p>where the symbol over the equals sign means equal in distribution. The distribution of S is symmetric about N/2, and so every odd central moment vanishes:</p>
+      <div class="math" data-tex="\operatorname E\Big[\Big(S-\frac N2\Big)^{k}\Big]=0\qquad\text{for odd }k ."></div>
+      <p class="eqn">(36)</p>
+      <p>For k = 3 this determines the third raw moment from the first two, and for k = 5 the fifth from the first four:</p>
+      <div class="math" data-tex="\operatorname E[S^3]=\operatorname E[S]^3+3\operatorname E[S]\operatorname{Var}[S]=\frac{N^2(N+1)}{8},"></div>
+      <p class="eqn">(37)</p>
+      <div class="math" data-tex="\operatorname E[S^5]=\frac{5N}{2}\operatorname E[S^4]-\frac{N^4(3N+5)}{24}."></div>
+      <p class="eqn">(38)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does (37) follow from the vanishing third central moment?</span></summary><div class="pfbody">
+        <p>Write m = E[S] and S = m + D with E[D] = 0 and E[D<sup>3</sup>] = 0. Then E[S<sup>3</sup>] = m<sup>3</sup> + 3m<sup>2</sup>E[D] + 3mE[D<sup>2</sup>] + E[D<sup>3</sup>] = m<sup>3</sup> + 3m Var[S]. With m = N/2 and Var[S] = N/12 this is N<sup>3</sup>/8 + N<sup>2</sup>/8 = N<sup>2</sup>(N + 1)/8. Formula (38) comes the same way from E[D<sup>5</sup>] = 0 after substituting the lower moments; we checked it against simulation for n = 2, 3, 4 rather than reproducing the algebra.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>All the remaining work therefore goes into one number. Mean, variance and third moment are identical to the independent case, every odd moment is a combination of even ones, and the first even moment that can feel the dependence among triples and quadruples is the fourth.</p>
+      <p class="short"><b>In short:</b> E[S] = N/2 and Var[S] = N/12 as in the iid case (11); S is symmetric about N/2 (13), so odd moments follow from even ones (36 to 38), and the fourth moment is the first real test.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Dependent triples">
+      <span class="num">5 · DEPENDENT TRIPLES</span>
+      <h2>Which terms of the fourth power see more than pairs?</h2>
+      <p>Raise S to the fourth power and group the terms by the pattern of exponents. With all sums over ordered tuples of vectors in 𝒯, the multinomial theorem gives</p>
+      <div class="math" data-tex="S^4=\sum_{\mathbf a}X_{\mathbf a}^4+4\sum_{\mathbf a\neq\mathbf b}X_{\mathbf a}^3X_{\mathbf b}+3\sum_{\mathbf a\neq\mathbf b}X_{\mathbf a}^2X_{\mathbf b}^2+6\!\!\sum_{\substack{\mathbf a,\mathbf b,\mathbf c\\\text{distinct}}}\!\!X_{\mathbf a}^2X_{\mathbf b}X_{\mathbf c}+\!\!\sum_{\substack{\mathbf a,\mathbf b,\mathbf c,\mathbf d\\\text{distinct}}}\!\!X_{\mathbf a}X_{\mathbf b}X_{\mathbf c}X_{\mathbf d}."></div>
+      <p class="eqn">(14)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where do the coefficients 4, 3, 6 and 1 come from?</span></summary><div class="pfbody">
+        <p>Our explanation. Expanding S<sup>4</sup> means choosing one variable from each of four factors, 4-letter words in the variables. A word with letters a, a, a, b can be arranged in 4 ways, and the ordered pair (a, b) already fixes which letter is repeated, so the coefficient is 4. A word a, a, b, b has 4!/(2! 2!) = 6 arrangements, but the ordered sum over a ≠ b counts the pair {a, b} twice, giving 3. A word a, a, b, c has 4!/2! = 12 arrangements and the ordered sum counts (b, c) and (c, b) separately, giving 6. A word with four distinct letters has 24 arrangements, all counted once each by the ordered sum, giving 1.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The first three kinds involve at most two different variables, so pairwise independence settles them: E[X<sub>a</sub><sup>4</sup>] = 1/5, and for a ≠ b</p>
+      <div class="math" data-tex="\operatorname E[X_{\mathbf a}^3X_{\mathbf b}]=\tfrac14\cdot\tfrac12=1/8,"></div>
+      <p class="eqn">(15)</p>
+      <div class="math" data-tex="\operatorname E[X_{\mathbf a}^2X_{\mathbf b}^2]=\tfrac13\cdot\tfrac13=1/9 ."></div>
+      <p class="eqn">(16)</p>
+      <p>The fourth kind involves three distinct variables. If their vectors are linearly independent, Proposition 2 makes the three variables mutually independent and the expectation factors. So the question is how three distinct vectors of 𝒯 can be dependent.</p>
+      <div class="fact"><span class="label">Proposition 4</span>
+        <p>Let a, b, c ∈ 𝒯 be distinct. If they are linearly dependent over ℝ, then c = a + b, a = b + c, or b = a + c.</p>
+      </div>
+      <p>In words: a dependent triple of 0/1 vectors is always two vectors with disjoint supports and their sum.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can the dependence only be a plain sum?</span></summary><div class="pfbody">
+        <p>Any two of the three are independent, so c = αa + βb with α, β ≠ 0. Look at the coordinate pairs (a<sub>i</sub>, b<sub>i</sub>). The nonzero ones are among (1, 0), (0, 1) and (1, 1), and since a ≠ b at least two of these three patterns occur. A coordinate with pattern (1, 0) gives c<sub>i</sub> = α, one with (0, 1) gives c<sub>i</sub> = β, and one with (1, 1) gives c<sub>i</sub> = α + β, and every c<sub>i</sub> must be 0 or 1.</p>
+        <p>(I) If (1, 0) and (0, 1) both occur, then α = β = 1 because they are nonzero, and c = a + b. (II) If (1, 0) and (1, 1) occur, then α = 1, and α + β ∈ {0, 1} with β ≠ 0 forces β = −1, so c = a − b, that is a = b + c. (III) If (0, 1) and (1, 1) occur, symmetrically b = a + c.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Counting these needs one combinatorial tool, which we introduce here because the paper uses it without definition. The <span class="term">Stirling number of the second kind</span> S(m, k) is the number of ways to split a set of m elements into k nonempty blocks, where the blocks are not labeled. In symbols, S(m, k) counts the set partitions of {1, …, m} into exactly k parts; in words, it is how many ways m distinguishable balls can go into k identical boxes with no box empty. For instance S(4, 3) = 6, since splitting {1, 2, 3, 4} into three blocks means choosing which two elements share a block, and S(4, 4) = 1. If the k blocks are given labels, the count becomes k! S(m, k), the number of maps from an m-set onto a k-set that miss no value.</p>
+      <p>Now count ordered triples (a, b, c) with c = a + b. Each coordinate i has pattern (a<sub>i</sub>, b<sub>i</sub>, c<sub>i</sub>) equal to (0, 0, 0), (1, 0, 1) or (0, 1, 1), and both nonzero patterns must occur, since neither a nor b is zero. Add an auxiliary element 0 to the coordinates: a triple is then the same as a partition of {0, 1, …, n} into three nonempty blocks, the block containing 0 holding the coordinates with pattern (0, 0, 0). The other two blocks are unlabeled, and assigning them to (1, 0, 1) and (0, 1, 1) can be done in 2 ways, so the number of ordered triples with c = a + b is</p>
+      <div class="math" data-tex="2S(n+1,3)=3^n-2^{n+1}+1 ."></div>
+      <p>The right side can be checked directly, and the check is ours: each coordinate independently picks one of the three patterns, 3<sup>n</sup> ways, minus the 2<sup>n</sup> choices missing (1, 0, 1), minus the 2<sup>n</sup> missing (0, 1, 1), plus the one choice missing both. The three relations of Proposition 4 are mutually exclusive and symmetric, so there are 6S(n + 1, 3) ordered dependent triples and</p>
+      <div class="math" data-tex="N(N-1)(N-2)-6S(n+1,3)"></div>
+      <p class="eqn">(17)</p>
+      <p>ordered independent ones. <b>Example B</b>: S(4, 3) = 6 gives 36 ordered dependent triples, which is 6 unordered ones: {100, 010, 110}, {100, 001, 101}, {010, 001, 011}, {100, 011, 111}, {010, 101, 111} and {001, 110, 111}. Of the 7 · 6 · 5 = 210 ordered triples, 174 are independent.</p>
+      <p>For a dependent triple the expectation in the fourth term of (14) is no longer 1/12. A useful observation, which we add to make the reduction clear: if c = a + b then X<sub>c</sub> = {X<sub>a</sub> + X<sub>b</sub>}, because whole numbers drop out of fractional parts, and (X<sub>a</sub>, X<sub>b</sub>) is a pair of independent uniforms. So every such expectation is an integral over the unit square. The squared variable in X<sub>a</sub><sup>2</sup>X<sub>b</sub>X<sub>c</sub> is either one of the two summands (when c = a + b or b = a + c) or the sum itself (when a = b + c), and with U, V iid Unif(0, 1) the paper finds</p>
+      <div class="math" data-tex="\operatorname E[U^2V\{U+V\}]=31/360,"></div>
+      <p class="eqn">(18)</p>
+      <div class="math" data-tex="\operatorname E[UV\{U+V\}^2]=29/360 ."></div>
+      <p class="eqn">(19)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do you integrate a fractional part by hand?</span></summary><div class="pfbody">
+        <p>The paper states these values; the computation is ours. Write {U + V} = U + V − 1<sub>{U+V&gt;1}</sub>, where the indicator is 1 above the diagonal of the square and 0 below. For (18),</p>
+        <div class="math" data-tex="\operatorname E[U^2V(U+V)]=\operatorname E[U^3]\operatorname E[V]+\operatorname E[U^2]\operatorname E[V^2]=\tfrac18+\tfrac19=\tfrac{17}{72},"></div>
+        <div class="math" data-tex="\operatorname E[U^2V\,\mathbf 1_{\{U+V>1\}}]=\int_0^1u^2\!\int_{1-u}^1v\,dv\,du=\int_0^1u^2\,\frac{2u-u^2}{2}\,du=\frac14-\frac1{10}=\frac{3}{20},"></div>
+        <p>and 17/72 − 3/20 = 85/360 − 54/360 = 31/360. For (19), {U + V}<sup>2</sup> = (U + V)<sup>2</sup> − (2(U + V) − 1)1<sub>{U+V&gt;1}</sub>, since above the diagonal (U + V − 1)<sup>2</sup> = (U + V)<sup>2</sup> − 2(U + V) + 1. Then E[UV(U + V)<sup>2</sup>] = 1/8 + 2/9 + 1/8 = 17/36 and ∫∫<sub>u+v&gt;1</sub> uv(2u + 2v − 1) dv du = 47/120, and 17/36 − 47/120 = 170/360 − 141/360 = 29/360. The same method gives E[UV{U + V}] = 1/3 − 5/24 = 1/8, which is used in Section 6.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>For an independent triple,</p>
+      <div class="math" data-tex="\operatorname E[X_{\mathbf a}^2X_{\mathbf b}X_{\mathbf c}]=\operatorname E[X_{\mathbf a}^2]\operatorname E[X_{\mathbf b}]\operatorname E[X_{\mathbf c}]=1/12 ."></div>
+      <p class="eqn">(20)</p>
+      <p>Combining the two cases,</p>
+      <div class="math" data-tex="\sum_{\substack{\mathbf a,\mathbf b,\mathbf c\\\text{distinct}}}\operatorname E[X_{\mathbf a}^2X_{\mathbf b}X_{\mathbf c}]=\frac{N(N-1)(N-2)}{12}+\frac{S(n+1,3)}{180}."></div>
+      <p class="eqn">(21)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">What is the "little algebra" behind (21)?</span></summary><div class="pfbody">
+        <p>Our bookkeeping. Each of the three relations accounts for 2S(n + 1, 3) ordered triples, with the squared variable a summand in two of them and the sum in one. Replacing 1/12 by the true values on the dependent triples changes the total by</p>
+        <div class="math" data-tex="2S(n+1,3)\Big(2\cdot\frac{31}{360}+\frac{29}{360}-3\cdot\frac{30}{360}\Big)=2S(n+1,3)\cdot\frac{1}{360}=\frac{S(n+1,3)}{180}."></div>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The correction is tiny: on average a dependent triple contributes 1/360 more than an independent one. The Stirling factor S(n + 1, 3) grows like 3<sup>n</sup>/2, much more slowly than N<sup>3</sup> = 8<sup>n</sup> roughly, so triples will not be what breaks the normal approximation.</p>
+      <p class="short"><b>In short:</b> the fourth power splits into five kinds of term (14); the three with at most two variables factor (15, 16); a dependent triple is two disjoint vectors and their sum (Proposition 4), there are 6S(n + 1, 3) ordered ones, and they shift the triple term by S(n + 1, 3)/180 (21).</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Dependent quadruples">
+      <span class="num">6 · DEPENDENT QUADRUPLES</span>
+      <h2>How can four 0/1 vectors depend on each other?</h2>
+      <p>The last term of (14) has four distinct variables. If some three of them are already dependent, Proposition 4 applies. The new possibility is four vectors that are dependent although every three of them are independent, a minimal dependent set of size four. The paper classifies these completely.</p>
+      <div class="fact"><span class="label">Proposition 5</span>
+        <p>Let a, b, c, d ∈ 𝒯 be distinct. Then at least one subset of size three is linearly independent. Moreover, if a, b, c, d are linearly dependent and every subset of size three is linearly independent, then exactly one of the following holds, up to a permutation of the vectors:</p>
+        <div class="math" data-tex="\mathbf a+\mathbf b+\mathbf c=\mathbf d,"></div>
+        <p class="eqn">(22)</p>
+        <div class="math" data-tex="\mathbf a+\mathbf b+\mathbf c=2\mathbf d,"></div>
+        <p class="eqn">(23)</p>
+        <div class="math" data-tex="\mathbf a+\mathbf b=\mathbf c+\mathbf d,"></div>
+        <p class="eqn">(24)</p>
+        <div class="math" data-tex="\mathbf a+\mathbf b=\mathbf c+2\mathbf d ."></div>
+        <p class="eqn">(25)</p>
+      </div>
+      <p>In words: four distinct nonzero 0/1 vectors always span at least three dimensions, and if they are minimally dependent, the dependence has coefficients ±1 with at most one ±2. <b>Example B</b> has one of each: 100 + 010 + 001 = 111 is (22), 110 + 101 + 011 = 2 · 111 is (23), 100 + 011 = 110 + 001 is (24), and 110 + 011 = 101 + 2 · 010 is (25).</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why must the span have dimension at least three?</span></summary><div class="pfbody">
+        <p>Let A = [a, b, c, d], an n × 4 matrix. Its rank is at least 2 because distinct vectors of 𝒯 are pairwise independent. Suppose the rank were exactly 2. Choose two linearly independent rows of A to form a 2 × 4 matrix B. Then row(B) ⊆ row(A) with equal dimensions, so the row spaces coincide and ker(A) = ker(B). Two columns of A are equal exactly when their difference is in ker(A), and a column is zero exactly when a unit vector is in ker(A); since ker(B) = ker(A), the columns of B are also distinct and nonzero. But B has columns of length 2, and there are only three distinct nonzero 0/1 vectors of length 2, not four. This contradiction gives</p>
+        <div class="math" data-tex="\dim(\operatorname{span}\{\mathbf a,\mathbf b,\mathbf c,\mathbf d\})\ \ge\ 3 ."></div>
+        <p class="eqn">(26)</p>
+        <p>If the four columns spanned only two dimensions, every three of them would be dependent; so (26) also shows that some three are independent.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why are (22) to (25) the only minimal dependencies?</span></summary><div class="pfbody">
+        <p>Now let the four vectors be dependent, so rank(A) = 3 by (26). Pick three independent rows of A to form a 3 × 4 matrix B of rank 3, again with ker(A) = ker(B), and let B<sub>i</sub> be B with column i deleted. Cofactor expansion shows that the vector (det B<sub>1</sub>, −det B<sub>2</sub>, det B<sub>3</sub>, −det B<sub>4</sub>)<sup>⊤</sup> is nonzero and lies in ker(B) (expanding a 4 × 4 determinant with a repeated row of B gives zero), so it spans the one-dimensional ker(A).</p>
+        <p>If every three columns are independent, every det B<sub>i</sub> is nonzero. A 3 × 3 matrix of zeros and ones has determinant at most 2 in absolute value: the paper reads this off the Leibniz formula. So there are α, β, γ, δ ∈ {−2, −1, 1, 2} with</p>
+        <div class="math" data-tex="\alpha\mathbf a+\beta\mathbf b+\gamma\mathbf c+\delta\mathbf d=\mathbf 0 ,"></div>
+        <p class="eqn">(27)</p>
+        <p>and dividing by the greatest common divisor we may take gcd(α, β, γ, δ) = 1. If exactly two coefficients, say α and β, were even, reducing (27) mod 2 would give c + d ≡ 0, so c = d for 0/1 vectors, a contradiction. If exactly three were even, d ≡ 0 and d = 0, again impossible. All four cannot be even because the gcd is 1. So at most one coefficient is ±2.</p>
+        <p>The coefficients cannot all have the same sign, because the vectors are nonzero with nonnegative entries. A relation 2a + b + c = d is impossible, since some coordinate has a<sub>i</sub> = 1 and then d<sub>i</sub> ≥ 2. What remains, up to permutation and an overall sign, is (22) to (25). They are mutually exclusive because ker(A) is one-dimensional, so the relation is unique up to scaling.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Counting proceeds as for triples, by coordinate patterns, and each count is a Stirling number. The paper sorts the ordered quadruples of distinct vectors into three cases.</p>
+      <p><b>Case I: some triple is dependent.</b> Say c = a + b. Then d is outside span{a, b} by (26), {a, b, c} is the only dependent triple (two dependent triples would force dimension 2), and each unordered quadruple is one of the S(n + 1, 3) unordered dependent triples plus one of the N − 3 other vectors. With 24 orderings, that is 24(N − 3)S(n + 1, 3) ordered quadruples.</p>
+      <p><b>Case II: minimally dependent.</b> For each relation, list the coordinate patterns (a<sub>i</sub>, b<sub>i</sub>, c<sub>i</sub>, d<sub>i</sub>) it allows.</p>
+      <ul style="margin:0;padding-left:1.1em;display:grid;gap:8px">
+        <li><b>II.i</b>, a + b + c = d: the nonzero patterns are (1, 0, 0, 1), (0, 1, 0, 1), (0, 0, 1, 1); all three must occur, and when they do every triple is independent. Ordered quadruples with a fixed right-hand side: 3! S(n + 1, 4); with any of the four on the right, 24S(n + 1, 4).</li>
+        <li><b>II.ii</b>, a + b + c = 2d: patterns (1, 1, 0, 1), (1, 0, 1, 1), (0, 1, 1, 1), all needed, else two vectors coincide; again 24S(n + 1, 4).</li>
+        <li><b>II.iii</b>, a + b = c + d: five admissible patterns, (1, 0, 1, 0), (1, 0, 0, 1), (0, 1, 1, 0), (0, 1, 0, 1), (1, 1, 1, 1), and not all must occur. Since (1, 1, −1, −1) spans the kernel when the rank is 3, any rank-3 choice is automatically minimal, so one counts sets of patterns spanning three dimensions. Of the ten sets of three patterns, exactly two are dependent, (1, 0, 1, 0) + (0, 1, 0, 1) = (1, 1, 1, 1) and (1, 0, 0, 1) + (0, 1, 1, 0) = (1, 1, 1, 1), leaving 8; all 5 sets of four and the 1 set of five work. A set of j patterns, each used at least once, plus the zero pattern, is a partition of {0, …, n} into j + 1 blocks with the j blocks not containing 0 labeled, j! S(n + 1, j + 1) ways. So a fixed relation a + b = c + d has 8 · 3! S(n + 1, 4) + 5 · 4! S(n + 1, 5) + 5! S(n + 1, 6) ordered solutions, and the three ways of pairing up four vectors give 144S(n + 1, 4) + 360S(n + 1, 5) + 360S(n + 1, 6).</li>
+        <li><b>II.iv</b>, a + b = c + 2d: patterns (1, 0, 1, 0), (0, 1, 1, 0), (1, 1, 0, 1), all needed, giving 6S(n + 1, 4) for fixed roles; with 4 choices for d and 3 for c, 72S(n + 1, 4).</li>
+      </ul>
+      <p><b>Case III: independent.</b> All remaining ordered quadruples, N(N − 1)(N − 2)(N − 3) minus Cases I and II.</p>
+      <p><b>Example B.</b> With S(4, 3) = 6, S(4, 4) = 1 and S(4, 5) = S(4, 6) = 0: Case I has 24 · 4 · 6 = 576 ordered quadruples, II.i and II.ii 24 each, II.iii 144, II.iv 72, together 840 = 7 · 6 · 5 · 4, so none is independent, as it must be with four vectors in ℝ<sup>3</sup>. In unordered terms the 35 quadruples split as 24 + 1 + 1 + 6 + 3.</p>
+      <p>The expectations follow the same reduction as before: in a minimally dependent quadruple any three vectors are independent, so three of the variables are iid uniforms U, V, W and the fourth is a fractional part of their combination. With U, V, W iid Unif(0, 1), Case I gives</p>
+      <div class="math" data-tex="\operatorname E[X_{\mathbf a}X_{\mathbf b}X_{\mathbf c}X_{\mathbf d}]=\operatorname E[UV\{U+V\}W]=\operatorname E[UV\{U+V\}]\operatorname E[W]=1/16,"></div>
+      <p class="eqn">(28)</p>
+      <p>the same value as for independent variables, while the four subcases of Case II give, by direct integration,</p>
+      <div class="math" data-tex="\operatorname E[UVW\{U+V+W\}]=11/180,"></div>
+      <p class="eqn">(29)</p>
+      <div class="math" data-tex="\operatorname E[UVW\{2W-U-V\}]=89/1440,"></div>
+      <p class="eqn">(30)</p>
+      <div class="math" data-tex="\operatorname E[UVW\{U+V-W\}]=23/360,"></div>
+      <p class="eqn">(31)</p>
+      <div class="math" data-tex="\operatorname E[UVW\{U+V-2W\}]=91/1440,"></div>
+      <p class="eqn">(32)</p>
+      <p>and Case III gives E[X<sub>a</sub>]E[X<sub>b</sub>]E[X<sub>c</sub>]E[X<sub>d</sub>] = 1/16 (33). In units of 1/1440, the independent value is 90, and the four subcases give 88, 89, 92 and 91. The relations with all signs equal, (22) and (23), push the product slightly down; the balanced ones, (24) and (25), push it slightly up. Summing,</p>
+      <div class="math" data-tex="\sum_{\substack{\mathbf a,\mathbf b,\mathbf c,\mathbf d\\\text{distinct}}}\operatorname E[X_{\mathbf a}X_{\mathbf b}X_{\mathbf c}X_{\mathbf d}]=\frac{N(N-1)(N-2)(N-3)}{16}+\frac{S(n+1,4)}{5}+\frac{S(n+1,5)}{2}+\frac{S(n+1,6)}{2}."></div>
+      <p class="eqn">(34)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the counts and the integrals combine into (34)?</span></summary><div class="pfbody">
+        <p>Our bookkeeping. Start from 1/16 = 90/1440 for every ordered quadruple, which gives the first term, and add count × (value − 90/1440) for each subcase. Case I adds nothing. The S(n + 1, 4) terms add (24 · (−2) + 24 · (−1) + 144 · 2 + 72 · 1)/1440 = 288/1440 = 1/5. The S(n + 1, 5) and S(n + 1, 6) terms come only from II.iii and add 360 · 2/1440 = 1/2 each.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>We checked every integral in (18), (19) and (28) to (32) by simulation with 4 × 10<sup>8</sup> samples (all agree within about one standard error), and every count in this section and the previous one by listing all triples and quadruples for n = 2 to 5. The animation does the listing for you in the browser.</p>
+      <div class="player" id="pPiCount">
+        <div class="ptitle"><span class="label">Animation · listing every dependence</span>
+          <div class="scen"><button class="chip" data-scen="3" aria-pressed="true">n = 3</button><button class="chip" data-scen="4" aria-pressed="false">n = 4</button><button class="chip" data-scen="5" aria-pressed="false">n = 5</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="An example of each kind of dependence drawn as columns of bits, and a bar chart comparing enumerated counts of each case with the Stirling-number formulas."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> four distinct 0/1 vectors span at least three dimensions (26); minimal dependencies are exactly (22) to (25); each is counted by Stirling numbers through coordinate patterns, and the integrals (29) to (32) shift the quadruple term by S(n + 1, 4)/5 + S(n + 1, 5)/2 + S(n + 1, 6)/2 (34).</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · The fourth moment">
+      <span class="num">7 · THE FOURTH MOMENT</span>
+      <h2>What is E[S<sup>4</sup>] exactly?</h2>
+      <p>All five kinds of term in (14) are now known. Weighting them by their coefficients and their numbers of ordered tuples gives the paper's main formula.</p>
+      <div class="fact"><span class="label">Exact fourth moment</span>
+        <div class="math" data-tex="\operatorname E[S^4]=\frac N5+\frac{5N(N-1)}{6}+\frac{N(N-1)(N-2)}{2}+\frac{N(N-1)(N-2)(N-3)}{16}+\frac{S(n+1,3)}{30}+\frac{S(n+1,4)}{5}+\frac{S(n+1,5)}{2}+\frac{S(n+1,6)}{2}."></div>
+        <p class="eqn">(35)</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the five terms of (14) produce (35)?</span></summary><div class="pfbody">
+        <p>Our assembly of the paper's pieces. The first term gives N/5. The second and third give 4N(N − 1)/8 + 3N(N − 1)/9 = (1/2 + 1/3)N(N − 1) = 5N(N − 1)/6. The fourth is 6 times (21), N(N − 1)(N − 2)/2 + S(n + 1, 3)/30. The fifth is (34).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The first four terms are exactly what N independent uniforms would give, since independence would make every product factor. The four Stirling terms are the whole effect of the hidden dependencies.</p>
+      <p><b>Example A.</b> For n = 2, N = 3, and only S(3, 3) = 1 is nonzero among the Stirling numbers, so E[S<sup>4</sup>] = 3/5 + 5 + 3 + 0 + 1/30 = 259/30 ≈ 8.633. The only dependence is the triple itself, contributing 1/30. <b>Example B.</b> For n = 3, N = 7, with S(4, 3) = 6 and S(4, 4) = 1, E[S<sup>4</sup>] = 7/5 + 35 + 105 + 52.5 + 0.2 + 0.2 = 1943/10 = 194.3. Our simulation of 5 × 10<sup>6</sup> sums gave 8.642 and 194.37; the corresponding values for the third and fifth moments also match (37) and (38).</p>
+      <p class="short"><b>In short:</b> E[S<sup>4</sup>] is the iid value plus four Stirling-number corrections (35), one from dependent triples and three from minimally dependent quadruples.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Kurtosis diverges">
+      <span class="num">8 · THE KURTOSIS DIVERGES</span>
+      <h2>Does the standardized sum look normal when N is large?</h2>
+      <p>For a sum of N independent uniforms the central limit theorem says the standardized sum approaches a standard normal, and one visible symptom is the fourth moment: a standard normal has E[Z<sup>4</sup>] = 3, the kurtosis. Standardize S in the same way,</p>
+      <div class="math" data-tex="Z=\frac{S-\operatorname E[S]}{\operatorname{Var}[S]^{1/2}}=\sqrt{\frac{12}{N}}\,\Big(S-\frac N2\Big),"></div>
+      <p class="eqn">(39)</p>
+      <p>and use the first three raw moments to write the fourth central moment:</p>
+      <div class="math" data-tex="\operatorname E[Z^4]=\frac{144}{N^2}\Big(\operatorname E[S^4]-\frac{N^4}{16}-\frac{N^3}{8}\Big)."></div>
+      <p class="eqn">(40)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where do −N<sup>4</sup>/16 and −N<sup>3</sup>/8 come from?</span></summary><div class="pfbody">
+        <p>Our check. Expand E[(S − m)<sup>4</sup>] with m = N/2: E[S<sup>4</sup>] − 4mE[S<sup>3</sup>] + 6m<sup>2</sup>E[S<sup>2</sup>] − 4m<sup>3</sup>E[S] + m<sup>4</sup>. Substituting (11) and (37) gives E[S<sup>4</sup>] − N<sup>3</sup>(N + 1)/4 + N<sup>3</sup>(3N + 1)/8 − N<sup>4</sup>/4 + N<sup>4</sup>/16 = E[S<sup>4</sup>] − N<sup>4</sup>/16 − N<sup>3</sup>/8. Dividing by Var[S]<sup>2</sup> = N<sup>2</sup>/144 gives (40).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>With independent uniforms the same computation gives</p>
+      <div class="math" data-tex="\operatorname E[Z_{\mathrm{iid}}^4]=3-\frac{6}{5N},"></div>
+      <p class="eqn">(41)</p>
+      <p>which tends to 3 as the central limit theorem predicts. For the pairwise independent sum, (35) adds the Stirling terms:</p>
+      <div class="math" data-tex="\operatorname E[Z_{\mathrm{pid}}^4]=\operatorname E[Z_{\mathrm{iid}}^4]+\frac{24}{5N^2}S(n+1,3)+\frac{144}{5N^2}S(n+1,4)+\frac{72}{N^2}S(n+1,5)+\frac{72}{N^2}S(n+1,6)."></div>
+      <p class="eqn">(42)</p>
+      <p>The question is now how Stirling numbers grow. For fixed k and growing m, almost every way of throwing m balls into k labeled boxes leaves no box empty, and there are k<sup>m</sup> ways in all; dividing by k! for the labels gives</p>
+      <div class="math" data-tex="S(n+1,k)\sim\frac{k^{\,n+1}}{k!}\qquad\text{as }n\to\infty ,"></div>
+      <p class="eqn">(43)</p>
+      <p>which the paper cites from Sedgewick and Flajolet (the balls-in-boxes explanation is ours). Since N<sup>2</sup> ≈ 4<sup>n</sup>, the term with S(n + 1, k) in (42) behaves like (k/4)<sup>n</sup>: it vanishes for k = 3, stays bounded for k = 4, and blows up for k = 5 and k = 6. The largest is k = 6, so</p>
+      <div class="math" data-tex="\operatorname E[Z_{\mathrm{pid}}^4]\sim\frac{72}{N^2}\,\frac{6^{\,n+1}}{6!}"></div>
+      <p class="eqn">(44)</p>
+      <div class="math" data-tex="\sim\frac35\,N^{\log_2(3/2)} ."></div>
+      <p class="eqn">(45)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does 6<sup>n</sup>/4<sup>n</sup> become a power of N?</span></summary><div class="pfbody">
+        <p>Our arithmetic. 72 · 6<sup>n+1</sup>/720 = (3/5) · 6<sup>n</sup>, and N<sup>2</sup> ∼ 4<sup>n</sup>, so (44) is asymptotic to (3/5)(3/2)<sup>n</sup>. Since 2<sup>n</sup> ∼ N, (3/2)<sup>n</sup> = (2<sup>n</sup>)<sup>log<sub>2</sub>(3/2)</sup> ∼ N<sup>log<sub>2</sub>(3/2)</sup>, with log<sub>2</sub>(3/2) ≈ 0.585.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="fact"><span class="label">Main result (Eq. 46)</span>
+        <p>The kurtosis of the standardized pairwise independent sum diverges: lim<sub>N→∞</sub> E[Z<sub>pid</sub><sup>4</sup>] = ∞, at the rate (3/5)N<sup>log<sub>2</sub>(3/2)</sup> of (45).</p>
+      </div>
+      <p>The dominant S(n + 1, 6) term comes only from Case II.iii, so the divergence is caused by the relations a + b = c + d of (24), the ones that use the most coordinate patterns and are therefore the most numerous. By Lyapunov's inequality, which says that (E|Z|<sup>r</sup>)<sup>1/r</sup> does not decrease in r, all higher even moments diverge too.</p>
+      <p><b>Examples A and B.</b> The exact values are E[Z<sup>4</sup>] = 47/15 ≈ 3.133 for n = 2, already above the iid value 3 − 6/15 = 2.6, and 981/245 ≈ 4.004 for n = 3, against 3 − 6/35 ≈ 2.829. From (42), the value passes 36 at n = 10 (N = 1023) and is about 1997 at n = 20 (N ≈ 10<sup>6</sup>); these values are ours.</p>
+      <p>The animation samples the standardized sum Z in your browser for n from 2 to 12, draws its histogram against the standard normal curve, and reports the sample fourth moment next to the exact value from (42). The last frame plots the exact E[Z<sup>4</sup>] against n up to 20 with the asymptote (45). What the histograms show is our observation, not a claim of the paper: Z has unit variance at every n, but its mass piles up near 0 while a few percent of it escapes far into the tails, beyond |Z| = 3 where a normal variable has only 0.27 % of its mass. One way to see why, also ours, is that S is a function of only n = log<sub>2</sub>(N + 1) independent inputs, so it can never average out as much randomness as N truly independent terms would.</p>
+      <div class="player" id="pPiKurt">
+        <div class="ptitle"><span class="label">Animation · the standardized sum, sampled</span></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="Histogram of the standardized sum compared with the normal curve for growing n, and finally a plot of the exact fourth moment against n."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> standardizing (39, 40), the iid kurtosis tends to 3 (41), but the Stirling terms of (42) grow like (k/4)<sup>n</sup>, the k = 6 term from a + b = c + d dominates, and E[Z<sub>pid</sub><sup>4</sup>] ∼ (3/5)N<sup>log<sub>2</sub>(3/2)</sup> → ∞ (45, 46).</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is entirely analytic, with no experiments. Its results and constants:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Result</th><th>Statement</th></tr></thead>
+        <tbody>
+          <tr><td>Prop. 1, Eqs. (4) to (7)</td><td>X<sub>1</sub>, X<sub>2</sub>, {X<sub>1</sub> + X<sub>2</sub>} pairwise independent Unif(0, 1)</td></tr>
+          <tr><td>Prop. 2, Eq. (8)</td><td>{a<sub>i</sub><sup>⊤</sup>U} mutually independent iff a<sub>i</sub> linearly independent over ℝ</td></tr>
+          <tr><td>Prop. 3, Eq. (9)</td><td>N = 2<sup>n</sup> − 1 pairwise independent uniforms from n inputs</td></tr>
+          <tr><td>Eq. (11)</td><td>E[S<sup>2</sup>] = N(3N + 1)/12, Var[S] = N/12</td></tr>
+          <tr><td>Eqs. (13), (37), (38)</td><td>S symmetric about N/2; E[S<sup>3</sup>] = N<sup>2</sup>(N + 1)/8</td></tr>
+          <tr><td>Prop. 4</td><td>dependent triples: c = a + b up to order; 6S(n + 1, 3) ordered</td></tr>
+          <tr><td>Prop. 5, Eqs. (22) to (25)</td><td>minimal dependent quadruples: four relation types</td></tr>
+          <tr><td>Eq. (35)</td><td>exact E[S<sup>4</sup>] with Stirling corrections</td></tr>
+          <tr><td>Eqs. (45), (46)</td><td>E[Z<sub>pid</sub><sup>4</sup>] ∼ (3/5)N<sup>log<sub>2</sub>(3/2)</sup> → ∞</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Expectation</th><th>Eq.</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>E[X<sub>a</sub><sup>3</sup>X<sub>b</sub>], E[X<sub>a</sub><sup>2</sup>X<sub>b</sub><sup>2</sup>]</td><td>(15), (16)</td><td class="n">1/8, 1/9</td></tr>
+          <tr><td>E[U<sup>2</sup>V{U + V}]</td><td>(18)</td><td class="n">31/360</td></tr>
+          <tr><td>E[UV{U + V}<sup>2</sup>]</td><td>(19)</td><td class="n">29/360</td></tr>
+          <tr><td>independent triple</td><td>(20)</td><td class="n">1/12</td></tr>
+          <tr><td>E[UV{U + V}W]</td><td>(28)</td><td class="n">1/16</td></tr>
+          <tr><td>E[UVW{U + V + W}]</td><td>(29)</td><td class="n">11/180</td></tr>
+          <tr><td>E[UVW{2W − U − V}]</td><td>(30)</td><td class="n">89/1440</td></tr>
+          <tr><td>E[UVW{U + V − W}]</td><td>(31)</td><td class="n">23/360</td></tr>
+          <tr><td>E[UVW{U + V − 2W}]</td><td>(32)</td><td class="n">91/1440</td></tr>
+        </tbody>
+      </table></div>
+      <p>Values of the standardized fourth moment from (41), (42) and (45), computed by us:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>n</th><th>N</th><th>iid (41)</th><th>exact (42)</th><th>asymptote (45)</th></tr></thead>
+        <tbody>
+          <tr><td class="n">2</td><td class="n">3</td><td class="n">2.600</td><td class="n">3.133</td><td class="n">1.141</td></tr>
+          <tr><td class="n">3</td><td class="n">7</td><td class="n">2.829</td><td class="n">4.004</td><td class="n">1.873</td></tr>
+          <tr><td class="n">4</td><td class="n">15</td><td class="n">2.920</td><td class="n">5.053</td><td class="n">2.925</td></tr>
+          <tr><td class="n">6</td><td class="n">63</td><td class="n">2.981</td><td class="n">8.805</td><td class="n">6.772</td></tr>
+          <tr><td class="n">8</td><td class="n">255</td><td class="n">2.995</td><td class="n">17.29</td><td class="n">15.34</td></tr>
+          <tr><td class="n">10</td><td class="n">1023</td><td class="n">2.999</td><td class="n">36.46</td><td class="n">34.58</td></tr>
+          <tr><td class="n">15</td><td class="n">32767</td><td class="n">3.000</td><td class="n">264.6</td><td class="n">262.7</td></tr>
+          <tr><td class="n">20</td><td class="n">1048575</td><td class="n">3.000</td><td class="n">1997.0</td><td class="n">1995.2</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We confirmed every count of Sections 5 and 6 by enumeration for n = 2 to 5 (dependent triples also for n = 6), every integral by Monte Carlo with 4 × 10<sup>8</sup> samples, the moments (11), (35), (37) and (38) by simulating 5 × 10<sup>6</sup> sums for n = 2, 3, 4, and that (40) with (35) equals (42) exactly for n up to 20. These checks are ours and not in the paper.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is proved.</b> The exact formula (35) for E[S<sup>4</sup>] and the asymptotic (45) are derived in full from Propositions 2, 4 and 5 and a list of integrals. Propositions 1, 4 and 5 have complete proofs. Proposition 2 is given as a proof sketch; the forward direction's limiting argument over small cubes is standard but stated briefly, and the chapter fills in the steps.</p>
+      <p><b>What is stated without derivation.</b> The integrals (18), (19) and (29) to (32) are said to follow by direct integration and are not worked out; the passage from the case counts to (21), (34) and (42) is called a little algebra. We rederived (18), (19), (21) and (34) and checked the rest numerically, and found no discrepancy. Formula (38) is stated without derivation. The Stirling asymptotic (43) and Lyapunov's inequality are cited.</p>
+      <p><b>Scope.</b> The result concerns one construction, the full set of 2<sup>n</sup> − 1 fractional parts, and one statistic, the fourth moment. The paper does not study the distribution of Z itself, for instance whether Z converges in distribution to anything, nor tail probabilities; the heavy-tailed histograms in the animation are our observation. It does not treat the O(n<sup>2</sup>) construction it cites from Owen, nor subfamilies of 𝒯 such as those used in practice. The closing remark that the classification of dependent sets is the study of circuits of a matroid, and that larger circuits might give higher moments, is offered as a direction, not carried out.</p>
+      <p><b>Why it is worth knowing.</b> The paper is a clean example of a theme that runs through probability and computer science: limited independence reproduces exactly the moments it controls and can fail badly beyond them. Here the failure is located precisely, in one family of linear relations among 0/1 vectors, and the tools are a first course in linear algebra, set partitions, and integrals over the unit square. A reader who knows that 4-wise independence is what one asks for when fourth moments matter will recognise why, and the observation that the needed level of independence is the size of the largest relevant circuit is ours.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>M. Molkaraie, <a href="https://arxiv.org/abs/2612.31677" target="_blank" rel="noopener">On the moments of sums of pairwise independent continuous random variables</a>, arXiv:2612.31677 (2026). The paper; the <a href="https://arxiv.org/html/2612.31677" target="_blank" rel="noopener">HTML version</a> has Figure 1, the hatched region of (4).</p>
+        <p class="note">We read the full text of the paper. Background sources it cites, such as Mitzenmacher and Upfal's <i>Probability and Computing</i> (Chapter 15 on pairwise independence), Luby and Wigderson's survey <i>Pairwise Independence and Derandomization</i>, and Sedgewick and Flajolet's <i>An Introduction to the Analysis of Algorithms</i> (Table 4.6 on Stirling numbers), are the natural next reading, but we did not open them for this chapter. The definition of Stirling numbers, the parity independence argument of Section 1, the derivations marked as ours, Example B's enumerations, the Chebyshev remark, the table of E[Z<sup>4</sup>] values and the animations' computations are our additions; all proposition and equation numbers are the paper's.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.31677v1. Proposition and equation numbers match the paper; the section numbers of this chapter are our own (paper Section II is our Sections 2 and 3, Section III our Sections 4 to 7, Section IV our Section 8).</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-31677',date:'2026-12-22',title:'On the Moments of Sums of Pairwise Independent Continuous Random Variables',authors:'Molkaraie',field:'math.PR',tags:['pairwise independence','Stirling numbers','kurtosis'],mins:35,
+     dek:'Fractional parts of all 2<sup>n</sup> \u2212 1 subset sums of n uniform numbers give N uniform variables that are independent in pairs, so their sum has exactly the mean and variance of N independent ones. Its fourth moment tells them apart: classifying every linear dependence among 0/1 vectors and counting each kind with Stirling numbers, the paper shows the standardized kurtosis grows like (3/5)N<sup>log<sub>2</sub>(3/2)</sup> instead of tending to 3.'},
     {id:'2612-30920',date:'2026-12-21',title:'Positive Bases of Size 2n \u2212 1 with Maximal Cosine Measure',authors:'Jarry-Bolduc',field:'math.OC',tags:['direct search','positive bases','sphere covering'],mins:35,
      dek:'Direct search tests a function along a fixed set of directions, and the cosine measure says how far the true downhill direction can be from the nearest of them: with 2n \u2212 1 directions in n dimensions this paper proves the best possible value is 1/\u221a(n + 2), reached only by three directions at 120\u00b0 in a plane plus n \u2212 2 opposite pairs at right angles to it. The proof finds one far corner of the polytope cut out by the tangent planes of the directions, building it one direction at a time with the Pythagorean theorem and two weighted averages.'},
     {id:'2612-29324',date:'2026-12-20',title:'Complete Classification of Distance-Hereditary Graphs and Graph States',authors:'Haller, Moessner, Claeys',field:'quant-ph',tags:['graph states','local complementation','split decomposition'],mins:45,
@@ -24130,6 +24603,166 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
           el('text',{x:8,y:14,class:'lab',style:'text-anchor:start'}).textContent=sc.name+(fr.fin?' · cm = '+fx(ex,4):'');
           el('text',{x:332,y:14,class:'lab',style:'text-anchor:end'}).textContent='blue: ‖tⱼ‖², then one block per pair';});}
       chips(root,load);load('b2');
+    })();
+  })();
+
+  // ================= 2612.31677: pairwise independent uniforms =================
+  (function(){
+    if(!document.getElementById('pPiSquare'))return;
+    const chips=(root,fn)=>root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.scen)}));
+    const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+    const fx=(x,d)=>(x<0?'−':'')+Math.abs(x).toFixed(d);
+    const frac=x=>x-Math.floor(x);
+    // Stirling numbers of the second kind (floating point, enough for n ≤ 20)
+    const ST=[[1]];for(let m=1;m<=22;m++){ST[m]=[0];for(let k=1;k<=m;k++)ST[m][k]=k*(ST[m-1][k]||0)+(ST[m-1][k-1]||0)}
+    const S2=(m,k)=>(ST[m]&&ST[m][k])||0;
+    const EZ4=n=>{const N=2**n-1;return 3-6/(5*N)+24/(5*N*N)*S2(n+1,3)+144/(5*N*N)*S2(n+1,4)+72/(N*N)*(S2(n+1,5)+S2(n+1,6))};
+
+    // ---------- animation 1: Proposition 1 ----------
+    (function(){
+      const root=document.getElementById('pPiSquare'),P=Player(root),R=rng(7),M=4000;
+      const pts=Array.from({length:M},()=>{const u=R(),v=R();return[u,v,frac(u+v)]});
+      const x0=24,y0=14,W=196,X=u=>x0+W*u,Y=v=>y0+W*(1-v);
+      const cnt=f=>pts.reduce((s,p)=>s+(f(p)?1:0),0);
+      const F=[{k:'sq',t:'Uniform points in the square',c:`Each dot is a sample (U₁, U₂) of two independent uniforms; ${M} are drawn here. Probabilities are areas: a region of area A should catch about ${M}·A of them.`}];
+      [0.2,0.5,0.8].forEach(x=>{const c=cnt(p=>p[2]<=x),area=x*x/2+0.5-(1-x)*(1-x)/2;
+        F.push({k:'reg',x,c:`Shaded: where {U₁ + U₂} ≤ ${x}, the corner triangle U₁ + U₂ ≤ ${x} plus the band 1 ≤ U₁ + U₂ ≤ ${1+x}. Area by (5): ${fx(x*x/2,3)} + 0.5 − ${fx((1-x)*(1-x)/2,3)} = ${fx(area,3)}. Samples inside: ${c} of ${M}, a fraction of ${fx(c/M,3)}.`,t:`F(${x}) = ${x}`})});
+      const q=[[0,0],[0,1],[1,0],[1,1]].map(([a,b])=>cnt(p=>(p[0]>0.5)==a&&(p[2]>0.5)==b));
+      F.push({k:'x13',t:'X₁ against X₃',c:`Now each dot is (X₁, X₃) = (U₁, {U₁ + U₂}). The cloud fills the square evenly, as independence predicts. The four quadrants hold ${q.join(', ')} points, fractions ${q.map(v=>fx(v/M,3)).join(', ')}, each close to 1/4 = 1/2 · 1/2.`});
+      const t3=cnt(p=>p[0]<0.5&&p[1]<0.5&&p[2]<0.25);
+      F.push({k:'saw',t:'But all three are tied',c:`Plotting X₃ against U₁ + U₂ puts every dot on a sawtooth: X₃ is a function of the other two. A three-way check fails: X₁ &lt; 1/2, X₂ &lt; 1/2 and X₃ &lt; 1/4 together hold for ${t3} samples (${fx(t3/M,3)}), about the area 1/32 ≈ 0.031, not the product 1/16 = 0.0625.`});
+      F.delay=5600;
+      P.load(F,(fr,el)=>{
+        el('rect',{x:x0,y:y0,width:W,height:W,fill:'none',stroke:'var(--line)','stroke-width':1.5});
+        if(fr.k==='reg'){const x=fr.x;
+          el('polygon',{points:[[0,0],[x,0],[0,x]].map(p=>X(p[0])+','+Y(p[1])).join(' '),fill:'var(--accent)','fill-opacity':.28});
+          el('polygon',{points:[[1,0],[1,x],[x,1],[0,1]].map(p=>X(p[0])+','+Y(p[1])).join(' '),fill:'var(--accent)','fill-opacity':.28});
+          el('line',{x1:X(1),y1:Y(0),x2:X(0),y2:Y(1),stroke:'var(--muted)','stroke-dasharray':'3 3'});}
+        const show=Math.min(M,1600);
+        for(let i=0;i<show;i++){const p=pts[i];let px,py,col='var(--cool)';
+          if(fr.k==='x13'){px=X(p[0]);py=Y(p[2])}
+          else if(fr.k==='saw'){px=X((p[0]+p[1])/2);py=Y(p[2]);if(p[0]<0.5&&p[1]<0.5&&p[2]<0.25)col='var(--bad)'}
+          else{px=X(p[0]);py=Y(p[1]);if(fr.k==='reg'&&p[2]<=fr.x)col='var(--accent)'}
+          el('circle',{cx:px,cy:py,r:1.3,fill:col,opacity:.8})}
+        if(fr.k==='x13'){el('line',{x1:X(.5),y1:Y(0),x2:X(.5),y2:Y(1),stroke:'var(--fg)','stroke-width':.8});el('line',{x1:X(0),y1:Y(.5),x2:X(1),y2:Y(.5),stroke:'var(--fg)','stroke-width':.8})}
+        const xl=fr.k==='x13'?'X₁':fr.k==='saw'?'U₁ + U₂':'U₁',yl=fr.k==='x13'||fr.k==='saw'?'X₃':'U₂';
+        el('text',{x:X(.5),y:y0+W+16,class:'lab'}).textContent=xl;
+        el('text',{x:x0-8,y:Y(.5),class:'lab'}).textContent=yl;
+        el('text',{x:x0,y:y0+W+16,class:'lab'}).textContent='0';
+        el('text',{x:x0+W,y:y0+W+16,class:'lab'}).textContent=fr.k==='saw'?'2':'1';
+        if(fr.k==='saw')el('text',{x:X(.5),y:y0+W+28,class:'lab'}).textContent='(1 at the middle)';
+        const T=(y,s,col)=>el('text',{x:232,y,class:'lab',style:'text-anchor:start;fill:'+(col||'var(--muted)')}).textContent=s;
+        if(fr.k==='reg'){const c=cnt(p=>p[2]<=fr.x);T(40,'x = '+fr.x,'var(--fg)');T(60,'area (5)');T(74,fx(fr.x,3),'var(--accent)');T(96,'sample fraction');T(110,fx(c/M,3),'var(--accent)')}
+        else if(fr.k==='x13'){T(40,'quadrant fractions','var(--fg)');[[1,1],[0,1],[1,0],[0,0]].forEach(([a,b],i)=>{const v=cnt(p=>(p[0]>0.5)==a&&(p[2]>0.5)==b);T(60+i*14,(a?'X₁>½ ':'X₁<½ ')+(b?'X₃>½ ':'X₃<½ ')+fx(v/M,3))})}
+        else if(fr.k==='saw'){T(40,'X₃ = {U₁ + U₂}','var(--fg)');T(60,'red: X₁,X₂ < ½');T(74,'and X₃ < ¼');T(96,'fraction '+fx(cnt(p=>p[0]<0.5&&p[1]<0.5&&p[2]<0.25)/M,3),'var(--bad)');T(110,'product 0.0625')}
+        else{T(40,M+' samples','var(--fg)');T(60,'1600 drawn')}
+      });
+    })();
+
+    // ---------- animation 2: enumerating dependences ----------
+    (function(){
+      const root=document.getElementById('pPiCount'),P=Player(root);
+      const vec=(x,n)=>Array.from({length:n},(_,i)=>(x>>(n-1-i))&1);
+      function rank(rows){const A=rows.map(r=>r.slice());let r=0;const m=A.length,c=A[0].length;
+        for(let j=0;j<c&&r<m;j++){let p=-1;for(let i=r;i<m;i++)if(Math.abs(A[i][j])>1e-9){p=i;break}if(p<0)continue;[A[r],A[p]]=[A[p],A[r]];
+          for(let i=0;i<m;i++)if(i!==r){const f=A[i][j]/A[r][j];for(let k=j;k<c;k++)A[i][k]-=f*A[r][k]}r++}return r}
+      const perms4=[];(function g(a,s){if(!a.length){perms4.push(s);return}a.forEach((x,i)=>g(a.filter((_,j)=>j!==i),s.concat([x])))})([0,1,2,3],[]);
+      const eq=(u,v)=>u.every((x,i)=>Math.abs(x-v[i])<1e-9),lc=(cs,vs)=>vs[0].map((_,i)=>cs.reduce((s,c,k)=>s+c*vs[k][i],0));
+      const REL={'II.i':[[1,1,1],1],'II.ii':[[1,1,1],2],'II.iii':[[1,1],[1,1]],'II.iv':[[1,1],[1,2]]};
+      function relOf(q){for(const p of perms4){const [a,b,c,d]=p.map(i=>q[i]);
+          if(eq(lc([1,1,1],[a,b,c]),d))return['II.i',p];if(eq(lc([1,1,1],[a,b,c]),lc([2],[d])))return['II.ii',p];
+          if(eq(lc([1,1],[a,b]),lc([1,1],[c,d])))return['II.iii',p];if(eq(lc([1,1],[a,b]),lc([1,2],[c,d])))return['II.iv',p]}return[null,null]}
+      const cache={};
+      function compute(n){if(cache[n])return cache[n];const N=2**n-1,V=Array.from({length:N},(_,i)=>vec(i+1,n));
+        let dep3=0,ex3=null;const cnt={'I':0,'II.i':0,'II.ii':0,'II.iii':0,'II.iv':0,'III':0,'other':0},ex={};
+        const dep=new Map();
+        for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)for(let k=j+1;k<N;k++){const d=rank([V[i],V[j],V[k]])<3;dep.set(i+','+j+','+k,d);if(d){dep3++;if(!ex3)ex3=[i,j,k]}}
+        for(let a=0;a<N;a++)for(let b=a+1;b<N;b++)for(let c=b+1;c<N;c++)for(let d=c+1;d<N;d++){const q=[a,b,c,d];
+          if(rank(q.map(i=>V[i]))===4){cnt.III++;continue}
+          const tr=[[a,b,c],[a,b,d],[a,c,d],[b,c,d]].filter(t=>dep.get(t.join(',')));
+          if(tr.length){cnt.I++;if(!ex.I)ex.I={q,t:tr[0]};continue}
+          const [r,p]=relOf(q.map(i=>V[i]));if(r){cnt[r]++;if(!ex[r])ex[r]={q:p.map(i=>q[i])}}else cnt.other++}
+        const s=k=>S2(n+1,k),fm={'I':24*(N-3)*s(3),'II.i':24*s(4),'II.ii':24*s(4),'II.iii':144*s(4)+360*s(5)+360*s(6),'II.iv':72*s(4)};
+        fm.III=N*(N-1)*(N-2)*(N-3)-fm.I-fm['II.i']-fm['II.ii']-fm['II.iii']-fm['II.iv'];
+        // E[S^4] assembled from the enumerated counts and the integrals of the paper
+        const ord=x=>24*x,t3ord=6*dep3,ind3=N*(N-1)*(N-2)-t3ord;
+        const triple=ind3/12+(t3ord/3)*(2*31/360+29/360);
+        const quad=(ord(cnt.I)+ord(cnt.III))/16+ord(cnt['II.i'])*11/180+ord(cnt['II.ii'])*89/1440+ord(cnt['II.iii'])*23/360+ord(cnt['II.iv'])*91/1440;
+        const ES4=N/5+4*N*(N-1)/8+3*N*(N-1)/9+6*triple+quad;
+        const ES4f=N/5+5*N*(N-1)/6+N*(N-1)*(N-2)/2+N*(N-1)*(N-2)*(N-3)/16+s(3)/30+s(4)/5+s(5)/2+s(6)/2;
+        return cache[n]={n,N,V,dep3,ex3,cnt,ex,fm,ES4,ES4f,other:cnt.other}}
+      const ROWS=['I','II.i','II.ii','II.iii','II.iv','III'];
+      const DESC={'I':'a dependent triple plus any fourth vector','II.i':'a + b + c = d','II.ii':'a + b + c = 2d','II.iii':'a + b = c + d','II.iv':'a + b = c + 2d','III':'linearly independent'};
+      const role=['var(--accent)','var(--cool)','var(--deep)','var(--ok)'];
+      function load(key){const D=compute(+key),n=D.n,N=D.N,bits=v=>v.join('');
+        const F=[{k:'v',t:'The vectors',c:`For n = ${n} there are N = ${N} nonzero 0/1 vectors, drawn as columns (top row is the first coordinate). Each one is a variable X<sub>a</sub>. This animation checks every triple and every quadruple by Gaussian elimination, without using Propositions 4 or 5.`}];
+        const e3=D.ex3.map(i=>bits(D.V[i]));
+        F.push({k:'t',hl:D.ex3,t:'Dependent triples',c:`Rank tests on all ${N*(N-1)*(N-2)/6} unordered triples find ${D.dep3} dependent ones, ${6*D.dep3} ordered; the formula 6S(${n+1}, 3) gives ${6*S2(n+1,3)}. Highlighted: ${e3.join(', ')}, and indeed ${e3[0]} + ${e3[1]} = ${e3[2]} or a rearrangement of it, as Proposition 4 says.`});
+        ROWS.forEach(r=>{const e=D.ex[r],listed=24*D.cnt[r],f=D.fm[r];
+          let c=`Case ${r}, ${DESC[r]}: ${D.cnt[r]} unordered quadruples, ${listed} ordered. Formula: ${f}. ${listed===f?'They agree.':'They differ.'}`;
+          if(e&&r!=='I'&&r!=='III'){const v=e.q.map(i=>bits(D.V[i]));const R={'II.i':`${v[0]} + ${v[1]} + ${v[2]} = ${v[3]}`,'II.ii':`${v[0]} + ${v[1]} + ${v[2]} = 2 · ${v[3]}`,'II.iii':`${v[0]} + ${v[1]} = ${v[2]} + ${v[3]}`,'II.iv':`${v[0]} + ${v[1]} = ${v[2]} + 2 · ${v[3]}`}[r];c+=` Example: ${R}.`}
+          if(r==='I'&&e)c+=` Example: the triple ${e.t.map(i=>bits(D.V[i])).join(', ')} with ${bits(D.V[e.q.find(i=>!e.t.includes(i))])}.`;
+          if(r==='III'&&n===3)c+=' Four vectors in ℝ³ are always dependent, so this case is empty.';
+          F.push({k:'q',row:r,hl:e?e.q:null,t:'Case '+r,c})});
+        F.push({k:'sum',t:'Back to E[S⁴]',c:`Weighting the listed counts with the integrals (15) to (20) and (28) to (32), E[S⁴] = ${fx(D.ES4,4)}; formula (35) gives ${fx(D.ES4f,4)}. Quadruples that fit no case: ${D.other}. ${n===3?'For n = 3 the exact value is 1943/10.':''}`});
+        F.delay=5600;
+        P.load(F,(fr,el)=>{
+          const cw=Math.min(18,300/N),gx=170-cw*N/2,gy=10,ch=Math.min(14,70/n);
+          D.V.forEach((v,i)=>{const h=fr.hl?fr.hl.indexOf(i):-1;v.forEach((b,r)=>el('rect',{x:gx+i*cw+1,y:gy+r*ch+1,width:cw-2,height:ch-2,rx:2,fill:b?(h>=0?role[h]:'var(--muted)'):'var(--raise)',opacity:h>=0||!fr.hl?1:.45}))});
+          const ty=gy+n*ch+22;
+          if(fr.k==='v'){el('text',{x:170,y:ty,class:'lab'}).textContent=N+' vectors · n = '+n}
+          if(fr.k==='t'){el('text',{x:170,y:ty,class:'lab'}).textContent='dependent triples: '+D.dep3+' unordered · '+6*D.dep3+' ordered · 6S('+(n+1)+',3) = '+6*S2(n+1,3)}
+          if(fr.k==='q'||fr.k==='sum'){const y0=ty-4;el('text',{x:8,y:y0,class:'lab',style:'text-anchor:start'}).textContent='case';el('text',{x:220,y:y0,class:'lab',style:'text-anchor:end'}).textContent='listed';el('text',{x:330,y:y0,class:'lab',style:'text-anchor:end'}).textContent='formula';
+            ROWS.forEach((r,i)=>{const y=y0+16+i*15,on=fr.row===r,col=on?'var(--accent)':'var(--fg)';
+              if(on)el('rect',{x:4,y:y-11,width:332,height:15,rx:3,fill:'var(--raise)'});
+              el('text',{x:8,y,class:'lab',style:'text-anchor:start;fill:'+col}).textContent=r;
+              el('text',{x:220,y,class:'lab',style:'text-anchor:end;fill:'+col}).textContent=24*D.cnt[r];
+              el('text',{x:330,y,class:'lab',style:'text-anchor:end;fill:'+(24*D.cnt[r]===D.fm[r]?'var(--ok)':'var(--bad)')}).textContent=D.fm[r]});
+            if(fr.k==='sum'){el('text',{x:170,y:y0+16+6*15+6,class:'lab',style:'fill:var(--accent)'}).textContent='E[S⁴] from counts '+fx(D.ES4,3)+' · (35) '+fx(D.ES4f,3)}}
+        });}
+      chips(root,load);load('3');
+    })();
+
+    // ---------- animation 3: kurtosis ----------
+    (function(){
+      const root=document.getElementById('pPiKurt'),P=Player(root),M=4000,NS=[2,4,6,8,10,12],cache={};
+      function sample(n){if(cache[n])return cache[n];const R=rng(100+n),N=2**n-1,s=new Float64Array(N+1),Z=new Float64Array(M),sd=Math.sqrt(N/12);
+        for(let m=0;m<M;m++){s[0]=0;for(let i=0;i<n;i++){const u=R(),h=1<<i;for(let j=0;j<h;j++)s[j+h]=s[j]+u}
+          let S=0;for(let j=1;j<=N;j++)S+=s[j]-Math.floor(s[j]);Z[m]=(S-N/2)/sd}
+        let m4=0,m2=0,tail=0,mx=0;for(const z of Z){m2+=z*z;m4+=z**4;if(Math.abs(z)>3)tail++;mx=Math.max(mx,Math.abs(z))}
+        return cache[n]={Z,m2:m2/M,m4:m4/M,tail:tail/M,mx}}
+      const F=NS.map(n=>({n,t:'n = '+n+', N = '+(2**n-1),c:''}));
+      F.push({fin:true,t:'Exact growth',c:`The exact E[Z⁴] from (42) for n = 2 to 20 (dots, log scale), the asymptote (3/5)N<sup>log₂(3/2)</sup> of (45) (line), and the iid value (41), which stays below 3 (dashed). At n = 20, N ≈ 10⁶ and E[Z⁴] ≈ ${fx(EZ4(20),0)}.`});
+      F.forEach(f=>{if(f.fin)return;const n=f.n;Object.defineProperty(f,'c',{get(){const D=sample(n);return `${M} samples of Z for N = ${2**n-1} variables built from ${n} inputs. Sample variance ${fx(D.m2,3)}, as it should be about 1. Sample E[Z⁴] = ${fx(D.m4,2)}; exact (42): ${fx(EZ4(n),2)}; iid (41): ${fx(3-6/(5*(2**n-1)),3)}. Beyond |Z| = 3: ${fx(100*D.tail,1)} % of samples (normal: 0.27 %), largest |Z| = ${fx(D.mx,1)}.${n>=8?' Heavy tails make the sample fourth moment noisy.':''}`}})});
+      F.delay=5200;
+      P.load(F,(fr,el)=>{
+        if(fr.fin){const x0=40,x1=330,y0=210,y1=20,lo=0,hi=Math.log10(2500),X=n=>x0+(x1-x0)*(n-2)/18,Y=v=>y0-(y0-y1)*(Math.log10(v)-lo)/(hi-lo);
+          el('line',{x1:x0,y1:y0,x2:x1,y2:y0,stroke:'var(--line)'});el('line',{x1:x0,y1:y0,x2:x0,y2:y1,stroke:'var(--line)'});
+          [1,10,100,1000].forEach(v=>{el('line',{x1:x0-3,y1:Y(v),x2:x1,y2:Y(v),stroke:'var(--line)','stroke-width':.5});el('text',{x:x0-6,y:Y(v)+3,class:'lab',style:'text-anchor:end'}).textContent=v});
+          [2,5,10,15,20].forEach(n=>el('text',{x:X(n),y:y0+14,class:'lab'}).textContent=n);el('text',{x:(x0+x1)/2,y:y0+28,class:'lab'}).textContent='n';
+          let d='';for(let n=2;n<=20;n+=0.25){const N=2**n-1;d+=(d?'L':'M')+X(n).toFixed(1)+' '+Y(0.6*N**Math.log2(1.5)).toFixed(1)}
+          el('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':1.5});
+          let di='';for(let n=2;n<=20;n++)di+=(di?'L':'M')+X(n).toFixed(1)+' '+Y(3-6/(5*(2**n-1))).toFixed(1);
+          el('path',{d:di,fill:'none',stroke:'var(--muted)','stroke-dasharray':'4 3'});
+          for(let n=2;n<=20;n++)el('circle',{cx:X(n),cy:Y(EZ4(n)),r:3,fill:'var(--cool)'});
+          el('text',{x:x0+6,y:y1+8,class:'lab',style:'text-anchor:start;fill:var(--cool)'}).textContent='● exact (42)';
+          el('text',{x:x0+6,y:y1+22,class:'lab',style:'text-anchor:start;fill:var(--accent)'}).textContent='▬ asymptote (45)';
+          el('text',{x:x0+6,y:y1+36,class:'lab',style:'text-anchor:start'}).textContent='- - iid (41)';return}
+        const D=sample(fr.n),B=24,lo=-6,hi=6,w=(hi-lo)/B,h=new Array(B).fill(0);let out=0;
+        for(const z of D.Z){const b=Math.floor((z-lo)/w);if(b>=0&&b<B)h[b]++;else out++}
+        const x0=14,x1=326,y0=200,X=z=>x0+(x1-x0)*(z-lo)/(hi-lo),dens=h.map(c=>c/(M*w)),top=0.75,Y=v=>y0-170*Math.min(v,top)/top;
+        el('line',{x1:x0,y1:y0,x2:x1,y2:y0,stroke:'var(--line)'});
+        dens.forEach((v,i)=>{const z=lo+i*w;el('rect',{x:X(z)+0.5,y:Y(v),width:X(z+w)-X(z)-1,height:y0-Y(v),fill:Math.abs(z+w/2)>3?'var(--bad)':'var(--cool)',opacity:.85});
+          if(v>0&&v<0.02)el('rect',{x:X(z)+0.5,y:y0-3,width:X(z+w)-X(z)-1,height:3,fill:'var(--bad)'})});
+        let d='';for(let z=lo;z<=hi;z+=0.1)d+=(d?'L':'M')+X(z).toFixed(1)+' '+Y(Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)).toFixed(1);
+        el('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':1.8});
+        [-6,-3,0,3,6].forEach(z=>el('text',{x:X(z),y:y0+14,class:'lab'}).textContent=z);
+        el('text',{x:x0,y:16,class:'lab',style:'text-anchor:start'}).textContent='n = '+fr.n+' · N = '+(2**fr.n-1);
+        el('text',{x:x1,y:16,class:'lab',style:'text-anchor:end;fill:var(--accent)'}).textContent='normal curve';
+        el('text',{x:x1,y:30,class:'lab',style:'text-anchor:end'}).textContent='E[Z⁴]: sample '+fx(D.m4,1)+' · exact '+fx(EZ4(fr.n),1);
+        el('text',{x:x1,y:44,class:'lab',style:'text-anchor:end;fill:var(--bad)'}).textContent='|Z| > 3: '+fx(100*D.tail,1)+' %'+(out?' · '+out+' beyond ±6':'');
+        el('text',{x:170,y:y0+30,class:'lab'}).textContent='Z, histogram of '+M+' samples (density)';
+      });
     })();
   })();
 })();
