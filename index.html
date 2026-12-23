@@ -18617,10 +18617,453 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<!-- ================= PAPER: 2612.35875 ================= -->
+<div class="wrap" id="view-p-2612-35875" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Wed, Dec 23</span></div>
+  <div class="paperhead">
+    <h1>First-Fit Uses Fewer Than (3 + 2√2)ω Colors on Nonempty Interval Graphs</h1>
+    <p class="meta">Sajad Faghfoor Maghrebi · submitted to arXiv Dec 21, 2026 · cs.DS · <a href="https://arxiv.org/abs/2612.35875" target="_blank" rel="noopener">arXiv 2612.35875</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">When intervals of the real line arrive one at a time and each one is given the smallest color not already used by an earlier interval it overlaps, the number of colors can never exceed 1 + (3 + 2√2)(ω − 1), where ω is the largest number of intervals sharing a single point; since 3 + 2√2 ≈ 5.83, this beats the classical factor 8 and a recent 4 + 2√2 ≈ 6.83, and it leaves a gap of under one unit to the known lower bound of 5. The rule is called First-Fit, it is the simplest online coloring algorithm there is, and the question of its worst case on interval graphs has been open since Kierstead's first linear bound of 40 in 1988. Sajad Faghfoor Maghrebi's proof is an amortized accounting argument in the style of a bank ledger. It walks up through the colors one at a time, keeps a shrinking set of candidate points on the line, gives each candidate a credit that grows when the current color covers it and shrinks when it is far from any covered point, and tracks a single potential function that cannot rise too fast or fall too slowly. The clever part is how much a candidate is charged: less at the ends of a run of uncovered candidates and more in the middle, through the formula (4.1). The paper also proves that among all accounting schemes of this kind, 3 + 2√2 is the best possible factor, and every result is checked by machine in the Lean proof assistant.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what First-Fit does, why its result depends on the arrival order, and what the performance ratio R measures;</li>
+        <li>why the clique number of an interval graph is the largest number of intervals through one point, and why some order makes First-Fit optimal;</li>
+        <li>what a Grundy coloring is and why it lets the proof forget the arrival order entirely;</li>
+        <li>the column construction of Pemmaraju, Raman and Varadarajan, the three statuses covered, supported and quiet, and why some column survives to the top color (Lemma 5.2);</li>
+        <li>how credits, the potential (5.1) and a per-height certificate (4.2) turn into the bound 1 + (λ/θ)(ω − 1) of Theorem 5.1;</li>
+        <li>why a uniform charge on quiet columns fails, and how the run rule (4.1) and the identity (5.3) fix it;</li>
+        <li>why q = √2 − 1 is the best parameter, giving K(q) = 3 + 2√2 through (5.4);</li>
+        <li>how weighted sums of the certificate inequalities (Lemma 6.2) show that no certificate of this kind can do better (Theorem 6.1).</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>G, V</dt><dd>a finite nonempty graph and its vertex set</dd>
+        <dt>I<sub>v</sub>, l<sub>v</sub></dt><dd>the interval of vertex v and its left endpoint</dd>
+        <dt>ω(G)</dt><dd>clique number: the size of the largest set of pairwise adjacent vertices</dd>
+        <dt>χ<sub>FF</sub>(G)</dt><dd>the largest number of colors First-Fit uses on G over all arrival orders</dd>
+        <dt>R</dt><dd>the performance ratio, the supremum of χ<sub>FF</sub>(G)/ω(G) over nonempty interval graphs</dd>
+        <dt>σ, m</dt><dd>a Grundy coloring and its number of colors</dd>
+        <dt>h</dt><dd>a height, which is just a color 1, 2, …, m read from the bottom up</dd>
+        <dt>P</dt><dd>the columns: the distinct left endpoints, ordered left to right</dd>
+        <dt>C<sub>h</sub></dt><dd>the columns still alive at height h, with C<sub>1</sub> ⊇ C<sub>2</sub> ⊇ ⋯</dd>
+        <dt>C, S, Q</dt><dd>statuses: covered, supported, quiet</dd>
+        <dt>X, r(X, i)</dt><dd>a status row and the credit change it assigns to position i</dd>
+        <dt>κ<sub>u</sub>(h)</dt><dd>the credit of column u at height h</dd>
+        <dt>e<sup>−</sup><sub>h</sub>, e<sup>+</sup><sub>h</sub></dt><dd>the left and right neighbors of e in C<sub>h</sub></dd>
+        <dt>Φ<sub>e</sub>(h)</dt><dd>the potential (5.1) of column e</dd>
+        <dt>(λ, θ, ν, μ)</dt><dd>a per-height certificate, Definition 4.3</dd>
+        <dt>q, c(a, b)</dt><dd>the parameter of the run rule and the charge (4.1) at position (a, b) of a quiet run</dd>
+        <dt>K(q)</dt><dd>(1 + 1/q)/(1 − q), the ratio the run rule certifies</dd>
+        <dt>R<sub>e</sub></dt><dd>the number of heights at which column e is covered, including height 1</dd>
+        <dt>[A]</dt><dd>1 if the statement A is true and 0 otherwise</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: four touching intervals.</b> The paper's opening example: I<sub>0</sub> = [0, 1], I<sub>1</sub> = [1, 2], I<sub>2</sub> = [2, 3], I<sub>3</sub> = [3, 4]. Consecutive intervals touch at an endpoint, so they overlap, and nothing else overlaps. The clique number is 2. In the order I<sub>0</sub>, I<sub>3</sub>, I<sub>1</sub>, I<sub>2</sub>, First-Fit uses three colors.</li>
+        <li><b>Example B: one height of Figure 1.</b> A coverage pattern on nine columns u<sub>1</sub>, …, u<sub>9</sub>, taken from the paper's Figure 1: every column is covered at height 1, all but u<sub>6</sub> at heights 2 and 3, and only u<sub>2</sub> and u<sub>9</sub> at height 4. It produces a run of four quiet columns and shows exactly where a uniform charge breaks down.</li>
+      </ul>
+      <p class="note">Every number quoted for Example A beyond its coloring, and every number for Example B beyond Figure 1's charges, credits and drops, is our own computation; the animations recompute them in your browser.</p>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Coloring online">
+      <span class="num">1 · COLORING ONLINE</span>
+      <h2>What does it cost to color a graph without seeing it first?</h2>
+      <p>A graph is a set of vertices with some pairs joined by edges. A proper coloring gives each vertex a positive integer, its color, so that the two ends of every edge get different colors. Coloring models conflicts: vertices are tasks, edges say two tasks cannot share a resource, and colors are resources. The fewest colors that suffice is the chromatic number. A clique is a set of vertices that are all joined to each other, and the clique number ω(G) is the size of the largest one. Every vertex of a clique needs its own color, so no proper coloring uses fewer than ω(G) colors.</p>
+      <p>In many applications the vertices are not known in advance. Requests for memory, radio frequencies or meeting rooms arrive over time, and each one must be served when it arrives, with no later changes. An algorithm that decides like this is called online. The most natural online rule is greedy.</p>
+      <div class="def"><span class="label">Definition · First-Fit</span>
+        <p>Vertices arrive in some order. When vertex v arrives, First-Fit gives it the least positive integer that is not the color of any earlier neighbor of v.</p>
+        <p>In words: try color 1, then 2, then 3, and take the first one that does not clash with anything already placed next to it.</p>
+      </div>
+      <p>First-Fit always produces a proper coloring, since each vertex avoids the colors of its earlier neighbors and later neighbors avoid its color in turn. How many colors it uses depends on the order, and the paper's first example shows this already for four intervals.</p>
+      <p><b>Example A.</b> Join two of the intervals I<sub>0</sub> = [0, 1], I<sub>1</sub> = [1, 2], I<sub>2</sub> = [2, 3], I<sub>3</sub> = [3, 4] when they meet. In the order I<sub>0</sub>, I<sub>1</sub>, I<sub>2</sub>, I<sub>3</sub>, First-Fit alternates: I<sub>0</sub> gets 1, I<sub>1</sub> sees a 1 and gets 2, I<sub>2</sub> sees only I<sub>1</sub> and gets 1, and I<sub>3</sub> gets 2. Two colors, which is optimal. In the order I<sub>0</sub>, I<sub>3</sub>, I<sub>1</sub>, I<sub>2</sub>, the two end intervals do not meet, so both get color 1. Then I<sub>1</sub> sees a 1 and gets 2, and I<sub>2</sub> now has a neighbor of color 1 (namely I<sub>3</sub>) and a neighbor of color 2 (namely I<sub>1</sub>), so it is forced to take 3.</p>
+      <p>The animation runs First-Fit on Example A in both orders, and then on a random family of twelve intervals in a random order, computing at each arrival the colors of the earlier neighbors and the color chosen. At the end it reports the clique number and the number of colors used.</p>
+      <div class="player" id="pFfRun">
+        <div class="ptitle"><span class="label">Animation · First-Fit on intervals</span>
+          <div class="scen"><button class="chip" data-scen="good" aria-pressed="true">A: 0,1,2,3</button><button class="chip" data-scen="bad" aria-pressed="false">A: 0,3,1,2</button><button class="chip" data-scen="rand" aria-pressed="false">random 12</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 230" role="img" aria-label="Intervals drawn as horizontal bars on a number line, each placed at the height of its color as it arrives."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>For a whole class of graphs, the quality of First-Fit is measured against the unavoidable ω. The paper restricts attention to interval graphs, defined in the next section, and writes χ<sub>FF</sub>(G) for the largest number of colors First-Fit uses on G over all arrival orders.</p>
+      <div class="def"><span class="label">Definition · performance ratio</span>
+        <div class="math" data-tex="R=\sup_{G}\ \frac{\chi_{\mathrm{FF}}(G)}{\omega(G)},"></div>
+        <p>where G ranges over all nonempty interval graphs. In words: R is the worst factor by which First-Fit, under the most hostile arrival order, can exceed the number of colors that is forced anyway.</p>
+      </div>
+      <p>Example A gives χ<sub>FF</sub> = 3 with ω = 2, so R ≥ 3/2 already. Much cleverer constructions push R higher, and the whole paper is about the upper side.</p>
+      <p class="short"><b>In short:</b> First-Fit gives each arriving vertex the smallest color unused by its earlier neighbors; its count depends on the order, and R is the worst ratio of that count to the clique number over interval graphs.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Interval graphs">
+      <span class="num">2 · INTERVAL GRAPHS</span>
+      <h2>Why are intervals the natural place to ask this question?</h2>
+      <p>Intervals of time are the typical online objects: a booking for a room from 2 to 4 pm, a memory block alive from one step to another. Two requests conflict exactly when their time intervals overlap.</p>
+      <div class="def"><span class="label">Definition · interval graph</span>
+        <p>An interval graph G is the intersection graph of a finite indexed family of nonempty real intervals: there is one vertex v for each interval I<sub>v</sub>, and distinct vertices are adjacent exactly when their intervals meet.</p>
+        <p>In words: draw the intervals on a line, and join two of them whenever they overlap, even at a single point.</p>
+      </div>
+      <p>For interval graphs, cliques have a geometric meaning. Intervals through a common point clearly overlap in pairs. The converse is the one-dimensional case of Helly's theorem, and the paper's proof of it, in Section 3, is one line.</p>
+      <div class="fact"><span class="label">Fact · cliques are points (paper, Section 3, citing Fulkerson and Gross)</span>
+        <p>The clique number ω(G) of an interval graph equals the largest number of intervals containing a common point.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do pairwise overlapping intervals share a point?</span></summary><div class="pfbody">
+        <p>The paper's argument for two intervals is: if I<sub>u</sub> and I<sub>v</sub> meet, then the larger of the left endpoints l<sub>u</sub> and l<sub>v</sub> lies in both. The extension to a clique is ours. Take closed intervals that meet in pairs, and let l be the largest of their left endpoints, belonging to the interval I<sub>w</sub>. Every other interval I<sub>u</sub> meets I<sub>w</sub>, so its right end is at least l, and its left end is at most l by the choice of l. So l lies in every interval of the clique. (For intervals that are open or half-open, the paper first shrinks them to closed ones without changing the graph; Section 4 below explains how.)</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A.</b> Each point of [0, 4] lies in at most two of the intervals: the touching points 1, 2 and 3 lie in exactly two, every other point in one. So ω = 2, and the three colors of the bad order are one more than necessary.</p>
+      <p>Interval graphs are easy offline. The paper notes, citing Kierstead, Smith and Trotter and Ye and Borodin, that in a suitable order First-Fit itself uses only ω(G) colors, the minimum possible. One such order is by left endpoint, and the reason fits in a few lines.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does sorting by left endpoint make First-Fit optimal?</span></summary><div class="pfbody">
+        <p>This argument is ours. Present closed intervals in increasing order of left endpoint. When I<sub>v</sub> arrives, an earlier neighbor I<sub>u</sub> has l<sub>u</sub> ≤ l<sub>v</sub> and meets I<sub>v</sub>, so its right end is at least l<sub>v</sub>, and therefore l<sub>v</sub> ∈ I<sub>u</sub>. All earlier neighbors of v, together with v, contain the point l<sub>v</sub>, so there are at most ω − 1 earlier neighbors. They block at most ω − 1 colors, so v receives a color of at most ω.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>So the difficulty is entirely about order. An adversary that chooses the order can force First-Fit far above ω, and the question is how far. The history of the answer, as the paper reports it, is a long squeeze.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Bound on R</th><th>Value</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>upper</td><td class="n">40</td><td>Kierstead 1988, first linear bound</td></tr>
+          <tr><td>upper</td><td class="n">25.72</td><td>Kierstead and Qin 1995</td></tr>
+          <tr><td>upper</td><td class="n">10</td><td>Pemmaraju, Raman and Varadarajan 2004, column construction</td></tr>
+          <tr><td>upper</td><td class="n">8</td><td>Brightwell, Kierstead and Trotter (unpublished); Narayanaswamy and Subhash Babu 2008</td></tr>
+          <tr><td>upper</td><td class="n">4 + 2√2 ≈ 6.83</td><td>kou1353, Zenodo note, 2026</td></tr>
+          <tr><td>upper</td><td class="n">3 + 2√2 ≈ 5.83</td><td>this paper</td></tr>
+          <tr><td>lower</td><td class="n">4</td><td>Witsenhausen 1976; Chrobak and Ślusarek 1988</td></tr>
+          <tr><td>lower</td><td class="n">4.45</td><td>Ślusarek 1993</td></tr>
+          <tr><td>lower</td><td class="n">5</td><td>Kierstead, Smith and Trotter 2016</td></tr>
+        </tbody>
+      </table></div>
+      <p>Chrobak and Ślusarek also reported a lower bound of 4.4 without details. For closed unit intervals, all of length one, the exact worst case is known to be 2ω − 1 colors, and Example A, with unit intervals and ω = 2, attains it.</p>
+      <p class="short"><b>In short:</b> in an interval graph a clique is a set of intervals through one point, so ω is the largest point depth; sorting by left endpoint makes First-Fit optimal, and the open question is how much a bad order hurts, now known to lie between 5 and 3 + 2√2.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Grundy colorings">
+      <span class="num">3 · GRUNDY COLORINGS</span>
+      <h2>How can a proof about all arrival orders avoid talking about orders?</h2>
+      <p>Bounding First-Fit over every order looks like a statement about n! sequences. The paper replaces it with a statement about the finished coloring alone, using a property every First-Fit coloring has.</p>
+      <div class="def"><span class="label">Definition · Grundy coloring</span>
+        <p>A Grundy coloring with m colors is a proper coloring with colors 1, …, m in which color m occurs and every vertex of color i has a neighbor of each color j &lt; i.</p>
+        <p>In words: no vertex could have been given a smaller color, because every smaller color is already present next to it.</p>
+      </div>
+      <p>A First-Fit coloring is a Grundy coloring, because a vertex that receives color i had earlier neighbors of all colors j &lt; i, or it would have received a smaller one. Section 7 of the paper recalls the converse: First-Fit reproduces any Grundy coloring if the vertices are presented in nondecreasing color order, ties broken arbitrarily, since when a vertex arrives every smaller color is present at an earlier neighbor and its own color is absent there. So χ<sub>FF</sub>(G) is exactly the largest m for which G has a Grundy coloring with m colors, called the Grundy number.</p>
+      <p><b>Example A.</b> In the bad coloring, I<sub>0</sub> and I<sub>3</sub> have color 1, I<sub>1</sub> has color 2 and I<sub>2</sub> has color 3. The vertex of color 2 has a neighbor of color 1 (I<sub>0</sub>), and the vertex of color 3 has neighbors of colors 1 and 2 (I<sub>3</sub> and I<sub>1</sub>). It is a Grundy coloring with m = 3.</p>
+      <div class="fact"><span class="label">Theorem 1.1 · main theorem</span>
+        <p>For every nonempty interval graph G, every Grundy coloring of G, and hence First-Fit in every order, uses at most</p>
+        <div class="math" data-tex="1+\bigl(3+2\sqrt2\bigr)\bigl(\omega(G)-1\bigr)"></div>
+        <p>colors. In particular R ≤ 3 + 2√2 &lt; 5.83.</p>
+      </div>
+      <p>For each single graph the ratio χ<sub>FF</sub>(G)/ω(G) is strictly below 3 + 2√2, since 1 + (3 + 2√2)(ω − 1) &lt; (3 + 2√2)ω. Only the supremum R might equal it.</p>
+      <p>The proof turns a bound on colors into a search for one point. Fix an interval representation and a Grundy coloring with m colors. The intervals through any single point form a clique, so if some point is covered by intervals of at least 1 + (m − 1)/(3 + 2√2) distinct colors, then ω is at least that, which rearranges to the theorem. The paper reads the colors from the bottom up as heights 1, 2, …, m, and looks for a point that sees many heights.</p>
+      <p class="short"><b>In short:</b> First-Fit colorings are exactly the Grundy colorings, in which every vertex sees all smaller colors; the theorem follows from finding one point of the line covered by intervals of at least 1 + (m − 1)/(3 + 2√2) colors.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Columns">
+      <span class="num">4 · COLUMNS AND THE COLUMN CONSTRUCTION</span>
+      <h2>Which points of the line are worth tracking, and how do we keep one alive?</h2>
+      <p>A line has infinitely many points, but only finitely many matter. The paper first tidies the intervals. Choose one point in each given interval and one in each nonempty pairwise intersection, and replace each interval by the smallest closed interval containing its own chosen points. Every edge survives, because the chosen intersection point is in both new intervals, and no edge is created, because each new interval lies inside the old one. For the same reason every color seen at a point in the new picture is also seen there in the original. From now on all intervals are closed and bounded.</p>
+      <div class="def"><span class="label">Definition · columns (Section 3)</span>
+        <p>Let l<sub>v</sub> be the left endpoint of I<sub>v</sub>. The columns are the points of P = {l<sub>v</sub> : v ∈ V}, ordered from left to right.</p>
+        <p>In words: the candidate points are the places where some interval begins.</p>
+      </div>
+      <div class="fact"><span class="label">Property (P)</span>
+        <p>Two intervals I<sub>u</sub> and I<sub>v</sub> meet if and only if they contain a common column.</p>
+      </div>
+      <p>If they meet, the larger of l<sub>u</sub> and l<sub>v</sub> lies in both, which is the argument of Section 2 again; the converse is immediate. A column p is covered at height h if p lies in I<sub>v</sub> for some vertex v of color h. The coverage matrix has rows h = 1, 2, … and one column for each p ∈ P, with entry 1 when p is covered at height h and 0 otherwise. All rows above m are zero.</p>
+      <p><b>Example A.</b> The columns are 0, 1, 2, 3. With the bad coloring (I<sub>0</sub>, I<sub>3</sub> color 1, I<sub>1</sub> color 2, I<sub>2</sub> color 3), column 0 lies in I<sub>0</sub> only, column 1 in I<sub>0</sub> and I<sub>1</sub>, column 2 in I<sub>1</sub> and I<sub>2</sub>, column 3 in I<sub>2</sub> and I<sub>3</sub>. The coverage rows are 1101 at height 1, 0110 at height 2 and 0011 at height 3, reading the columns left to right.</p>
+      <p>Now the construction. Start with the columns covered by color 1 and climb. At each new height, some of the remaining columns are covered and some are not. A column that is not covered but sits right next to a covered one is still promising, because, as we will see, a later interval that wants to reach the surviving set can always land on it or its neighbor. A column with no covered neighbor is in trouble.</p>
+      <div class="def"><span class="label">Construction 4.1 · the column construction (Pemmaraju, Raman and Varadarajan)</span>
+        <p>The procedure builds sets C<sub>1</sub> ⊇ C<sub>2</sub> ⊇ ⋯ of columns. Two distinct columns of C<sub>h</sub> are neighbors in C<sub>h</sub> if no column of C<sub>h</sub> lies strictly between them.</p>
+        <p>(1) C<sub>1</sub> consists of the columns covered at height 1.</p>
+        <p>(2) For h ≥ 2, every u ∈ C<sub>h−1</sub> gets a status at height h: C (covered) if u is covered at height h; S (supported) if u is not covered but a neighbor of u in C<sub>h−1</sub> is; Q (quiet) otherwise. The statuses, left to right, form the status row X of C<sub>h−1</sub> at height h.</p>
+        <p>(3) Covered and supported columns stay in C<sub>h</sub>. Quiet columns stay or die according to a credit rule, described in the next section.</p>
+        <p>In words: walk up through the colors, and at each color mark every surviving candidate as hit, next to a hit, or far from any hit; the first two kinds always survive.</p>
+      </div>
+      <p>The rule in (3) for quiet columns is where all the accounting will happen. But one fact holds whatever the credit rule is, because it uses only that covered and supported columns stay.</p>
+      <div class="fact"><span class="label">Lemma 5.2 · a tall column (following Pemmaraju, Raman and Varadarajan, and Narayanaswamy and Subhash Babu)</span>
+        <p>Let σ be a Grundy coloring with m colors, and run Construction 4.1 with any status-based credit rule. For 1 ≤ i ≤ m, every vertex v with σ(v) ≥ i has a column of C<sub>i</sub> in I<sub>v</sub>. In particular C<sub>m</sub> is not empty.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can't the surviving columns all slip out from under a tall interval?</span></summary><div class="pfbody">
+        <p>Induct on i. Take v with σ(v) ≥ i. Let w = v if σ(v) = i; otherwise let w be a neighbor of v of color i, which exists because the coloring is Grundy. Either way I<sub>v</sub> and I<sub>w</sub> meet.</p>
+        <p>For i = 1, the two intervals share a column by (P), and that column is in C<sub>1</sub> because w has color 1 and covers it.</p>
+        <p>For i ≥ 2, both intervals have colors at least i − 1, so by induction each contains a column of C<sub>i−1</sub>. Choose u ∈ I<sub>v</sub> ∩ C<sub>i−1</sub> and z ∈ I<sub>w</sub> ∩ C<sub>i−1</sub> with as few columns of C<sub>i−1</sub> between them as possible. Any column between them lies in I<sub>v</sub> ∪ I<sub>w</sub>, which is a single interval because the two meet, so it would lie in one of them and give a closer pair. Hence u = z or u and z are neighbors in C<sub>i−1</sub>. Since z ∈ I<sub>w</sub> and w has color i, z is covered at height i, so u is covered or supported, and u stays in C<sub>i</sub>. It lies in I<sub>v</sub>, as required.</p>
+        <p>Taking i = m and a vertex of color m gives C<sub>m</sub> ≠ ∅.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A.</b> C<sub>1</sub> = {0, 1, 3}. At height 2 only column 1 is covered among these, so the row is S C S. At height 3, column 3 is covered, column 1 is next to it, and column 0 has only column 1 as a neighbor, which is uncovered: the row is Q S C. Whatever happens to column 0, the set C<sub>3</sub> contains columns 1 and 3, and the color-3 interval I<sub>2</sub> = [2, 3] contains column 3, as the lemma promises.</p>
+      <p>Lemma 5.2 alone, with quiet columns simply deleted, already gives a linear bound; the old factors 10 and 8 came from counting statuses along a surviving column. The new idea is to count with credits.</p>
+      <p class="short"><b>In short:</b> the columns are the left endpoints, and two intervals meet exactly when they share one (P); climbing through the colors, covered columns and their immediate neighbors always survive, which is enough to keep some column alive to the top (Lemma 5.2).</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Credits and potentials">
+      <span class="num">5 · CREDITS AND A POTENTIAL</span>
+      <h2>How does a ledger of credits turn into a bound on the number of colors?</h2>
+      <p>A surviving column e is covered at some number R<sub>e</sub> of heights, including height 1, and the intervals covering it at those heights form a clique at e, so R<sub>e</sub> ≤ ω. The goal is to show that the other m − R<sub>e</sub> heights are not too many compared to R<sub>e</sub> − 1. The tool is a potential function, a single number that rises by at most a fixed amount at good steps and falls by at least a fixed amount at bad steps; if it starts at zero and ends nonnegative, the bad steps cannot outnumber the good ones by much. This is the amortized analysis familiar from data structures.</p>
+      <div class="def"><span class="label">Definition · status rows and credit rules (Section 4)</span>
+        <p>A status row is a word X = X<sub>1</sub>⋯X<sub>n</sub> in the letters C, S, Q in which every S has a C next to it and no Q has a C next to it. A status-based credit rule assigns to every status row X and position i a real number r(X, i), with r(X, i) ≥ 0 if X<sub>i</sub> is C or S and r(X, i) ≤ 0 if X<sub>i</sub> = Q. Put r(X, 0) = r(X, n + 1) = 0.</p>
+        <p>In words: looking only at the current pattern of statuses, the rule says how much credit each column gains (if covered or supported) or must pay (if quiet).</p>
+      </div>
+      <p>The credits κ<sub>u</sub>(h) run alongside Construction 4.1: every column of C<sub>1</sub> starts at κ<sub>u</sub>(1) = 0. At height h, column u at position i of the status row gets the proposed new credit κ<sub>u</sub>(h − 1) + r(X, i). Covered and supported columns always take it and stay. A quiet column stays exactly when it can pay, meaning κ<sub>u</sub>(h − 1) ≥ −r(X, i); otherwise it dies. All updates are simultaneous. A missing neighbor counts as having credit zero.</p>
+      <div class="fact"><span class="label">Lemma 4.2 · credits</span>
+        <p>(i) Every credit is at least 0. (ii) If u ∈ C<sub>h−1</sub> is not in C<sub>h</sub>, then u was quiet at height h and κ<sub>u</sub>(h − 1) &lt; −r(X, i).</p>
+      </div>
+      <p>Both parts are immediate: credits start at zero, covered and supported columns lose nothing, and a quiet column stays only if its new credit is nonnegative. Now the potential of a surviving column e weighs its own credit against its two current neighbors' credits.</p>
+      <div class="math" data-tex="\Phi_e(h)=\nu\,\kappa_e(h)-\mu\bigl(\kappa_{e^-_h}(h)+\kappa_{e^+_h}(h)\bigr)."></div>
+      <p class="eqn">(5.1)</p>
+      <p>Here ν and μ ≥ 0 are fixed weights. The neighbor term is the subtle part. A covered neighbor gains credit, which lowers Φ<sub>e</sub>; that is how a supported column, which gains nothing itself, still sees its potential fall. A quiet neighbor pays, which raises Φ<sub>e</sub>, so its charge must not be too large. The requirements are collected in one inequality per position.</p>
+      <div class="def"><span class="label">Definition 4.3 · per-height certificate</span>
+        <p>A per-height certificate for a credit rule r is a quadruple (λ, θ, ν, μ) of real numbers with θ &gt; 0 and λ, ν, μ ≥ 0, such that for every status row X that contains a C and every position k of X,</p>
+        <div class="math" data-tex="\nu\,r(X,k)-\mu\bigl(r(X,k-1)+r(X,k+1)\bigr)\ \le\ \lambda\,[\,X_k=\mathsf C\,]-\theta ."></div>
+        <p class="eqn">(4.2)</p>
+        <p>Its ratio is λ/θ. In words: computed as if nobody died, the potential rises by at most λ − θ at a covered column and falls by at least θ at every other column.</p>
+      </div>
+      <p>Only rows with a C need checking, because at every height 2, …, m of a Grundy coloring an interval of that color reaches a column of C<sub>h−1</sub> by Lemma 5.2. The certificate speaks about the row before deaths, while the potential uses the neighbors that remain. The next lemma bridges the two.</p>
+      <div class="fact"><span class="label">Lemma 5.4 · one height</span>
+        <p>Let h ≥ 2, let e ∈ C<sub>h</sub> sit at position k of the status row X of C<sub>h−1</sub>, and suppose (4.2) holds for X and k with μ ≥ 0. Then</p>
+        <div class="math" data-tex="\Phi_e(h)-\Phi_e(h-1)\ \le\ \lambda\,[\,e\text{ is covered at height }h\,]-\theta ."></div>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can deaths only help?</span></summary><div class="pfbody">
+        <p>Temporarily give every old column its proposed new credit, even if negative. A neighbor of e that stays remains its nearest column on that side, since the sets are nested, and a missing neighbor stays missing. If a neighbor dies, its proposed credit was negative by Lemma 4.2, while its replacement, the next surviving column on that side, has a nonnegative credit, or zero if there is none. So the credit actually on each side is at least the proposed one, even after several simultaneous deaths. Since e stays and μ ≥ 0, a larger neighbor credit only lowers Φ<sub>e</sub>, and</p>
+        <div class="math" data-tex="\Phi_e(h)-\Phi_e(h-1)\ \le\ \nu\,r(X,k)-\mu\bigl(r(X,k-1)+r(X,k+1)\bigr)."></div>
+        <p class="eqn">(5.2)</p>
+        <p>Applying (4.2) at k finishes the proof.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Summing over heights is now a telescoping sum.</p>
+      <div class="fact"><span class="label">Theorem 5.1 · every certificate proves a bound</span>
+        <p>Let (λ, θ, ν, μ) be a per-height certificate for a status-based credit rule, with ν ≥ 2μ, and let G be an interval graph with at least one vertex. Every Grundy coloring of G uses at most 1 + (λ/θ)(ω(G) − 1) colors.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the per-height inequalities add up?</span></summary><div class="pfbody">
+        <p>Run Construction 4.1 on the coverage matrix. Choose e of largest credit in C<sub>m</sub>, which is nonempty by Lemma 5.2. Because the sets are nested, e belongs to every C<sub>h</sub>. All initial credits are zero, so Φ<sub>e</sub>(1) = 0. Each final neighbor has credit at most κ<sub>e</sub>(m), so Φ<sub>e</sub>(m) ≥ (ν − 2μ)κ<sub>e</sub>(m) ≥ 0. Of the m − 1 steps from height 1 to m, exactly R<sub>e</sub> − 1 are covered heights, each adding at most λ − θ, and the other m − R<sub>e</sub> subtract at least θ. By Lemmas 4.2 and 5.4,</p>
+        <div class="math" data-tex="0\ \le\ (\nu-2\mu)\,\kappa_e(m)\ \le\ \Phi_e(m)-\Phi_e(1)\ \le\ \lambda(R_e-1)-\theta(m-1)."></div>
+        <p>One interval of each covering color forms a clique at e, so R<sub>e</sub> ≤ ω(G). Rearranging gives m ≤ 1 + (λ/θ)(R<sub>e</sub> − 1) ≤ 1 + (λ/θ)(ω(G) − 1).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Choosing the column of largest credit is what makes the final potential nonnegative: no neighbor can outweigh it when ν ≥ 2μ. The whole proof of Theorem 1.1 is now reduced to a finite-looking task: design a credit rule and verify (4.2) row by row.</p>
+      <p class="short"><b>In short:</b> credits grow at covered heights and quiet columns pay or die; if the potential (5.1) obeys the certificate (4.2) at every position, telescoping at the column of largest final credit gives m ≤ 1 + (λ/θ)(ω − 1) (Theorem 5.1).</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Warm-up at q = 1/2">
+      <span class="num">6 · THE WARM-UP AT q = 1/2</span>
+      <h2>How much should a quiet column pay?</h2>
+      <p>Section 2 of the paper proves the weaker bound m ≤ 1 + 6(ω − 1) with rational numbers, and it shows exactly why the charge has to depend on position. Take ν = 5/2 and μ = 1, so the potential is 5/2 times a column's credit minus its neighbors' credits. Covered columns earn 1 and supported columns earn 0. The targets are a rise of at most 5/2 at a covered height and a drop of at least 1/2 elsewhere. In certificate terms λ − θ = 5/2 and θ = 1/2, so λ = 3 and the ratio is λ/θ = 6, which means each covered height after the first may pay for at most five uncovered heights.</p>
+      <p><b>Example B.</b> In Figure 1 every column has credit 2 after height 3 except u<sub>6</sub>, which was supported twice and has credit 0. At height 4 only u<sub>2</sub> and u<sub>9</sub> are covered, and the row is S C S Q Q Q Q S C: a run of four quiet columns u<sub>4</sub>, …, u<sub>7</sub>.</p>
+      <p><b>Why a uniform charge fails.</b> Suppose every quiet column pays the same t, the choice in the kou1353 note. At the supported column u<sub>3</sub>, the left neighbor u<sub>2</sub> earns 1 and the right neighbor u<sub>4</sub> pays t, so the proposed change of Φ is 0 − (1 − t), a drop of 1 − t. A drop of at least 1/2 needs t ≤ 1/2. At u<sub>5</sub> both neighbors are also quiet, so the proposed change is (5/2)(−t) − (−t − t) = −t/2, and a drop of at least 1/2 needs t ≥ 1. The two demands contradict each other.</p>
+      <p>The cure is to notice where each demand comes from. A quiet neighbor of a supported column always sits at the end of a run, like u<sub>4</sub>; a quiet column deep inside a run has quiet neighbors on both sides whose payments it must outweigh. So the ends should pay little and the middle more.</p>
+      <div class="def"><span class="label">Definition · the run rule at q = 1/2 (Section 2)</span>
+        <p>A quiet run is a maximal block of consecutive Q's. A quiet column with a quiet columns of its run to its left and b to its right pays</p>
+        <div class="math" data-tex="c(a,b)=\bigl(1-2^{-a-1}\bigr)\bigl(1-2^{-b-1}\bigr)."></div>
+        <p>In words: each factor is nearly 1 far from the corresponding end of the run and drops to 1/2 at the end itself, so an end column pays under 1/2 and a deep column nearly 1.</p>
+      </div>
+      <p><b>Example B.</b> The four charges, left to right, are c(0, 3) = (1/2)(15/16) = 15/32, then c(1, 2) = (3/4)(7/8) = 21/32, then 21/32 and 15/32. The proposed drop at u<sub>3</sub> is now 1 − 15/32 = 17/32, and at u<sub>5</sub> it is (5/2)(21/32) − 15/32 − 21/32 = 33/64. Both exceed 1/2. Column u<sub>6</sub> has credit 0 and cannot pay 21/32, so it dies, and u<sub>5</sub> becomes the left neighbor of u<sub>7</sub>.</p>
+      <p>The paper checks every position. If e is covered, its potential rises by at most 5/2, since e earns 1 and no neighbor of a covered column is quiet, so no neighbor pays. If e is supported, one neighbor earns 1, contributing −1, and the other side costs at most 1/2, because a quiet neighbor is then at the end of its run, where the charge is below 1/2. If e is quiet at position (a, b), the proposed decrease is, with c taken to be 0 when an argument is −1,</p>
+      <div class="math" data-tex="\tfrac52\,c(a,b)-c(a-1,b+1)-c(a+1,b-1)=\tfrac12+2^{-a-b-3}."></div>
+      <details class="pf"><summary><span class="tagd">check</span><span class="q">Does that identity hold at u<sub>5</sub> and at a run of length one?</span></summary><div class="pfbody">
+        <p>These checks are ours. At u<sub>5</sub>, (a, b) = (1, 2), and the right side is 1/2 + 2<sup>−6</sup> = 33/64, matching the direct computation above. For a lone quiet column, (a, b) = (0, 0), its neighbors are not quiet and contribute 0, and the left side is (5/2)(1/2)(1/2) = 5/8, while the right side is 1/2 + 2<sup>−3</sup> = 5/8. The general case is the identity (5.3) of the next section at q = 1/2.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Deaths only lower the potential further, by Lemma 5.4. Summing at the survivor of largest credit, exactly as in Theorem 5.1, gives 0 ≤ (5/2)(R<sub>e</sub> − 1) − (m − R<sub>e</sub>)/2, which rearranges to m − R<sub>e</sub> ≤ 5(R<sub>e</sub> − 1), hence m ≤ 1 + 6(ω − 1).</p>
+      <p><b>Example A.</b> Run the rule on the bad coloring. At height 2 the row is S C S, column 1 earns 1, and the credits of columns 0, 1, 3 become 0, 1, 0. At height 3 the row is Q S C; column 0 is a lone quiet column and must pay c(0, 0) = 1/4 with credit 0, so it dies. Columns 1 and 3 survive with credit 1 each. Take e = column 1, covered at heights 1 and 2, so R<sub>e</sub> = 2. Its potential is 0 at height 1, 5/2 at height 2 (a rise of exactly 5/2), and 5/2 − 1 = 3/2 at height 3, since its only neighbor is now column 3 with credit 1 (a drop of 1 ≥ 1/2). The final 3/2 is nonnegative, and the bound gives 3 ≤ 1 + 6 · 1.</p>
+      <p>The animation runs Construction 4.1 with the run rule on both examples, height by height. It computes the statuses from the coverage, the charges from (4.1), who pays and who dies, the new credits, and at every surviving column the actual change of the potential next to the certificate's bound. Choose q = 1/2 for this section's numbers or q = √2 − 1 for the optimal rule of the next.</p>
+      <div class="player" id="pFfCols">
+        <div class="ptitle"><span class="label">Animation · the column construction with credits</span>
+          <div class="scen"><button class="chip" data-scen="A" aria-pressed="true">Example A</button><button class="chip" data-scen="B" aria-pressed="false">Example B</button><button class="chip" data-q="half" aria-pressed="true">q = 1/2</button><button class="chip" data-q="opt" aria-pressed="false">q = √2 − 1</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 250" role="img" aria-label="A grid of columns by heights with covered cells shaded, the status letters at the current height, the charges of quiet columns, and the credits and potentials below."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> a uniform charge cannot both spare supported columns and push deep quiet columns down; charging (1 − 2<sup>−a−1</sup>)(1 − 2<sup>−b−1</sup>) does both, gives a drop of 1/2 + 2<sup>−a−b−3</sup> at every quiet column, and proves m ≤ 1 + 6(ω − 1).</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · The run rule">
+      <span class="num">7 · THE RUN RULE AND THE BEST q</span>
+      <h2>Why powers of q, and which q is best?</h2>
+      <p>The warm-up used the base 1/2 and the weight ν = 5/2 = 1/2 + 2. The general rule replaces 1/2 by a parameter q in (0, 1).</p>
+      <div class="def"><span class="label">Definition · the run rule with parameter q (Section 4)</span>
+        <p>Put</p>
+        <div class="math" data-tex="c(a,b)=\frac{q}{1-q}\bigl(1-q^{a+1}\bigr)\bigl(1-q^{b+1}\bigr)\qquad(a,b\in\mathbb Z,\ a,b\ge -1)."></div>
+        <p class="eqn">(4.1)</p>
+        <p>The run rule sets r(X, i) = 1 if X<sub>i</sub> = C, r(X, i) = 0 if X<sub>i</sub> = S, and r(X, i) = −c(a, b) if X<sub>i</sub> is a Q at position (a, b) of its run.</p>
+        <p>In words: the charge is symmetric, nonnegative, zero one step beyond either end of the run, and largest in the middle; the prefactor q/(1 − q) equals 1 at q = 1/2.</p>
+      </div>
+      <p>The paper explains the choice of powers. Expand the product: along a run a + b is fixed, so only the terms in q<sup>a+1</sup> and q<sup>b+1</sup> change with position, and a step to a neighbor shifts each exponent by one. Taking ν = q + 1/q and μ = 1 cancels both varying terms in (4.2), because (q + 1/q)q<sup>j+1</sup> = q<sup>j</sup> + q<sup>j+2</sup>. The result is an identity valid for a, b ≥ 0:</p>
+      <div class="math" data-tex="\Bigl(q+\frac1q\Bigr)c(a,b)-c(a-1,b+1)-c(a+1,b-1)=(1-q)\bigl(1+q^{a+b+2}\bigr)."></div>
+      <p class="eqn">(5.3)</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where does (1 − q)(1 + q<sup>a+b+2</sup>) come from?</span></summary><div class="pfbody">
+        <p>Put x = q<sup>a+1</sup> and y = q<sup>b+1</sup>. Then c(a − 1, b + 1) has factors 1 − x/q and 1 − qy, and c(a + 1, b − 1) has factors 1 − qx and 1 − y/q. After factoring out q/(1 − q), the left side is</p>
+        <div class="math" data-tex="\Bigl(q+\frac1q\Bigr)(1-x)(1-y)-\Bigl(1-\frac xq\Bigr)(1-qy)-(1-qx)\Bigl(1-\frac yq\Bigr)=\Bigl(q+\frac1q-2\Bigr)(1+xy)."></div>
+        <p>To see it, expand: the constant terms give q + 1/q − 2; the x terms give −(q + 1/q)x + x/q + qx = 0, and likewise for y; the xy terms give (q + 1/q)xy − xy − xy. Finally q + 1/q − 2 = (1 − q)<sup>2</sup>/q, so multiplying back by q/(1 − q) leaves (1 − q)(1 + xy), and xy = q<sup>a+b+2</sup>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="fact"><span class="label">Lemma 5.3 · the certificate of the run rule</span>
+        <p>Let q ∈ (0, 1). The quadruple (λ, θ, ν, μ) = (1 + 1/q, 1 − q, q + 1/q, 1) is a per-height certificate for the run rule with parameter q, and its ratio is</p>
+        <div class="math" data-tex="K(q)=\frac{1+1/q}{1-q}."></div>
+        <p>Moreover (4.2) holds for these numbers on every status row, including rows without a C.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does (4.2) hold at every kind of position?</span></summary><div class="pfbody">
+        <p>Write r<sub>i</sub> = r(X, i) with r<sub>0</sub> = r<sub>n+1</sub> = 0, and bound ν r<sub>k</sub> − r<sub>k−1</sub> − r<sub>k+1</sub> with ν = q + 1/q. Note λ − θ = 1 + 1/q − 1 + q = ν.</p>
+        <p><b>Covered.</b> Here r<sub>k</sub> = 1 and neither neighbor is quiet, so both neighbor rates are nonnegative and the expression is at most ν = λ − θ.</p>
+        <p><b>Supported.</b> Here r<sub>k</sub> = 0 and a covered neighbor contributes −1. On the other side the rate is zero if the neighbor is missing, nonnegative if covered or supported, and if quiet it is at the end of a run of some length a′ + 1, where its rate is −c(a′, 0) = −q(1 − q<sup>a′+1</sup>) &gt; −q. The expression is less than −1 + q = −θ.</p>
+        <p><b>Quiet.</b> At position (a, b) the neighboring rates are −c(a − 1, b + 1) and −c(a + 1, b − 1); at a run boundary the neighbor is supported or missing and the formula correctly gives zero. By (5.3) the expression is −(1 − q)(1 + q<sup>a+b+2</sup>) &lt; −θ.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>At q = 1/2 this is the warm-up: ν = 5/2, λ = 3, θ = 1/2 and K(1/2) = 6. Theorem 5.1 needs ν ≥ 2μ, and indeed q + 1/q − 2 = (1 − q)<sup>2</sup>/q ≥ 0. So every q gives m ≤ 1 + K(q)(ω − 1), and the best bound comes from the smallest K. The paper finds it by an algebraic identity:</p>
+      <div class="math" data-tex="K(q)=\frac{1+q}{q(1-q)}\qquad\text{and}\qquad K(q)-\bigl(3+2\sqrt2\bigr)=\frac{\bigl(3+2\sqrt2\bigr)\bigl(q-(\sqrt2-1)\bigr)^2}{q(1-q)}."></div>
+      <p class="eqn">(5.4)</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">How would calculus find the same minimum?</span></summary><div class="pfbody">
+        <p>This route is ours; the paper verifies the identity (5.4) by clearing denominators, using (3 + 2√2)(√2 − 1) = 1 + √2 and (3 + 2√2)(√2 − 1)<sup>2</sup> = 1. With K(q) = (1 + q)/(q − q<sup>2</sup>), the quotient rule gives a derivative with numerator</p>
+        <div class="math" data-tex="(q-q^2)-(1+q)(1-2q)=q^2+2q-1 ,"></div>
+        <p>which vanishes in (0, 1) only at q = √2 − 1 ≈ 0.4142. K tends to infinity at both ends of the interval, so this is the minimum. There 1 + 1/q = 1 + (√2 + 1) = 2 + √2 and 1 − q = 2 − √2, so</p>
+        <div class="math" data-tex="K(\sqrt2-1)=\frac{2+\sqrt2}{2-\sqrt2}=\frac{(2+\sqrt2)^2}{4-2}=\frac{6+4\sqrt2}{2}=3+2\sqrt2 ."></div>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Proof of Theorem 1.1.</b> Take q = √2 − 1. Lemma 5.3 gives the certificate (1 + 1/q, 1 − q, q + 1/q, 1), with ν = q + 1/q = 2√2 ≥ 2 = 2μ. Theorem 5.1 gives at most 1 + K(q)(ω(G) − 1) colors for every Grundy coloring, with K(q) = 3 + 2√2, and First-Fit colorings are Grundy colorings.</p>
+      <p><b>Example B at the optimal q.</b> The charges on the run of four become 0.402, 0.544, 0.544 and 0.402 (our computation, which the animation above reproduces), and u<sub>6</sub> still dies. <b>Example A.</b> Column 0 now must pay c(0, 0) = q(1 − q) = 3√2 − 4 ≈ 0.243 and still dies; the potential of column 1 rises by exactly ν = 2√2 = λ − θ at height 2, the covered case of Lemma 5.3 holding with equality.</p>
+      <p>Lemma 5.3 is a statement about infinitely many rows, but it can be tested on all of them up to a given length. A status row is determined by its covered positions, as the paper observes in Section 4, so there are 2<sup>n</sup> − 1 rows of length n that contain a C. The animation enumerates every one of them for n ≤ 9, applies the run rule, and records the largest value of the left side minus the right side of (4.2) over all positions. It then plots K(q).</p>
+      <div class="player" id="pFfCert">
+        <div class="ptitle"><span class="label">Animation · checking the certificate, choosing q</span>
+          <div class="scen"><button class="chip" data-scen="half" aria-pressed="true">q = 1/2</button><button class="chip" data-scen="opt" aria-pressed="false">q = √2 − 1</button><button class="chip" data-scen="p3" aria-pressed="false">q = 0.3</button><button class="chip" data-scen="p7" aria-pressed="false">q = 0.7</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 240" role="img" aria-label="Bar chart of the charges along a quiet run, then a summary of the certificate check over all rows, then the curve K of q with the chosen q marked."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> with charges (4.1) and weights ν = q + 1/q, μ = 1, every quiet column's potential drops by (1 − q)(1 + q<sup>a+b+2</sup>) (5.3), giving the certificate of Lemma 5.3 with ratio K(q); minimizing K at q = √2 − 1 gives 3 + 2√2 (5.4) and Theorem 1.1.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · The limit of the method">
+      <span class="num">8 · THE LIMIT OF THE METHOD</span>
+      <h2>Could a smarter charging rule beat 3 + 2√2?</h2>
+      <p>The run rule charges a quiet column according to its position in its run. A more ambitious rule could look at the entire status row. The paper shows that no rule of this kind, however clever, can certify a ratio below 3 + 2√2, as long as the potential has the shape (5.1).</p>
+      <div class="fact"><span class="label">Theorem 6.1 · the limit</span>
+        <p>Let (λ, θ, ν, μ) be a per-height certificate for any status-based credit rule. Then ν &gt; 2μ &gt; 0, and λ/θ ≥ K(q), where q is the root in (0, 1) of q + 1/q = ν/μ. In particular every certificate has ratio at least 3 + 2√2, with equality only if ν/μ = 2√2. The run rule attains K(q) for every q, by Lemma 5.3.</p>
+      </div>
+      <p>For t &gt; 2 the two roots of q + 1/q = t are positive with product 1, so exactly one lies in (0, 1). The proof never looks at the credit rule's numbers. It adds up the certificate inequalities of one long row with cleverly chosen weights, so that all the unknown rates cancel or have a known sign. This is the same move as taking a weighted combination of constraints in linear programming duality (that connection is our remark).</p>
+      <div class="fact"><span class="label">Lemma 6.2 · averaging (stated here with the two neighbor weights of (4.2))</span>
+        <p>Let X be a status row of length n and suppose (4.2) holds at every position. Let w<sub>1</sub>, …, w<sub>n</sub> ≥ 0, put w<sub>i</sub> = 0 outside the row, and let</p>
+        <div class="math" data-tex="\gamma_i=\nu\,w_i-\mu\,(w_{i-1}+w_{i+1})."></div>
+        <p>If γ<sub>i</sub> ≥ 0 whenever X<sub>i</sub> is C or S, and γ<sub>i</sub> ≤ 0 whenever X<sub>i</sub> = Q, then</p>
+        <div class="math" data-tex="\theta\sum_{i=1}^{n}w_i\ \le\ \lambda\sum_{i:\,X_i=\mathsf C}w_i ."></div>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do the unknown rates drop out?</span></summary><div class="pfbody">
+        <p>Multiply (4.2) at position k by w<sub>k</sub> and add over k. On the left, each rate r(X, i) is collected with coefficient ν w<sub>i</sub> − μ(w<sub>i−1</sub> + w<sub>i+1</sub>) = γ<sub>i</sub>, so the left side is Σ<sub>i</sub> γ<sub>i</sub> r(X, i). Every term is nonnegative: at C or S both γ<sub>i</sub> and r are nonnegative, and at Q both are nonpositive. The right side is λ Σ<sub>C</sub> w<sub>i</sub> − θ Σ w<sub>i</sub>. So 0 ≤ λ Σ<sub>C</sub> w<sub>i</sub> − θ Σ w<sub>i</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper's general lemma, (6.1), allows weights μ<sub>d</sub> on neighbors at any distances d; the version above is its case of two immediate neighbors. Each test row has a single C. If the C gets weight 1, the total weight is a lower bound on λ/θ. If the C can get weight 0 while the total is positive, the certificate cannot exist at all. Three tests do the work; we give them for the two-neighbor potential (5.1), where the paper's proof specializes with D = 1.</p>
+      <p><b>Test 1: μ &gt; 0.</b> In the row S C, the inequality at the S reads ν r(X, 1) − μ r(X, 2) ≤ −θ &lt; 0. If μ were 0 the left side would be ν r(X, 1) ≥ 0, a contradiction.</p>
+      <p><b>Test 2: ν ≥ 2μ.</b> Suppose ν &lt; 2μ. Use the row S C S followed by a long quiet block, indexed by x from −M − 1 to M + 1, and give the S C S weight 0 and the quiet position x the weight max(0, M − |x|), a tent. Inside the tent, γ(x) = (ν − 2μ)w(x) &lt; 0 because the weights are linear; at the peak x = 0 it is (ν − 2μ)M + 2μ, which is negative once M is large; at and beyond the foot it is at most 0. All quiet positions have γ ≤ 0, the S and C positions have γ = 0, so Lemma 6.2 applies: positive total weight, zero covered weight, and θ &gt; 0 give a contradiction.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">What about the borderline ν = 2μ?</span></summary><div class="pfbody">
+        <p>Take Y<sub>N</sub> = Q<sup>N</sup> S C S Q<sup>N</sup>, indexed by −N − 1 ≤ j ≤ N + 1 with its C at 0, and weights w<sub>j</sub> = N + 2 − |j|. Because the weights are linear away from 0 and drop to zero just outside the row, γ<sub>j</sub> = 2μ w<sub>j</sub> − μ(w<sub>j−1</sub> + w<sub>j+1</sub>) = 0 for j ≠ 0, and γ<sub>0</sub> = 2μ &gt; 0. Lemma 6.2 gives λ/θ ≥ Σ w<sub>j</sub>/w<sub>0</sub> = N + 2 for every N, which is impossible. (The sum Σ w<sub>j</sub> = (N + 2)<sup>2</sup> is our arithmetic.)</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Test 3: the lower bound.</b> Now ν &gt; 2μ, and q ∈ (0, 1) is defined by q + 1/q = ν/μ. Let A = (q + 1/q)/2, so A ≥ 1 and Aq = (1 + q<sup>2</sup>)/2 ≤ 1. On Y<sub>N</sub>, give the C weight 1, the two S's the largest weight A, and let the weights decay geometrically into the quiet runs, shifted down so they reach zero at the ends of the row:</p>
+      <div class="math" data-tex="w_0=1,\qquad w_{\pm1}=A,\qquad w_{\pm j}=A\bigl(q^{j-1}-q^{N}\bigr)\quad(2\le j\le N+1)."></div>
+      <p>The paper verifies the signs: γ<sub>0</sub> ≥ 0, γ<sub>±1</sub> ≥ (ν − 2μ)A ≥ 0 because A is the largest weight, and γ<sub>j</sub> ≤ 0 at every quiet position, essentially because (q + 1/q)q<sup>j−1</sup> = q<sup>j−2</sup> + q<sup>j</sup> makes geometric weights exactly balanced and the downward shift tips them to the right side. Lemma 6.2 then gives</p>
+      <div class="math" data-tex="\frac{\lambda}{\theta}\ \ge\ \sum_j w_j=1+2A\Bigl(\sum_{i=0}^{N}q^{i}-Nq^{N}\Bigr)\ \xrightarrow[N\to\infty]{}\ 1+\frac{2A}{1-q}=K(q)."></div>
+      <p class="eqn">(6.2)</p>
+      <details class="pf"><summary><span class="tagd">check</span><span class="q">Why do the quiet weights have the right sign, and why is the limit K(q)?</span></summary><div class="pfbody">
+        <p>These computations are ours, for the two-neighbor case with μ = 1, so ν = 2A. For an interior quiet index 3 ≤ j ≤ N,</p>
+        <div class="math" data-tex="\gamma_j=2A\cdot A\bigl(q^{j-1}-q^N\bigr)-A\bigl(q^{j-2}+q^{j}-2q^N\bigr)=-2A\,q^N(A-1)\ \le\ 0,"></div>
+        <p>using 2A q<sup>j−1</sup> = q<sup>j−2</sup> + q<sup>j</sup>. At j = 2 the left neighbor has weight A instead of A q<sup>0</sup> − A q<sup>N</sup>, and the same expansion gives γ<sub>2</sub> = −A q<sup>N−1</sup>(1 − q + q<sup>2</sup>) &lt; 0. At j = N + 1 the weight is 0 and γ is minus a neighbor weight. For the limit, the geometric series gives Σ q<sup>i</sup> → 1/(1 − q) and N q<sup>N</sup> → 0, and 1 + 2A/(1 − q) = (1 − q + q + 1/q)/(1 − q) = (1 + 1/q)/(1 − q).</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Since K(q) ≥ 3 + 2√2 for every q by (5.4), no certificate does better, and equality forces q = √2 − 1, that is ν/μ = 2√2. The last frames of the animation in Section 7 compute the sum in (6.2) for growing N and watch it approach K(q).</p>
+      <div class="fact"><span class="label">Proposition 6.3 · other neighbor terms</span>
+        <p>The same lower bound 3 + 2√2 holds if the neighbor term in (4.2) is replaced by μ<sub>L</sub> r(X, k − 1) + μ<sub>R</sub> r(X, k + 1) with unequal nonnegative left and right weights (then q is defined by q + 1/q = ν/√(μ<sub>L</sub>μ<sub>R</sub>)), or by symmetric nonnegative weights Σ<sub>d≤D</sub> μ<sub>d</sub>(r(X, k − d) + r(X, k + d)) out to any fixed distance D.</p>
+      </div>
+      <p>The paper stresses what this limit is about. It concerns the certificate, not First-Fit: it says that this style of proof cannot reach the lower bound 5, and leaves open whether First-Fit can be forced above 5. Every status row with a C occurs at height 2 of some Grundy coloring (put a color-1 point interval at each position and a color-2 copy at the C positions), so restricting attention to rows that really occur does not help either. The paper names two possible routes forward: use information about which rows can follow one another at consecutive heights, or use a potential outside the class studied here.</p>
+      <p class="short"><b>In short:</b> adding the certificate inequalities of one long row with tent or geometric weights eliminates the unknown rates (Lemma 6.2) and forces ν &gt; 2μ &gt; 0 and λ/θ ≥ K(q) ≥ 3 + 2√2 (Theorem 6.1); the run rule is therefore optimal within the method, and beating 5.83 needs a new idea.</p>
+    </section>
+
+    <!-- 9 -->
+    <section data-sec="9 · Context">
+      <span class="num">9 · WHERE THIS LEAVES FIRST-FIT</span>
+      <h2>What else follows, and what is still open?</h2>
+      <p><b>Approximating the Grundy number.</b> Run First-Fit in any order on a nonempty interval graph, and suppose it uses k colors. Then ω(G) ≤ k ≤ χ<sub>FF</sub>(G) &lt; (3 + 2√2)ω(G) by Theorem 1.1, so k is within a factor 3 + 2√2 of the Grundy number. The paper notes this gives a polynomial-time (3 + 2√2)-approximation, and that the complexity of computing the Grundy number of interval graphs exactly was asked by Bonnet, Foucaud, Kim and Sikora.</p>
+      <p><b>Pathwidth.</b> For every graph G of pathwidth p, Dujmović, Joret and Wood construct an interval graph H with ω(H) ≤ p + 1 and χ<sub>FF</sub>(G) ≤ χ<sub>FF</sub>(H), so bounds for interval graphs transfer to graphs of bounded pathwidth.</p>
+      <p><b>First-Fit versus the best online algorithm.</b> The optimal deterministic online algorithm for interval graphs with clique number ω uses 3ω − 2 colors in the worst case (Kierstead and Trotter; Chrobak and Ślusarek; Ślusarek). First-Fit, which needs no knowledge and no bookkeeping, is now known to lose at most a factor 5.83 and at least a factor 5. Trotter conjectures that R = 5.</p>
+      <p class="short"><b>In short:</b> the theorem gives a simple (3 + 2√2)-approximation of the Grundy number of interval graphs and extends to bounded pathwidth; the gap 5 ≤ R ≤ 5.83 remains, with R = 5 conjectured.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is a proof, with no experiments; its statements and constants are these.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Result</th><th>Statement</th></tr></thead>
+        <tbody>
+          <tr><td>Theorem 1.1</td><td>every Grundy coloring of a nonempty interval graph uses ≤ 1 + (3 + 2√2)(ω − 1) colors; R ≤ 3 + 2√2 &lt; 5.83</td></tr>
+          <tr><td>Section 2</td><td>run rule at q = 1/2: drops 17/32 and 33/64 in Figure 1; m ≤ 1 + 6(ω − 1)</td></tr>
+          <tr><td>Lemma 5.2</td><td>some column survives to height m</td></tr>
+          <tr><td>Theorem 5.1</td><td>a certificate with ν ≥ 2μ gives m ≤ 1 + (λ/θ)(ω − 1)</td></tr>
+          <tr><td>Lemma 5.3</td><td>(1 + 1/q, 1 − q, q + 1/q, 1) certifies the run rule, ratio K(q)</td></tr>
+          <tr><td>Eq. (5.4)</td><td>K(q) ≥ 3 + 2√2, equality at q = √2 − 1</td></tr>
+          <tr><td>Theorem 6.1</td><td>every per-height certificate has λ/θ ≥ 3 + 2√2</td></tr>
+          <tr><td>Proposition 6.3</td><td>same limit with unequal or longer-range neighbor weights</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>q</th><th>λ</th><th>θ</th><th>ν</th><th class="n">K(q)</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1/2</td><td class="n">3</td><td class="n">1/2</td><td class="n">5/2</td><td class="n">6</td></tr>
+          <tr><td class="n">√2 − 1</td><td class="n">2 + √2</td><td class="n">2 − √2</td><td class="n">2√2</td><td class="n">3 + 2√2 ≈ 5.828</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We enumerated every status row of length at most 9 that contains a C (1,013 rows) and confirmed (4.2) for the run rule at every position at q = 1/2, √2 − 1 and 0.3, with equality attained only at covered positions, as the proof of Lemma 5.3 predicts; at the other positions the margin shrinks toward zero as rows get longer, which fits the optimality result of Section 8. We also reran Example A and Figure 1 through Construction 4.1, and evaluated (6.2): at q = √2 − 1 the sum is 5.632 for N = 5, 5.824 for N = 10 and 5.8284 for N = 20. The animations repeat these computations.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is proved.</b> The upper bound R ≤ 3 + 2√2 is proved in full, and the proof is short: the column construction and Lemma 5.2 are inherited from Pemmaraju, Raman and Varadarajan, and the new content is the credit and potential accounting (Theorem 5.1), the run rule with its identity (5.3), and the choice of q. Each step can be checked by hand, and we found no gap. The paper states that the Lean 4 formalization with Mathlib proves Theorem 1.1 for every finite nonempty interval graph, every Grundy coloring and every arrival order, together with the numbered results of Sections 3 to 6, using only the standard axioms. We did not rerun the Lean check; the repository's README describes a verification script for doing so.</p>
+      <p><b>What the limit result means.</b> Theorem 6.1 and Proposition 6.3 are optimality statements about a proof technique: any status-based credit rule, any potential of the form own credit minus neighbors' credits (also with unequal or longer-range weights), and a per-height bound. They do not say First-Fit can reach 5.83. The true value of R is between 5 and 5.83, and the paper offers no evidence for which end.</p>
+      <p><b>What is imported.</b> The lower bounds, including R ≥ 5 of Kierstead, Smith and Trotter, and the historical upper bounds are cited, not reproved, and the paper says they are not formalized. The previous bound 4 + 2√2 is attributed to a Zenodo manuscript by an author listed as kou1353; the paper's comparison of charging schemes refers to its Table 2. The polynomial-time approximation claim of Section 7 is not formalized either.</p>
+      <p><b>Status and AI use.</b> This is a single-author preprint, version 1, not yet refereed. The paper states that the author used Claude (Anthropic) and GPT (OpenAI) to develop and check proofs, write the Lean formalization, and draft and edit the text, and that the author is responsible for the content. The machine-checked formalization is the main safeguard here, and it covers the mathematical claims that matter.</p>
+      <p><b>Why it is worth knowing.</b> The paper is a clean example of amortized analysis with a potential function, of designing charges by asking which inequality each one must satisfy, and of proving a method's limits by taking weighted sums of its own constraints, the same idea as a dual certificate in linear programming.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>S. Faghfoor Maghrebi, <a href="https://arxiv.org/abs/2612.35875" target="_blank" rel="noopener">First-Fit uses fewer than (3 + 2√2)ω colors on nonempty interval graphs</a>, arXiv:2612.35875 (2026). The paper; the <a href="https://arxiv.org/html/2612.35875" target="_blank" rel="noopener">HTML version</a> includes Figure 1.</p>
+        <p>S. Faghfoor Maghrebi, <a href="https://github.com/sfmqrb/lean-verifications-firstfit-intervals" target="_blank" rel="noopener">lean-verifications-firstfit-intervals</a> (GitHub). The Lean 4 formalization, about 70 modules, with a script that recompiles everything and checks that only the standard axioms are used.</p>
+        <p class="note">We read the full text of the paper and the repository's README. The proofs that cliques of intervals meet at a point and that left-endpoint order is optimal, the calculus derivation of the optimal q, the checks of the identities, the numbers for Example A and for Example B at q = √2 − 1, the D = 1 specialization of the tests in Section 8, and the linear-programming remark are ours.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.35875v1. Theorem, lemma, construction, figure and equation numbers match the paper; the section numbers of this chapter are our own.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-35875',date:'2026-12-23',title:'First-Fit Uses Fewer Than (3 + 2\u221a2)\u03c9 Colors on Nonempty Interval Graphs',authors:'Faghfoor Maghrebi',field:'cs.DS',tags:['online coloring','interval graphs','potential functions'],mins:35,
+     dek:'Color intervals as they arrive with the smallest color their earlier neighbors leave free, and you never need more than 1 + (3 + 2\u221a2)(\u03c9 \u2212 1) colors, where \u03c9 is the most intervals through one point; the factor 5.83 beats the classical 8 and sits within one unit of the known lower bound 5. The proof is a ledger of credits on candidate points with a potential function, charging uncovered points less at the ends of a run than in the middle, and the paper shows no ledger of this kind can do better.'},
     {id:'2612-31677',date:'2026-12-22',title:'On the Moments of Sums of Pairwise Independent Continuous Random Variables',authors:'Molkaraie',field:'math.PR',tags:['pairwise independence','Stirling numbers','kurtosis'],mins:35,
      dek:'Fractional parts of all 2<sup>n</sup> \u2212 1 subset sums of n uniform numbers give N uniform variables that are independent in pairs, so their sum has exactly the mean and variance of N independent ones. Its fourth moment tells them apart: classifying every linear dependence among 0/1 vectors and counting each kind with Stirling numbers, the paper shows the standardized kurtosis grows like (3/5)N<sup>log<sub>2</sub>(3/2)</sup> instead of tending to 3.'},
     {id:'2612-30920',date:'2026-12-21',title:'Positive Bases of Size 2n \u2212 1 with Maximal Cosine Measure',authors:'Jarry-Bolduc',field:'math.OC',tags:['direct search','positive bases','sphere covering'],mins:35,
@@ -24763,6 +25206,169 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
         el('text',{x:x1,y:44,class:'lab',style:'text-anchor:end;fill:var(--bad)'}).textContent='|Z| > 3: '+fx(100*D.tail,1)+' %'+(out?' · '+out+' beyond ±6':'');
         el('text',{x:170,y:y0+30,class:'lab'}).textContent='Z, histogram of '+M+' samples (density)';
       });
+    })();
+  })();
+
+  // ================= 2612.35875: First-Fit on interval graphs =================
+  (function(){
+    if(!document.getElementById('pFfRun'))return;
+    const fx=(x,d)=>(x<-1e-12?'−':'')+Math.abs(x).toFixed(d);
+    const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+    const PAL=['var(--accent)','var(--cool)','var(--ok)','var(--deep)','var(--bad)','#d6c26a','#7fc8c8','#e0a0c0'];
+    const pal=c=>PAL[(c-1)%PAL.length];
+    const meet=(a,b)=>Math.max(a[0],b[0])<=Math.min(a[1],b[1]);
+    const cost=(a,b,q)=>a<0||b<0?0:q/(1-q)*(1-q**(a+1))*(1-q**(b+1));
+    const Q={half:0.5,opt:Math.SQRT2-1,p3:0.3,p7:0.7};
+    const qName={half:'1/2',opt:'√2 − 1',p3:'0.3',p7:'0.7'};
+    function statuses(cov,C){return C.map((u,i)=>cov[u]?'C':((i>0&&cov[C[i-1]])||(i+1<C.length&&cov[C[i+1]]))?'S':'Q')}
+    function rates(st,q){const n=st.length;return st.map((s,i)=>{if(s==='C')return 1;if(s==='S')return 0;
+      let a=0;while(i-a-1>=0&&st[i-a-1]==='Q')a++;let b=0;while(i+b+1<n&&st[i+b+1]==='Q')b++;return -cost(a,b,q)})}
+
+    // ---------- animation 1: First-Fit ----------
+    (function(){
+      const root=document.getElementById('pFfRun'),P=Player(root);
+      const A=[[0,1],[1,2],[2,3],[3,4]];
+      function randFam(){const R=rng(3),I=[];for(let i=0;i<12;i++){const l=Math.round(R()*18)/2,len=0.5+Math.round(R()*3)/2;I.push([l,Math.min(10,l+len)])}
+        const ord=I.map((_,i)=>i);for(let i=ord.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}return{I,ord}}
+      function build(key){let I,ord,names;
+        if(key==='rand'){const r=randFam();I=r.I;ord=r.ord;names=I.map((_,i)=>'J'+(i+1))}
+        else{I=A;ord=key==='good'?[0,1,2,3]:[0,3,1,2];names=I.map((_,i)=>'I'+'₀₁₂₃'[i])}
+        const col={},F=[],seq=[];
+        F.push({placed:[],t:'The intervals',c:key==='rand'?`Twelve random intervals on [0, 10], to arrive in a random order. First-Fit sees each one only when it arrives.`:`Four intervals [0, 1], [1, 2], [2, 3], [3, 4]; touching counts as meeting. Arrival order: ${ord.map(i=>names[i]).join(', ')}.`});
+        ord.forEach(v=>{const nb=Object.keys(col).map(Number).filter(u=>meet(I[u],I[v]));const used=[...new Set(nb.map(u=>col[u]))].sort((a,b)=>a-b);let c=1;while(used.includes(c))c++;col[v]=c;seq.push(v);
+          F.push({placed:seq.slice(),cur:v,t:names[v]+' arrives',c:`${names[v]} = [${I[v][0]}, ${I[v][1]}]. ${nb.length?'Earlier neighbors: '+nb.map(u=>names[u]+' (color '+col[u]+')').join(', ')+'.':'No earlier neighbors.'} ${used.length?'Colors blocked: '+used.join(', ')+'.':''} Smallest free color: <b>${c}</b>.`})});
+        const pts=[...new Set(I.flat())];let om=0,at=0;pts.forEach(p=>{const d=I.filter(x=>x[0]<=p&&p<=x[1]).length;if(d>om){om=d;at=p}});
+        const m=Math.max(...Object.values(col));
+        let grundy=true;I.forEach((x,v)=>{for(let j=1;j<col[v];j++)if(!I.some((y,u)=>u!==v&&col[u]===j&&meet(x,y)))grundy=false});
+        F.push({placed:seq.slice(),fin:true,om,at,m,t:'Result',c:`First-Fit used <b>${m}</b> colors. The clique number is ω = ${om}, the most intervals through one point (for example ${at}). Every vertex of color i has neighbors of all colors below i: the coloring is ${grundy?'Grundy':'not Grundy'}. Ratio ${m}/${om} = ${fx(m/om,2)}; Theorem 1.1 allows up to ${fx(1+(3+2*Math.SQRT2)*(om-1),2)} colors.`});
+        F.delay=4200;
+        const lo=0,hi=key==='rand'?10:4,X=x=>20+300*(x-lo)/(hi-lo),base=key==='rand'?196:186,H=key==='rand'?24:36;
+        P.load(F,(fr,el)=>{
+          el('line',{x1:X(lo),y1:base,x2:X(hi),y2:base,stroke:'var(--line)','stroke-width':1.5});
+          for(let x=lo;x<=hi;x++){el('line',{x1:X(x),y1:base,x2:X(x),y2:base+4,stroke:'var(--muted)'});el('text',{x:X(x),y:base+16,class:'lab'}).textContent=x}
+          if(!fr.placed.length){I.forEach((x,i)=>{const y=24+i*(key==='rand'?12:22);el('line',{x1:X(x[0]),y1:y,x2:X(x[1]),y2:y,stroke:'var(--muted)','stroke-width':4,'stroke-linecap':'round'});
+            el('text',{x:X(x[1])+10,y:y+3,class:'lab',style:'text-anchor:start'}).textContent=names[i]});return}
+          // stack within a color row so overlapping same-color bars never collide (they never overlap anyway: proper coloring)
+          fr.placed.forEach(v=>{const c=col[v],y=base-14-(c-1)*H,cur=v===fr.cur;
+            el('line',{x1:X(I[v][0]),y1:y,x2:X(I[v][1]),y2:y,stroke:pal(c),'stroke-width':cur?9:6,'stroke-linecap':'round',opacity:cur?1:.75});
+            el('circle',{cx:X(I[v][0]),cy:y,r:2.5,fill:'var(--bg)'});
+            el('text',{x:(X(I[v][0])+X(I[v][1]))/2,y:y-8,class:'lab',style:'fill:'+(cur?'var(--fg)':'var(--muted)')}).textContent=names[v]});
+          const top=Math.max(...fr.placed.map(v=>col[v]));
+          for(let c=1;c<=top;c++)el('text',{x:4,y:base-11-(c-1)*H,class:'lab',style:'text-anchor:start;fill:'+pal(c)}).textContent=c;
+          if(fr.fin){el('line',{x1:X(fr.at),y1:base,x2:X(fr.at),y2:16,stroke:'var(--fg)','stroke-dasharray':'3 3'});
+            el('text',{x:X(fr.at),y:12,class:'lab',style:'fill:var(--fg)'}).textContent='ω = '+fr.om+' here';
+            el('text',{x:336,y:12,class:'lab',style:'text-anchor:end;fill:var(--accent)'}).textContent=fr.m+' colors'}
+        });}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+      build('good');
+    })();
+
+    // ---------- animation 2: column construction ----------
+    (function(){
+      const root=document.getElementById('pFfCols'),P=Player(root);
+      const EX={A:{M:[[1,1,0,1],[0,1,1,0],[0,0,1,1]],names:['0','1','2','3'],grundy:true,om:2},
+                B:{M:[[1,1,1,1,1,1,1,1,1],[1,1,1,1,1,0,1,1,1],[1,1,1,1,1,0,1,1,1],[0,1,0,0,0,0,0,0,1]],names:['u₁','u₂','u₃','u₄','u₅','u₆','u₇','u₈','u₉'],grundy:false}};
+      let sc='A',qk='half';
+      function build(){const E=EX[sc],q=Q[qk],nu=q+1/q,mu=1,lam=1+1/q,th=1-q,M=E.M,H=M.length,n=M[0].length,nm=E.names;
+        const phi=(C,k,e)=>{const i=C.indexOf(e);return nu*k[e]-mu*((i>0?k[C[i-1]]:0)+(i+1<C.length?k[C[i+1]]:0))};
+        let C=[];for(let p=0;p<n;p++)if(M[0][p])C.push(p);const k={};C.forEach(p=>k[p]=0);
+        const hist=[{C:C.slice(),k:{...k}}];const F=[];
+        F.push({h:1,C:C.slice(),k:{...k},t:'Height 1',c:`C₁ = the columns covered by color 1: ${C.map(p=>nm[p]).join(', ')}${sc==='A'?' (column 2 lies only in I₁ and I₂, of colors 2 and 3)':''}. Every credit starts at 0. Weights: ν = q + 1/q = ${fx(nu,3)}, μ = 1.`});
+        let allOk=true;
+        for(let h=1;h<H;h++){const st=statuses(M[h],C),r=rates(st,q);
+          const qs=C.map((u,i)=>st[i]==='Q'?nm[u]+' pays '+fx(-r[i],3)+(k[u]+r[i]<-1e-12?' (has '+fx(k[u],2)+')':''):null).filter(Boolean);
+          F.push({h:h+1,C:C.slice(),k:{...k},st,r,t:`Height ${h+1}: statuses`,c:`Row ${st.join(' ')}. Covered columns earn 1, supported ones earn 0. ${qs.length?'Quiet: '+qs.join('; ')+'. ':'No quiet columns. '}A quiet column that cannot pay dies.`});
+          const newC=[],kOld={...k},phiOld={};C.forEach(u=>phiOld[u]=phi(C,kOld,u));
+          C.forEach((u,i)=>{if(st[i]!=='Q'||k[u]+r[i]>=-1e-12){newC.push(u);k[u]=k[u]+r[i]}});
+          const dead=C.filter(u=>!newC.includes(u));
+          const d={},bd={};newC.forEach(u=>{d[u]=phi(newC,k,u)-phiOld[u];const i=C.indexOf(u);bd[u]=lam*(st[i]==='C'?1:0)-th;if(d[u]>bd[u]+1e-9)allOk=false});
+          F.push({h:h+1,C:newC.slice(),k:{...k},st,r,dead,d,bd,prevC:C.slice(),t:`Height ${h+1}: pay, die, update`,c:`${dead.length?'Dies: '+dead.map(u=>nm[u]).join(', ')+'. ':'Nobody dies. '}New credits: ${newC.map(u=>nm[u]+' '+fx(k[u],2)).join(', ')}. Below each survivor: its credit κ, the actual change ΔΦ of its potential (5.1), and the certificate's maximum λ[C] − θ, which is ${fx(lam-th,3)} if covered and ${fx(-th,3)} otherwise. ${newC.every(u=>d[u]<=bd[u]+1e-9)?'Every change is within its bound.':'A bound fails.'}`});
+          C=newC;hist.push({C:C.slice(),k:{...k}})}
+        // final: survivor of largest credit
+        let e=C[0];C.forEach(u=>{if(k[u]>k[e]+1e-12)e=u});
+        const Re=M.reduce((s,row)=>s+row[e],0),Ph=hist.map(x=>phi(x.C,x.k,e)),rhs=lam*(Re-1)-th*(H-1);
+        F.push({h:H,C:C.slice(),k:{...k},fin:true,e,t:'The survivor of largest credit',c:`Take e = ${nm[e]}, credit ${fx(k[e],2)}, covered at R<sub>e</sub> = ${Re} heights. Its potential by height: ${Ph.map(x=>fx(x,2)).join(', ')}. Theorem 5.1's chain: 0 ≤ Φ(${H}) − Φ(1) = ${fx(Ph[H-1]-Ph[0],3)} ≤ λ(R<sub>e</sub> − 1) − θ(m − 1) = ${fx(rhs,3)}. ${E.grundy?`So m = ${H} ≤ 1 + K(q)(R<sub>e</sub> − 1) = ${fx(1+lam/th*(Re-1),3)}, and the point ${nm[e]} sees ${Re} colors, which is ω = ${E.om} here.`:'Example B is a coverage pattern rather than a full coloring, but Lemma 5.3 holds on every row, so the chain holds here too.'}`});
+        F.delay=5600;
+        const x0=34,cw=Math.min(36,296/n),cx=p=>x0+cw*p+cw/2,rowH=Math.min(24,96/H),yTop=26,yH=h=>yTop+(H-h)*rowH;
+        P.load(F,(fr,el)=>{
+          el('text',{x:4,y:14,class:'lab',style:'text-anchor:start'}).textContent=(sc==='A'?'Example A':'Example B · Figure 1')+' · q = '+qName[qk];
+          for(let h=1;h<=H;h++){el('text',{x:4,y:yH(h)+rowH/2+3,class:'lab',style:'text-anchor:start'}).textContent='h'+h;
+            for(let p=0;p<n;p++){const vis=h<=fr.h,cov=M[h-1][p];
+              el('rect',{x:x0+cw*p+1.5,y:yH(h)+1.5,width:cw-3,height:rowH-3,rx:3,fill:vis&&cov?'var(--muted)':'var(--raise)',opacity:vis?(cov?.55:.6):.25});}}
+          for(let p=0;p<n;p++){const alive=fr.C.includes(p),dead=fr.dead&&fr.dead.includes(p);
+            el('text',{x:cx(p),y:yTop+H*rowH+14,class:'lab',style:'fill:'+(alive?'var(--fg)':dead?'var(--bad)':'var(--line)')}).textContent=nm[p]+(dead?'✕':'')}
+          if(fr.st){const list=fr.prevC||fr.C;list.forEach((u,i)=>{const s=fr.st[i],y=yH(fr.h)+rowH/2+4,col=s==='C'?'var(--accent)':s==='S'?'var(--cool)':'var(--bad)';
+              el('text',{x:cx(u),y,class:'msg',style:'fill:'+col}).textContent=s});}
+          if(fr.fin){el('rect',{x:x0+cw*fr.e+0.5,y:yTop,width:cw-1,height:H*rowH,rx:4,fill:'none',stroke:'var(--accent)','stroke-width':2})}
+          const yb=yTop+H*rowH+34,L=(y,s)=>el('text',{x:4,y,class:'lab',style:'text-anchor:start'}).textContent=s;
+          L(yb,'pay');L(yb+18,'κ');if(fr.d){L(yb+36,'ΔΦ');L(yb+54,'max')}
+          for(let p=0;p<n;p++){
+            if(fr.st&&!fr.d){const list=fr.C,i=list.indexOf(p);if(i>=0&&fr.st[i]==='Q')el('text',{x:cx(p),y:yb,class:'lab',style:'fill:var(--bad)'}).textContent=fx(-fr.r[i],2)}
+            if(fr.d&&fr.prevC){const i=fr.prevC.indexOf(p);if(i>=0&&fr.st[i]==='Q')el('text',{x:cx(p),y:yb,class:'lab',style:'fill:var(--bad)'}).textContent=fx(-fr.r[i],2)}
+            if(fr.C.includes(p))el('text',{x:cx(p),y:yb+18,class:'lab',style:'fill:var(--fg)'}).textContent=fx(fr.k[p],2);
+            if(fr.d&&fr.d[p]!==undefined){const ok=fr.d[p]<=fr.bd[p]+1e-9;
+              el('text',{x:cx(p),y:yb+36,class:'lab',style:'fill:'+(ok?'var(--ok)':'var(--bad)')}).textContent=fx(fr.d[p],2);
+              el('text',{x:cx(p),y:yb+54,class:'lab'}).textContent=fx(fr.bd[p],2)}}
+        });}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));sc=b.dataset.scen;build()}));
+      root.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-q]').forEach(x=>x.setAttribute('aria-pressed',x===b));qk=b.dataset.q;build()}));
+      build();
+    })();
+
+    // ---------- animation 3: certificate check and K(q) ----------
+    (function(){
+      const root=document.getElementById('pFfCert'),P=Player(root),K=q=>(1+1/q)/(1-q);
+      function check(q){const nu=q+1/q,lam=1+1/q,th=1-q,per=[];let rows=0,pos=0,maxC=-1e9,maxO=-1e9;
+        for(let n=1;n<=9;n++){let mo=null;
+          for(let mask=1;mask<(1<<n);mask++){const cov=Array.from({length:n},(_,i)=>(mask>>i)&1),C=cov.map((_,i)=>i);
+            const st=statuses(cov,C),r=rates(st,q);rows++;
+            for(let i=0;i<n;i++){pos++;const s=nu*r[i]-((i>0?r[i-1]:0)+(i+1<n?r[i+1]:0))-((st[i]==='C'?lam:0)-th);
+              if(st[i]==='C')maxC=Math.max(maxC,s);else{maxO=Math.max(maxO,s);mo=mo===null?s:Math.max(mo,s)}}}
+          if(mo!==null)per.push({n,v:mo})}
+        return{rows,pos,maxC,maxO,per}}
+      const sumY=(q,N)=>{const A=(q+1/q)/2;let g=0;for(let i=0;i<=N;i++)g+=q**i;return 1+2*A*(g-N*q**N)};
+      function build(key){const q=Q[key],L=6,ch=Array.from({length:L},(_,a)=>cost(a,L-1-a,q)),D=check(q);
+        const F=[
+          {k:'run',t:'Charges along a quiet run',c:`A run of ${L} quiet columns, charged by (4.1) at q = ${qName[key]}: ${ch.map(x=>fx(x,3)).join(', ')}. The ends pay q(1 − q<sup>${L}</sup>) = ${fx(ch[0],3)}, less than q = ${fx(q,3)}, and the middle pays most.`},
+          {k:'chk',t:'Every row up to length 9',c:`All ${D.rows} status rows with a C and length at most 9, at all ${D.pos} positions. Largest value of left minus right side of (4.2): ${fx(D.maxC,6)} at covered positions and ${fx(D.maxO,6)} elsewhere. ${D.maxC<=1e-9&&D.maxO<=1e-9?'The certificate holds everywhere, as Lemma 5.3 says.':'A position fails.'} The bars show, for each length, how close the non-covered positions come to their bound.`},
+          {k:'K',t:'The ratio K(q)',c:`K(q) = (1 + 1/q)/(1 − q). At q = ${qName[key]} it is ${fx(K(q),4)}. The minimum over (0, 1) is at q = √2 − 1 ≈ 0.4142, with value 3 + 2√2 ≈ ${fx(3+2*Math.SQRT2,4)}, as (5.4) shows.`},
+          {k:'Y',t:'No certificate does better',c:`Lemma 6.2 on the weighted row Y<sub>N</sub>: any certificate with ν/μ = q + 1/q has λ/θ at least the sum (6.2). For N = 1, 2, 5, 10, 20 the sums are ${[1,2,5,10,20].map(N=>fx(sumY(q,N),4)).join(', ')}, approaching K(q) = ${fx(K(q),4)}. The run rule reaches that value, so at this ν/μ it is optimal.`}];
+        F.delay=5600;
+        P.load(F,(fr,el)=>{
+          el('text',{x:4,y:14,class:'lab',style:'text-anchor:start'}).textContent='q = '+qName[key]+' · K(q) = '+fx(K(q),3);
+          if(fr.k==='run'){const mx=Math.max(...ch),bw=40;ch.forEach((v,i)=>{const x=40+i*46,h=150*v/Math.max(mx,0.0001)*0.9;
+              el('rect',{x,y:200-h,width:bw,height:h,rx:3,fill:'var(--bad)',opacity:.8});el('text',{x:x+bw/2,y:194-h,class:'lab'}).textContent=fx(v,3);
+              el('text',{x:x+bw/2,y:214,class:'lab'}).textContent='('+i+','+(L-1-i)+')'});
+            el('text',{x:170,y:232,class:'lab'}).textContent='position (a, b) in the run Q Q Q Q Q Q';
+            const yq=200-150*q/Math.max(mx,0.0001)*0.9;if(yq>20){el('line',{x1:34,y1:yq,x2:320,y2:yq,stroke:'var(--muted)','stroke-dasharray':'4 3'});el('text',{x:322,y:yq+3,class:'lab',style:'text-anchor:start'}).textContent='q'}}
+          if(fr.k==='chk'){const mn=Math.min(...D.per.map(o=>o.v)),bw=28;D.per.forEach((o,i)=>{const v=o.v,x=34+i*36,h=150*v/mn;
+              el('rect',{x,y:40,width:bw,height:h,rx:2,fill:'var(--cool)',opacity:.8});el('text',{x:x+bw/2,y:40+h+12+(i%2)*11,class:'lab'}).textContent=fx(v,3);
+              el('text',{x:x+bw/2,y:32,class:'lab'}).textContent='n='+o.n});
+            el('line',{x1:30,y1:40,x2:326,y2:40,stroke:'var(--ok)'});
+            el('text',{x:170,y:228,class:'lab'}).textContent='worst slack off C, by row length'}
+          if(fr.k==='K'){const x0=40,x1=326,y0=210,y1=30,Kmax=16,X=t=>x0+(x1-x0)*(t-0.05)/0.9,Y=v=>y0-(y0-y1)*(Math.min(v,Kmax)-4)/(Kmax-4);
+            el('line',{x1:x0,y1:y0,x2:x1,y2:y0,stroke:'var(--line)'});el('line',{x1:x0,y1:y0,x2:x0,y2:y1,stroke:'var(--line)'});
+            [4,6,8,12,16].forEach(v=>el('text',{x:x0-5,y:Y(v)+3,class:'lab',style:'text-anchor:end'}).textContent=v);
+            [0.1,0.3,0.5,0.7,0.9].forEach(t=>el('text',{x:X(t),y:y0+14,class:'lab'}).textContent=t);
+            const pts=[];for(let t=0.05;t<=0.95;t+=0.005)if(K(t)<=Kmax)pts.push(X(t).toFixed(1)+','+Y(K(t)).toFixed(1));
+            el('polyline',{points:pts.join(' '),fill:'none',stroke:'var(--accent)','stroke-width':1.8});
+            const o=Math.SQRT2-1;el('line',{x1:x0,y1:Y(3+2*Math.SQRT2),x2:x1,y2:Y(3+2*Math.SQRT2),stroke:'var(--ok)','stroke-dasharray':'4 3'});
+            el('text',{x:x1,y:Y(3+2*Math.SQRT2)+14,class:'lab',style:'text-anchor:end;fill:var(--ok)'}).textContent='3 + 2√2';
+            el('circle',{cx:X(o),cy:Y(K(o)),r:3.5,fill:'var(--ok)'});
+            el('circle',{cx:X(q),cy:Y(K(q)),r:5,fill:'none',stroke:'var(--fg)','stroke-width':2});
+            el('text',{x:X(q),y:Y(K(q))-10,class:'lab',style:'fill:var(--fg)'}).textContent=fx(K(q),3);
+            el('text',{x:(x0+x1)/2,y:y0+28,class:'lab'}).textContent='q'}
+          if(fr.k==='Y'){const x0=40,x1=326,y0=210,y1=30,Kq=K(q),top=Math.ceil(Kq+1),X=N=>x0+(x1-x0)*(N-1)/19,Y=v=>y0-(y0-y1)*v/top;
+            el('line',{x1:x0,y1:y0,x2:x1,y2:y0,stroke:'var(--line)'});el('line',{x1:x0,y1:y0,x2:x0,y2:y1,stroke:'var(--line)'});
+            for(let v=0;v<=top;v+=2)el('text',{x:x0-5,y:Y(v)+3,class:'lab',style:'text-anchor:end'}).textContent=v;
+            [1,5,10,15,20].forEach(N=>el('text',{x:X(N),y:y0+14,class:'lab'}).textContent=N);
+            el('line',{x1:x0,y1:Y(Kq),x2:x1,y2:Y(Kq),stroke:'var(--accent)','stroke-dasharray':'4 3'});
+            el('text',{x:x1,y:Y(Kq)-6,class:'lab',style:'text-anchor:end;fill:var(--accent)'}).textContent='K(q) = '+fx(Kq,3);
+            for(let N=1;N<=20;N++)el('circle',{cx:X(N),cy:Y(sumY(q,N)),r:3,fill:'var(--cool)'});
+            el('text',{x:(x0+x1)/2,y:y0+28,class:'lab'}).textContent='N, length of each quiet arm of Y_N'}
+        });}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+      build('half');
     })();
   })();
 })();
