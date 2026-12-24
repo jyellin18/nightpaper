@@ -19058,10 +19058,459 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<!-- ================= PAPER: 2612.39553 ================= -->
+<div class="wrap" id="view-p-2612-39553" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Thu, Dec 24</span></div>
+  <div class="paperhead">
+    <h1>Quantum Signal Processing by Nondemolition Measurements</h1>
+    <p class="meta">Boaz Tamir · submitted to arXiv Dec 23, 2026 · quant-ph · <a href="https://arxiv.org/abs/2612.39553" target="_blank" rel="noopener">arXiv 2612.39553</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">A quantum signal spread over a ring of 2<sup>n</sup> sites can be made to report its frequency one binary digit at a time and come out of the measurement exactly as it went in: a single helper qubit, a shift of the ring that happens only when the helper is 1, and n rounds of reading and resetting the helper identify any pure Fourier mode with certainty and leave it unchanged up to a global phase. Boaz Tamir's paper builds this readout from the oldest model of a quantum measurement, von Neumann's coupling of a pointer to the momentum of a system, and then shows that the same coupling does a whole toolbox of signal processing once you change what is measured and what is kept. Keep the signal and read the pointer, and you get frequency bits, or a low-pass and a high-pass filter. Keep the pointer and project the signal onto a reference, and you get autocorrelations and circular convolutions. Apply the frequency readout to the exponent register of Shor's factoring algorithm, and it reproduces exactly the distribution of frequencies that the quantum Fourier transform would have produced. The mathematics is the discrete Fourier transform, eigenvectors of a shift, and a few lines of probability, and every step can be checked by hand on a ring of four sites.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>why the Fourier modes of a ring are exactly the states that a cyclic shift changes only by a phase, and what that phase is (Eq. 38);</li>
+        <li>how a controlled shift turns that phase into a relative phase of a helper qubit, the phase kickback of Eqs. (43) to (45);</li>
+        <li>why a half-turn shift measures the parity of the frequency and what "nondemolition" means (Eq. 46);</li>
+        <li>how n rounds with halving shifts and classical phase corrections read all n frequency bits (Eqs. 49 to 53), and how a CNOT and a Toffoli gate do the shifts;</li>
+        <li>what one copy of an unknown signal can and cannot reveal (Eq. 54);</li>
+        <li>why the readout applied to Shor's exponent register gives the same frequency statistics as the Fourier transform, worked through for 15 = 3 × 5 (Eqs. 82 to 87);</li>
+        <li>how the same coupling makes low-pass, high-pass and moving-average filters with power responses cos<sup>2</sup>(q/2), sin<sup>2</sup>(q/2) and Eq. (33);</li>
+        <li>how a SWAP test at random shifts estimates the effective number of frequencies in a signal (Eqs. 20 to 26);</li>
+        <li>why a displacement on a line gives a periodic filter but on a ring gives exact bits, and how doubling the displacement pins down a frequency (Eqs. 67 to 78);</li>
+        <li>how Prony's method recovers two frequencies from correlations at shifts of one and two sites (Eqs. 88 to 94).</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>L = 2<sup>n</sup></dt><dd>number of sites of the ring, encoded in n qubits (Sections 2 and 3 of the paper use N for a general ring)</dd>
+        <dt>|a⟩, Q(x)</dt><dd>the basis state "the signal is at site a", and the amplitude of the signal at site x</dd>
+        <dt>S<sub>d</sub></dt><dd>cyclic shift by d sites: S<sub>d</sub>|a⟩ = |a + d mod L⟩, so (S<sub>d</sub>Q)(x) = Q(x − d)</dd>
+        <dt>|ω<sub>k</sub>⟩</dt><dd>the k-th Fourier mode of the ring, Eq. (38)</dd>
+        <dt>c<sub>k</sub> = Q̂(k)</dt><dd>Fourier coefficient ⟨ω<sub>k</sub>|Q⟩; |c<sub>k</sub>|<sup>2</sup> is the power at frequency k</dd>
+        <dt>q</dt><dd>wave number 2πk/L, taken modulo 2π in [−π, π)</dd>
+        <dt>|+⟩, |−⟩</dt><dd>(|0⟩ ± |1⟩)/√2, the equal superpositions of a qubit</dd>
+        <dt>H, X</dt><dd>Hadamard gate and bit flip</dd>
+        <dt>U<sub>d</sub></dt><dd>controlled shift |0⟩⟨0| ⊗ I + |1⟩⟨1| ⊗ S<sub>d</sub>, Eq. (43)</dd>
+        <dt>M<sub>0</sub>, M<sub>1</sub></dt><dd>the operators applied to the signal when the pointer reads 0 or 1 (Kraus operators)</dd>
+        <dt>b<sub>t</sub>, u<sub>t</sub></dt><dd>the bit read in round t, and the record u<sub>t</sub> = b<sub>0</sub> + 2b<sub>1</sub> + ⋯ + 2<sup>t−1</sup>b<sub>t−1</sub></dd>
+        <dt>d<sub>t</sub>, D<sub>t</sub></dt><dd>the shift L/2<sup>t+1</sup> used in round t, and the phase correction gate of Eq. (51)</dd>
+        <dt>C(a)</dt><dd>autocorrelation ⟨Q|S<sub>a</sub>|Q⟩</dd>
+        <dt>K<sub>eff</sub></dt><dd>participation ratio, the effective number of frequencies, Eq. (24)</dd>
+        <dt>r, x, N</dt><dd>in Shor's algorithm: the order of x modulo N</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: a ring of four sites.</b> Two qubits, sites 0, 1, 2, 3. Its four Fourier modes have amplitudes i<sup>kx</sup>/2 at site x. Two signals recur: the <i>spike</i> |0⟩, all amplitude on site 0, and the <i>pair</i> (|0⟩ + |2⟩)/√2, a signal of period 2. Every number for Example A is our own computation and can be checked with pencil and paper.</li>
+        <li><b>Example B: a ring of sixteen sites.</b> Four qubits, the size of the paper's own examples: the pure mode k = 11 traced in its table in Section 5.2, the two-mode signal (|ω<sub>3</sub>⟩ + |ω<sub>7</sub>⟩)/√2 of Section 5.3, and the state (|0⟩ + |4⟩ + |8⟩ + |12⟩)/2 that factoring 15 produces in Section 5.5.1.</li>
+      </ul>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Signals on a ring">
+      <span class="num">1 · SIGNALS ON A RING</span>
+      <h2>What is a quantum signal, and what does its frequency mean?</h2>
+      <p>The paper's setting is a source that hands us a quantum state on a ring, prepared by a circuit we cannot see. We are allowed to move the signal around the ring, and the question is what such moves can tell us about it. Before any quantum measurement can be designed, the signal, the moves and the notion of frequency need precise definitions, and this section supplies them.</p>
+      <p>A ring of L sites is the set of integers 0, 1, …, L − 1 with arithmetic modulo L, so that one step past site L − 1 lands on site 0. A quantum signal on the ring is a unit vector in the L-dimensional complex vector space whose basis vectors |0⟩, |1⟩, …, |L − 1⟩ stand for "the particle is at site a".</p>
+      <div class="def"><span class="label">Definition · signal and Born rule</span>
+        <div class="math" data-tex="|Q\rangle=\sum_{x=0}^{L-1}Q(x)\,|x\rangle,\qquad \sum_{x}|Q(x)|^{2}=1."></div>
+        <p>In words: a signal is a list of L complex amplitudes whose squared sizes add to one. If we measure the position, we find site x with probability |Q(x)|<sup>2</sup>, and the signal is gone: it has collapsed onto |x⟩.</p>
+      </div>
+      <p>When L = 2<sup>n</sup>, the site index can be written in binary and stored in n qubits, which is how the paper's circuits hold the signal. The inner product of two signals is ⟨P|Q⟩ = Σ<sub>x</sub> conj(P(x)) Q(x), and |⟨P|Q⟩|<sup>2</sup> is the probability that a measurement asking "is the state P?" answers yes.</p>
+      <p>The one operation we can apply is a cyclic translation. The paper writes it as</p>
+      <div class="math" data-tex="S_{d}|a\rangle=|a+d \bmod L\rangle,\qquad (S_{d}Q)(x)=Q(x-d)."></div>
+      <p>The second form says what happens to amplitudes: whatever was at site x − d is now at site x, so the whole pattern slides d steps forward. A shift by d is the d-th power of a shift by one, S<sub>d</sub> = S<sub>1</sub><sup>d</sup>, and a shift by L does nothing.</p>
+      <p>Frequency enters through the states that a shift does not really change. An eigenvector of S<sub>d</sub> is a signal that comes back as a multiple of itself, and on a ring these are the waves that wind a whole number of times around it.</p>
+      <div class="def"><span class="label">Definition · Fourier modes (Eq. 38)</span>
+        <div class="math" data-tex="|\omega_{k}\rangle=\frac{1}{\sqrt{L}}\sum_{a=0}^{L-1}e^{2\pi i k a/L}|a\rangle,\qquad S_{d}|\omega_{k}\rangle=e^{-2\pi i k d/L}|\omega_{k}\rangle ."></div>
+        <p class="eqn">(38)</p>
+        <p>In words: the k-th mode has equal size at every site and a phase that turns by 2πk/L per step, making k full turns around the ring. Shifting it by d sites only multiplies it by the phase e<sup>−2πikd/L</sup>.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is a Fourier mode an eigenvector of every shift?</span></summary><div class="pfbody">
+        <p>This short computation is ours. Apply S<sub>d</sub> term by term and rename the summation index x = a + d mod L. Because e<sup>2πik(x−d)/L</sup> has period L in x, the wrap-around causes no trouble:</p>
+        <div class="math" data-tex="S_{d}|\omega_k\rangle=\frac{1}{\sqrt L}\sum_{a}e^{2\pi i k a/L}|a+d\rangle=\frac{1}{\sqrt L}\sum_{x}e^{2\pi i k (x-d)/L}|x\rangle=e^{-2\pi i k d/L}|\omega_k\rangle ."></div>
+        <p>The modes are also orthonormal: ⟨ω<sub>j</sub>|ω<sub>k</sub>⟩ = (1/L) Σ<sub>a</sub> e<sup>2πi(k−j)a/L</sup>, which is 1 when j = k and, for j ≠ k, a geometric series of L-th roots of unity that sums to zero.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Since the L modes are orthonormal, they form a second basis, and every signal can be expanded in it. The paper writes this as</p>
+      <div class="math" data-tex="|Q\rangle=\sum_{k=0}^{L-1}c_{k}|\omega_{k}\rangle,\qquad c_{k}=\langle\omega_{k}|Q\rangle=\widehat{Q}(k)=\frac{1}{\sqrt L}\sum_{x}Q(x)e^{-2\pi i k x/L}."></div>
+      <p class="eqn">(37), (9)</p>
+      <p>The coefficients c<sub>k</sub> form the unitary discrete Fourier transform of the amplitudes, and |c<sub>k</sub>|<sup>2</sup> is the signal's power at frequency k. Those powers add to one (Parseval's identity), so they are a probability distribution: the power spectrum. A measurement that asks "which frequency?" returns k with probability |c<sub>k</sub>|<sup>2</sup>.</p>
+      <p><b>Example A.</b> On four sites the phase per step is 2πk/4, so the mode amplitudes are i<sup>kx</sup>/2:</p>
+      <div class="math" data-tex="\omega_0=\tfrac12(1,1,1,1),\quad \omega_1=\tfrac12(1,i,-1,-i),\quad \omega_2=\tfrac12(1,-1,1,-1),\quad \omega_3=\tfrac12(1,-i,-1,i)."></div>
+      <p>Shifting ω<sub>1</sub> by one site moves each entry one place forward, giving ½(−i, 1, i, −1), which is −i times ω<sub>1</sub>. That matches e<sup>−2πi/4</sup> = −i. In the same way the four modes pick up 1, −i, −1 and i under S<sub>1</sub>, and 1, −1, 1, −1 under the half turn S<sub>2</sub>. The spike |0⟩ has c<sub>k</sub> = ⟨ω<sub>k</sub>|0⟩ = ½ for every k: a signal sharp in position is spread evenly over all frequencies. The pair (|0⟩ + |2⟩)/√2 has c<sub>k</sub> = (1 + (−1)<sup>k</sup>)/(2√2), so its power sits half on k = 0 and half on k = 2, as it should for a pattern that repeats every two sites.</p>
+      <div class="aside"><span class="label">Momentum generates translations</span>
+        <p>Physicists package all the shifts into one operator, the discrete momentum P̂ = (2πħ/L) Σ<sub>k</sub> k |ω<sub>k</sub>⟩⟨ω<sub>k</sub>| of Eq. (39). On each mode, exp(−idP̂/ħ) multiplies by e<sup>−2πikd/L</sup>, which is exactly the eigenvalue of S<sub>d</sub>, so S<sub>d</sub> = exp(−idP̂/ħ) for every integer d. Measuring the Fourier label k is the same as measuring momentum, which is why the paper calls its readout a measurement of discrete momentum.</p>
+      </div>
+      <p class="short"><b>In short:</b> a signal on a ring is a unit vector of L amplitudes; the Fourier modes ω<sub>k</sub> are the signals that every shift S<sub>d</sub> changes only by the phase e<sup>−2πikd/L</sup>, and the squared Fourier coefficients |c<sub>k</sub>|<sup>2</sup> are the probabilities of finding frequency k.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Pointer and kickback">
+      <span class="num">2 · THE POINTER AND PHASE KICKBACK</span>
+      <h2>How can a phase that is invisible on the signal become visible somewhere else?</h2>
+      <p>Shifting a pure mode multiplies it by a phase, and a phase multiplying the whole state is undetectable: |e<sup>iα</sup>Q(x)|<sup>2</sup> = |Q(x)|<sup>2</sup> for every x, and the same holds for any other measurement. The shift has to happen on only one branch of a superposition, so that its phase becomes a difference between two branches. That is the job of the pointer.</p>
+      <p>Some single-qubit facts are needed first. A qubit has basis states |0⟩ and |1⟩. The Hadamard gate H sends |0⟩ to |+⟩ = (|0⟩ + |1⟩)/√2 and |1⟩ to |−⟩ = (|0⟩ − |1⟩)/√2, and since H is its own inverse it also sends |+⟩ back to |0⟩ and |−⟩ to |1⟩. A state (|0⟩ + e<sup>iφ</sup>|1⟩)/√2 has its two branches equally likely in the 0/1 basis, so the relative phase φ cannot be read off directly; after a Hadamard, however, the probability of reading 0 is cos<sup>2</sup>(φ/2). A relative phase is measurable, a global one is not.</p>
+      <p>Von Neumann's model of measurement couples an observable of a pointer to an observable of the system. Here the pointer is one qubit with observable Â<sub>d</sub> = d|1⟩⟨1|, which is 0 on |0⟩ and d on |1⟩ (Eq. 40), and the system observable is the momentum P̂. The interaction H<sub>int</sub>(t) = g(t) Â<sub>d</sub> ⊗ P̂, applied as a pulse with ∫ g(t) dt = 1 (Eq. 42), produces a controlled translation.</p>
+      <div class="def"><span class="label">Definition · controlled shift (Eq. 43)</span>
+        <div class="math" data-tex="U_{d}=|0\rangle\langle0|\otimes I_{L}+|1\rangle\langle1|\otimes S_{d},\qquad U_{d}|b\rangle|a\rangle=|b\rangle|a+bd \bmod L\rangle ."></div>
+        <p class="eqn">(43)</p>
+        <p>In words: if the pointer is 0 leave the signal alone; if it is 1 shift the signal by d sites. On a computer this is just "add d to the site register, controlled on the pointer bit", a controlled modular addition.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Why does the von Neumann pulse give exactly this gate?</span></summary><div class="pfbody">
+        <p>The paper's argument, Eqs. (41) to (43). With the pointer as the first tensor factor, Â<sub>d</sub> ⊗ P̂ is block diagonal, with a zero L × L block for pointer state |0⟩ and the block dP̂ for |1⟩. The Hamiltonians at different times are multiples of this one operator, so they commute, and the time evolution is the exponential of −(i/ħ) times the integrated Hamiltonian. The exponential of a block-diagonal matrix is taken block by block:</p>
+        <div class="math" data-tex="U_d=\exp\!\Big[-\tfrac{i}{\hbar}\begin{pmatrix}0_L&0_L\\0_L&d\hat P\end{pmatrix}\Big]=\begin{pmatrix}I_L&0_L\\0_L&e^{-id\hat P/\hbar}\end{pmatrix}=\begin{pmatrix}I_L&0_L\\0_L&S_d\end{pmatrix}."></div>
+        <p>The zero block exponentiates to the identity, and the lower block is the shift because S<sub>d</sub> = exp(−idP̂/ħ). The paper stresses that a digital circuit never needs P̂ or the Hamiltonian: any gate sequence that adds d controlled on the pointer implements the same unitary.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Now prepare the pointer in |+⟩ and apply U<sub>d</sub>. By linearity the |0⟩ branch keeps the signal and the |1⟩ branch shifts it (Eq. 44). For a pure mode the shifted signal is the same vector times a phase, and the phase can be pulled over to the pointer.</p>
+      <div class="fact"><span class="label">Fact · phase kickback (Eq. 45)</span>
+        <div class="math" data-tex="U_{d}|+\rangle|\omega_{k}\rangle=\frac{|0\rangle+e^{-2\pi i k d/L}|1\rangle}{\sqrt2}\otimes|\omega_{k}\rangle ."></div>
+        <p class="eqn">(45)</p>
+        <p>The translation phase becomes a relative phase of the pointer, and the signal factor is untouched. Interfering the pointer's two branches reads the phase while the signal stays in the same mode.</p>
+      </div>
+      <p><b>Example A.</b> Take the mode ω<sub>1</sub> on four sites and the shift d = 1. The phase is −i, so the pointer ends in (|0⟩ − i|1⟩)/√2 and the signal is still ω<sub>1</sub>. With d = 2 the phase is −1 and the pointer is exactly |−⟩; a Hadamard turns it into |1⟩, read with certainty. For ω<sub>0</sub> or ω<sub>2</sub> the same circuit leaves the pointer in |+⟩, and the Hadamard gives |0⟩ with certainty.</p>
+      <p>This is why the frequency readout needs no reference state. The convolution measurements of Section 8 below project the signal onto a known state; here nothing is projected, and the information comes from the pointer alone.</p>
+      <p class="short"><b>In short:</b> a shift applied only on the |1⟩ branch of a pointer in |+⟩ turns the mode's translation phase into a relative phase of the pointer, which a Hadamard makes measurable, while the signal itself is left in its mode.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · The half turn">
+      <span class="num">3 · THE HALF TURN AND PARITY</span>
+      <h2>What does one pointer measurement learn, and what does it leave behind?</h2>
+      <p>The simplest useful shift is half the ring. The paper's introduction starts here: a mode with an even number of turns around the ring comes back unchanged after a half turn, while a mode with an odd number comes back with a minus sign. The pointer can therefore read the parity of k, and the question is what happens to a signal that is not a pure mode.</p>
+      <p>The circuit is: pointer in |0⟩, Hadamard, controlled half turn U<sub>L/2</sub>, Hadamard, measure the pointer. For an arbitrary signal the paper gets</p>
+      <div class="math" data-tex="|0\rangle\,\frac{I+S_{L/2}}{2}|Q\rangle+|1\rangle\,\frac{I-S_{L/2}}{2}|Q\rangle ."></div>
+      <p class="eqn">(46)</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where do the two halves come from?</span></summary><div class="pfbody">
+        <p>After the first Hadamard and the controlled shift the state is (|0⟩|Q⟩ + |1⟩S<sub>L/2</sub>|Q⟩)/√2, by Eq. (44). The second Hadamard replaces |0⟩ by (|0⟩ + |1⟩)/√2 and |1⟩ by (|0⟩ − |1⟩)/√2. Collecting the terms that multiply |0⟩ gives (|Q⟩ + S<sub>L/2</sub>|Q⟩)/2, and those multiplying |1⟩ give (|Q⟩ − S<sub>L/2</sub>|Q⟩)/2.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The operators in front of the pointer states, M<sub>0</sub> = (I + S<sub>L/2</sub>)/2 and M<sub>1</sub> = (I − S<sub>L/2</sub>)/2, are what the measurement does to the signal for each outcome. On a mode ω<sub>k</sub> the half turn is (−1)<sup>k</sup>, so M<sub>0</sub> keeps the even modes and kills the odd ones, and M<sub>1</sub> does the opposite. Our remark: because applying the half turn twice is the identity, M<sub>0</sub> and M<sub>1</sub> are orthogonal projectors that add up to I, so this is an ordinary projective measurement of the parity of k.</p>
+      <div class="def"><span class="label">Definition · nondemolition measurement</span>
+        <p>A measurement is quantum nondemolition for an observable if it leaves every eigenstate of that observable unchanged (here, up to a global phase).</p>
+        <p>In words: if the signal already has a definite value of the measured quantity, the measurement reports it and gives the signal back intact, so it can be measured again with the same answer.</p>
+      </div>
+      <p>Position measurement is the opposite case for frequency: it destroys the Fourier mode. The parity readout returns ω<sub>k</sub> itself whichever outcome occurs, since for a pure mode only one outcome is possible. For a superposition of even and odd modes, the outcome selects one parity with probability equal to that parity's share of the power, and keeps the coherence among the surviving modes.</p>
+      <p><b>Example A.</b> Apply the half turn S<sub>2</sub> to the spike |0⟩. It gives M<sub>0</sub>|0⟩ = (|0⟩ + |2⟩)/2 and M<sub>1</sub>|0⟩ = (|0⟩ − |2⟩)/2, each with squared norm ½. In the Fourier picture: the even modes ω<sub>0</sub> and ω<sub>2</sub> carry ¼ + ¼ of the spike's power. If the pointer reads 0 the signal becomes (|0⟩ + |2⟩)/√2, which is the pair. Feed the pair through the same circuit again and the pointer reads 0 with certainty, and the pair comes back unchanged: the repeat confirms the first answer.</p>
+      <p class="short"><b>In short:</b> a controlled half turn followed by a Hadamard reads the parity of the frequency, applies the projector onto even or odd modes, and leaves every pure mode intact; that is the nondemolition property.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · All the bits">
+      <span class="num">4 · READING ONE FREQUENCY BIT AT A TIME</span>
+      <h2>How do shorter shifts read the rest of the frequency?</h2>
+      <p>Parity is the last binary digit of k. On a ring of L = 2<sup>n</sup> sites the frequency has n digits, k = b<sub>0</sub> + 2b<sub>1</sub> + 4b<sub>2</sub> + ⋯, and the paper reads them least significant first. The idea is that a shift by L/2<sup>t+1</sup> produces a phase that depends only on the last t + 1 digits, and the t digits already read can be cancelled by a known gate.</p>
+      <p>A quarter turn shows the mechanism. After the parity round, reset the pointer and use the shift L/4, whose phase on ω<sub>k</sub> is e<sup>−2πik/4</sup>. If b<sub>0</sub> = 0, the possible phases are 1 and −1, which a Hadamard distinguishes. If b<sub>0</sub> = 1, they are −i and i, and applying the phase gate S = diag(1, i) to the pointer before its final Hadamard turns them into 1 and −1. In general, at the start of round t the record of earlier outcomes is u<sub>t</sub> = Σ<sub>ℓ&lt;t</sub> 2<sup>ℓ</sup>b<sub>ℓ</sub>, with u<sub>0</sub> = 0, and every mode still consistent with it has the form</p>
+      <div class="math" data-tex="k=u_{t}+2^{t}b_{t}+2^{t+1}q,\qquad q\in\mathbb{Z}."></div>
+      <p class="eqn">(49)</p>
+      <p>The shift in round t is d<sub>t</sub> = L/2<sup>t+1</sup>, and its kickback phase splits into three factors (Eq. 50): one fixed by the record, one sign carrying the unknown bit, and one that is a whole number of turns.</p>
+      <div class="math" data-tex="e^{-2\pi i k d_{t}/L}=e^{-2\pi i k/2^{t+1}}=e^{-2\pi i u_{t}/2^{t+1}}\;e^{-i\pi b_{t}}\;e^{-2\pi i q}."></div>
+      <p class="eqn">(50)</p>
+      <p>The last factor is 1 because q is an integer: the higher bits are invisible at this shift, so they need not be known yet. The first factor is known from the record, and the correction gate undoes it.</p>
+      <div class="def"><span class="label">Definition · correction gate (Eq. 51)</span>
+        <div class="math" data-tex="D_{t}=\begin{pmatrix}1&0\\0&e^{2\pi i u_{t}/2^{t+1}}\end{pmatrix},\qquad e^{2\pi i u_{t}/2^{t+1}}\,e^{-2\pi i k d_{t}/L}=(-1)^{b_{t}} ."></div>
+        <p class="eqn">(51), (52)</p>
+        <p>In words: before the final Hadamard of round t, rotate the pointer's |1⟩ branch by the phase that the already-measured bits would produce, but backwards. What remains is a plain plus or minus sign, and the Hadamard turns the sign into the bit, H(|0⟩ + (−1)<sup>b</sup>|1⟩)/√2 = |b⟩ (Eq. 53).</p>
+      </div>
+      <p>Only classical numbers enter D<sub>t</sub>: it is chosen by the record, not by the signal. Here D<sub>0</sub> = I, and D<sub>1</sub> is the phase gate S when b<sub>0</sub> = 1. After the measurement the record is updated to u<sub>t+1</sub> = u<sub>t</sub> + 2<sup>t</sup>b<sub>t</sub>, the pointer is reset, and the next round halves the shift.</p>
+      <p><b>Example A.</b> On four sites there are two rounds. Take the mode k = 3. Round 0 uses the half turn, phase (−1)<sup>3</sup> = −1, so b<sub>0</sub> = 1. Round 1 uses the shift by one site, phase e<sup>−2πi·3/4</sup> = i; the correction multiplies by e<sup>2πi·1/4</sup> = i, giving i · i = −1, so b<sub>1</sub> = 1. The record is 1 + 2 = 3.</p>
+      <p><b>Example B.</b> The paper traces the mode k = 11 = (1011)<sub>2</sub> on sixteen sites. Its table, with the correction applied to the |1⟩ component of the pointer:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Round t</th><th>Shift d<sub>t</sub></th><th>Known u<sub>t</sub></th><th>Correction</th><th>Sign</th><th>Bit b<sub>t</sub></th></tr></thead>
+        <tbody>
+          <tr><td class="n">0</td><td class="n">8</td><td class="n">0</td><td class="n">1</td><td class="n">−1</td><td class="n">1</td></tr>
+          <tr><td class="n">1</td><td class="n">4</td><td class="n">1</td><td class="n">i</td><td class="n">−1</td><td class="n">1</td></tr>
+          <tr><td class="n">2</td><td class="n">2</td><td class="n">3</td><td class="n">e<sup>3πi/4</sup></td><td class="n">+1</td><td class="n">0</td></tr>
+          <tr><td class="n">3</td><td class="n">1</td><td class="n">3</td><td class="n">e<sup>3πi/8</sup></td><td class="n">−1</td><td class="n">1</td></tr>
+        </tbody>
+      </table></div>
+      <p>The final record is u<sub>4</sub> = 1 + 2 + 0 + 8 = 11. To see round 2 in detail: the kickback phase is e<sup>−2πi·11/8</sup> = e<sup>−2πi·3/8</sup> e<sup>−iπ·0</sup> e<sup>−2πi·1</sup>, and multiplying by e<sup>3πi/4</sup> = e<sup>2πi·3/8</sup> leaves +1.</p>
+      <p>The animation below runs this procedure as a real state-vector simulation on sixteen sites. At each round it applies the controlled shift, the correction and the Hadamard to the actual sixteen amplitudes, computes the two outcome probabilities ‖M<sub>0</sub>Q‖<sup>2</sup> and ‖M<sub>1</sub>Q‖<sup>2</sup>, draws an outcome, and replaces the signal by M<sub>b</sub>Q normalized. The top row shows |Q(x)|<sup>2</sup> on the sites, the bars below show the power spectrum |c<sub>k</sub>|<sup>2</sup>, and modes already ruled out by the record are dimmed. For a pure mode every outcome is certain and the spectrum never changes. For the spike and for the two-mode signal, the outcomes are random; the "new run" button draws again.</p>
+      <div class="player" id="pQndRead">
+        <div class="ptitle"><span class="label">Animation · bit-by-bit frequency readout, L = 16</span>
+          <div class="scen"><button class="chip" data-scen="k11" aria-pressed="true">k = 11</button><button class="chip" data-scen="k37" aria-pressed="false">ω₃ + ω₇</button><button class="chip" data-scen="spike" aria-pressed="false">spike</button><button class="chip" data-scen="again" aria-pressed="false">new run</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 230" role="img" aria-label="Sixteen sites shaded by probability above, and sixteen frequency bars below, updated after each pointer measurement."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>On a quantum computer the shifts are arithmetic on the site register. With four qubits q<sub>3</sub>q<sub>2</sub>q<sub>1</sub>q<sub>0</sub> holding the site in binary, q<sub>3</sub> the most significant, adding 8 modulo 16 flips only q<sub>3</sub>; for example it swaps |0011⟩ and |1011⟩. So the paper's Eq. (47) reads S<sub>8</sub> = X ⊗ I<sup>⊗3</sup>, and the whole controlled half turn U<sub>8</sub> is a single CNOT from the pointer to q<sub>3</sub>. Adding 4 flips q<sub>2</sub> and carries into q<sub>3</sub> exactly when q<sub>2</sub> was 1, so U<sub>4</sub> is a Toffoli gate (controls: pointer and q<sub>2</sub>; target: q<sub>3</sub>) followed by a CNOT from the pointer to q<sub>2</sub>. The Toffoli must come first because the carry depends on the original value of q<sub>2</sub>. This is the paper's Figure 3, in which only the pointer is ever measured and reset.</p>
+      <details class="pf"><summary><span class="tagd">check</span><span class="q">Does the CNOT really permute the amplitudes the way a shift by 8 should?</span></summary><div class="pfbody">
+        <p>Our check. A site a with top bit 0 is a = 0 to 7, and a + 8 has the same lower three bits with top bit 1; a site with top bit 1 is a = 8 to 15, and a + 8 mod 16 = a − 8 has the same lower bits with top bit 0. So adding 8 is exactly "flip q<sub>3</sub>". Controlled on the pointer, a CNOT does that on the |1⟩ branch and nothing on the |0⟩ branch, which is the definition of U<sub>8</sub>. The gate moves amplitudes between sites coherently; it never reads the register.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p class="short"><b>In short:</b> round t shifts by L/2<sup>t+1</sup>, which makes the higher bits contribute whole turns; a classical phase correction D<sub>t</sub> removes the bits already read, and a Hadamard reads the next one, so n rounds with one reusable qubit give all n bits of k.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · One copy">
+      <span class="num">5 · WHAT ONE COPY REVEALS</span>
+      <h2>If the signal is a superposition, what does a full run measure?</h2>
+      <p>A pure mode is read with certainty, but an unknown source rarely delivers one. The paper describes exactly what the n rounds do to a general signal, which also says how much can be learned from a single copy.</p>
+      <p>Each round splits the surviving modes according to their next bit, by Eq. (52). After t rounds with record u<sub>t</sub>, the combined effect on the signal is the projector onto the modes whose last t bits agree with the record:</p>
+      <div class="math" data-tex="\Pi_{t,u_{t}}=\sum_{\substack{0\le k&lt;L\\ k\equiv u_{t}\ (\mathrm{mod}\ 2^{t})}}|\omega_{k}\rangle\langle\omega_{k}|,\qquad \Pr(u_{t})=\big\|\Pi_{t,u_{t}}|Q\rangle\big\|^{2}=\sum_{k\equiv u_{t}\ (\mathrm{mod}\ 2^{t})}|c_{k}|^{2}."></div>
+      <p class="eqn">(54)</p>
+      <p>After all n rounds only one k is left, so the full record is a single sample from the power spectrum |c<sub>k</sub>|<sup>2</sup>, and the register is left in the mode ω<sub>k</sub> that was found.</p>
+      <div class="fact"><span class="label">Fact · nondemolition readout of frequency (Section 5.3)</span>
+        <p>All the projectors (54) commute with the momentum P̂. In the ideal circuit, an exact Fourier mode is identified with certainty in n binary measurements and left unchanged up to a global phase; repeating the full measurement on the same register returns the same frequency. For a general signal, one run returns k with probability |c<sub>k</sub>|<sup>2</sup> and leaves ω<sub>k</sub> behind.</p>
+      </div>
+      <p><b>Example B.</b> For (|ω<sub>3</sub>⟩ + |ω<sub>7</sub>⟩)/√2 on sixteen sites, both 3 = (0011)<sub>2</sub> and 7 = (0111)<sub>2</sub> end in 1, 1, so the first two outcomes are both 1 with certainty. The third round distinguishes them with probability ½ each and leaves the corresponding mode in the register, and the last round reads 0 either way. The animation's second scenario shows this.</p>
+      <p>The paper draws three limits from this. First, a single copy gives one sample of the spectrum, and estimating the original weights |c<sub>k</sub>|<sup>2</sup> requires fresh copies, because the first run has already collapsed the signal onto one mode and rerunning on it only confirms that mode. Second, a tone whose frequency falls between two Fourier bins is a superposition of several modes, so it can populate several bins even though the source contains a single oscillation. Third, the readout preserves each mode only if nothing between rounds mixes the modes.</p>
+      <p><b>Cost and lineage.</b> Each controlled shift adds a constant to the top t + 1 bits modulo 2<sup>t+1</sup>, so with a linear-size carry circuit and temporary workspace the n rounds take O(n<sup>2</sup>) arithmetic gates, one reusable measurement qubit and n phase corrections, assuming ideal rotations. The paper identifies the procedure as the single-ancilla iterative phase estimation of Dobšíček, Johansson, Shumeiko and Wendin applied to the unitary U = S<sub>1</sub>, whose powers are the shifts: in round t the controlled power is U<sup>2<sup>n−1−t</sup></sup> = S<sub>L/2<sup>t+1</sup></sub> (Eq. 84). The fact that the Fourier labels are eigenvalues of a cyclic shift goes back to Kitaev, and the feedback of measured bits into later phase gates is the semiclassical Fourier transform of Griffiths and Niu.</p>
+      <p class="short"><b>In short:</b> a full run projects the signal onto one Fourier mode, chosen with probability |c<sub>k</sub>|<sup>2</sup>, and returns its index; a pure mode survives intact, but the spectrum of an unknown source can only be estimated from many fresh copies.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Shor's algorithm">
+      <span class="num">6 · FOURIER SAMPLING IN SHOR'S ALGORITHM</span>
+      <h2>Can the readout replace the Fourier transform in factoring?</h2>
+      <p>The most famous frequency measurement in quantum computing is the last step of Shor's algorithm, and the paper checks that its readout gives exactly the same statistics there. Some background from number theory is needed first; it is standard and comes from Shor's paper rather than from this one.</p>
+      <p>To factor N, pick a number x with no common factor with N. The powers x, x<sup>2</sup>, x<sup>3</sup>, … modulo N eventually return to 1, and the first exponent r with x<sup>r</sup> ≡ 1 (mod N) is the order of x. If r is even, then N divides x<sup>r</sup> − 1 = (x<sup>r/2</sup> − 1)(x<sup>r/2</sup> + 1), and unless x<sup>r/2</sup> ≡ −1, each bracket shares a nontrivial factor with N, found by Euclid's algorithm. Finding r is the hard part, and the quantum computer finds it as a frequency.</p>
+      <p>The exponent register holds a = 0, …, L − 1 in superposition, and modular exponentiation writes x<sup>a</sup> mod N into a second register, giving the state of Eq. (82). Measuring the second register and finding the residue x<sup>a<sub>0</sub></sup> mod N, with a<sub>0</sub> the least exponent that gives it, leaves the exponents a<sub>0</sub>, a<sub>0</sub> + r, a<sub>0</sub> + 2r, …:</p>
+      <div class="math" data-tex="|Q_{a_{0}}\rangle=\frac{1}{\sqrt m}\sum_{j=0}^{m-1}|a_{0}+jr\rangle,\qquad m=1+\Big\lfloor\frac{L-1-a_{0}}{r}\Big\rfloor,\qquad 0\le a_{0}&lt;r."></div>
+      <p class="eqn">(83)</p>
+      <p>This is a periodic signal on the ring of L exponents, and its period is the unknown r. Running the bit-by-bit readout on it needs neither a<sub>0</sub> nor r to choose the shifts, and returns k with the probability</p>
+      <div class="math" data-tex="\Pr(k\mid a_{0})=|\langle\omega_{k}|Q_{a_{0}}\rangle|^{2}=\frac{1}{mL}\Big|\sum_{j=0}^{m-1}e^{-2\pi i k j r/L}\Big|^{2}."></div>
+      <p class="eqn">(86)</p>
+      <p>The offset a<sub>0</sub> contributes only a phase e<sup>−2πika<sub>0</sub>/L</sup> to the overlap, which the squared modulus removes (Eq. 85). The paper checks that this is Shor's Fourier sampling distribution conditional on the residue: Shor's joint probability of frequency and residue, divided by the chance m/L of that residue.</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Why is the distribution uniform on multiples of L/r when r divides L?</span></summary><div class="pfbody">
+        <p>This is our computation, the paper states the result. If r divides L then m = L/r for every a<sub>0</sub>. The sum in (86) is a geometric series with ratio z = e<sup>−2πikr/L</sup>. When k is a multiple of L/r, z = 1 and the sum is m, so the probability is m<sup>2</sup>/(mL) = m/L = 1/r. Otherwise z ≠ 1 but z<sup>m</sup> = e<sup>−2πik</sup> = 1, so the sum (1 − z<sup>m</sup>)/(1 − z) is zero. There are r multiples of L/r below L, each with probability 1/r.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>When r does not divide L, the distribution has peaks near the multiples sL/r instead. The circuit still reads the integer k exactly; it is k/L that only approximates a fraction s/r. With the usual window N<sup>2</sup> ≤ L &lt; 2N<sup>2</sup>, a sample at the nearest integer to sL/r satisfies</p>
+      <div class="math" data-tex="\Big|\frac{k}{L}-\frac{s}{r}\Big|\le\frac{1}{2L}&lt;\frac{1}{2r^{2}},"></div>
+      <p class="eqn">(87)</p>
+      <p>and a classical fact about continued fractions says that any fraction this close to k/L, with denominator below N, appears among the convergents of k/L. Its reduced denominator is r/gcd(s, r), and one tests candidates d by checking whether x<sup>d</sup> ≡ 1 (mod N), repeating the experiment as needed.</p>
+      <p><b>Example B.</b> The paper's example takes x = 2 and N = 15. The powers of 2 modulo 15 are 2, 4, 8, 1, so r = 4, and the small window L = 16 happens to hold four full periods. If the residue register shows 1, the exponent register is |Q<sub>0</sub>⟩ = (|0⟩ + |4⟩ + |8⟩ + |12⟩)/2. Its spectrum is ¼ on each of k = 0, 4, 8, 12 by the derivation above. The shifts by 8 and by 4 map this state to itself, so the first two bits are 0 with certainty; the next two are each a fair coin. One possible record, from the paper's table:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Shift</th><th>Correction factor</th><th>Bit</th><th>Surviving frequencies</th></tr></thead>
+        <tbody>
+          <tr><td class="n">8</td><td class="n">1</td><td class="n">b<sub>0</sub> = 0</td><td class="n">0, 4, 8, 12</td></tr>
+          <tr><td class="n">4</td><td class="n">1</td><td class="n">b<sub>1</sub> = 0</td><td class="n">0, 4, 8, 12</td></tr>
+          <tr><td class="n">2</td><td class="n">1</td><td class="n">b<sub>2</sub> = 1</td><td class="n">4, 12</td></tr>
+          <tr><td class="n">1</td><td class="n">i</td><td class="n">b<sub>3</sub> = 1</td><td class="n">12</td></tr>
+        </tbody>
+      </table></div>
+      <p>The record is k = 4 + 8 = 12, so k/L = 3/4, whose denominator gives r = 4. Then 2<sup>2</sup> − 1 = 3 and 2<sup>2</sup> + 1 = 5, and gcd(3, 15) = 3 and gcd(5, 15) = 5 are the factors. The paper notes that the other residues give the same frequency distribution, so every residue outcome can be kept, while a sample like k = 0 says nothing about the order and the run must be repeated. The animation below runs the same readout on this state, again by simulating the sixteen amplitudes.</p>
+      <div class="player" id="pQndShor">
+        <div class="ptitle"><span class="label">Animation · reading the Shor state for N = 15, x = 2</span>
+          <div class="scen"><button class="chip" data-scen="r0" aria-pressed="true">residue 1</button><button class="chip" data-scen="r1" aria-pressed="false">residue 2</button><button class="chip" data-scen="again" aria-pressed="false">new run</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 230" role="img" aria-label="The periodic exponent state on sixteen sites and its four-peaked spectrum, narrowed to one frequency by the readout, followed by the order and the factors."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The paper is explicit that nothing is gained asymptotically. Modular exponentiation and the classical recovery of r are unchanged, and the readout changes only how the Fourier sample is taken: by successive controlled shifts of the exponent register and classical feedback, instead of a Fourier transform followed by a measurement.</p>
+      <p class="short"><b>In short:</b> after the residue is measured, Shor's exponent register is a periodic signal of period r; the bit-by-bit readout samples its spectrum with exactly Shor's distribution (86), and for N = 15 a record such as k = 12 gives k/L = 3/4, r = 4 and the factors 3 and 5.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Filters">
+      <span class="num">7 · LOW-PASS AND HIGH-PASS FILTERS</span>
+      <h2>Can the same coupling smooth a signal instead of reading it?</h2>
+      <p>In classical signal processing, averaging neighboring samples removes rapid wiggles and differencing them removes slow trends. The paper's Section 4 shows that the pointer can do both to an unknown quantum signal and hand back the filtered signal for further use. The only change from the parity readout is the shift: one site instead of half the ring.</p>
+      <p>With the pointer in |+⟩, the controlled shift S<sub>1</sub> and a Hadamard on the pointer, the same algebra as Eq. (46) gives</p>
+      <div class="math" data-tex="|+\rangle|Q\rangle\ \longrightarrow\ |0\rangle\,\underbrace{\frac{I+S_{1}}{2}}_{M_{0}}|Q\rangle+|1\rangle\,\underbrace{\frac{I-S_{1}}{2}}_{M_{1}}|Q\rangle,\qquad (M_{0}Q)(x)=\frac{Q(x)+Q(x-1)}{2},\quad (M_{1}Q)(x)=\frac{Q(x)-Q(x-1)}{2}."></div>
+      <p class="eqn">(29), (30)</p>
+      <p>Outcome 0 leaves the half-sum of neighboring amplitudes and outcome 1 the half-difference, each unnormalized; the squared norm of each is the probability of that outcome. A constant signal passes M<sub>0</sub> with certainty, and on an even ring the alternating signal (−1)<sup>x</sup>/√L passes M<sub>1</sub> with certainty. On a single mode with wave number q = 2πk/L, the operator S<sub>1</sub> is the number e<sup>−iq</sup>, so the transmission probabilities are</p>
+      <div class="math" data-tex="T_{0}(q)=\Big|\frac{1+e^{-iq}}{2}\Big|^{2}=\cos^{2}(q/2),\qquad T_{1}(q)=\Big|\frac{1-e^{-iq}}{2}\Big|^{2}=\sin^{2}(q/2)."></div>
+      <p class="eqn">(31)</p>
+      <p>Outcome 0 is a low-pass filter, outcome 1 a high-pass filter, and their power responses add to one. Unlike the half turn, these operators are not projectors: a mode with 0 &lt; |q| &lt; π can produce either outcome. For a shift by d sites, q is replaced by dq, which creates extra passbands.</p>
+      <p>For a general signal and any filter F that multiplies each mode by H(q<sub>k</sub>), the paper records the success probability and the state left behind:</p>
+      <div class="math" data-tex="p_{F}=\big\|F|Q\rangle\big\|^{2}=\sum_{k}|\widehat Q(k)|^{2}\,|H(q_{k})|^{2},\qquad |Q_{F}\rangle=\frac{F|Q\rangle}{\sqrt{p_{F}}}\quad(p_F&gt;0)."></div>
+      <p class="eqn">(35)</p>
+      <p>A pure mode is preserved up to a phase, but a superposition has its weights changed by the filter. The paper's example (Eq. 36): on an even ring, give the constant and alternating modes equal amplitudes; one low-pass outcome happens with probability ½ and leaves exactly the constant mode.</p>
+      <p><b>Example A.</b> Low-pass the spike |0⟩ on four sites: M<sub>0</sub>|0⟩ = (|0⟩ + |1⟩)/2, probability ½. Check in frequency: the spike has power ¼ on each of q = 0, π/2, π, −π/2, and cos<sup>2</sup>(q/2) is 1, ½, 0, ½ there, so p = ¼ (1 + ½ + 0 + ½) = ½.</p>
+      <p>There are two ways to combine several shifts. A moving average prepares the pointer register in a uniform superposition of M lags, couples, and projects the register back onto that superposition, which gives (F<sub>M</sub>Q)(x) = (1/M) Σ<sub>a&lt;M</sub> Q(x − a) (Eq. 32). Summing the geometric series of phases gives its frequency response:</p>
+      <div class="math" data-tex="H_{M}(q)=\frac1M\sum_{a=0}^{M-1}e^{-iqa}=e^{-iq(M-1)/2}\,\frac{\sin(Mq/2)}{M\sin(q/2)} ."></div>
+      <p class="eqn">(33)</p>
+      <p>It equals 1 at q = 0, and for M ≥ 2 its first positive zero is at 2π/M, so a longer average narrows the central band, though sidelobes leak some higher frequencies. The other way repeats the one-site test, keeping outcome 0 each time. After m successes the binomial theorem gives</p>
+      <div class="math" data-tex="M_{0}^{m}=2^{-m}\sum_{a=0}^{m}\binom{m}{a}S_{a},\qquad T_{0,m}(q)=\cos^{2m}(q/2)."></div>
+      <p class="eqn">(34)</p>
+      <p>Two rounds put weights (1, 2, 1)/4 on three consecutive sites. The paper's Figure 2 compares the two rules for the same five shifts 0 to 4: the uniform average |H<sub>5</sub>|<sup>2</sup> has the narrower central band with small sidelobes, while four low-pass successes, cos<sup>8</sup>(q/2), fall monotonically and remove the alternating mode completely.</p>
+      <p>The animation applies the one-site test repeatedly to signals on a ring of eight sites, keeping the chosen outcome each time. It shows the real amplitudes on the sites (they stay real for these inputs), the power spectrum against the curve cos<sup>2m</sup>(q/2) or sin<sup>2m</sup>(q/2) scaled to the input, and the probability that all m rounds succeed.</p>
+      <div class="player" id="pQndFilt">
+        <div class="ptitle"><span class="label">Animation · repeated filtering, L = 8</span>
+          <div class="scen"><button class="chip" data-scen="lo" aria-pressed="true">spike · keep 0</button><button class="chip" data-scen="hi" aria-pressed="false">spike · keep 1</button><button class="chip" data-scen="mix" aria-pressed="false">Eq. (36)</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 230" role="img" aria-label="Signed amplitude bars on eight sites above, and the power spectrum with the filter curve below, after each successful filtering round."></svg></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The cost is in the probability. Each success leaves a filtered signal that is ready for further processing without a Fourier transform and without knowing how the signal was prepared, but a failed outcome has already changed the signal, so another attempt on the original input generally needs a fresh copy.</p>
+      <p class="short"><b>In short:</b> with a one-site controlled shift, pointer outcome 0 applies the local average (I + S<sub>1</sub>)/2 with power response cos<sup>2</sup>(q/2) and outcome 1 the local difference with sin<sup>2</sup>(q/2); averaging M lags gives Eq. (33), repeating gives binomial weights and cos<sup>2m</sup>(q/2), and the filtered signal survives.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Correlations">
+      <span class="num">8 · CORRELATIONS AND THE EFFECTIVE NUMBER OF FREQUENCIES</span>
+      <h2>What can the overlap of a signal with its own shift tell us?</h2>
+      <p>The paper's Sections 2 and 3 keep the pointer and project the signal instead. This gives the autocorrelation, a classic tool for finding hidden periods, and a way to count how many frequencies a signal effectively contains, all without a Fourier transform and without the source's preparation circuit.</p>
+      <div class="def"><span class="label">Definition · autocorrelation</span>
+        <div class="math" data-tex="C(a)=\langle Q|S_{a}|Q\rangle=\sum_{k}|\widehat Q(k)|^{2}e^{-2\pi i k a/L}."></div>
+        <p class="eqn">(2), (22)</p>
+        <p>In words: C(a) is the overlap of the signal with itself shifted by a sites. Expanding in modes, each frequency contributes its power times its shift phase, so C is the Fourier transform of the power spectrum.</p>
+      </div>
+      <p>A pure mode has |C(a)| = 1 at every lag, since a shift only multiplies it by a phase. With several modes the relative phases change with the lag and their contributions can cancel, so a spread-out spectrum shows up as small correlations at most lags.</p>
+      <p>The size |C(a)|<sup>2</sup> can be measured with a SWAP test, which needs two independent copies and no knowledge of the state. Shift the second copy by a, put an ancilla in |+⟩, swap the two copies only on the |1⟩ branch, apply a Hadamard, and measure (Eq. 5). The ancilla reads 0 with probability</p>
+      <div class="math" data-tex="p_{0}(a)=\frac{2+2|C(a)|^{2}}{4},\qquad |C(a)|^{2}=2p_{0}(a)-1."></div>
+      <p class="eqn">(6)</p>
+      <p>Identical states give 0 every time and orthogonal states give 0 half the time. The SWAP test loses the phase of C(a); the complex value itself comes from the controlled shift on one copy, measuring the pointer in the X or Y basis, whose mean outcomes are Re C(a) and Im C(a).</p>
+      <p>The paper's next observation is that there is no need to visit every lag. Draw a lag A uniformly at random on each trial, run one SWAP test, and score Z = +1 for outcome 0 and −1 for outcome 1. Given A = a the mean score is 2p<sub>0</sub>(a) − 1 = |C(a)|<sup>2</sup> (Eq. 20), and the law of total expectation averages over the lag:</p>
+      <div class="math" data-tex="\mathbb{E}[Z]=\frac1L\sum_{a}|C(a)|^{2}=\sum_{k}|\widehat Q(k)|^{4}."></div>
+      <p class="eqn">(21), (23)</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Why does the average of |C(a)|² equal the sum of fourth powers?</span></summary><div class="pfbody">
+        <p>The paper's argument. By (22), C is the Fourier transform of the power spectrum, with Ĉ(k) = √L |Q̂(−k)|<sup>2</sup>. Parseval's identity says Σ<sub>a</sub>|C(a)|<sup>2</sup> = Σ<sub>k</sub>|Ĉ(k)|<sup>2</sup> = L Σ<sub>k</sub>|Q̂(k)|<sup>4</sup>, and dividing by L gives (23). Probabilistically, Σ p<sub>k</sub><sup>2</sup> with p<sub>k</sub> = |Q̂(k)|<sup>2</sup> is the chance that two independent frequency measurements on two copies agree, a collision probability.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="def"><span class="label">Definition · participation ratio (Eq. 24)</span>
+        <div class="math" data-tex="K_{\mathrm{eff}}=\frac{1}{\sum_{k}|\widehat Q(k)|^{4}}=\Big(\frac1L\sum_{a}|C(a)|^{2}\Big)^{-1}."></div>
+        <p class="eqn">(24)</p>
+        <p>In words: the effective number of frequencies. If K frequencies share the power equally, the collision probability is K(1/K)<sup>2</sup> = 1/K and K<sub>eff</sub> = K. Unequal powers count for less: powers ¾ and ¼ give K<sub>eff</sub> = 1/(9/16 + 1/16) = 1.6.</p>
+      </div>
+      <p><b>Example A.</b> For the spike, C(a) = ⟨0|a⟩ is 1 at a = 0 and 0 elsewhere, so the average of |C|<sup>2</sup> over the four lags is ¼ and K<sub>eff</sub> = 4, matching its four equal frequencies. For the pair, C = 1, 0, 1, 0 at a = 0, 1, 2, 3, the average is ½, and K<sub>eff</sub> = 2.</p>
+      <p>The sampling cost follows from the fact that each score is ±1. With T trials and n<sub>0</sub> zeros, the estimate is Z̄ = 2n<sub>0</sub>/T − 1, and since Z<sup>2</sup> = 1 always,</p>
+      <div class="math" data-tex="\operatorname{Var}(\bar Z)=\frac{1-p_{\mathrm{succ}}^{2}}{T},\qquad \frac{\sqrt{\operatorname{Var}(\bar Z)}}{p_{\mathrm{succ}}}=\sqrt{\frac{K_{\mathrm{eff}}^{2}-1}{T}},"></div>
+      <p class="eqn">(26)</p>
+      <p>where p<sub>succ</sub> = E[Z]. The paper's example: ten equal frequencies give p<sub>succ</sub> = 0.1, an ancilla that reads 0 with probability 0.55, and a relative standard error of 10% needs T = (10<sup>2</sup> − 1)/0.1<sup>2</sup> = 9,900 trials, or 19,800 fresh copies. The relative error grows roughly in proportion to K<sub>eff</sub>, so broad spectra are expensive.</p>
+      <p><b>Comparing two signals.</b> Shifting one signal by a random lag and SWAP-testing it against a second signal measures the overlap of their power spectra, p(Q, Q′) = Σ<sub>k</sub> P<sub>Q</sub>(k) P<sub>Q′</sub>(k), the probability that independent draws from the two spectra agree (Eq. 11 and Section 3.2). A small value can mean few shared frequencies or one broad shared band, so the paper normalizes by each signal's self-overlap, giving the cosine similarity of the power spectra (Eq. 28), which lies between 0 and 1 by the Cauchy–Schwarz inequality. For two flat windows of width ten:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Common frequencies</th><th class="n">p(Q, Q′)</th><th class="n">Similarity</th></tr></thead>
+        <tbody>
+          <tr><td class="n">10</td><td class="n">0.10</td><td class="n">1.00</td></tr>
+          <tr><td class="n">8</td><td class="n">0.08</td><td class="n">0.80</td></tr>
+          <tr><td class="n">5</td><td class="n">0.05</td><td class="n">0.50</td></tr>
+          <tr><td class="n">2</td><td class="n">0.02</td><td class="n">0.20</td></tr>
+          <tr><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+        </tbody>
+      </table></div>
+      <p>If a projection onto a known reference is available, the same apparatus with a reflection x ↦ −x before the shift computes a circular convolution (Q′ ∗ Q)(a) into the amplitudes of the lag register (Eq. 8), and the probability that the reference test succeeds is again the spectral overlap, Eq. (19). The paper builds the reference test from a circuit that prepares the reference, a zero-controlled flip, and that circuit undone (Eq. 15).</p>
+      <p class="short"><b>In short:</b> the autocorrelation C(a) is the Fourier transform of the power spectrum; a SWAP test at a uniformly random lag has mean score Σ|Q̂(k)|<sup>4</sup>, whose reciprocal K<sub>eff</sub> counts the effective number of frequencies, at a cost of about (K<sub>eff</sub><sup>2</sup> − 1)/ε<sup>2</sup> trials for relative error ε.</p>
+    </section>
+
+    <!-- 9 -->
+    <section data-sec="9 · Continuous signals">
+      <span class="num">9 · CONTINUOUS SIGNALS ON THE LINE AND ON A RING</span>
+      <h2>What changes when the coordinate is continuous?</h2>
+      <p>A photon's transverse profile or a particle's wavefunction lives on a continuous coordinate. The paper's Section 5.4 shows that what matters is not whether the coordinate is continuous but whether the allowed wave numbers are: on the line a displacement gives a periodic filter, while on a ring it gives exact bits again.</p>
+      <p>On the line, momentum is P̂ = −iħ d/dx, and substituting it into S<sub>d</sub> = exp(−idP̂/ħ) gives S<sub>d</sub> = exp(−d d/dx), which moves a wavefunction to ψ(x − d). Expanding the exponential term by term produces ψ(x) − dψ′(x) + (d<sup>2</sup>/2!)ψ″(x) − ⋯, which is the Taylor series of ψ about x evaluated at x − d (Eq. 57); in the Fourier picture, the shift multiplies the amplitude at wave number k by e<sup>−ikd</sup> (Eq. 58). With the pointer in |+⟩, the controlled displacement, a phase gate D<sub>φ</sub> = diag(1, e<sup>iφ</sup>) and a Hadamard, the two measurement operators are</p>
+      <div class="math" data-tex="M_{b}=\frac{I+(-1)^{b}e^{i\phi}S_{d}}{2},\qquad (M_{b}\psi)(x)=\frac{\psi(x)+(-1)^{b}e^{i\phi}\psi(x-d)}{2}."></div>
+      <p class="eqn">(62)</p>
+      <p>Using |1 + e<sup>−iθ</sup>|<sup>2</sup> = 4cos<sup>2</sup>(θ/2) and |1 − e<sup>−iθ</sup>|<sup>2</sup> = 4sin<sup>2</sup>(θ/2) (Eq. 66) and Parseval's identity, the outcome probabilities are filtered integrals of the momentum distribution:</p>
+      <div class="math" data-tex="p_{0}(d,\phi)=\int_{\mathbb R}|\widetilde\psi(k)|^{2}\cos^{2}\!\Big(\frac{kd-\phi}{2}\Big)dk,\qquad p_{1}(d,\phi)=\int_{\mathbb R}|\widetilde\psi(k)|^{2}\sin^{2}\!\Big(\frac{kd-\phi}{2}\Big)dk."></div>
+      <p class="eqn">(67), (68)</p>
+      <p>The filter cos<sup>2</sup>((kd − φ)/2) has peaks spaced 2π/|d| apart, and changing φ by Δφ slides them all by Δφ/d. Wave numbers 2π/|d| apart therefore give identical responses at every φ, and since the two filters overlap, a single outcome on the line does not determine a binary digit of k. The difference p<sub>0</sub> − p<sub>1</sub> = Re[e<sup>iφ</sup>⟨ψ|S<sub>d</sub>|ψ⟩] (Eq. 69) returns the autocorrelation of Section 8.</p>
+      <p><b>Doubling the displacement.</b> For a single plane wave with unknown wave number 0 ≤ k &lt; K, the probabilities at φ = 0 and φ = π/2 give cos(kd) and sin(kd) (Eq. 72), and the two-argument arctangent turns them into an angle θ in [0, 2π) (Eq. 73). The angle fixes k only up to multiples of 2π/d (Eq. 74): at d = π/4 the wave numbers 3 and 11 give phases 3π/4 and 11π/4, one turn apart. So the paper starts with d<sub>0</sub> = π/K, where no wrap-around is possible, and then doubles d at each stage, choosing the number of turns m<sub>j</sub> that brings the new angle closest to the prediction 2d<sub>j−1</sub>k̂<sub>j−1</sub>:</p>
+      <div class="math" data-tex="m_{j}=\operatorname{round}\!\Big(\frac{d_{j}\widehat k_{j-1}-\theta_{j}}{2\pi}\Big),\qquad \widehat k_{j}=\frac{\theta_{j}+2\pi m_{j}}{d_{j}}."></div>
+      <p class="eqn">(76)</p>
+      <p>If every measured angle is within ε &lt; π/3 of the truth, induction keeps every turn count correct and the error after stage j is at most ε/d<sub>j</sub> = Kε/(2<sup>j</sup>π) (Eq. 77), so a target error δ needs J = max{0, ⌈log<sub>2</sub>(Kε/(πδ))⌉} doublings (Eq. 78). The paper's illustration uses K = 16, true k = 11, and noisy angles that it labels illustrative:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Stage</th><th>d<sub>j</sub></th><th class="n">θ<sub>j</sub></th><th class="n">m<sub>j</sub></th><th class="n">k̂<sub>j</sub></th></tr></thead>
+        <tbody>
+          <tr><td class="n">0</td><td class="n">π/16</td><td class="n">2.200</td><td class="n">0</td><td class="n">11.2045</td></tr>
+          <tr><td class="n">1</td><td class="n">π/8</td><td class="n">4.300</td><td class="n">0</td><td class="n">10.9499</td></tr>
+          <tr><td class="n">2</td><td class="n">π/4</td><td class="n">2.360</td><td class="n">1</td><td class="n">11.0048</td></tr>
+          <tr><td class="n">3</td><td class="n">π/2</td><td class="n">4.710</td><td class="n">2</td><td class="n">10.9985</td></tr>
+          <tr><td class="n">4</td><td class="n">π</td><td class="n">3.142</td><td class="n">5</td><td class="n">11.0001</td></tr>
+          <tr><td class="n">5</td><td class="n">2π</td><td class="n">0.001</td><td class="n">11</td><td class="n">11.0002</td></tr>
+        </tbody>
+      </table></div>
+      <p>At stage 2 the candidates are 2.360/(π/4) ≈ 3.0048 and (2.360 + 2π)/(π/4) ≈ 11.0048; the previous estimate predicts a phase of about 8.60, so the second is chosen. At stage 5 the angle is almost zero, yet the previous estimate correctly predicts eleven full turns. For an exact plane wave one copy suffices for all stages, because each M<sub>b</sub> multiplies it by a number (Eq. 79); for a finite wave packet each outcome reweights the spectrum, and the approximation also needs d<sub>J</sub>σ<sub>k</sub> ≪ 1, where σ<sub>k</sub> is the packet's spread in wave number.</p>
+      <p><b>The continuous ring.</b> Impose ψ(x + ℓ) = ψ(x) on a ring of circumference ℓ, and the modes become φ<sub>m</sub>(x) = ℓ<sup>−1/2</sup>e<sup>2πimx/ℓ</sup> with integer m and shift phases e<sup>−2πimd/ℓ</sup> (Eq. 80). A half turn d = ℓ/2 gives (−1)<sup>m</sup>, so at φ = 0 the two M<sub>b</sub> are orthogonal projectors again and read the parity of m, even though the coordinate is continuous. The rule d<sub>t</sub> = ℓ/2<sup>t+1</sup>, φ<sub>t</sub> = 2πu<sub>t</sub>/2<sup>t+1</sup> (Eq. 81) then reproduces Eq. (52) and gives m mod 2<sup>n</sup> after n rounds. Modes 3 and 19 agree in four rounds, and a fifth displacement ℓ/32 with φ<sub>4</sub> = 2π·3/32 separates them; if m is known to lie in a window of 2<sup>n</sup> consecutive values, n rounds identify it.</p>
+      <p><b>Optics.</b> In a balanced Mach–Zehnder interferometer the photon's path is the pointer: the first beam splitter prepares |+⟩, a lateral displacement and a phase shifter act in one arm, and the second beam splitter is the Hadamard. The detectors reproduce Eqs. (67) and (68), but an ordinary detector absorbs the photon, so every trial needs a fresh one. The nondemolition version needs a separate ancilla that is read and reset while the signal mode survives; the paper cites the nondestructive detection of a photon by an atom in a cavity (Reiserer, Ritter and Rempe) and notes that preserving the momentum mode through repeated interrogations is an additional requirement.</p>
+      <p class="short"><b>In short:</b> on the line a displacement makes a filter periodic in wave number, so frequency is pinned down by doubling the displacement and counting turns; on a ring the wave numbers are integers and the same half-turn construction reads exact bits; the readout is nondemolition only if the pointer, not the signal, is what gets detected.</p>
+    </section>
+
+    <!-- 10 -->
+    <section data-sec="10 · Two frequencies">
+      <span class="num">10 · TWO FREQUENCIES BY PRONY'S METHOD</span>
+      <h2>Can averaged pointer readings recover more than one frequency?</h2>
+      <p>A full readout selects one mode and loses the rest. For a signal known to contain exactly two modes, the paper's Section 6 recovers both from four averages measured on fresh copies, using Prony's method: a sum of two exponentials satisfies a linear recurrence whose characteristic roots are the exponentials.</p>
+      <p>Take |Q⟩ = A<sub>1</sub>|ω<sub>k<sub>1</sub></sub>⟩ + A<sub>2</sub>|ω<sub>k<sub>2</sub></sub>⟩ on N sites with powers w<sub>ℓ</sub> = |A<sub>ℓ</sub>|<sup>2</sup> &gt; 0 summing to one (Eq. 88), and write z<sub>ℓ</sub> = e<sup>−2πik<sub>ℓ</sub>/N</sup>. The cross terms vanish by orthogonality, so</p>
+      <div class="math" data-tex="C(d)=\langle Q|S_{d}|Q\rangle=w_{1}z_{1}^{d}+w_{2}z_{2}^{d}."></div>
+      <p class="eqn">(89)</p>
+      <p>The pointer measured in the X and Y bases after a controlled shift by d gives Re C(d) and Im C(d) (Eq. 90), so four settings give C(1) and C(2). The unknown z<sub>1</sub>, z<sub>2</sub> are the roots of z<sup>2</sup> − c<sub>1</sub>z − c<sub>0</sub> with c<sub>1</sub> = z<sub>1</sub> + z<sub>2</sub> and c<sub>0</sub> = −z<sub>1</sub>z<sub>2</sub> (Eq. 91). Each root satisfies z<sup>d+2</sup> = c<sub>1</sub>z<sup>d+1</sup> + c<sub>0</sub>z<sup>d</sup>, so C obeys the same recurrence, and using C(0) = 1 and C(−1) = conj(C(1)) at d = −1 and d = 0 gives two linear equations (Eq. 92) with solution</p>
+      <div class="math" data-tex="c_{0}=\frac{C(2)-C(1)^{2}}{1-|C(1)|^{2}},\qquad c_{1}=C(1)-c_{0}\,\overline{C(1)},\qquad k_{\ell}=-\frac{N}{2\pi}\arg z_{\ell}\pmod N ."></div>
+      <p class="eqn">(93), (94)</p>
+      <p>The denominator is w<sub>1</sub>w<sub>2</sub>|z<sub>1</sub> − z<sub>2</sub>|<sup>2</sup>, positive for two distinct modes.</p>
+      <p><b>Worked example (the paper's).</b> On N = 16 sites, suppose the exact readings are C(1) = (−1 − i)/2 and C(2) = 0. Then C(1)<sup>2</sup> = (1 + 2i − 1)/4 = i/2 and |C(1)|<sup>2</sup> = ½, so c<sub>0</sub> = (−i/2)/(½) = −i and c<sub>1</sub> = (−1 − i)/2 − (−i)(−1 + i)/2 = −1 − i. The polynomial is z<sup>2</sup> + (1 + i)z + i = (z + i)(z + 1), with roots −i = e<sup>−2πi·4/16</sup> and −1 = e<sup>−2πi·8/16</sup>, so the frequencies are 4 and 8. (The intermediate arithmetic is ours.) Our check in the other direction: equal weights on k = 4 and 8 give C(1) = (−i − 1)/2 and C(2) = ((−i)<sup>2</sup> + 1)/2 = 0.</p>
+      <p>The paper is frank about the limits. The four expectation values must be estimated from repeated trials on fresh copies, because an outcome can change the relative weights, and when the two modes are close or one is weak, the small denominator in Eq. (93) amplifies estimation errors.</p>
+      <p class="short"><b>In short:</b> for two modes, C(d) is a sum of two exponentials, so the shift eigenvalues are the roots of a quadratic whose coefficients follow from C(1) and C(2) by Eq. (93); the example C(1) = (−1 − i)/2, C(2) = 0 gives frequencies 4 and 8.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is a theory paper with worked examples and no experiments or simulations of noise. Its main statements and the figures it computes:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Where</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Eqs. (43) to (45)</td><td>von Neumann pulse with ∫g = 1 gives the controlled shift U<sub>d</sub>; on a mode it kicks back the phase e<sup>−2πikd/L</sup></td></tr>
+          <tr><td>Eq. (46)</td><td>controlled half turn reads the parity of k; both outcomes are projectors</td></tr>
+          <tr><td>Eqs. (49) to (53)</td><td>round t uses shift L/2<sup>t+1</sup> and correction D<sub>t</sub>; n rounds read all n bits of k</td></tr>
+          <tr><td>Section 5.2 table</td><td>k = 11 on L = 16: bits 1, 1, 0, 1, corrections 1, i, e<sup>3πi/4</sup>, e<sup>3πi/8</sup></td></tr>
+          <tr><td>Eq. (54)</td><td>after t rounds the signal is projected onto modes with k ≡ u<sub>t</sub> (mod 2<sup>t</sup>); a full run samples |c<sub>k</sub>|<sup>2</sup></td></tr>
+          <tr><td>Section 5.3</td><td>O(n<sup>2</sup>) arithmetic gates, one reusable ancilla, n phase corrections</td></tr>
+          <tr><td>Eq. (86)</td><td>on Shor's exponent register the readout gives exactly Shor's conditional Fourier sampling distribution</td></tr>
+          <tr><td>Section 5.5.1</td><td>N = 15, x = 2, L = 16: record k = 12, k/L = 3/4, r = 4, factors 3 and 5</td></tr>
+          <tr><td>Eq. (31)</td><td>one-site filter: cos<sup>2</sup>(q/2) for outcome 0, sin<sup>2</sup>(q/2) for outcome 1</td></tr>
+          <tr><td>Eqs. (33), (34)</td><td>moving average with first zero at 2π/M; m repeated successes give cos<sup>2m</sup>(q/2)</td></tr>
+          <tr><td>Eqs. (23), (24)</td><td>random-lag SWAP test has mean Σ|Q̂(k)|<sup>4</sup>; K<sub>eff</sub> = 1.6 for powers ¾ and ¼</td></tr>
+          <tr><td>Eq. (26)</td><td>ten equal modes: p<sub>succ</sub> = 0.1, 9,900 trials (19,800 copies) for 10% relative error</td></tr>
+          <tr><td>Eqs. (67), (68)</td><td>on the line, outcome probabilities are the momentum distribution filtered by cos<sup>2</sup> and sin<sup>2</sup> of (kd − φ)/2</td></tr>
+          <tr><td>Eqs. (77), (78)</td><td>doubling the displacement: error ≤ Kε/(2<sup>j</sup>π) if each angle is within ε &lt; π/3</td></tr>
+          <tr><td>Section 6</td><td>C(1) = (−1 − i)/2, C(2) = 0 on N = 16 gives frequencies 4 and 8</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We reran the k = 11 table, the (ω<sub>3</sub> + ω<sub>7</sub>)/√2 example, the N = 15 example, the filter example (36) and the Prony example as exact state-vector computations; all agree with the paper. The animations in Sections 4, 6 and 7 repeat these computations in your browser.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is shown.</b> Every statement in the paper is an exact calculation in an ideal model, and each one can be checked line by line; we found no errors in the parts we rederived. The frequency readout is correct and complete for exact Fourier modes on a ring of 2<sup>n</sup> sites, and the identification of its output distribution with Shor's Fourier sampling distribution is a direct computation.</p>
+      <p><b>What is new and what is not.</b> The paper is open about its sources: the measurement is the iterative phase estimation of Dobšíček et al. applied to the cyclic shift, the eigenvalue idea is Kitaev's, the classical feedback is Griffiths and Niu's semiclassical Fourier transform, and the correlator of Sections 2 and 3 starts from earlier work by Tamir, Cohen and Masis. What the paper adds is a single viewpoint, the von Neumann pointer coupled to momentum, from which the readout, the filters, the correlations, the convolution, the continuous-ring construction and the Prony reconstruction all follow by changing what is measured and what is kept. It claims no speedup, and says explicitly that the Shor variant gives no asymptotic advantage.</p>
+      <p><b>What is assumed.</b> Gates and rotations are ideal, there is no noise model, and nondemolition requires that reading and resetting the ancilla, and anything that happens between rounds, does not mix the signal's modes. For optical signals the paper points out that ordinary detectors absorb the photon, so the repeated-measurement version needs a nondestructive readout that also preserves the momentum mode, which it does not claim has been demonstrated. The sampling analysis covers the SWAP-test estimate of K<sub>eff</sub>; for the doubling procedure it assumes every measured angle is within ε of the truth and remarks that a single wrong turn can spoil later stages, without a full error analysis. The angles in the doubling table are illustrative, not measured.</p>
+      <p><b>Status.</b> A single-author preprint, version 1, not yet refereed.</p>
+      <p><b>Why it is worth knowing.</b> For a student of quantum computing, this is one of the cleanest routes into phase estimation: the eigenvectors are the familiar Fourier modes, the unitary is a shift that anyone can picture, and the n-bit readout and Shor's last step become the same computation seen from two sides. The filters and correlations show that the same three ingredients, a pointer, a controlled operation and a choice of what to measure, cover a surprising amount of signal processing.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>B. Tamir, <a href="https://arxiv.org/abs/2612.39553" target="_blank" rel="noopener">Quantum signal processing by nondemolition measurements</a>, arXiv:2612.39553 (2026). The paper; the <a href="https://arxiv.org/html/2612.39553" target="_blank" rel="noopener">HTML version</a> includes the circuit of Figure 3 and the filter curves of Figure 2.</p>
+        <p>A. Yu. Kitaev, <a href="https://arxiv.org/abs/quant-ph/9511026" target="_blank" rel="noopener">Quantum measurements and the Abelian stabilizer problem</a>, arXiv:quant-ph/9511026 (1995). The procedure for measuring an eigenvalue of a unitary, which the paper cites for the Fourier labels of a cyclic shift.</p>
+        <p>M. Dobšíček, G. Johansson, V. Shumeiko and G. Wendin, <a href="https://arxiv.org/abs/quant-ph/0610214" target="_blank" rel="noopener">Arbitrary accuracy iterative phase estimation algorithm as a two qubit benchmark</a>, arXiv:quant-ph/0610214; Physical Review A 76, 030306(R) (2007). The single-ancilla iterative phase estimation that the readout specializes.</p>
+        <p>R. B. Griffiths and C.-S. Niu, <a href="https://arxiv.org/abs/quant-ph/9511007" target="_blank" rel="noopener">Semiclassical Fourier transform for quantum computation</a>, arXiv:quant-ph/9511007; Physical Review Letters 76, 3228 (1996). Measuring one bit and feeding the result forward to choose the next measurement.</p>
+        <p class="note">We read the full text of the paper and the abstracts of the three cited works above. The worked examples on four sites, the derivation of the shift eigenvalues, the CNOT check, the uniform-distribution derivation for r dividing L, the background on why the order gives factors, the remark that the half-turn operators are projectors, and the intermediate arithmetic of the Prony example are ours.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.39553v1. Equation, figure and section references in parentheses match the paper; the section numbers of this chapter are our own.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-39553',date:'2026-12-24',title:'Quantum Signal Processing by Nondemolition Measurements',authors:'Tamir',field:'quant-ph',tags:['phase estimation','Fourier analysis','quantum measurement'],mins:45,
+     dek:'A quantum signal on a ring of 2<sup>n</sup> sites can report its frequency one bit at a time and come back unchanged: one helper qubit, shifts of the ring that halve each round, and a classical phase correction read every bit of a Fourier mode with certainty, and on Shor\u2019s exponent register they reproduce exactly the frequency statistics of the quantum Fourier transform. The same controlled shift, read differently, gives low-pass and high-pass filters, autocorrelations, an estimate of how many frequencies a signal holds, and both frequencies of a two-mode signal by Prony\u2019s method.'},
     {id:'2612-35875',date:'2026-12-23',title:'First-Fit Uses Fewer Than (3 + 2\u221a2)\u03c9 Colors on Nonempty Interval Graphs',authors:'Faghfoor Maghrebi',field:'cs.DS',tags:['online coloring','interval graphs','potential functions'],mins:35,
      dek:'Color intervals as they arrive with the smallest color their earlier neighbors leave free, and you never need more than 1 + (3 + 2\u221a2)(\u03c9 \u2212 1) colors, where \u03c9 is the most intervals through one point; the factor 5.83 beats the classical 8 and sits within one unit of the known lower bound 5. The proof is a ledger of credits on candidate points with a potential function, charging uncovered points less at the ends of a run than in the middle, and the paper shows no ledger of this kind can do better.'},
     {id:'2612-31677',date:'2026-12-22',title:'On the Moments of Sums of Pairwise Independent Continuous Random Variables',authors:'Molkaraie',field:'math.PR',tags:['pairwise independence','Stirling numbers','kurtosis'],mins:35,
@@ -25371,6 +25820,147 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       build('half');
     })();
   })();
+
+  // ================= 2612.39553: nondemolition frequency readout =================
+  (function(){
+    // complex vectors as {re:[],im:[]}
+    const cv=L=>({re:new Array(L).fill(0),im:new Array(L).fill(0)});
+    const norm2=v=>v.re.reduce((s,x,i)=>s+x*x+v.im[i]*v.im[i],0);
+    const scale=(v,s)=>({re:v.re.map(x=>x*s),im:v.im.map(x=>x*s)});
+    function shift(v,d){const L=v.re.length,o=cv(L);for(let x=0;x<L;x++){const y=((x-d)%L+L)%L;o.re[x]=v.re[y];o.im[x]=v.im[y]}return o}
+    function spec(v){const L=v.re.length,P=[];for(let k=0;k<L;k++){let a=0,b=0;for(let x=0;x<L;x++){const t=-2*Math.PI*k*x/L,c=Math.cos(t),s=Math.sin(t);a+=v.re[x]*c-v.im[x]*s;b+=v.re[x]*s+v.im[x]*c}P.push((a*a+b*b)/L)}return P}
+    function mode(L,k){const v=cv(L);for(let x=0;x<L;x++){const t=2*Math.PI*k*x/L;v.re[x]=Math.cos(t)/Math.sqrt(L);v.im[x]=Math.sin(t)/Math.sqrt(L)}return v}
+    function add(a,b){return{re:a.re.map((x,i)=>x+b.re[i]),im:a.im.map((x,i)=>x+b.im[i])}}
+    // pointer outcome b after controlled shift d and phase phi: M_b = (I + (-1)^b e^{i phi} S_d)/2
+    function Mb(v,d,phi,b){const s=shift(v,d),c=Math.cos(phi),sn=Math.sin(phi),sg=b?-1:1,o=cv(v.re.length);
+      for(let x=0;x<o.re.length;x++){const r=s.re[x]*c-s.im[x]*sn,i=s.re[x]*sn+s.im[x]*c;o.re[x]=(v.re[x]+sg*r)/2;o.im[x]=(v.im[x]+sg*i)/2}return o}
+    function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+    const gcd=(a,b)=>b?gcd(b,a%b):a;
+    function phStr(num,den){if(num===0)return'1';const g=gcd(num,den);num/=g;den/=g;
+      if(num===1&&den===2)return'i';if(num===1&&den===1)return'−1';if(num===3&&den===2)return'−i';
+      return'e<sup>'+(num===1?'':num)+'πi/'+den+'</sup>'}
+    const f2=x=>Math.abs(x)<5e-10?'0.00':x.toFixed(2),f3=x=>Math.abs(x)<5e-10?'0.000':x.toFixed(3);
+    const bin=(k,n)=>k.toString(2).padStart(n,'0');
+
+    // one full readout of n bits on a ring of L = 2^n sites, as Player frames
+    function readout(Q0,n,rand){const L=1<<n;let Q=scale(Q0,1/Math.sqrt(norm2(Q0))),u=0;const F=[],bits=[];
+      F.push({Q,u:0,r:0,bits:[],k:'in'});
+      for(let t=0;t<n;t++){const d=L>>(t+1),phi=2*Math.PI*u/(1<<(t+1)),A=Mb(Q,d,phi,0),B=Mb(Q,d,phi,1),p0=norm2(A),p1=norm2(B);
+        F.push({Q,u,r:t,bits:bits.slice(),k:'couple',d,p0,p1,corr:phStr(u,1<<t)});
+        const b=(p1<1e-12)?0:(p0<1e-12)?1:(rand()<p0?0:1);
+        Q=scale(b?B:A,1/Math.sqrt(b?p1:p0));bits.push(b);const uo=u;u+=b<<t;
+        F.push({Q,u,r:t+1,bits:bits.slice(),k:'read',d,p0,p1,b,uo,corr:phStr(uo,1<<t)})}
+      return{F,Q,u}}
+    function consistent(k,u,t){return(k&((1<<t)-1))===u}
+
+    function drawRead(fr,el,L,n,title){
+      const P=spec(fr.Q),q2=fr.Q.re.map((x,i)=>x*x+fr.Q.im[i]*fr.Q.im[i]),mx=Math.max(...q2),cw=19,x0=18;
+      el('text',{x:4,y:12,class:'lab',style:'text-anchor:start'}).textContent=title;
+      el('text',{x:336,y:12,class:'lab',style:'text-anchor:end;fill:var(--accent)'}).textContent='record '+(fr.bits.length?fr.bits.map((b,i)=>'b'+i+'='+b).join(' '):'empty');
+      for(let x=0;x<L;x++){el('rect',{x:x0+cw*x+1,y:22,width:cw-2,height:20,rx:3,fill:'var(--cool)',opacity:(0.08+0.92*q2[x]/mx).toFixed(3)});
+        el('text',{x:x0+cw*x+cw/2,y:54,class:'lab'}).textContent=x}
+      el('text',{x:4,y:36,class:'lab',style:'text-anchor:start'}).textContent='x';
+      if(fr.k==='couple'||fr.k==='read'){const s='shift '+fr.d+' · correction '+fr.corr.replace(/<\/?sup>/g,'')+' · p(0) = '+f2(fr.p0)+' · p(1) = '+f2(fr.p1);
+        el('text',{x:170,y:72,class:'lab',style:'fill:var(--fg)'}).textContent=s}
+      else if(fr.k==='again')el('text',{x:170,y:72,class:'lab',style:'fill:var(--ok)'}).textContent='rerun on the same register: '+fr.re.map(f2).join(', ');
+      const base=196,H=104;
+      el('line',{x1:x0,y1:base,x2:x0+cw*L,y2:base,stroke:'var(--line)'});
+      for(let k=0;k<L;k++){const ok=consistent(k,fr.u,fr.r),h=H*P[k],x=x0+cw*k;
+        el('rect',{x:x+2,y:base-h,width:cw-4,height:Math.max(h,0.5),rx:2,fill:ok?'var(--accent)':'var(--muted)',opacity:ok?0.9:0.25});
+        if(P[k]>0.004)el('text',{x:x+cw/2,y:base-h-4,class:'lab',style:'font-size:9px'}).textContent=P[k].toFixed(2).replace(/^0/,'');
+        el('text',{x:x+cw/2,y:base+12,class:'lab',style:'fill:'+(ok?'var(--fg)':'var(--line)')}).textContent=k}
+      el('text',{x:170,y:226,class:'lab'}).textContent='power |c_k|² by frequency k'}
+
+    function captions(R,n,intro){const L=1<<n;return R.F.map(fr=>{
+      if(fr.k==='in')return{...fr,t:'The signal',c:intro};
+      if(fr.k==='couple'){const certain=fr.p0>1-1e-9||fr.p1>1-1e-9;
+        return{...fr,t:`Round ${fr.r}: controlled shift by ${fr.d}`,c:`Pointer in |+⟩, shift the ring by d<sub>${fr.r}</sub> = ${L}/2<sup>${fr.r+1}</sup> = ${fr.d} sites on its |1⟩ branch, then multiply that branch by the correction ${fr.corr} fixed by the record u<sub>${fr.r}</sub> = ${fr.u} (Eq. 51), and apply a Hadamard. Computing ‖M<sub>0</sub>Q‖<sup>2</sup> and ‖M<sub>1</sub>Q‖<sup>2</sup> on the ${L} amplitudes gives p(0) = ${f3(fr.p0)} and p(1) = ${f3(fr.p1)}.${certain?' The outcome is certain: every surviving mode has the same next bit.':' Two outcomes are possible: the surviving modes disagree on the next bit.'}`}}
+      if(fr.k==='read'){const surv=[];for(let k=0;k<L;k++)if(consistent(k,fr.u,fr.r))surv.push(k);
+        return{...fr,t:`Round ${fr.r-1}: the pointer reads ${fr.b}`,c:`Bit b<sub>${fr.r-1}</sub> = ${fr.b}, drawn with probability ${f3(fr.b?fr.p1:fr.p0)}. The signal becomes M<sub>${fr.b}</sub>Q, renormalized, and the record is now u<sub>${fr.r}</sub> = ${fr.u}${fr.r<n?`: frequencies ≡ ${fr.u} (mod ${1<<fr.r}), that is ${surv.join(', ')}`:''}. Reset the pointer; the signal register is not touched.`}}
+      return fr})}
+
+    // ---------- animation 1: readout on L = 16 ----------
+    (function(){
+      const root=document.getElementById('pQndRead'),P=Player(root),n=4,L=16;let seed=11,sc='k11';
+      const IN={k11:()=>mode(L,11),k37:()=>add(mode(L,3),mode(L,7)),spike:()=>{const v=cv(L);v.re[0]=1;return v}};
+      const INTRO={k11:'The pure mode ω<sub>11</sub>, 11 = (1011)<sub>2</sub>: equal probability 1/16 on every site, all its power at k = 11. Its phase turns by 2π·11/16 per site, which the shading cannot show and the pointer will read.',
+        k37:'(|ω<sub>3</sub>⟩ + |ω<sub>7</sub>⟩)/√2, the paper\u2019s example in Section 5.3: power ½ on k = 3 = (0011)<sub>2</sub> and ½ on k = 7 = (0111)<sub>2</sub>. On the sites the two waves interfere, so the probabilities are uneven.',
+        spike:'The spike |0⟩: all amplitude on site 0, so every frequency has power 1/16. A full readout must pick one of them at random.'};
+      function build(){const R=readout(IN[sc](),n,rng(seed)),F=captions(R,n,INTRO[sc]);
+        const fin=readout(R.Q,n,rng(seed+1)),re=fin.F.filter(f=>f.k==='couple').map(f=>Math.max(f.p0,f.p1)),last=R.F[R.F.length-1];
+        F.push({Q:R.Q,u:R.u,r:n,bits:last.bits,k:'again',re,t:'Repeat on the same register',
+          c:`The record is k = ${R.u} = (${bin(R.u,n)})<sub>2</sub>, read least significant bit first, and the register now holds ω<sub>${R.u}</sub>. Running all four rounds again on the same register, the larger outcome probability in each round is ${re.map(f3).join(', ')}: every bit comes out the same with certainty. That is the nondemolition property.`});
+        F.delay=5200;
+        P.load(F,(fr,el)=>drawRead(fr,el,L,n,sc==='k11'?'ω₁₁ on 16 sites':sc==='k37'?'(ω₃ + ω₇)/√2':'spike |0⟩'))}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{
+        if(b.dataset.scen==='again'){seed+=7;build();return}
+        root.querySelectorAll('[data-scen]').forEach(x=>{if(x.dataset.scen!=='again')x.setAttribute('aria-pressed',x===b)});sc=b.dataset.scen;build()}));
+      build();
+    })();
+
+    // ---------- animation 2: Shor state for N = 15 ----------
+    (function(){
+      const root=document.getElementById('pQndShor'),P=Player(root),n=4,L=16,N=15,X=2;let seed=3,sc='r0';
+      const powmod=(b,e,m)=>{let r=1;for(let i=0;i<e;i++)r=r*b%m;return r};
+      function state(a0){const v=cv(L);for(let a=a0;a<L;a+=4)v.re[a]=1;return v}
+      function build(){const a0=sc==='r0'?0:1,res=powmod(X,a0,N),R=readout(state(a0),n,rng(seed));
+        const intro=`Exponent register after the residue register shows ${res} = 2<sup>${a0}</sup> mod 15: the exponents ${a0}, ${a0+4}, ${a0+8}, ${a0+12}, each with amplitude ½ (Eq. 83 with r = 4, m = 4). The period 4 divides 16, so the spectrum is ¼ on each of k = 0, 4, 8, 12${a0?'; the offset a<sub>0</sub> = 1 changes only phases, not powers':''}.`;
+        const F=captions(R,n,intro),k=R.u;let c;
+        if(k===0)c='The record is k = 0, so k/L = 0/16 carries no information about the order. This happens with probability ¼; the run is repeated with a fresh state.';
+        else{const g=gcd(k,L),s=k/g,den=L/g,ok=powmod(X,den,N)===1;
+          let tail;
+          if(ok){const h=powmod(X,den/2,N);tail=`The test 2<sup>${den}</sup> mod 15 = 1 confirms r = ${den}. Then 2<sup>${den/2}</sup> − 1 = ${h-1} and 2<sup>${den/2}</sup> + 1 = ${h+1}, and gcd(${h-1}, 15) = ${gcd(h-1,15)}, gcd(${h+1}, 15) = ${gcd(h+1,15)} are the factors.`}
+          else tail=`The test gives 2<sup>${den}</sup> mod 15 = ${powmod(X,den,N)} ≠ 1, so ${den} is only r/gcd(s, r) for s = ${s*(4/den)}; trying its multiple 4 (our step) gives 2<sup>4</sup> = 16 ≡ 1, so r = 4, and gcd(3, 15) = 3, gcd(5, 15) = 5.`;
+          c=`The record is k = ${k}, so k/L = ${k}/16 = ${s}/${den}. ${tail}`}
+        F.push({...R.F[R.F.length-1],k:'fin',t:'From frequency to factors',c});
+        F.delay=5200;
+        P.load(F,(fr,el)=>drawRead(fr,el,L,n,'N = 15, x = 2, residue '+res))}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{
+        if(b.dataset.scen==='again'){seed+=5;build();return}
+        root.querySelectorAll('[data-scen]').forEach(x=>{if(x.dataset.scen!=='again')x.setAttribute('aria-pressed',x===b)});sc=b.dataset.scen;build()}));
+      build();
+    })();
+
+    // ---------- animation 3: repeated one-site filtering on L = 8 ----------
+    (function(){
+      const root=document.getElementById('pQndFilt'),P=Player(root),L=8;
+      const SC={lo:{b:0,m:4,init:()=>{const v=cv(L);v.re[0]=1;return v},name:'spike, keep outcome 0'},
+                hi:{b:1,m:4,init:()=>{const v=cv(L);v.re[0]=1;return v},name:'spike, keep outcome 1'},
+                mix:{b:0,m:3,init:()=>add(mode(L,0),mode(L,4)),name:'(ω₀ + ω₄)/√2, keep 0'}};
+      const qOf=k=>{let q=2*Math.PI*k/L;if(q>=Math.PI-1e-12)q-=2*Math.PI;return q};
+      function build(key){const S=SC[key],P0=spec(scale(S.init(),1/Math.sqrt(norm2(S.init()))));let v=scale(S.init(),1/Math.sqrt(norm2(S.init()))),U=v,cum=1;const F=[];
+        F.push({v,U,cum,m:0,p:1,P0,t:'The input',c:key==='mix'?'Equal amplitudes on the constant mode ω<sub>0</sub> and the alternating mode ω<sub>4</sub>: amplitude ½ on the even sites and 0 on the odd ones, power ½ at q = 0 and ½ at q = −π. This is the paper\u2019s Eq. (36) on eight sites.':'The spike |0⟩ on eight sites. Its power is 1/8 at each of the eight wave numbers q = 2πk/8, drawn from −π to 3π/4.'});
+        for(let m=1;m<=S.m;m++){const W=Mb(U,1,0,S.b),p=norm2(W)/norm2(U);cum=norm2(W);U=W;v=scale(W,1/Math.sqrt(cum));
+          const w=U.re.map(x=>Math.round(x*(1<<m))).map(x=>(x<0?'−':'')+Math.abs(x));
+          let c=`Pointer in |+⟩, shift by one site on its |1⟩ branch, Hadamard, and the pointer reads ${S.b} with probability ${f3(p)} given the earlier successes. ${m>1?'All '+m+' rounds succeed':'The round succeeds'} with probability ${f3(cum)}.`;
+          if(key!=='mix')c+=` The unnormalized amplitudes are ${S.b?'signed ':''}binomial weights (${w.slice(0,m+1).join(', ')})/${1<<m} on sites 0 to ${m}, ${S.b?'the high-pass analogue of Eq. (34)':'as Eq. (34) says'}, and the spectrum follows ${S.b?'sin':'cos'}<sup>${2*m}</sup>(q/2).`;
+          else c+=m===1?' The alternating mode has cos²(π/2) = 0 and is removed completely: the signal is now the constant mode ω<sub>0</sub>, exactly as Eq. (36) says.':' The constant mode passes with certainty, so nothing changes any more.';
+          F.push({v,U,cum,m,p,P0,t:`Round ${m}: keep outcome ${S.b}`,c})}
+        F.delay=5200;
+        P.load(F,(fr,el)=>{const x0=34,cw=36;
+          el('text',{x:4,y:12,class:'lab',style:'text-anchor:start'}).textContent=S.name+' · m = '+fr.m;
+          el('text',{x:336,y:12,class:'lab',style:'text-anchor:end;fill:var(--accent)'}).textContent='success so far '+f3(fr.cum);
+          const mid=62,hh=38,mxa=Math.max(...fr.v.re.map(Math.abs));
+          el('line',{x1:x0,y1:mid,x2:x0+cw*L,y2:mid,stroke:'var(--line)'});
+          for(let x=0;x<L;x++){const a=fr.v.re[x],h=hh*a/mxa;
+            el('rect',{x:x0+cw*x+8,y:h>=0?mid-h:mid,width:cw-16,height:Math.max(Math.abs(h),0.5),rx:2,fill:a>=0?'var(--cool)':'var(--bad)'});
+            el('text',{x:x0+cw*x+cw/2,y:mid+hh+12,class:'lab'}).textContent=x}
+          el('text',{x:4,y:mid+3,class:'lab',style:'text-anchor:start'}).textContent='Q(x)';
+          const base=200,H=68,qx=q=>x0+cw*L*(q+Math.PI)/(2*Math.PI),Pk=spec(fr.v),top=Math.max(...Pk,1/8);
+          el('line',{x1:x0,y1:base,x2:x0+cw*L,y2:base,stroke:'var(--line)'});
+          // filter curve scaled to the input spectrum: input power times transmission, renormalized
+          if(fr.m>0&&key!=='mix'){let d='';for(let i=0;i<=120;i++){const q=-Math.PI+2*Math.PI*i/120,T=S.b?Math.sin(q/2)**(2*fr.m):Math.cos(q/2)**(2*fr.m);d+=(d?'L':'M')+qx(q).toFixed(1)+' '+(base-H*(T/8/fr.cum)/top).toFixed(1)}
+            el('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':1.2,'stroke-dasharray':'4 3'})}
+          for(let k=0;k<L;k++){const q=qOf(k),h=H*Pk[k]/top;
+            el('rect',{x:qx(q)-6,y:base-h,width:12,height:Math.max(h,0.5),rx:2,fill:'var(--accent)',opacity:.85});
+            if(Pk[k]>0.004)el('text',{x:qx(q),y:base-h-4,class:'lab',style:'font-size:9px'}).textContent=Pk[k].toFixed(2).replace(/^0/,'')}
+          [['−π',-Math.PI],['−π/2',-Math.PI/2],['0',0],['π/2',Math.PI/2]].forEach(([s,q])=>el('text',{x:qx(q),y:base+12,class:'lab'}).textContent=s);
+          el('text',{x:170,y:226,class:'lab'}).textContent='power by wave number q'+(fr.m>0&&key!=='mix'?' · dashed: filter curve':'')});}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+      build('lo');
+    })();
+  })();
+
 })();
 </script>
 
