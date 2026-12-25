@@ -19504,11 +19504,329 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
     <p>Built from a full read of arXiv 2612.39553v1. Equation, figure and section references in parentheses match the paper; the section numbers of this chapter are our own.</p>
   </footer>
 </div>
+<div class="wrap" id="view-p-2612-40476" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Fri, Dec 25</span></div>
+  <div class="paperhead">
+    <h1>Four Moves Suffice, yet Arbitrarily Many Can Be Indispensable: Exact Equivalence Classes of Pure Subtraction Games</h1>
+    <p class="meta">Yuxi Liu · submitted to arXiv Dec 24, 2026 · math.CO · <a href="https://arxiv.org/abs/2612.40476" target="_blank" rel="noopener">arXiv 2612.40476</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">Two very different rulebooks can describe exactly the same game: in the single-heap game where a move removes 10, 11, 12, …, 20 or 31 counters, every one of those twelve moves is needed, since deleting any of them changes who wins from some heap, and yet the four-move rulebook {10, 20, 31, 41} produces precisely the same winners and losers, and even the same Sprague–Grundy values, at every heap size. Yuxi Liu's four-page paper builds a whole family of such games, one for each a ≥ 2, in which a shortest rulebook always has four moves while a rulebook that cannot be trimmed at all has a + 2. The method is elementary and complete: the losing heap sizes repeat with period 5a + 1, a difference test says which moves are safe, and a short covering argument lists every rulebook that works. Along the way the paper finds all the inclusion-minimal rulebooks, shows that the losing heaps alone pin down every Sprague–Grundy value, and counts the rulebooks of each size with a generating polynomial. Everything can be checked by hand on a period of sixteen heaps.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a subtraction game is, which heaps are losing, and how the mex rule computes Sprague–Grundy values;</li>
+        <li>why two move tables with the same values are interchangeable even inside sums of games;</li>
+        <li>the difference between a minimal table (nothing can be removed) and a shortest table (fewest moves), and why they can have very different sizes;</li>
+        <li>the difference test of Lemma 2 for a table to produce a prescribed periodic set of losing heaps;</li>
+        <li>why the moves a, 2a and 3a + 1 are forced, and how the remaining choices produce exactly the a + 1 minimal tables L, M<sub>1</sub>, …, M<sub>a</sub>;</li>
+        <li>why, in this family, the losing heaps determine the full value sequence 0<sup>a</sup>1<sup>a</sup>2<sup>a</sup>0 3<sup>a−1</sup>1 4<sup>a−1</sup>2;</li>
+        <li>how the one-period tables are counted by the polynomial Q<sub>a</sub>(x), giving 7, 27, 107, 427 tables for a = 2, 3, 4, 5.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>S</dt><dd>a move table: a set of positive integers; a move subtracts some d ∈ S from the heap, if d is at most the heap size</dd>
+        <dt>n</dt><dd>a heap size, n = 0, 1, 2, …</dd>
+        <dt>mex A</dt><dd>minimum excluded value: the least nonnegative integer not in the finite set A</dd>
+        <dt>g<sub>S</sub>(n)</dt><dd>Sprague–Grundy value (nim value) of heap n under table S</dd>
+        <dt>[u, v]</dt><dd>the integers from u to v; empty if u &gt; v</dd>
+        <dt>a, p</dt><dd>the family parameter a ≥ 2 and the period p = 5a + 1</dd>
+        <dt>Z</dt><dd>the prescribed losing residues [0, a − 1] ∪ {3a} modulo p</dd>
+        <dt>Z − Z</dt><dd>all differences z − z′ of two elements of Z, taken modulo p</dd>
+        <dt>F</dt><dd>the forced triple {a, 2a, 3a + 1}</dd>
+        <dt>L, M<sub>j</sub></dt><dd>the a + 1 minimal tables of Theorem 1, 1 ≤ j ≤ a</dd>
+        <dt>a + i, 3a + 1 + j</dt><dd>"low" and "high" optional moves, 1 ≤ i ≤ a − 1, 1 ≤ j ≤ a</dd>
+        <dt>Q<sub>a</sub>(x)</dt><dd>polynomial counting realizing tables inside [1, p − 1] by size</dd>
+        <dt>⊕</dt><dd>nim-sum: binary addition without carries (bitwise XOR)</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: take one or two.</b> The classic game with table {1, 2}. Its losing heaps are the multiples of 3, and its values repeat 0, 1, 2. This warm-up is ours, not the paper's; it shows every definition at the smallest possible size.</li>
+        <li><b>Example B: the paper's family at a = 3.</b> Period p = 16, losing residues Z = {0, 1, 2, 9}, forced moves F = {3, 6, 10}, and the four minimal tables L = {3, 4, 5, 6, 10}, M<sub>1</sub> = {3, 5, 6, 10, 11}, M<sub>2</sub> = {3, 6, 10, 12} and M<sub>3</sub> = {3, 6, 10, 13}. This is the smallest member of the family in which a minimal table (five moves) is longer than a shortest one (four). We worked out its tables from the paper's formulas; the paper's own displayed example is a = 10, which appears in Section 6.</li>
+      </ul>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Subtraction games">
+      <span class="num">1 · SUBTRACTION GAMES</span>
+      <h2>Who wins a game of taking counters from a heap?</h2>
+      <p>The paper is about the simplest family of two-player games there is, and the first job is to say precisely what a game is and what it means to win one. All the later questions, about which rules can be swapped for which, are questions about the answer to "who wins from here?", so that answer has to be computable.</p>
+      <p>A single heap holds n counters. Two players alternate, and on each turn the player to move must remove some number of counters chosen from a fixed list, the move table. A player who cannot move loses; this convention is called normal play. Both players see everything and have the same options, so the game is impartial: only the heap size matters, not whose turn it is.</p>
+      <div class="def"><span class="label">Definition · move table and legal move (Section 1)</span>
+        <div class="math" data-tex="S\subseteq\{1,2,3,\dots\},\qquad n\;\longrightarrow\;n-d\quad\text{for any } d\in S \text{ with } d\le n."></div>
+        <p>In words: a move table is any set of positive integers, finite or infinite. From a heap of n counters you may subtract any listed amount that does not exceed n. Heap 0 never has a move, so the player facing it loses.</p>
+      </div>
+      <p>Every heap is either winning for the player about to move or losing for that player, and the classification can be computed upward from heap 0. A heap is losing exactly when every move from it leads to a winning heap, and winning exactly when at least one move leads to a losing heap. Such a move is called a <span class="term">witness</span> in what follows: a move from a winning heap to a losing one. Combinatorial game theory calls losing heaps P-positions (the previous player wins) and winning heaps N-positions (the next player wins); the paper speaks of losing positions.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why must every heap be exactly one of the two?</span></summary><div class="pfbody">
+        <p>This standard argument is background, not the paper's. Use induction on n. Heap 0 has no moves, so it is losing. Suppose every heap smaller than n has already been classified. Every move from n goes to a smaller heap, which is either winning or losing. If some move reaches a losing heap, the player to move takes it and leaves the opponent in a losing position, so n is winning. If every move reaches a winning heap, whatever the player does hands the opponent a win, so n is losing. The two cases are exclusive and cover everything.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A.</b> With table {1, 2}, heap 0 is losing. Heaps 1 and 2 can move to 0, so they are winning. Heap 3 can only reach 2 or 1, both winning, so it is losing. The pattern continues: heaps 4 and 5 can reach 3, heap 6 cannot reach any losing heap, and the losing heaps are exactly 0, 3, 6, 9, …, the multiples of 3. The winning strategy is to always leave a multiple of 3.</p>
+      <p><b>Example B.</b> With table L = {3, 4, 5, 6, 10}, heaps 0, 1 and 2 have no move at all and are losing. Heaps 3 to 8 each reach one of 0, 1, 2 by subtracting something between 3 and 6, so they are winning. Heap 9 can reach 6, 5, 4 or 3, all winning, so it is losing. The losing heaps in the first sixteen are 0, 1, 2 and 9, and Section 3 shows they repeat with period 16.</p>
+      <p class="short"><b>In short:</b> a subtraction game is a move table S; heap 0 is losing, and a heap is winning exactly when some move from it, a witness, reaches a losing heap.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Nim values">
+      <span class="num">2 · NIM VALUES AND THE MEX RULE</span>
+      <h2>What more than "win or lose" does a heap carry?</h2>
+      <p>Knowing who wins a single heap is not enough when games are played side by side. In a sum of games, a player chooses one component and makes a move there, and the player with no move in any component loses. Two heaps that are both winning can add up to a losing position, so the win/lose label alone cannot predict sums. The paper's notion of equivalence uses a finer invariant, the nim value, which does predict sums.</p>
+      <p>The minimum excluded value of a finite set A of nonnegative integers is the least nonnegative integer not in A: mex{0, 1, 3} = 2, mex{1, 2} = 0 and mex of the empty set is 0. The paper defines</p>
+      <div class="def"><span class="label">Definition · Sprague–Grundy value (Section 1)</span>
+        <div class="math" data-tex="g_{S}(n)=\operatorname{mex}\{\,g_{S}(n-d)\;:\;d\in S,\ d\le n\,\}."></div>
+        <p>In words: the value of a heap is the smallest number that none of its options has. A heap with no options has value 0; a heap whose options have values 0 and 1 but not 2 has value 2. The recursion runs upward from heap 0, exactly like the win/lose classification.</p>
+      </div>
+      <div class="fact"><span class="label">Fact · value zero means losing</span>
+        <p>A heap is losing exactly when its value is 0 (Section 1). A value-0 heap has no option of value 0, since mex would then be at least 1; a heap of positive value g has an option of value 0, since mex g &gt; 0 means 0 appears among the options. So value 0 behaves exactly like "losing" in the recursion of Section 1.</p>
+      </div>
+      <p>The reason values are worth computing is a theorem from the 1930s that the paper uses in one sentence ("equality of the full functions also gives equivalence under disjunctive sums"). The statement and the nim-sum are background we add here.</p>
+      <div class="fact"><span class="label">Fact · Sprague–Grundy theorem (background)</span>
+        <div class="math" data-tex="g(G_{1}+G_{2}+\cdots+G_{k})=g(G_{1})\oplus g(G_{2})\oplus\cdots\oplus g(G_{k})."></div>
+        <p>In words: the value of a sum of impartial games is the nim-sum of the values, where ⊕ writes the numbers in binary and adds each column modulo 2. In particular a sum is losing exactly when the nim-sum of its parts is 0. Two games with equal values can be swapped inside any sum without changing who wins.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">background</span><span class="q">Why does the nim-sum predict sums of games?</span></summary><div class="pfbody">
+        <p>This sketch is ours and standard. Write s = g(G<sub>1</sub>) ⊕ ⋯ ⊕ g(G<sub>k</sub>). By the definition of mex, a component of value g can be moved to any smaller value but never to value g itself. If s = 0, every move changes exactly one component value, which changes s, so every move leaves s ≠ 0. If s ≠ 0, look at the highest binary digit of s; some component value g has a 1 in that digit, and g ⊕ s is smaller than g, so that component can be moved to value g ⊕ s, which makes the new nim-sum 0. So the positions with s = 0 are exactly those from which every move leads to s ≠ 0, and those with s ≠ 0 have a move to s = 0: the same two rules that define losing and winning. The full theorem, that s is the value of the sum and not only its zero test, follows by checking the mex rule in the same way.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A.</b> Under {1, 2}, heap 0 has value 0, heap 1 has the single option 0 and value mex{0} = 1, heap 2 has options 1 and 0 and value mex{0, 1} = 2, heap 3 has options 2 and 1 and value mex{1, 2} = 0. The values repeat 0, 1, 2 forever. A sum of heaps 4 and 5 has values 1 and 2 with nim-sum 01 ⊕ 10 = 11 in binary, which is 3, not 0, so the first player wins. Both heaps are winning on their own, yet a sum of two heaps of 4 has nim-sum 1 ⊕ 1 = 0 and is lost for the player to move: copy the opponent's move in the other heap.</p>
+      <p><b>Example B.</b> Under L = {3, 4, 5, 6, 10} the first sixteen values are</p>
+      <div class="math" data-tex="0\,0\,0\;\;1\,1\,1\;\;2\,2\,2\;\;0\;\;3\,3\;\;1\;\;4\,4\;\;2 ."></div>
+      <p>Heap 13, for instance, has options 13 − 3 = 10, 13 − 4 = 9, 13 − 5 = 8, 13 − 6 = 7 and 13 − 10 = 3, with values 3, 0, 2, 2, 1. The set {0, 1, 2, 3} is present, so the value is 4.</p>
+      <p>The animation below runs the mex recursion for real. At each heap it lists the options, marks which values among 0 to 5 they hit, and writes down the first gap. The chips choose the table: Example A, Example B's L and M<sub>3</sub>, and the table L with the move 4 deleted, which Section 4 explains. After the first period the last frame computes a second period and compares it with the first.</p>
+      <div class="player" id="pSubMex">
+        <div class="ptitle"><span class="label">Animation · the mex recursion</span>
+          <div class="scen"><button class="chip" data-scen="ex12" aria-pressed="false">{1, 2}</button><button class="chip" data-scen="L" aria-pressed="true">L, a = 3</button><button class="chip" data-scen="M3" aria-pressed="false">M₃, a = 3</button><button class="chip" data-scen="Lm4" aria-pressed="false">L without 4</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 200" role="img" aria-label="Heaps drawn as numbered cells holding their nim values, with the options of the current heap highlighted and a row of candidate values showing the minimum excluded value."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>value 0 (losing)</span><span><i class="sw" style="background:var(--cool)"></i>option of the current heap</span><span><i class="sw" style="background:var(--bad)"></i>differs from the target</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> the value g<sub>S</sub>(n) is the mex of the values of the options; value 0 means losing, and by the Sprague–Grundy theorem equal values make games interchangeable in any sum.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Minimal and shortest">
+      <span class="num">3 · EQUIVALENT TABLES, MINIMAL AND SHORTEST</span>
+      <h2>How small can a rulebook be, and in which sense of small?</h2>
+      <p>Different tables can give the same function n ↦ g<sub>S</sub>(n), and then the games are the same for every practical purpose. That makes each value sequence a class of tables, and it is natural to ask for the smallest representatives. There are two inequivalent meanings of "smallest", and the paper is about how far apart they can be.</p>
+      <div class="def"><span class="label">Definition · minimal and shortest tables (Section 1)</span>
+        <p>Fix a target function. A table is <span class="term">minimal</span> if it realizes the target and every proper subtable fails to. A table is <span class="term">shortest</span> if it realizes the target with the fewest possible moves.</p>
+        <p>In words: in a minimal table every move is indispensable, since no subtable does the same job; in particular deleting any single move breaks it. A shortest table is one of least cardinality. Every shortest table is minimal, but a minimal table can be much larger than a shortest one.</p>
+      </div>
+      <p><b>Example A.</b> The table {1, 2, 4} gives the same values 0, 1, 2, 0, 1, 2, … as {1, 2}: from heap n the extra move 4 lands on n − 4, which has the same value as n − 1, so it adds no new option value. So {1, 2, 4} is not minimal. The table {1, 2} is minimal, since {1} gives 0, 1, 0, 1, … and {2} gives 0, 0, 1, 1, …, and it is also shortest, since no single move gives three different values.</p>
+      <p>The question in the paper is the gap between the two extremes inside one class, with the shortest size held fixed: if a class has a four-move representative, how large can a minimal one be? The paper places this among earlier work it cites. Ho studies which moves can be added to a table without changing its nim sequence; Cassaigne, Duchêne and Rigo use the difference set of the losing positions in a realization criterion; Lomič gives a hitting-set description of nim-equivalent games; Maki studies the largest and smallest tables with a given set of losing positions and gives a criterion implying minimality; and Low studies a variant with a single shared pass, which this paper does not use.</p>
+      <p>The answer is that the gap is unbounded. The main theorem says exactly which tables realize the family's value sequence.</p>
+      <div class="fact"><span class="label">Theorem 1</span>
+        <p>Fix a ≥ 2, put p = 5a + 1 and Z = [0, a − 1] ∪ {3a} in ℤ/pℤ, let F = {a, 2a, 3a + 1}, and define</p>
+        <div class="math" data-tex="L=F\cup[a+1,\,2a-1],\qquad M_{j}=F\cup\{3a+1+j\}\cup[a+j+1,\,2a-1]\quad(1\le j\le a)."></div>
+        <p>For every move table S the following are equivalent: (1) its losing heaps are exactly the heaps whose residue modulo p lies in Z; (2) its nim sequence is the infinite repetition of</p>
+        <div class="math" data-tex="0^{a}\,1^{a}\,2^{a}\,0\,3^{a-1}\,1\,4^{a-1}\,2 ;"></div>
+        <p>(3) every move has residue in [a, 2a] ∪ [3a + 1, 4a + 1], and S contains L or one of M<sub>1</sub>, …, M<sub>a</sub>. In particular these a + 1 tables are exactly the minimal tables; a shortest one has four moves, and L has a + 2 indispensable moves.</p>
+      </div>
+      <p>The word in item (2) uses exponents for repetition, so 0<sup>a</sup> means a zeros in a row. Its length is a + a + a + 1 + (a − 1) + 1 + (a − 1) + 1 = 5a + 1 = p.</p>
+      <p><b>Example B.</b> At a = 3 the word is 000 111 222 0 33 1 44 2, of length 16, which is exactly the list computed under L in Section 2. The table L = {3, 6, 10} ∪ {4, 5} has five moves and is minimal, while M<sub>2</sub> = {3, 6, 10, 12} and M<sub>3</sub> = {3, 6, 10, 13} have four. The table M<sub>1</sub> = {3, 6, 10} ∪ {11} ∪ {5} has five.</p>
+      <p class="short"><b>In short:</b> a minimal table has no removable move, a shortest one has the fewest moves; Theorem 1 lists every table in one family of classes and shows minimal tables of size a + 2 next to shortest tables of size 4.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · The difference test">
+      <span class="num">4 · PERIODIC LOSING HEAPS AND THE DIFFERENCE TEST</span>
+      <h2>Given the losing heaps, how do we tell whether a table produces them?</h2>
+      <p>Theorem 1 is proved by first fixing the losing heaps and asking which tables produce them; the full value sequence comes afterwards. For losing heaps that repeat with period p there is a clean test, and it reduces an infinite question to a finite one about a single period.</p>
+      <p>Two things can go wrong for a table. It can allow a move between two prescribed losing heaps, which would make the larger one winning. Or it can fail to give some prescribed winning heap a move into a losing one. The first failure is controlled by differences of losing residues, the second by witnesses in the first period.</p>
+      <div class="fact"><span class="label">Lemma 2</span>
+        <p>A table realizes the losing residues Z if and only if every move has residue outside Z − Z, and each heap 0 ≤ n &lt; p outside Z admits an actual move d ≤ n into Z.</p>
+      </div>
+      <p>Here Z − Z is the set of all residues z − z′ modulo p with z, z′ ∈ Z, which always contains 0. A move d is <span class="term">safe</span> if its residue is not in Z − Z. The second condition asks for a witness at every winning heap of the first period, using moves no larger than the heap itself.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do safety and first-period witnesses suffice, and why are they needed?</span></summary><div class="pfbody">
+        <p>The paper's proof, with the steps spelled out. Necessity of safety: if a move d has residue z − z′ with z, z′ ∈ Z, pick a heap n ≡ z modulo p large enough that n ≥ d. Then n − d ≡ z′ is also a prescribed losing heap and nonnegative, so n would have a move to a losing heap and could not be losing. Necessity of witnesses is the definition of winning in the first period.</p>
+        <p>Sufficiency: safety forbids a move between two heaps with residues in Z at every heap size, since their difference would lie in Z − Z. A witness at a first-period heap n, a move d ≤ n with n − d ∈ Z, is still a witness at n + kp: the same move lands on n − d + kp, which has the same residue. Now induct on the heap size: a heap with residue in Z has no move to a losing heap (all smaller heaps are classified correctly by induction, and safety rules out the ones with residue in Z), so it is losing; a heap with residue outside Z has its shifted witness, so it is winning. The paper notes the same argument works for infinite tables, since each heap has only finitely many options.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>For the family, the paper computes the differences in two pieces. The block [0, a − 1] minus itself gives [−(a − 1), a − 1]. The isolated residue 3a minus the block gives [2a + 1, 3a], and the block minus 3a gives the negative of that interval, which modulo p = 5a + 1 is the same interval again. Taking the complement in [1, p − 1] leaves</p>
+      <div class="def"><span class="label">Safe residues (Section 2)</span>
+        <div class="math" data-tex="d \bmod p\;\in\;[a,\,2a]\;\cup\;[3a+1,\,4a+1]."></div>
+        <p>In words: a move is safe exactly when its remainder on division by p lies in one of two windows of a + 1 residues each. These are the two intervals in item (3) of Theorem 1.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">check</span><span class="q">Why is −[2a + 1, 3a] the same interval modulo 5a + 1?</span></summary><div class="pfbody">
+        <p>This one-line check is ours. Modulo p = 5a + 1, the negative of r is p − r. So −(2a + 1) ≡ 3a and −3a ≡ 2a + 1, and as r runs over [2a + 1, 3a], p − r runs over the same interval in reverse order. The forbidden residues are therefore [0, a − 1], [4a + 2, 5a] (the negatives of [1, a − 1]) and [2a + 1, 3a], and the residues left over in [1, 5a] are exactly [a, 2a] and [3a + 1, 4a + 1].</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example B.</b> With a = 3 and p = 16, Z = {0, 1, 2, 9}. The block differences are 0, ±1, ±2, that is 0, 1, 2, 14, 15. The differences 9 − {0, 1, 2} are 9, 8, 7, and {0, 1, 2} − 9 are −9, −8, −7, which modulo 16 are 7, 8, 9 again. So Z − Z = {0, 1, 2, 7, 8, 9, 14, 15} and the safe residues are {3, 4, 5, 6} ∪ {10, 11, 12, 13}, matching [3, 6] ∪ [10, 13]. The table L without the move 4 is still safe, but heap 13 then has options 10, 8, 7 and 3 with values 3, 2, 2, 1 and no option of value 0: it has lost its only witness and becomes a losing heap, which is the red cell in the animation of Section 2.</p>
+      <p>The paper adds one remark that matters later: a move of size at least p can never be a first-period witness, because it exceeds every first-period heap. Such moves can be present only if they are safe, and they never help.</p>
+      <p class="short"><b>In short:</b> periodic losing heaps Z are realized exactly when every move avoids the residues Z − Z and every winning heap of the first period has a witness; for the family the safe residues are [a, 2a] ∪ [3a + 1, 4a + 1].</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Forced moves">
+      <span class="num">5 · FORCED MOVES AND THE ONE REAL CHOICE</span>
+      <h2>Which moves must every table contain, and what freedom is left?</h2>
+      <p>With Lemma 2 in hand, finding all realizing tables becomes a covering problem on one period: list, for each winning heap of the first period, the safe moves that would serve as its witness, and choose a set of moves that covers every heap. Some heaps have only one candidate, which forces that move; the rest of the problem turns out to have a very simple shape.</p>
+      <p>The winning heaps of the first period are [a, 3a − 1] and [3a + 1, 5a]. Three of them have a single safe witness, as the paper shows.</p>
+      <div class="fact"><span class="label">Fact · the forced triple F = {a, 2a, 3a + 1} (Section 2)</span>
+        <p>Heap a forces the move a. Heap 3a − 1 forces 2a: its differences to the block [0, a − 1] lie in [2a, 3a − 1], of which only 2a is safe. Heap 3a + 1 forces 3a + 1: its difference to 3a is 1, which is unsafe, and its differences to the block are [2a + 2, 3a + 1], of which only 3a + 1 is safe.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">check</span><span class="q">Why does heap a have no other witness?</span></summary><div class="pfbody">
+        <p>Our expansion of the paper's one-word claim. From heap a the only losing heaps below it are 0, …, a − 1, so a witness d has d = a − z with z ∈ [0, a − 1], that is d ∈ [1, a]. Of these only d = a is safe, because [1, a − 1] lies in Z − Z.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The triple already covers most of the period. Subtracting a or 2a from heaps in [a, 3a − 1] lands in the block; subtracting 3a + 1 from heaps in [3a + 1, 4a] lands in the block; and heap 5a reaches 3a by subtracting 2a. What remains are the heaps 4a + i with 1 ≤ i ≤ a − 1. At such a heap, the paper lists all possible witnesses:</p>
+      <div class="def"><span class="label">Remaining requirements (Section 2)</span>
+        <div class="math" data-tex="4a+i\;\xrightarrow{\;a+i\;}\;3a,\qquad 4a+i\;\xrightarrow{\;3a+1+j\;}\;a+i-1-j\in[0,a-1]\quad(i\le j\le a)."></div>
+        <p>In words: heap 4a + i is won either by the <span class="term">low move</span> a + i, which reaches the isolated losing heap 3a, or by a <span class="term">high move</span> 3a + 1 + j with j ≥ i, which reaches the block. A high move with index j covers every requirement i ≤ j at once; a low move covers only its own.</p>
+      </div>
+      <p>This is a nested covering problem, and the paper solves it in a few lines. If no high move is present, all a − 1 low moves are compulsory, which gives L = F ∪ [a + 1, 2a − 1]. Otherwise take the largest high index j present: it covers every requirement with i ≤ j, and the requirements with j &lt; i ≤ a − 1 still need their own low moves, which gives M<sub>j</sub> = F ∪ {3a + 1 + j} ∪ [a + j + 1, 2a − 1]. Conversely these tables cover all requirements and use only safe moves.</p>
+      <div class="fact"><span class="label">Fact · the a + 1 minimal tables are pairwise incomparable</span>
+        <p>No one of L, M<sub>1</sub>, …, M<sub>a</sub> contains another (Section 2): the table L alone lacks a high move, each M<sub>j</sub> has its own high move, and every M<sub>j</sub> omits the low move a + 1. So each is minimal, and every realizing table contains at least one of them.</p>
+      </div>
+      <p>The sizes follow by counting: |L| = 3 + (a − 1) = a + 2, and |M<sub>j</sub>| = 4 + (a − 1 − j) = a + 3 − j for j ≤ a − 1, while M<sub>a</sub> has the empty low interval [2a + 1, 2a − 1] and size 4. (This count is ours, read off the displayed formulas.) So M<sub>a−1</sub> and M<sub>a</sub> have four moves, M<sub>1</sub> has a + 2, and every size from 4 to a + 2 occurs, as the abstract states.</p>
+      <p><b>Example B.</b> At a = 3, heaps 3, 8 and 10 force the moves 3, 6 and 10. The remaining heaps are 13 and 14. Heap 13 can use the low move 4 (to 9) or the high moves 11, 12, 13 (to 2, 1, 0). Heap 14 can use the low move 5 (to 9) or the high moves 12, 13 (to 2, 1). With no high move, both low moves are needed: L = {3, 4, 5, 6, 10}. With 11 as the largest high move, heap 14 still needs 5: M<sub>1</sub> = {3, 5, 6, 10, 11}. With 12 or 13, both heaps are covered: M<sub>2</sub> = {3, 6, 10, 12}, M<sub>3</sub> = {3, 6, 10, 13}.</p>
+      <p>The animation below carries out this argument by computer for a = 2, 3 or 4. It colors the residues of one period, removes the unsafe ones, finds the heaps with a single candidate witness, and then searches all 2<sup>2a+2</sup> subsets of the safe first-period moves for the inclusion-minimal ones that pass Lemma 2. The search does not use the formulas for L and M<sub>j</sub>; the captions report whether its answer matches them.</p>
+      <div class="player" id="pSubCover">
+        <div class="ptitle"><span class="label">Animation · forced moves and minimal tables</span>
+          <div class="scen"><button class="chip" data-scen="2" aria-pressed="false">a = 2</button><button class="chip" data-scen="3" aria-pressed="true">a = 3</button><button class="chip" data-scen="4" aria-pressed="false">a = 4</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 220" role="img" aria-label="One period of heaps drawn as a strip of cells: losing residues, unsafe residues, chosen moves, and which winning heaps have a witness."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>losing residue (Z)</span><span><i class="sw" style="background:var(--bad)"></i>unsafe residue</span><span><i class="sw" style="background:var(--ok)"></i>move in table / heap covered</span><span><i class="sw" style="background:var(--cool)"></i>candidate</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> heaps a, 3a − 1 and 3a + 1 force the moves a, 2a and 3a + 1; the remaining heaps 4a + i are covered either by their own low move a + i or by one high move 3a + 1 + j with j ≥ i, and the largest high move chosen determines which of L, M<sub>1</sub>, …, M<sub>a</sub> results.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · All the values">
+      <span class="num">6 · FROM LOSING HEAPS TO ALL NIM VALUES</span>
+      <h2>Do the losing heaps decide the higher values too?</h2>
+      <p>Sections 4 and 5 classify tables by their losing heaps, item (1) of Theorem 1. Equivalence in sums needs the full values, item (2), and in general two tables with the same losing heaps can have different higher values. For this family the paper shows that cannot happen: every table with losing residues Z has the same value sequence. That is what makes the four-move table and the twelve-move table interchangeable inside any sum.</p>
+      <p>Call the periodic word of item (2) g. Its positions with a given value, the fibers, are</p>
+      <div class="def"><span class="label">Fibers of the value word (Section 3)</span>
+        <div class="math" data-tex="g^{-1}(0)=Z,\quad g^{-1}(1)=Z+a,\quad g^{-1}(2)=Z+2a,\quad g^{-1}(3)=[3a+1,4a-1],\quad g^{-1}(4)=[4a+1,5a-1]\pmod p ."></div>
+        <p>In words: the heaps of value 1 and of value 2 are copies of the losing pattern shifted by a and by 2a, and the heaps of value 3 and of value 4 are runs of a − 1 consecutive residues.</p>
+      </div>
+      <p>The proof has two halves. First, no table with losing residues Z can move between two heaps of the same proposed value: for values 0, 1 and 2 the fiber is a translate of Z, so differences lie in Z − Z; the fibers for values 3 and 4 each sit inside a translate of Z, so the same holds. All moves are safe by Lemma 2, so a heap never has an option of its own value. Second, a heap of value v must have options of every smaller value. Value 0 options exist by item (1), and the forced triple supplies the rest:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Value at the heap</th><th class="n">to 1</th><th class="n">to 2</th><th class="n">to 3</th></tr></thead>
+        <tbody>
+          <tr><td class="n">2</td><td class="n">a</td><td></td><td></td></tr>
+          <tr><td class="n">3</td><td class="n">2a</td><td class="n">a</td><td></td></tr>
+          <tr><td class="n">4</td><td class="n">3a + 1</td><td class="n">2a</td><td class="n">a</td></tr>
+        </tbody>
+      </table></div>
+      <p>For value 2 this includes the isolated residue 5a, from which subtracting a reaches 4a, of value 1. Every listed move is feasible in the first period, hence in every later one, and induction on the heap size with the mex rule gives g<sub>S</sub> = g. Conversely, the zero fiber of g is Z, so item (2) implies item (1).</p>
+      <details class="pf"><summary><span class="tagd">check</span><span class="q">Do the table's moves land where they should at a = 3?</span></summary><div class="pfbody">
+        <p>Our check on Example B, with values 000 111 222 0 33 1 44 2 at heaps 0 to 15. Value-2 heaps are 6, 7, 8 and 15; subtracting a = 3 gives 3, 4, 5 and 12, all of value 1. Value-3 heaps are 10 and 11; subtracting 2a = 6 gives 4 and 5 (value 1) and subtracting 3 gives 7 and 8 (value 2). Value-4 heaps are 13 and 14; subtracting 10 gives 3 and 4 (value 1), subtracting 6 gives 7 and 8 (value 2), and subtracting 3 gives 10 and 11 (value 3). Every requirement is met by F = {3, 6, 10} alone.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <div class="fact"><span class="label">Fact · least period p</span>
+        <p>Both the losing sequence and the value sequence have least period exactly p = 5a + 1, even counting eventual periods (Section 3). Any period would have to map Z to itself, and Z contains only one cyclic run of a consecutive losing residues, starting at 0, so the shift must be 0 modulo p.</p>
+      </div>
+      <p class="short"><b>In short:</b> the value fibers are translates of Z or lie inside them, so safe moves never join two heaps of equal value, and the forced triple supplies every smaller value the mex rule needs; the losing heaps therefore fix the whole sequence, with least period 5a + 1.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · How big a gap">
+      <span class="num">7 · HOW LARGE THE GAP CAN BE</span>
+      <h2>How fast does the gap grow, and could it grow faster?</h2>
+      <p>The family gives a minimal table of size a + 2 next to a shortest one of size 4, so the ratio (a + 2)/4 grows without bound. Measured against the least period p = 5a + 1, it grows linearly. The paper also explains why linear growth in the period is the most one can get when the losing word is purely periodic.</p>
+      <div class="fact"><span class="label">Fact · minimal tables live inside one period (Section 3)</span>
+        <p>Truncating any realizing table to [1, p − 1] keeps every first-period witness and keeps every move safe, so by Lemma 2 the truncation still realizes the losing word. Therefore a minimal table is already contained in [1, p − 1], and its size is at most p − 1. For this family the two safe windows give the sharper bound 2a + 2.</p>
+      </div>
+      <p>The paper phrases this as: the linear order is sharp for a fixed shortest size among tables realizing a purely periodic losing word. The sizes of minimal tables in the family fill every value from 4 to a + 2.</p>
+      <p><b>The paper's example, a = 10.</b> The period is 51. The table L = {10, 11, …, 20, 31} has twelve moves, and deleting any one of them changes a winner. The table {10, 20, 31, 41}, which is M<sub>10</sub>, preserves every nim value, and so by the Sprague–Grundy theorem the four moves alone suffice for every sum of such heaps. Our own deletion test agrees: removing 10 makes heap 10 losing, removing 20 makes heap 29 losing, removing 31 makes heap 31 losing, and removing 10 + i for 1 ≤ i ≤ 9 makes heap 40 + i losing, which is the requirement 4a + i of Section 5.</p>
+      <p class="short"><b>In short:</b> minimal tables can be (a + 2)/4 times longer than shortest ones, linear in the period, and no larger than one period in general, since any realizing table can be cut down to [1, p − 1].</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Counting tables">
+      <span class="num">8 · COUNTING THE TABLES</span>
+      <h2>How many one-period tables are there of each size?</h2>
+      <p>Theorem 1 says which tables work; the last section of the paper counts them. Moves of size at least p can be added freely as long as they are safe, so the count is taken over tables inside [1, p − 1], one representative per period, and recorded by cardinality in a generating polynomial.</p>
+      <p>The safe residues in [1, p − 1] are exactly the three moves of F, the a − 1 low moves a + i and the a high moves 3a + 1 + j, which is 2a + 2 in all, and every realizing table contains F. Group the tables by the largest high move present. With none, only L is possible. With largest high index j &lt; a, the j − 1 smaller high moves and the j low moves with index at most j are optional, and the rest is forced. With j = a, both optional sets have size a − 1.</p>
+      <div class="def"><span class="label">Generating polynomial (Section 4)</span>
+        <div class="math" data-tex="Q_{a}(x)=x^{a+2}+\sum_{j=1}^{a-1}x^{a+3-j}(1+x)^{2j-1}+x^{4}(1+x)^{2a-2}."></div>
+        <p>In words: the coefficient of x<sup>k</sup> is the number of one-period realizing tables with k moves. Each term is the forced part, x to the size of M<sub>j</sub>, times one factor (1 + x) for each optional move, which is either absent (1) or present (x).</p>
+      </div>
+      <p>Setting x = 1 counts all tables, and the three groups give</p>
+      <div class="math" data-tex="Q_{a}(1)=1+2\sum_{j=1}^{a-1}4^{j-1}+4^{a-1}=1+\frac{2(4^{a-1}-1)}{3}+4^{a-1}=\frac{5\cdot4^{a-1}+1}{3}."></div>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where do the powers of 4 come from?</span></summary><div class="pfbody">
+        <p>The middle term at x = 1 is 2<sup>2j−1</sup> = 2 · 4<sup>j−1</sup>, and the last term is 2<sup>2a−2</sup> = 4<sup>a−1</sup>. The geometric sum Σ<sub>j=1</sub><sup>a−1</sup> 4<sup>j−1</sup> equals (4<sup>a−1</sup> − 1)/3, and adding 1 + 2(4<sup>a−1</sup> − 1)/3 + 4<sup>a−1</sup> over the common denominator 3 gives (3 + 2 · 4<sup>a−1</sup> − 2 + 3 · 4<sup>a−1</sup>)/3 = (5 · 4<sup>a−1</sup> + 1)/3. (The intermediate steps are ours.)</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example B.</b> At a = 3 the groups are L (size 5), largest high index 1 with no optional moves besides the low move 4 (sizes 5 and 6), largest index 2 with three optional moves (sizes 4 to 7), and largest index 3 with four optional moves (sizes 4 to 8). Expanding Q<sub>3</sub>(x) = x<sup>5</sup> + x<sup>5</sup>(1 + x) + x<sup>4</sup>(1 + x)<sup>3</sup> + x<sup>4</sup>(1 + x)<sup>4</sup> gives 2x<sup>4</sup> + 9x<sup>5</sup> + 10x<sup>6</sup> + 5x<sup>7</sup> + x<sup>8</sup>, and Q<sub>3</sub>(1) = 27 = (5 · 16 + 1)/3. For a = 2 the same expansion gives 3x<sup>4</sup> + 3x<sup>5</sup> + x<sup>6</sup>, seven tables. (These expansions are ours; we confirmed both by running the mex recursion on every subset of [1, p − 1].)</p>
+      <div class="fact"><span class="label">Fact · the shortest tables (Section 4)</span>
+        <p>The shortest tables are M<sub>a−1</sub> and M<sub>a</sub> when a &gt; 2; at a = 2 the table L is shortest as well. Any set of moves d ≥ p with residues in [a, 2a] ∪ [3a + 1, 4a + 1] may be adjoined to any realizing table without changing it, so Q<sub>a</sub> counts one-period representatives while Theorem 1 covers every table.</p>
+      </div>
+      <p class="short"><b>In short:</b> grouping one-period tables by their largest high move gives Q<sub>a</sub>(x), with (5 · 4<sup>a−1</sup> + 1)/3 tables in all: 7, 27, 107 and 427 for a = 2 to 5.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <p>The paper is a short theory paper with a complete proof, a formal verification in Lean that it reports, and finite computer checks. Its statements and figures:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Where</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Theorem 1</td><td>losing residues Z, the value word 0<sup>a</sup>1<sup>a</sup>2<sup>a</sup>0 3<sup>a−1</sup>1 4<sup>a−1</sup>2, and "safe and contains L or some M<sub>j</sub>" are equivalent</td></tr>
+          <tr><td>Theorem 1</td><td>exactly a + 1 minimal tables; shortest size 4; L has a + 2 indispensable moves</td></tr>
+          <tr><td>Lemma 2</td><td>periodic losing residues realized iff all moves avoid Z − Z and every first-period winning heap has a witness</td></tr>
+          <tr><td>Section 2</td><td>safe residues [a, 2a] ∪ [3a + 1, 4a + 1]; forced triple {a, 2a, 3a + 1}</td></tr>
+          <tr><td>Section 3</td><td>least period 5a + 1 for losing and value sequences; minimal tables lie in [1, p − 1]; bound 2a + 2 for this family</td></tr>
+          <tr><td>Section 4</td><td>Q<sub>a</sub>(1) = (5 · 4<sup>a−1</sup> + 1)/3; counts 7, 27, 107, 427 for a = 2, 3, 4, 5</td></tr>
+          <tr><td>Section 4</td><td>a = 10, p = 51: L = {10, …, 20, 31} has 12 indispensable moves; {10, 20, 31, 41} gives the same values</td></tr>
+          <tr><td>Verification</td><td>exhaustive check for 2 ≤ a ≤ 7: 87,360 safe first-period subsets, 9,102 valid tables, values checked over two periods</td></tr>
+          <tr><td>Verification</td><td>a = 10: mex comparison over four periods, and a witness heap for each deleted move</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We reran the mex recursion for every table in Theorem 1 for 2 ≤ a ≤ 7 over four periods, tested every single-move deletion, and enumerated all subsets of [1, p − 1] for a = 2, 3, 4: the counts by size match Q<sub>a</sub>(x) exactly, and every table with the right losing heaps has the full value word. The totals 87,360 = Σ 2<sup>2a+2</sup> and 9,102 = 7 + 27 + 107 + 427 + 1,707 + 6,827 also agree with the formulas. The two animations repeat parts of this in your browser.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is shown.</b> Theorem 1 is proved in full in under two pages, and each step is elementary enough to check by hand; we found no gaps in the parts we rederived, and our computations confirm every number the paper states. The author also reports that the main statements compile as Lean 4 modules (FourMoveRigidity, L17Completeness, L17Minimal, Printed) and names the declarations, though the paper gives no link to the code, so we could not inspect it.</p>
+      <p><b>What is claimed, and how far it reaches.</b> The result is an explicit family, not a general theory. The paper says so itself: its statements do not classify all outcome-equivalence classes, nor games with a pass. The sharpness remark, that linear growth in the period is the right order, rests on the simple truncation bound (a minimal table has at most p − 1 moves), which is an upper bound of the same order rather than a matching extremal construction. The family's ratio (a + 2)/4 is about p/20, so the constant is not addressed.</p>
+      <p><b>What is open.</b> The paper ends with the question it does not settle: whether a class with a shortest table of three moves can contain arbitrarily large minimal tables for purely periodic games.</p>
+      <p><b>Context and status.</b> The work fits a recent run of papers on subtraction sets with a common set of losing positions, several of them from December 2026, and it is careful to separate its question from theirs. The author discloses using an AI system for translation, readability and parts of the Lean verification. A single-author preprint, version 1, not yet refereed.</p>
+      <p><b>Why it is worth knowing.</b> The paper is a model of how a finite certificate settles an infinite question: periodicity plus a difference set turns "for all heaps" into a check over one period, and the remaining choice is a tiny covering problem. The same pattern of forced elements, nested coverage and a generating function for the free choices recurs throughout combinatorics.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>Y. Liu, <a href="https://arxiv.org/abs/2612.40476" target="_blank" rel="noopener">Four moves suffice, yet arbitrarily many can be indispensable: exact equivalence classes of pure subtraction games</a>, arXiv:2612.40476 (2026). The paper; the <a href="https://arxiv.org/html/2612.40476" target="_blank" rel="noopener">HTML version</a> is four pages.</p>
+        <p>T. Maki, <a href="https://arxiv.org/abs/2612.03786" target="_blank" rel="noopener">Extremal elements of the family of subtraction sets with common P-positions in subtraction games</a>, arXiv:2612.03786 (2026). The largest table with given losing positions, a criterion for the family to be nonempty, and a condition for a least table.</p>
+        <p>T. Maki, <a href="https://arxiv.org/abs/2612.03458" target="_blank" rel="noopener">Reflexivity criteria and minimality in subtraction games</a>, arXiv:2612.03458 (2026). A criterion under which a subtraction set is minimal among all sets with the same losing positions.</p>
+        <p class="note">We read the full text of the paper and the abstracts of the two Maki papers. The background on normal play, the proof that every heap is winning or losing, the Sprague–Grundy theorem and its sketch, Example A, the a = 3 tables and expansions, the size count of M<sub>j</sub>, and the deletion witnesses for a = 10 are ours. A standard textbook treatment of the Sprague–Grundy theorem is in Berlekamp, Conway and Guy, <i>Winning Ways for Your Mathematical Plays</i>, which we did not open for this chapter.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.40476v1. Section, theorem and lemma references in parentheses match the paper, which numbers no equations; the section numbers of this chapter are our own.</p>
+  </footer>
+</div>
 
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-40476',date:'2026-12-25',title:'Four Moves Suffice, yet Arbitrarily Many Can Be Indispensable: Exact Equivalence Classes of Pure Subtraction Games',authors:'Liu',field:'math.CO',tags:['combinatorial games','Sprague\u2013Grundy','periodicity'],mins:30,
+     dek:'In the take-away game with moves 10 to 20 and 31, every one of the twelve moves is needed, yet the four moves 10, 20, 31, 41 give exactly the same game. This paper builds a family where minimal rulebooks have a + 2 moves and shortest ones four, and lists every rulebook that works using one difference test and a small covering argument.'},
     {id:'2612-39553',date:'2026-12-24',title:'Quantum Signal Processing by Nondemolition Measurements',authors:'Tamir',field:'quant-ph',tags:['phase estimation','Fourier analysis','quantum measurement'],mins:45,
      dek:'A quantum signal on a ring of 2<sup>n</sup> sites can report its frequency one bit at a time and come back unchanged: one helper qubit, shifts of the ring that halve each round, and a classical phase correction read every bit of a Fourier mode with certainty, and on Shor\u2019s exponent register they reproduce exactly the frequency statistics of the quantum Fourier transform. The same controlled shift, read differently, gives low-pass and high-pass filters, autocorrelations, an estimate of how many frequencies a signal holds, and both frequencies of a two-mode signal by Prony\u2019s method.'},
     {id:'2612-35875',date:'2026-12-23',title:'First-Fit Uses Fewer Than (3 + 2\u221a2)\u03c9 Colors on Nonempty Interval Graphs',authors:'Faghfoor Maghrebi',field:'cs.DS',tags:['online coloring','interval graphs','potential functions'],mins:35,
@@ -25958,6 +26276,110 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
           el('text',{x:170,y:226,class:'lab'}).textContent='power by wave number q'+(fr.m>0&&key!=='mix'?' · dashed: filter curve':'')});}
       root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
       build('lo');
+    })();
+  })();
+
+
+  // ================= 2612.40476: subtraction games, minimal vs shortest tables =================
+  (function(){
+    if(!document.getElementById('pSubMex'))return;
+    function grundy(S,N){const G=[];for(let n=0;n<N;n++){const o=new Set();S.forEach(d=>{if(d<=n)o.add(G[n-d])});let m=0;while(o.has(m))m++;G.push(m)}return G}
+    function famWord(a){return[...Array(a).fill(0),...Array(a).fill(1),...Array(a).fill(2),0,...Array(a-1).fill(3),1,...Array(a-1).fill(4),2]}
+    const setS=A=>'{'+A.join(', ')+'}';
+
+    // ---------- animation 1: the mex recursion ----------
+    (function(){
+      const root=document.getElementById('pSubMex'),P=Player(root);
+      const W3=famWord(3);
+      const SC={ex12:{S:[1,2],per:3,first:9,word:[0,1,2],name:'{1, 2}',intro:'Example A, the table {1, 2}. The recursion starts at heap 0 and moves right; the target is the repeating word 0, 1, 2.'},
+        L:{S:[3,4,5,6,10],per:16,first:16,word:W3,name:'L = {3, 4, 5, 6, 10}',intro:'Example B, the table L = {3, 4, 5, 6, 10} for a = 3. The target is the word 000 111 222 0 33 1 44 2 of Theorem 1, period 16.'},
+        M3:{S:[3,6,10,13],per:16,first:16,word:W3,name:'M₃ = {3, 6, 10, 13}',intro:'Example B, the four-move table M₃ = {3, 6, 10, 13}. It should give exactly the same values as L.'},
+        Lm4:{S:[3,5,6,10],per:16,first:16,word:W3,name:'L without 4 = {3, 5, 6, 10}',intro:'The table L with the move 4 deleted. All its moves are still safe, but the target word may fail somewhere.'}};
+      function build(key){const sc=SC[key],N=2*sc.first,G=grundy(sc.S,N),tgt=n=>sc.word[n%sc.per];const F=[];
+        F.push({n:-1,upto:0,t:'The table',c:sc.intro+' Each cell is a heap; its number is printed below it, its value inside once computed.'});
+        for(let n=0;n<sc.first;n++){const mv=sc.S.filter(d=>d<=n),op=mv.map(d=>n-d),vals=op.map(x=>G[x]),pres=new Set(vals);
+          let c;
+          if(!mv.length)c=`Every move in ${setS(sc.S)} is larger than ${n}, so heap ${n} has no options and its value is mex ∅ = 0: a losing heap.`;
+          else c=`Moves ${mv.join(', ')} lead to heaps ${op.join(', ')}, with values ${vals.join(', ')}. The smallest value missing from {${[...pres].sort((x,y)=>x-y).join(', ')}} is ${G[n]}${G[n]===0?', so heap '+n+' is losing':''}.`;
+          if(G[n]!==tgt(n))c+=` <b>The target value here is ${tgt(n)}.</b> ${tgt(n)!==0&&G[n]===0?'No option has value 0: this heap has lost its only witness.':'The sequence has left the target.'}`;
+          F.push({n,upto:n+1,mv,op,pres,G,t:`Heap ${n}`,c})}
+        const bad=[];for(let n=0;n<N;n++)if(G[n]!==tgt(n))bad.push(n);
+        const same=G.slice(sc.per,N).every((v,i)=>v===G[i%sc.per]);
+        F.push({n:-1,upto:N,G,fin:true,bad,t:'A second period',c:bad.length?`Running on to heap ${N-1}, the values differ from the target at ${bad.length} heaps, the first being heap ${bad[0]}. One deleted move changed the game, so the move 4 is indispensable in L.`:`Running on to heap ${N-1}, every value matches the target word${same?', and the second '+(key==='ex12'?'stretch':'period')+' repeats the first exactly':''}. ${key==='M3'?'Four moves give the same game as the five of L.':key==='L'?'Section 6 proves this continues forever.':'The values of {1, 2} repeat with period 3.'}`});
+        F.delay=4200;
+        P.load(F,(fr,el)=>{const per=key==='ex12'?9:16,cw=20,x0=10,rows=[34,92];
+          el('text',{x:4,y:12,class:'lab',style:'text-anchor:start'}).textContent=sc.name;
+          const G2=fr.G||[];
+          for(let n=0;n<(fr.fin?N:sc.first);n++){const r=Math.floor(n/per),x=x0+(n%per)*cw,y=rows[r];if(r>1)continue;
+            const known=n<fr.upto,v=known?G2[n]:null,isOpt=fr.op&&fr.op.includes(n),cur=n===fr.n,wrong=known&&v!==tgt(n);
+            let fill='var(--raise)';if(known&&v===0)fill='var(--accent)';if(isOpt)fill='var(--cool)';if(wrong)fill='var(--bad)';
+            el('rect',{x:x+1,y:y-14,width:cw-2,height:24,rx:3,fill,stroke:cur?'var(--fg)':'var(--line)','stroke-width':cur?2:1});
+            if(known){const t=el('text',{x:x+cw/2,y:y+3,class:'lab',style:'font-size:12px;fill:'+((v===0&&!isOpt)||isOpt||wrong?'var(--accent-ink)':'var(--fg)')});t.textContent=v}
+            el('text',{x:x+cw/2,y:y+21,class:'lab',style:'font-size:8px'}).textContent=n}
+          if(fr.mv){const y=150;el('text',{x:4,y:y-22,class:'lab',style:'text-anchor:start'}).textContent='values among the options of heap '+fr.n;
+            for(let v=0;v<=5;v++){const x=40+v*48,on=fr.pres.has(v),mex=v===fr.G[fr.n];
+              el('circle',{cx:x,cy:y,r:14,fill:on?'var(--cool)':'none',stroke:mex?'var(--accent)':'var(--line)','stroke-width':mex?2.5:1});
+              el('text',{x,y:y+4,class:'lab',style:'font-size:12px;fill:'+(on?'var(--accent-ink)':'var(--fg)')}).textContent=v}
+            el('text',{x:170,y:186,class:'lab',style:'fill:var(--accent)'}).textContent='mex = '+fr.G[fr.n]+'  (first value not hit)'}
+          if(fr.fin)el('text',{x:170,y:150,class:'lab',style:'font-size:11px;fill:'+(fr.bad.length?'var(--bad)':'var(--ok)')}).textContent=fr.bad.length?fr.bad.length+' heaps differ from the target':'all '+N+' values match the target';
+        })}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+      build('L');
+    })();
+
+    // ---------- animation 2: forced moves and the minimal tables ----------
+    (function(){
+      const root=document.getElementById('pSubCover');if(!root)return;const P=Player(root);
+      function analyse(a){const p=5*a+1,Z=new Set([...Array(a).keys(),3*a]),D=new Set();
+        Z.forEach(z=>Z.forEach(w=>D.add(((z-w)%p+p)%p)));
+        const safe=[];for(let d=1;d<p;d++)if(!D.has(d))safe.push(d);
+        const win=[];for(let n=0;n<p;n++)if(!Z.has(n))win.push(n);
+        const cand={};win.forEach(n=>cand[n]=safe.filter(d=>d<=n&&Z.has(n-d)));
+        const forcedBy={};win.forEach(n=>{if(cand[n].length===1)(forcedBy[cand[n][0]]=forcedBy[cand[n][0]]||[]).push(n)});
+        const forced=Object.keys(forcedBy).map(Number).sort((x,y)=>x-y);
+        const covers=T=>win.every(n=>cand[n].some(d=>T.has(d)));
+        const coveredBy=T=>new Set(win.filter(n=>cand[n].some(d=>T.has(d))));
+        const rem=win.filter(n=>!cand[n].some(d=>forced.includes(d)));
+        const valid=[];for(let m=0;m<(1<<safe.length);m++){const T=new Set(safe.filter((_,i)=>m>>i&1));if(covers(T))valid.push(T)}
+        const minimal=valid.filter(T=>[...T].every(d=>{const U=new Set(T);U.delete(d);return!covers(U)})).map(T=>[...T].sort((x,y)=>x-y));
+        // the paper's formulas, for comparison only
+        const Fp=[a,2*a,3*a+1],rng=(u,v)=>{const r=[];for(let x=u;x<=v;x++)r.push(x);return r};
+        const named=[{nm:'L',T:[...Fp,...rng(a+1,2*a-1)]}];for(let j=1;j<=a;j++)named.push({nm:'M'+'₁₂₃₄'[j-1],T:[...Fp,3*a+1+j,...rng(a+j+1,2*a-1)]});
+        named.forEach(o=>o.T.sort((x,y)=>x-y));const key=T=>T.join(',');
+        minimal.sort((x,y)=>{const ix=named.findIndex(o=>key(o.T)===key(x)),iy=named.findIndex(o=>key(o.T)===key(y));return ix-iy});
+        const match=minimal.length===named.length&&named.every(o=>minimal.some(T=>key(T)===key(o.T)));
+        const nameOf=T=>{const o=named.find(o=>key(o.T)===key(T));return o?o.nm:'?'};
+        return{a,p,Z,D,safe,win,cand,forced,forcedBy,rem,valid,minimal,match,nameOf,coveredBy}}
+      function build(a){const R=analyse(a),{p}=R,F=[];const Zs=[...R.Z].sort((x,y)=>x-y);
+        F.push({t:'The losing residues',c:`For a = ${a} the period is p = ${p} and the prescribed losing residues are Z = ${setS(Zs)}: a block of ${a} and the isolated residue ${3*a}. The top strip is one period of heaps; the bottom strip lists the possible moves 1 to ${p-1}.`,showZ:true});
+        F.push({t:'Unsafe moves',c:`Differences of two losing residues modulo ${p} give Z − Z; a move with such a residue would join two losing heaps. Removing them leaves the safe moves ${setS(R.safe)}, which is [${a}, ${2*a}] ∪ [${3*a+1}, ${4*a+1}], ${R.safe.length} moves.`,showZ:true,showD:true});
+        const fl=R.forced.map(d=>`heap ${R.forcedBy[d].join(', ')} → move ${d}`).join('; ');
+        const T0=new Set(R.forced),cov0=R.coveredBy(T0);
+        F.push({t:'Forced moves',c:`For each winning heap the program lists the safe moves that reach a losing heap. Some heaps have exactly one: ${fl}. So every table contains ${setS(R.forced)}, the triple F. With F alone, ${cov0.size} of the ${R.win.length} winning heaps already have a witness.`,showZ:true,showD:true,T:T0,cov:cov0});
+        const rl=R.rem.map(n=>`heap ${n}: ${R.cand[n].join(', ')}`).join('; ');
+        F.push({t:'What is left',c:`The heaps still without a witness are ${R.rem.join(', ')}, the heaps 4a + i. Their candidates are ${rl}. The first candidate of each is its low move a + i, leading to ${3*a}; the others are high moves, leading into the block, and a larger high move serves more heaps.`,showZ:true,showD:true,T:T0,cov:cov0,rem:R.rem});
+        R.minimal.forEach((T,i)=>{const S=new Set(T);F.push({t:`Minimal table ${i+1} of ${R.minimal.length}`,c:`${R.nameOf(T)} = ${setS(T)}, ${T.length} moves. Every winning heap of the period now has a witness, and deleting any one of these moves leaves some heap uncovered.`,showZ:true,showD:true,T:S,cov:R.coveredBy(S)})});
+        const sizes=R.minimal.map(T=>T.length);
+        F.push({t:'The search result',c:`Of the ${1<<R.safe.length} subsets of the safe moves, ${R.valid.length} pass Lemma 2, which equals (5 · 4<sup>${a-1}</sup> + 1)/3 = ${(5*4**(a-1)+1)/3}. Exactly ${R.minimal.length} are inclusion-minimal, of sizes ${sizes.join(', ')}: shortest ${Math.min(...sizes)}, longest ${Math.max(...sizes)} = a + 2. ${R.match?'They are exactly the tables '+R.minimal.map(R.nameOf).join(', ')+' of Theorem 1.':'They do not match the formulas.'}`,showZ:true,showD:true,sum:true});
+        F.delay=5600;
+        P.load(F,(fr,el)=>{const cw=Math.min(20,316/p),x0=(340-cw*p)/2,y1=40,y2=104;
+          el('text',{x:x0,y:16,class:'lab',style:'text-anchor:start'}).textContent='heaps 0 to '+(p-1)+' (one period)';
+          for(let n=0;n<p;n++){const x=x0+n*cw,inZ=R.Z.has(n),cv=fr.cov&&fr.cov.has(n),rm=fr.rem&&fr.rem.includes(n);
+            let fill='var(--raise)';if(inZ)fill='var(--accent)';else if(cv)fill='var(--ok)';else if(rm)fill='var(--cool)';
+            el('rect',{x:x+1,y:y1-12,width:cw-2,height:20,rx:3,fill,stroke:'var(--line)'});
+            el('text',{x:x+cw/2,y:y1+20,class:'lab',style:'font-size:7.5px'}).textContent=n}
+          el('text',{x:x0,y:y2-20,class:'lab',style:'text-anchor:start'}).textContent='moves 1 to '+(p-1);
+          for(let d=1;d<p;d++){const x=x0+d*cw,bad=fr.showD&&R.D.has(d),inT=fr.T&&fr.T.has(d),isC=fr.rem&&fr.rem.some(n=>R.cand[n].includes(d))&&!inT;
+            let fill='var(--raise)';if(bad)fill='var(--bad)';if(inT)fill='var(--ok)';else if(isC)fill='var(--cool)';
+            el('rect',{x:x+1,y:y2-12,width:cw-2,height:20,rx:3,fill,stroke:'var(--line)',opacity:bad?.55:1});
+            el('text',{x:x+cw/2,y:y2+20,class:'lab',style:'font-size:7.5px'}).textContent=d}
+          let y=150;
+          if(fr.rem){fr.rem.forEach(n=>{el('text',{x:x0,y,class:'lab',style:'text-anchor:start;font-size:10px'}).textContent=`heap ${n}: low ${R.cand[n][0]}, high ${R.cand[n].slice(1).join(', ')}`;y+=15})}
+          else if(fr.T&&!fr.sum){el('text',{x:170,y:y+4,class:'lab',style:'font-size:11px;fill:var(--ok)'}).textContent=setS([...fr.T].sort((x,y)=>x-y))+'  ·  '+fr.T.size+' moves'}
+          if(fr.sum){R.minimal.forEach(T=>{el('text',{x:x0,y,class:'lab',style:'text-anchor:start;font-size:10px'}).textContent=`${R.nameOf(T)}: ${setS(T)} (${T.length})`;y+=14})}
+        })}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
+      build(3);
     })();
   })();
 
