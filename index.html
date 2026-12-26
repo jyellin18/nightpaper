@@ -19821,10 +19821,452 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<!-- ================= PAPER: 2612.40535 ================= -->
+<div class="wrap" id="view-p-2612-40535" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Sat, Dec 26</span></div>
+  <div class="paperhead">
+    <h1>How Fair Can Auto-Deleveraging Be Without Increasing Risk?</h1>
+    <p class="meta">Pranay Anchuri · submitted to arXiv Dec 24, 2026 · cs.GT, q-fin.TR · <a href="https://arxiv.org/abs/2612.40535" target="_blank" rel="noopener">arXiv 2612.40535</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">When a crypto exchange has to close $544 million of winning short positions in about a minute, it can spread the pain almost perfectly evenly without taking on a single extra dollar of risk: on the realized prices after the crash of 10 October 2025, the paper's rule cuts the Hyperliquid positions with a Gini coefficient of 0.024, against 0.380 for the axiomatic rule with parameter θ = −1 at exactly the same risk and 0.833 for what the exchange actually did. The reason is a simple piece of convex optimization. Only a cut that pushes a position below what its own equity can cover protects the exchange; any cut beyond that point can be moved to someone else for free. Pranay Anchuri turns this observation into an optimization problem (minimize the variance of the percentage cuts subject to a bound on a tail-risk measure called CVaR), shows that the existing one-parameter family of rules is itself the solution of a sum-of-penalties problem, solves the single-rebound case in closed form with two cut levels, proves which fairness axioms survive, and then replays 39,482 real positions to measure the gap. Every idea fits on a batch of four accounts that can be checked with a calculator.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a short perpetual-futures position, its equity and its leverage are, and why an exchange sometimes has to cut winning positions;</li>
+        <li>the uncovered loss L<sub>i</sub>(r<sub>i</sub>, p) of Eq. 2 and why it is convex in the position kept;</li>
+        <li>conditional value at risk, the Rockafellar–Uryasev formula of Eq. 3, and why CVaR splits into a sum over accounts here (Lemma 1, Eq. 4);</li>
+        <li>why the position-weighted variance of cuts (Eq. 5) and the Gini coefficient (Eq. 6) measure fairness, and why proportional division is the fairest allocation of all;</li>
+        <li>why water-filling minimizes the exchange's loss at every price, and how the rule r<sup>κ</sup> of Eq. 9 interpolates between it and proportional division;</li>
+        <li>how the θ-family of Schlegel and Mamageishvili minimizes a sum of per-account penalties (Proposition 1, Eqs. 10 to 14);</li>
+        <li>the two-cut-level solution of Proposition 2 (Eqs. 16 to 19), derived from the KKT conditions;</li>
+        <li>which fairness axioms hold at minimum risk (Corollary 1, Proposition 3), and which fail in the data;</li>
+        <li>the paper's empirical numbers: Gini 0.380 to 0.024 at matched risk, 50 of 54 and 126 of 126 comparisons, and the 37-point gap between isolated and cross margin.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>N, i</dt><dd>the set of short accounts being deleveraged in one batch, and one account</dd>
+        <dt>q<sub>i</sub>, e<sub>i</sub></dt><dd>units of the asset account i is short, and the equity (dollars) backing that position</dd>
+        <dt>p<sub>τ</sub></dt><dd>mark price at the deleveraging time τ</dd>
+        <dt>ℓ<sub>i</sub> = p<sub>τ</sub>q<sub>i</sub>/e<sub>i</sub></dt><dd>leverage before deleveraging; ℓ̂<sub>i</sub> = p<sub>τ</sub>r<sub>i</sub>/e<sub>i</sub> after</dd>
+        <dt>Q, Ê</dt><dd>total position Q = Σ q<sub>i</sub>, and the target Ê that the total must be reduced to</dd>
+        <dt>r<sub>i</sub>, h<sub>i</sub></dt><dd>residual (units kept) and fraction cut h<sub>i</sub> = 1 − r<sub>i</sub>/q<sub>i</sub></dd>
+        <dt>h̄</dt><dd>position-weighted mean cut, always 1 − Ê/Q</dd>
+        <dt>p, p<sub>s</sub>, π<sub>s</sub></dt><dd>a future peak price; the S scenario peaks and their probabilities</dd>
+        <dt>[x]<sub>+</sub></dt><dd>max{x, 0}</dd>
+        <dt>L<sub>i</sub>, L</dt><dd>uncovered loss of account i and in total (Eq. 2)</dd>
+        <dt>β, ρ(r)</dt><dd>confidence level of CVaR, and the risk ρ(r) = CVaR<sub>β</sub> of the total uncovered loss (Eq. 3)</dd>
+        <dt>w<sub>s</sub>, φ<sub>i</sub></dt><dd>tail weights of the scenarios, and account i's risk contribution (Eq. 4)</dd>
+        <dt>D(r), G(r)</dt><dd>Q times the position-weighted variance of cuts (Eq. 5), and the Gini coefficient of cuts (Eq. 6)</dd>
+        <dt>R̄, R<sup>min</sup>, R<sup>prop</sup></dt><dd>a risk bound; the risk of water-filling and of proportional division (Eq. 8)</dd>
+        <dt>κ, r<sup>κ</sup></dt><dd>fraction of the excess risk allowed, and the paper's allocation rule (Eq. 9)</dd>
+        <dt>θ, φ<sub>θ</sub>, r<sup>θ</sup></dt><dd>parameter and transform of the Schlegel–Mamageishvili family (Eqs. 11, 12)</dd>
+        <dt>d, b<sub>i</sub></dt><dd>for one rebound to price p: d = p − p<sub>τ</sub> and b<sub>i</sub> = e<sub>i</sub>/d, the most units account i can keep with its loss covered</dd>
+        <dt>h<sub>lo</sub>, h<sub>hi</sub></dt><dd>the two common cut levels of Proposition 2</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: four short accounts.</b> The mark price is p<sub>τ</sub> = 100. Accounts A, B, C and D are each short q = 10 units, a notional of $1,000, backed by equity 1000, 250, 100 and 50 dollars, so their leverages are 1, 4, 10 and 20. The total is Q = 40 units and the exchange must bring it down to Ê = 30, a mean cut of 25 percent. We look at a single price rebound of 10 percent (to 110) and of 20 percent (to 120). This batch is ours, not the paper's; every number for it in this chapter was computed by us, by hand and in the animations.</li>
+        <li><b>Example B: two HYPE accounts.</b> The paper's own illustration from the HYPE market on 10 October 2025, where the price rose 13.51 percent in the next 24 hours: two accounts with initial leverages 1 and 9 and the positions each rule lets them keep.</li>
+      </ul>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Deleveraging">
+      <span class="num">1 · PERPETUAL FUTURES AND AUTO-DELEVERAGING</span>
+      <h2>Why would an exchange take money away from the winners?</h2>
+      <p>The whole paper is about a forced decision an exchange makes in a few seconds during a crash, so the first task is to say what is being decided and what the numbers mean.</p>
+      <p>A perpetual future is a derivative with no expiry date. A trader who is <span class="term">short</span> q units gains q dollars for every dollar the price falls and loses q dollars for every dollar it rises. To hold the position the trader deposits <span class="term">equity</span> e, collateral that absorbs losses. The ratio of the position's dollar value to its equity is the <span class="term">leverage</span>, ℓ = p<sub>τ</sub>q/e. A leverage of 10 means that a 10 percent price rise wipes out the equity.</p>
+      <p>Every short is matched by a long. When the price falls fast, some longs lose more than their equity, and the exchange cannot sell their positions quickly enough. Somebody has to absorb the shortfall. The last line of defense is <span class="term">auto-deleveraging</span> (ADL): the exchange forcibly closes part of the opposite, winning side, the shorts, so that the total open position matches what is left. On 10 October 2025 Hyperliquid did this in 67 markets in a little over a minute; in the hour before, mark prices had fallen by 5 to 28 percent. The amount to close is fixed by the shortfall. The question the paper asks is only how to divide it among the shorts.</p>
+      <div class="def"><span class="label">Definition · feasible allocation (Eq. 1)</span>
+        <div class="math" data-tex="0\le r_{i}\le q_{i}\quad\text{for all } i\in N,\qquad \sum_{i\in N} r_{i}=\widehat{E}."></div>
+        <p class="eqn">Eq. 1</p>
+        <p>In words: an allocation says how many units r<sub>i</sub>, the <span class="term">residual</span>, each account keeps. No account can keep more than it had or less than nothing, and the kept units must add up to the target Ê, which lies strictly between 0 and the starting total Q. The set of such vectors is written 𝓕(q, Ê).</p>
+      </div>
+      <p>The fraction cut from account i is h<sub>i</sub> = 1 − r<sub>i</sub>/q<sub>i</sub>. Because the residuals must sum to Ê, the position-weighted average cut is pinned down before any choice is made: h̄ = Q<sup>−1</sup> Σ q<sub>i</sub>h<sub>i</sub> = 1 − Ê/Q. A rule can only move the cuts around; it cannot change their weighted average.</p>
+      <p>The paper works in the model of Campbell et al. and of Schlegel and Mamageishvili, with three assumptions. Each market's batch is handled on its own, and the equity assigned to a position covers only that position (Assumption 1); for accounts trading several markets, equity is split in proportion to notional. Only shorts are cut and the residuals are then held unchanged over a horizon Δ (Assumption 2). The highest mark price over that horizon, p<sup>⋆</sup>, takes one of finitely many values p<sub>1</sub>, …, p<sub>S</sub> ≥ p<sub>τ</sub> with probabilities π<sub>s</sub> (Assumption 3). The peak is used rather than the closing price because it gives the largest loss the exchange could face if nothing else happens.</p>
+      <p><b>Example A.</b> Every account starts with 10 units, so Q = 40 and Ê = 30, and h̄ = 1 − 30/40 = 0.25. One allocation is to cut everybody by 25 percent, leaving 7.5 units each. Another is to leave A and B alone and take all ten units from C and D. Both are feasible; they differ in who pays and, as the next section shows, in what the exchange risks.</p>
+      <p class="short"><b>In short:</b> an allocation is a vector of residuals 0 ≤ r<sub>i</sub> ≤ q<sub>i</sub> summing to Ê (Eq. 1); the average cut 1 − Ê/Q is fixed, and the only choice is how the cuts are spread.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Loss and risk">
+      <span class="num">2 · UNCOVERED LOSS AND CONDITIONAL VALUE AT RISK</span>
+      <h2>What does the exchange lose if the price bounces back?</h2>
+      <p>The shorts that are left open are winning right now, but a crash is often followed by a rebound. If the price rises again, a short loses money, and if it loses more than its equity the exchange is stuck with the difference. That leftover is what the exchange wants to protect against, and it is the quantity every rule in the paper is judged on.</p>
+      <p>At a future price p ≥ p<sub>τ</sub> an account keeping r<sub>i</sub> units loses (p − p<sub>τ</sub>)r<sub>i</sub> dollars, of which its equity e<sub>i</sub> covers the first e<sub>i</sub>.</p>
+      <div class="def"><span class="label">Definition · uncovered loss (Eq. 2)</span>
+        <div class="math" data-tex="L_{i}(r_{i},p)=\big[(p-p_{\tau})\,r_{i}-e_{i}\big]_{+},\qquad L(r,p)=\sum_{i\in N}L_{i}(r_{i},p)."></div>
+        <p class="eqn">Eq. 2</p>
+        <p>In words: an account costs the exchange nothing as long as its equity covers its loss, and one dollar for every dollar of loss beyond that. The total uncovered loss is the sum over accounts.</p>
+      </div>
+      <p>For a fixed price, each term is the larger of two affine functions of r<sub>i</sub> (zero and a line), so L(r, p) is convex and piecewise linear in r. That single fact makes the whole paper a convex optimization problem. It also shows the kink that drives everything: with d = p − p<sub>τ</sub>, account i is harmless up to b<sub>i</sub> = e<sub>i</sub>/d units and costs d dollars per unit above that.</p>
+      <p><b>Example A.</b> At a 10 percent rebound, d = 10 and the break points are b = 100, 25, 10 and 5 units. If everyone keeps 7.5 units, accounts A, B and C lose 75 dollars each, all covered, and D loses 75 dollars against equity 50: the exchange is left with L = 25. At a 20 percent rebound, d = 20, b = 50, 25/2, 5 and 5/2, and the same allocation leaves C and D uncovered by 50 and 100 dollars: L = 150.</p>
+      <p>The future price is not known, so the exchange needs a single number that summarizes the loss across scenarios. Averaging all scenarios would let many calm outcomes hide a few disastrous ones. The paper instead uses a tail average.</p>
+      <div class="def"><span class="label">Definition · CVaR, Rockafellar–Uryasev form (Eq. 3)</span>
+        <div class="math" data-tex="\rho(r)=\mathrm{CVaR}_{\beta}\big(L(r,p^{\star})\big)=\min_{c\in\mathbb{R}}\left\{c+\frac{1}{1-\beta}\sum_{s=1}^{S}\pi_{s}\big[L(r,p_{s})-c\big]_{+}\right\}."></div>
+        <p class="eqn">Eq. 3</p>
+        <p>In words: the conditional value at risk at level β is the average loss over the worst 1 − β fraction of outcomes. With β = 0.95 it is the mean of the worst 5 percent. The minimum over c is a way of writing that average that works even when the tail boundary cuts through the probability of a single scenario; the best c is the value at risk, the loss at the edge of the tail. At β = 0 it is the mean loss, and with a single scenario it is just the loss there.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">background</span><span class="q">Why does the minimum over c give the tail average?</span></summary><div class="pfbody">
+        <p>This explanation is ours; the formula is from Rockafellar and Uryasev, whom the paper cites. Write g(c) for the expression in braces. It is convex in c, and its slope is 1 − P(L &gt; c)/(1 − β), because raising c by a small ε adds ε directly and removes ε/(1 − β) for every scenario whose loss is above c. The slope turns from negative to positive where P(L &gt; c) crosses 1 − β, that is at the value at risk c = VaR. There, g equals VaR plus (1/(1 − β)) times the expected excess above VaR. Adding back VaR on the tail of mass 1 − β gives exactly the average of the losses in that tail, with the boundary scenario counted only for the part of its probability needed to fill 1 − β.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>CVaR is a risk measure of the whole portfolio, and in general the CVaR of a sum is not the sum of the CVaRs. Here it is, and that is what keeps the later optimization one penalty per account.</p>
+      <div class="fact"><span class="label">Lemma 1 · separability of CVaR (Eq. 4)</span>
+        <p>Under Assumptions 1 to 3,</p>
+        <div class="math" data-tex="\rho(r)=\sum_{i\in N}\mathrm{CVaR}_{\beta}\big(L_{i}(r_{i},p^{\star})\big)=\sum_{i\in N}\underbrace{\sum_{s=1}^{S}w_{s}L_{i}(r_{i},p_{s})}_{\phi_{i}(r_{i})},"></div>
+        <p class="eqn">Eq. 4</p>
+        <p>where the weights w<sub>s</sub> depend only on the distribution of peak prices and on β, not on the allocation.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can the tail be chosen once for every account?</span></summary><div class="pfbody">
+        <p>The paper's proof. Order the scenarios so that p<sub>1</sub> ≥ ⋯ ≥ p<sub>S</sub>. Every individual loss L<sub>i</sub>(r<sub>i</sub>, p) is nondecreasing in p, and so is their sum. So the worst 1 − β of outcomes are the same highest prices for every account and for the total, whatever the allocation. Give scenario s the weight</p>
+        <div class="math" data-tex="w_{s}=\frac{1}{1-\beta}\min\Big\{\pi_{s},\;\Big[1-\beta-\sum_{j<s}\pi_{j}\Big]_{+}\Big\},"></div>
+        <p>which fills the tail with the highest prices first and gives the boundary scenario only the probability still needed. Then ρ(r) = Σ<sub>s</sub> w<sub>s</sub> Σ<sub>i</sub> L<sub>i</sub>(r<sub>i</sub>, p<sub>s</sub>), and swapping the order of the two finite sums gives Eq. 4.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Each φ<sub>i</sub> is a nonnegative combination of convex functions, so the risk ρ is convex in the residuals. The paper notes that with 300 equally likely scenarios and β = 0.95, only the 15 largest peaks ever enter the optimization, whatever the allocation.</p>
+      <p><b>Example A with five scenarios.</b> Suppose the peak is 100, 103, 106, 112 or 125, each with probability 0.2, and β = 0.7, so the tail has mass 0.3. It takes all of the 125 scenario (0.2) and half of the 112 scenario (0.1), so w = 2/3 at 125, 1/3 at 112 and 0 elsewhere. Under the 25 percent cut for everyone, the total uncovered loss is 225 at 125 and 40 at 112, and the CVaR is (2/3)(225) + (1/3)(40) ≈ 163.33. Computed account by account instead, C contributes (2/3)(87.5) ≈ 58.33 and D contributes (2/3)(137.5) + (1/3)(40) = 105, and A and B nothing: the same 163.33. These scenarios are ours.</p>
+      <p>The animation below does this computation for three allocations of Example A. It sorts the scenarios, fills the tail, tabulates every account's loss in every scenario, and adds the table up in both orders. The last frame checks the result against the minimization in Eq. 3.</p>
+      <div class="player" id="pAdlCvar">
+        <div class="ptitle"><span class="label">Animation · CVaR as a sum over accounts</span>
+          <div class="scen"><button class="chip" data-scen="prop" aria-pressed="true">25% each</button><button class="chip" data-scen="wf" aria-pressed="false">water-filling</button><button class="chip" data-scen="k0" aria-pressed="false">two levels</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 220" role="img" aria-label="A table of uncovered losses with one row per price scenario and one column per account, tail weights on the left and totals on the right."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>in the tail</span><span><i class="sw" style="background:var(--bad)"></i>uncovered loss</span><span><i class="sw" style="background:var(--cool)"></i>sum being formed</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> an account costs the exchange [(p − p<sub>τ</sub>)r<sub>i</sub> − e<sub>i</sub>]<sub>+</sub> (Eq. 2); risk is the CVaR of the total (Eq. 3), and because all losses rise with the price, it splits into a sum of convex per-account terms φ<sub>i</sub> (Lemma 1, Eq. 4).</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Measuring fairness">
+      <span class="num">3 · MEASURING HOW UNEVEN THE CUTS ARE</span>
+      <h2>What does it mean for one set of cuts to be fairer than another?</h2>
+      <p>Risk is one axis of the problem. The other is how unequally the burden falls. The paper treats a percentage cut as the burden, so that a trader who loses half a position is hit equally hard whether it was a $1,000 or a $1,000,000 position, and it measures how spread out these percentages are.</p>
+      <div class="def"><span class="label">Definition · burden (Eq. 5)</span>
+        <div class="math" data-tex="D(r)=\sum_{i\in N}q_{i}\big(h_{i}-\bar h\big)^{2}=\sum_{i\in N}q_{i}\Big(\frac{r_{i}}{q_{i}}-\frac{\widehat{E}}{Q}\Big)^{2}=\sum_{i\in N}\frac{r_{i}^{2}}{q_{i}}-\frac{\widehat{E}^{2}}{Q}."></div>
+        <p class="eqn">Eq. 5</p>
+        <p>In words: D is Q times the variance of the percentage cuts, where each account counts in proportion to its size. It is zero exactly when every position is cut by the same percentage, and it grows as the cuts spread out.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where does the last form come from, and why is proportional division the unique minimizer?</span></summary><div class="pfbody">
+        <p>The middle form uses h<sub>i</sub> − h̄ = Ê/Q − r<sub>i</sub>/q<sub>i</sub>. Expanding the square gives Σ r<sub>i</sub><sup>2</sup>/q<sub>i</sub> − 2(Ê/Q)Σ r<sub>i</sub> + (Ê/Q)<sup>2</sup>Σ q<sub>i</sub>, and with Σ r<sub>i</sub> = Ê and Σ q<sub>i</sub> = Q the last two terms combine to −Ê<sup>2</sup>/Q. The paper states this step.</p>
+        <p>The minimizer is the paper's claim; the Cauchy–Schwarz argument is ours. Write Ê = Σ (r<sub>i</sub>/√q<sub>i</sub>)·√q<sub>i</sub>. Cauchy–Schwarz gives Ê<sup>2</sup> ≤ (Σ r<sub>i</sub><sup>2</sup>/q<sub>i</sub>)(Σ q<sub>i</sub>), so Σ r<sub>i</sub><sup>2</sup>/q<sub>i</sub> ≥ Ê<sup>2</sup>/Q and D ≥ 0, with equality only when r<sub>i</sub>/√q<sub>i</sub> is proportional to √q<sub>i</sub>, that is r<sub>i</sub> = (Ê/Q)q<sub>i</sub>. The function Σ r<sub>i</sub><sup>2</sup>/q<sub>i</sub> is strictly convex, so the minimizer of D over any convex set of allocations is unique.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper also reports the position-weighted Gini coefficient, the standard measure of inequality used for incomes, here applied to cuts.</p>
+      <div class="def"><span class="label">Definition · Gini coefficient of cuts (Eq. 6)</span>
+        <div class="math" data-tex="G(r)=\frac{\sum_{i\in N}\sum_{j\in N}q_{i}q_{j}\,|h_{i}-h_{j}|}{2Q\sum_{i\in N}q_{i}h_{i}}."></div>
+        <p class="eqn">Eq. 6</p>
+        <p>In words: pick two units of position at random, independently, and compare the percentages by which their accounts were cut. The Gini coefficient is the expected gap divided by twice the mean cut, G = 𝔼|H − H′|/(2h̄). It is 0 for equal cuts and grows as the cuts separate.</p>
+      </div>
+      <div class="fact"><span class="label">Fact · the largest possible Gini (Section 2.2)</span>
+        <p>Since |x − y| ≤ x + y − 2xy for x, y in [0, 1], every allocation has G ≤ 1 − h̄ = Ê/Q, with equality exactly when every position is either closed completely or left untouched.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does that inequality give the bound?</span></summary><div class="pfbody">
+        <p>Our expansion of the paper's one-line argument. For x ≥ y in [0, 1], the inequality x − y ≤ x + y − 2xy rearranges to xy ≤ y, which holds because x ≤ 1; equality needs y = 0 or x = 1. Taking expectations with H and H′ independent, each with mean h̄, gives 𝔼|H − H′| ≤ 2h̄ − 2h̄<sup>2</sup>, and dividing by 2h̄ gives G ≤ 1 − h̄.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper minimizes D, which is smooth and convex, and then checks in the data whether G falls too. The two need not move together, and the paper finds a few markets where they do not.</p>
+      <p><b>Example A.</b> Cutting everyone by 25 percent gives D = 0 and G = 0. Leaving A and B alone and cutting C by a third and D by two thirds (the water-filling allocation of Section 4) gives residuals 10, 10, 20/3 and 10/3, so D = (100 + 100 + 44.44 + 11.11)/10 − 900/40 ≈ 3.056. Its cuts 0, 0, 1/3, 2/3 have pairwise gaps summing to 14/3 over ordered pairs, and with all q<sub>i</sub> = 10 the Gini is 100 · (14/3)/(2 · 40 · 10) ≈ 0.583, below the ceiling Ê/Q = 0.75.</p>
+      <p class="short"><b>In short:</b> the burden D (Eq. 5) is Q times the weighted variance of percentage cuts and is minimized only by equal cuts; the Gini coefficient (Eq. 6) is reported alongside and never exceeds Ê/Q.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · The problem">
+      <span class="num">4 · THE TWO EXTREMES AND THE PAPER'S RULE</span>
+      <h2>Which allocation is safest, which is fairest, and what lies between?</h2>
+      <p>With risk and burden defined, there are two natural extreme rules. One is as fair as possible and ignores risk. The other is as safe as possible. The paper's contribution is to search, explicitly, among all allocations between them.</p>
+      <p><b>Proportional division</b> cuts everyone by the same percentage, r<sup>prop</sup> = (Ê/Q)q. By Section 3 it minimizes D. <b>Water-filling</b> caps everybody's leverage at a common level: r<sub>i</sub><sup>WF</sup> = min{q<sub>i</sub>, λe<sub>i</sub>/p<sub>τ</sub>}, with λ chosen so the residuals add up to Ê. Accounts already below the cap are untouched, and the most leveraged accounts are drained first, like water poured into containers of different shapes. Campbell et al. show that water-filling minimizes the uncovered loss at every price, hence also CVaR.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is water-filling optimal at every price at once?</span></summary><div class="pfbody">
+        <p>This short argument for the single-asset, isolated-margin model is ours; Campbell et al. prove the general statement. Fix a price p &gt; p<sub>τ</sub>, let d = p − p<sub>τ</sub> and b<sub>i</sub> = e<sub>i</sub>/d. For every feasible r and every i, [r<sub>i</sub> − b<sub>i</sub>]<sub>+</sub> ≥ r<sub>i</sub> − min{q<sub>i</sub>, b<sub>i</sub>}, since r<sub>i</sub> ≤ q<sub>i</sub>. Summing, every allocation has L(r, p) ≥ d[Ê − Σ min{q<sub>i</sub>, b<sub>i</sub>}]<sub>+</sub>.</p>
+        <p>Water-filling attains this bound. If its leverage cap λ is at most p<sub>τ</sub>/d, every residual is at most e<sub>i</sub>/d = b<sub>i</sub>, so its loss is 0. Otherwise λe<sub>i</sub>/p<sub>τ</sub> &gt; b<sub>i</sub> for every i, so each residual is at least min{q<sub>i</sub>, b<sub>i</sub>}, and accounts with b<sub>i</sub> ≥ q<sub>i</sub> keep everything. The loss is then d Σ<sub>i</sub>(r<sub>i</sub> − min{q<sub>i</sub>, b<sub>i</sub>}) = d(Ê − Σ min{q<sub>i</sub>, b<sub>i</sub>}), the bound. Since the cap does not depend on p, the same allocation is optimal at every price, and by Lemma 1 it minimizes CVaR.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>These two rules define the range of risks that matter.</p>
+      <div class="def"><span class="label">Definition · minimum and proportional risk (Eq. 8)</span>
+        <div class="math" data-tex="R^{\min}=\rho\big(r^{\mathrm{WF}}\big),\qquad R^{\mathrm{prop}}=\rho\big(r^{\mathrm{prop}}\big)."></div>
+        <p class="eqn">Eq. 8</p>
+        <p>In words: no allocation can have risk below R<sup>min</sup>, and there is no reason to accept more than R<sup>prop</sup>, since proportional division is already the fairest allocation. The paper calls ρ(r) − R<sup>min</sup> the <span class="term">excess risk</span> of r.</p>
+      </div>
+      <p>Between the extremes the paper poses the problem directly: given a bound on the risk, choose the fairest allocation that meets it.</p>
+      <div class="def"><span class="label">Definition · the problem P(R̄) (Eq. 7)</span>
+        <div class="math" data-tex="\mathrm{P}(\bar R):\qquad \min_{r\in\mathcal{F}(q,\widehat{E})} D(r)\quad\text{subject to}\quad \rho(r)\le\bar R."></div>
+        <p class="eqn">Eq. 7</p>
+        <p>In words: among all allocations whose risk is at most R̄, pick the one with the smallest variance of cuts. The feasible set is closed, bounded and convex and D is strictly convex, so there is exactly one answer whenever R̄ ≥ R<sup>min</sup>; for R̄ ≥ R<sup>prop</sup> the answer is proportional division.</p>
+      </div>
+      <p>A dollar bound that suits one market may be impossible in another and toothless in a third, so the paper states the bound as a fraction κ in [0, 1] of the excess risk of proportional division, R<sub>κ</sub> = R<sup>min</sup> + κ(R<sup>prop</sup> − R<sup>min</sup>).</p>
+      <div class="def"><span class="label">Definition · the allocation rule r<sup>κ</sup> (Eq. 9)</span>
+        <div class="math" data-tex="r^{\kappa}(q,e,\widehat{E})=\operatorname*{arg\,min}_{r\in\mathcal{F}(q,\widehat{E}),\ \rho(r)\le R_{\kappa}} D(r)."></div>
+        <p class="eqn">Eq. 9</p>
+        <p>In words: κ = 1 allows all the excess risk and returns proportional division; κ = 0 allows none and returns, among all the allocations of minimum risk, the one with the most even cuts. Campbell et al. show that the minimum-risk allocations can form a continuum, and r<sup>0</sup> picks the fairest point of it, whereas the θ-family of Section 5 picks water-filling at its minimum-risk end.</p>
+      </div>
+      <p>The paper notes three basic properties. Accounts with identical positions and equities get identical residuals, because swapping them would give a second optimum, contradicting uniqueness. Scaling all positions, equities and the target by t &gt; 0 scales the residuals by t. And splitting an account into two with position and equity in the same proportion changes nothing: giving the two parts equal percentage cuts cannot increase any uncovered loss, because [u + v]<sub>+</sub> ≤ [u]<sub>+</sub> + [v]<sub>+</sub>, and lowers the variance unless the cuts were already equal.</p>
+      <p><b>Example A.</b> Water-filling needs λ(e<sub>C</sub> + e<sub>D</sub>)/100 = 10 once A and B are full, so λ = 10/1.5 ≈ 6.67: C keeps 6.67 units and D keeps 3.33, both now at leverage 6.67. At a 10 percent rebound its loss is zero, because 6.67 &lt; 10 = 1/0.1, so R<sup>min</sup> = 0 while R<sup>prop</sup> = 25. At a 20 percent rebound the bound of the proof gives R<sup>min</sup> = 20 · (30 − (10 + 10 + 5 + 2.5)) = 50, which water-filling attains, and R<sup>prop</sup> = 150.</p>
+      <p class="short"><b>In short:</b> proportional division is the fairest allocation and water-filling the safest at every price; the rule r<sup>κ</sup> (Eq. 9) minimizes the variance of cuts subject to the risk bound R<sup>min</sup> + κ(R<sup>prop</sup> − R<sup>min</sup>).</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · The θ-family">
+      <span class="num">5 · THE AXIOMATIC FAMILY AS A SUM OF PENALTIES</span>
+      <h2>What do the existing rules optimize, if anything?</h2>
+      <p>Schlegel and Mamageishvili derived a family of deleveraging rules from fairness axioms rather than from an objective. To compare it with Eq. 7 on equal terms, the paper asks what objective each of those rules minimizes. The answer uses an old idea from the theory of dividing an estate among creditors.</p>
+      <div class="def"><span class="label">Definition · consistency (Section 3.1)</span>
+        <p>A rule is <span class="term">consistent</span> if, whenever it is rerun on a subset of the accounts with the total those accounts were originally allotted, it gives each of them the same residual as before.</p>
+        <p>In words: removing some accounts from the problem, together with what they received, never changes how the rest are treated.</p>
+      </div>
+      <p>Young (1987) showed that a continuous, symmetric rule for dividing an amount among claims q<sub>i</sub> is consistent exactly when it has a parametric form r<sub>i</sub> = f(q<sub>i</sub>, λ), with one common λ adjusted to hit the total. His proof also produces an objective. Let f<sup>−1</sup>(q, t) be the smallest λ at which a claimant with claim q receives t.</p>
+      <div class="def"><span class="label">Definition · Young's penalty (Eq. 10)</span>
+        <div class="math" data-tex="H(q,r)=\int_{0}^{r}f^{-1}(q,t)\,dt."></div>
+        <p class="eqn">Eq. 10</p>
+        <p>In words: the penalty for giving someone r is the area under their "price of the next unit" curve. The rule f minimizes Σ H(q<sub>i</sub>, r<sub>i</sub>) subject to Eq. 1.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">background</span><span class="q">Why does minimizing a sum of penalties give a common λ?</span></summary><div class="pfbody">
+        <p>The paper's argument, with the calculus prerequisite spelled out by us. The derivative of H in r is f<sup>−1</sup>(q, r), the marginal penalty. Suppose two accounts at an interior optimum had different marginal penalties. Moving a small amount ε from the one with the higher marginal penalty to the one with the lower keeps the total fixed and changes the objective by about ε times (lower − higher), which is negative: a contradiction. So all interior accounts share one marginal penalty λ, which means f<sup>−1</sup>(q<sub>i</sub>, r<sub>i</sub>) = λ, or r<sub>i</sub> = f(q<sub>i</sub>, λ). This is the method of Lagrange multipliers in its simplest form: λ is the multiplier on the constraint Σ r<sub>i</sub> = Ê.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Kaminski (2006) extended Young's representation to claimants described by more than one number, here position and equity. Using it, Schlegel and Mamageishvili characterized the rules that are also path independent (reaching a target in two steps gives the same answer as in one), and requiring that scaling everything leaves percentage cuts unchanged leaves a one-parameter family. Written in terms of leverage, every account keeps the same fraction λ of a transformed leverage:</p>
+      <div class="def"><span class="label">Definition · the θ-family (Eqs. 11 and 12)</span>
+        <div class="math" data-tex="\varphi_{\theta}(\hat\ell_{i})=\lambda\,\varphi_{\theta}(\ell_{i}),\qquad \varphi_{\theta}(x)=\begin{cases}\dfrac{e^{\theta x}-1}{\theta}, & \theta\neq0,\\[6pt] x, & \theta=0.\end{cases}"></div>
+        <p class="eqn">Eq. 12 (from Eq. 11 with b = θp<sub>τ</sub>/e)</p>
+        <p>In words: apply the increasing transform φ<sub>θ</sub> to each account's leverage, and shrink every transformed leverage by the same factor λ. The resulting allocation is r<sup>θ</sup>. The split-proof members of the family have θ ≤ 0.</p>
+      </div>
+      <p>For θ &lt; 0 the transform is nearly the identity for small leverage and flattens out at 1/|θ| for large leverage. So accounts with leverage well below 1/|θ| keep about the same percentage, ℓ̂<sub>i</sub> ≈ λℓ<sub>i</sub>, while very leveraged accounts are all brought down to about the same leverage, −log(1 − λ)/|θ|. For θ = −1 the switch happens around leverage 1. At θ = 0 the rule is proportional division, and as θ → −∞ it approaches water-filling.</p>
+      <p>Putting the θ-rule into Young's formula, with the change of variable x = p<sub>τ</sub>t/e, gives H((q, e), r) = (e/p<sub>τ</sub>)Ψ<sub>θ</sub>(ℓ̂; ℓ) with</p>
+      <div class="math" data-tex="\Psi_{\theta}(x;\ell)=\frac{1}{\varphi_{\theta}(\ell)}\int_{0}^{x}\varphi_{\theta}(t)\,dt=\begin{cases}\dfrac{e^{\theta x}-1-\theta x}{\theta^{2}\varphi_{\theta}(\ell)}, & \theta\neq0,\\[6pt] \dfrac{x^{2}}{2\ell}, & \theta=0.\end{cases}"></div>
+      <p class="eqn">Eq. 13</p>
+      <div class="fact"><span class="label">Proposition 1 · a separable objective for the θ-family (Eq. 14)</span>
+        <p>For every finite θ and 0 &lt; Ê &lt; Q, the allocation r<sup>θ</sup> is the unique solution of</p>
+        <div class="math" data-tex="\mathrm{A}(\theta):\qquad \min_{r\in\mathcal{F}(q,\widehat{E})}\ \sum_{i\in N}\frac{e_{i}}{p_{\tau}}\,\Psi_{\theta}\!\Big(\frac{p_{\tau}r_{i}}{e_{i}};\ell_{i}\Big)."></div>
+        <p class="eqn">Eq. 14</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is r<sup>θ</sup> the minimizer, and the only one?</span></summary><div class="pfbody">
+        <p>The paper's proof. Differentiating account i's penalty in r<sub>i</sub> gives φ<sub>θ</sub>(ℓ̂<sub>i</sub>)/φ<sub>θ</sub>(ℓ<sub>i</sub>). Since φ<sub>θ</sub>′(x) = e<sup>θx</sup> &gt; 0, this marginal penalty increases strictly with r<sub>i</sub>, so the objective is strictly convex and has at most one minimizer. As λ in Eq. 12 increases from 0 to 1, each residual increases continuously and strictly from 0 to q<sub>i</sub>, so some λ makes the residuals sum to Ê. At that λ every account's marginal penalty equals λ, which is the optimality condition for Eq. 14, and strict convexity makes the solution unique.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <details class="pf"><summary><span class="tagd">check</span><span class="q">Do the two ends of the family come out right?</span></summary><div class="pfbody">
+        <p>Our check. At θ = 0, Ψ<sub>0</sub>(x; ℓ) = x<sup>2</sup>/(2ℓ), and with x = p<sub>τ</sub>r/e and ℓ = p<sub>τ</sub>q/e the penalty is (e/p<sub>τ</sub>)(p<sub>τ</sub>r/e)<sup>2</sup>(e/(2p<sub>τ</sub>q)) = r<sup>2</sup>/(2q). Minimizing Σ r<sub>i</sub><sup>2</sup>/(2q<sub>i</sub>) is minimizing D, so the rule is proportional division, as the paper says. The paper also states that water-filling minimizes Σ e<sub>i</sub>ℓ̂<sub>i</sub><sup>2</sup> = p<sub>τ</sub><sup>2</sup> Σ r<sub>i</sub><sup>2</sup>/e<sub>i</sub>; equalizing the marginal penalties 2p<sub>τ</sub><sup>2</sup>r<sub>i</sub>/e<sub>i</sub>, with the upper limit r<sub>i</sub> ≤ q<sub>i</sub>, gives r<sub>i</sub> = min{q<sub>i</sub>, λe<sub>i</sub>/p<sub>τ</sub>}, the water-filling formula.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The paper draws a pointed conclusion from Eq. 13: once θ is fixed, the penalty for keeping a given amount depends only on that account's position and equity. It is the same whether the exchange is worried about a 2 percent or a 50 percent rebound. The paper's own problem can be written in the same additive shape. Since h̄ is fixed, minimizing D is minimizing Σ q<sub>i</sub>h<sub>i</sub><sup>2</sup>, and by Lemma 1 the constraint is a sum too:</p>
+      <div class="math" data-tex="\mathrm{B}(\bar R):\qquad \min_{r\in\mathcal{F}(q,\widehat{E})}\ \sum_{i\in N}q_{i}h_{i}^{2}\quad\text{subject to}\quad \sum_{i\in N}\phi_{i}(r_{i})\le\bar R."></div>
+      <p class="eqn">Eq. 15</p>
+      <p>With a multiplier η ≥ 0 on the risk constraint, the Lagrangian problem minimizes Σ[q<sub>i</sub>h<sub>i</sub><sup>2</sup> + ηφ<sub>i</sub>(r<sub>i</sub>)] over 𝓕(q, Ê), again one penalty per account. The difference is in η: adding an account to the batch can change the η needed to meet the bound, and so change the penalty every other account faces. The θ-penalties never react to the rest of the batch or to the size of the threat; the κ-penalties do both.</p>
+      <p><b>Example A at θ = −1.</b> Here φ<sub>−1</sub>(x) = 1 − e<sup>−x</sup>. Solving 1 − e<sup>−ℓ̂<sub>i</sub></sup> = λ(1 − e<sup>−ℓ<sub>i</sub></sup>) with the residuals summing to 30 gives λ ≈ 0.99889 and residuals ≈ 9.98, 9.86, 6.76 and 3.40, with leverages after deleveraging ≈ 1.00, 3.94, 6.76 and 6.80. Because every leverage in this batch is at least 1, the rule behaves almost like water-filling (cap 6.67): it lets C and D end near the common leverage −log(1 − λ) ≈ 6.80 and barely touches A and B. Its burden is D ≈ 2.905 against 3.056 for water-filling, and its Gini ≈ 0.571. These numbers are ours.</p>
+      <p><b>Example B.</b> In HYPE the paper reports that θ = −1 keeps 85.3 percent of the leverage-1 account and 26.5 percent of the leverage-9 account. As a check of our own, both satisfy Eq. 12 with the same λ: 1 − e<sup>−0.853</sup> ≈ 0.574 is 0.908 times 1 − e<sup>−1</sup> ≈ 0.632, and 1 − e<sup>−2.385</sup> ≈ 0.908 is 0.908 times 1 − e<sup>−9</sup> ≈ 1.</p>
+      <p class="short"><b>In short:</b> each finite θ-rule minimizes a sum of convex per-account penalties built by Young's construction (Proposition 1, Eq. 14); those penalties ignore the rest of the batch and the size of the rebound, while the paper's problem (Eq. 15) adjusts its risk multiplier to both.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Two cut levels">
+      <span class="num">6 · THE ANSWER FOR A SINGLE REBOUND</span>
+      <h2>If the exchange fears one specific rebound, what does the fairest safe allocation look like?</h2>
+      <p>The general problem has to be solved numerically, but with a single price scenario it has a closed form that explains all the empirical results. The key is the kink in Eq. 2: cutting an account below b<sub>i</sub> = e<sub>i</sub>/(p − p<sub>τ</sub>) buys the exchange nothing at that price.</p>
+      <div class="fact"><span class="label">Proposition 2 · optimal allocation under a single rebound (Eqs. 16 and 17)</span>
+        <p>Suppose S = 1, p &gt; p<sub>τ</sub> and 0 &lt; Ê &lt; Q. For every feasible risk bound R̄ there are two common cut levels 0 ≤ h<sub>lo</sub> ≤ h<sub>hi</sub> ≤ 1 such that the unique solution of Eq. 15 is</p>
+        <div class="math" data-tex="r_{i}=\operatorname{median}\big\{(1-h_{\mathrm{lo}})\,q_{i},\;b_{i},\;(1-h_{\mathrm{hi}})\,q_{i}\big\}."></div>
+        <p class="eqn">Eq. 16</p>
+        <p>If the risk constraint is slack, the two levels can be taken equal and the allocation is proportional. If R̄ = R<sup>min</sup> = 0, the allocation reduces to</p>
+        <div class="math" data-tex="r_{i}=\min\Big\{(1-h_{\mathrm{lo}})\,q_{i},\;\frac{e_{i}}{p-p_{\tau}}\Big\}."></div>
+        <p class="eqn">Eq. 17</p>
+      </div>
+      <p>In words: every account is first cut by the common percentage h<sub>lo</sub>. If that leaves it with more than its equity covers, it is cut further, but never below b<sub>i</sub> and never beyond the second common percentage h<sub>hi</sub>. At zero risk the rule is "a common cut, then cap the leverage at p<sub>τ</sub>/(p − p<sub>τ</sub>)".</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do the KKT conditions produce exactly two cut levels?</span></summary><div class="pfbody">
+        <p>The paper's proof, with the optimization background added by us. For a convex objective over a set cut out by affine constraints (a polyhedron), the Karush–Kuhn–Tucker conditions are necessary and sufficient: a point is optimal exactly when there are multipliers, one per constraint, nonnegative for inequalities and zero for inequalities that are not tight, that make the point minimize the Lagrangian. Because all constraints here are affine, no extra qualification is needed, so multipliers exist even when R̄ = R<sup>min</sup> and the risk constraint has no strictly feasible point.</p>
+        <p>Let d = p − p<sub>τ</sub>. With one scenario the risk constraint is d Σ[r<sub>i</sub> − b<sub>i</sub>]<sub>+</sub> ≤ R̄. Take η ≥ 0 for it and μ for the target. Since q<sub>i</sub>h<sub>i</sub><sup>2</sup> = (q<sub>i</sub> − r<sub>i</sub>)<sup>2</sup>/q<sub>i</sub>, each r<sub>i</sub> minimizes, over 0 ≤ r<sub>i</sub> ≤ q<sub>i</sub>,</p>
+        <div class="math" data-tex="\frac{(q_{i}-r_{i})^{2}}{q_{i}}+\eta d\,[r_{i}-b_{i}]_{+}-\mu r_{i}."></div>
+        <p>Below b<sub>i</sub> the derivative is −2h<sub>i</sub> − μ, and above b<sub>i</sub> it is −2h<sub>i</sub> + ηd − μ. Setting them to zero gives</p>
+        <div class="math" data-tex="h_{\mathrm{lo}}=-\frac{\mu}{2},\qquad h_{\mathrm{hi}}=-\frac{\mu}{2}+\frac{\eta d}{2},"></div>
+        <p>both truncated to [0, 1], and η ≥ 0 gives h<sub>lo</sub> ≤ h<sub>hi</sub>. The one-variable function is convex with a kink at b<sub>i</sub>: if (1 − h<sub>lo</sub>)q<sub>i</sub> ≤ b<sub>i</sub> its minimum is there, if (1 − h<sub>hi</sub>)q<sub>i</sub> ≥ b<sub>i</sub> it is there, and if b<sub>i</sub> lies between the two candidate residuals the minimum sits at the kink b<sub>i</sub>. These three cases together are the median in Eq. 16. If the risk constraint is slack, complementary slackness forces η = 0 and the levels coincide. If R̄ = 0, the constraint says r<sub>i</sub> ≤ b<sub>i</sub> for every account, which gives Eq. 17.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The two levels can be found separately. When the risk constraint binds, exactly R̄/d of the Ê kept units are not covered by equity, and the rest are. Account i contributes min{(1 − h<sub>lo</sub>)q<sub>i</sub>, b<sub>i</sub>} covered units and [(1 − h<sub>hi</sub>)q<sub>i</sub> − b<sub>i</sub>]<sub>+</sub> uncovered ones, so</p>
+      <div class="math" data-tex="\sum_{i}\min\{(1-h_{\mathrm{lo}})q_{i},\,b_{i}\}=\widehat{E}-\frac{\bar R}{d}\qquad\text{and}\qquad\sum_{i}\big[(1-h_{\mathrm{hi}})q_{i}-b_{i}\big]_{+}=\frac{\bar R}{d}."></div>
+      <p class="eqn">Eqs. 18 and 19</p>
+      <p>Each equation has one unknown, and its left side is continuous and nonincreasing in it, so bisection solves both. If an equation is solved by a whole interval, the solutions are chosen so that h<sub>lo</sub> ≤ h<sub>hi</sub>.</p>
+      <div class="fact"><span class="label">Fact · water-filling versus Eq. 17 (Section 3.3)</span>
+        <p>Both rules cap leverage after deleveraging. In water-filling the cap is set by the amount to cut, and anyone below it is untouched. In Eq. 17 the cap p<sub>τ</sub>/(p − p<sub>τ</sub>) is set by the rebound, and the amount to cut sets the common percentage. In the paper's example, a 10 percent rebound gives a cap of 10; an account that water-filling brings from leverage 8 to 6 was already safe at 8, so that cut can be shared with others at no cost in risk.</p>
+      </div>
+      <p><b>Example A at 10 percent, zero risk.</b> The caps are b = 100, 25, 10 and 5 units. Eq. 17 with a common kept fraction α = 1 − h<sub>lo</sub> needs 10α + 10α + min{10α, 10} + min{10α, 5} = 30. Account D is capped at 5, and 30α + 5 = 30 gives α = 5/6. So A, B and C keep 8.33 units (a 16.7 percent cut) and D keeps 5 (a 50 percent cut, leverage exactly 10). The uncovered loss is zero, the same as water-filling, but D ≈ 0.833 instead of 3.056 and the Gini is 0.25 instead of 0.583. At this rebound the θ = −1 rule also has zero loss, so the allocation matched to its risk is this same r<sup>0</sup>.</p>
+      <p><b>Example A at 10 percent, κ = 0.4.</b> The bound is R̄ = 0 + 0.4 · 25 = 10, so 10/10 = 1 unit may be uncovered. Eq. 19 involves only D: 10(1 − h<sub>hi</sub>) − 5 = 1, so h<sub>hi</sub> = 0.4. Eq. 18 asks for 29 covered units: 30(1 − h<sub>lo</sub>) + 5 = 29, so h<sub>lo</sub> = 0.2. The medians give 8, 8, 8 and 6 units, D's loss is 60 − 50 = 10, exactly the bound, and the Gini falls to 0.15.</p>
+      <p><b>Example A at 20 percent.</b> Now b = 50, 12.5, 5 and 2.5, and the caps sum to 27.5 &lt; 30, so zero risk is impossible and R<sup>min</sup> = 50. At κ = 0, Eq. 18 asks for 27.5 covered units, which h<sub>lo</sub> = 0 already gives, and Eq. 19 asks for 2.5 uncovered units: [10(1 − h<sub>hi</sub>) − 5]<sub>+</sub> + [10(1 − h<sub>hi</sub>) − 2.5]<sub>+</sub> = 2.5 gives h<sub>hi</sub> = 0.5. The result keeps 10, 10, 5 and 5 units, with the same loss of 50 as water-filling's 10, 10, 6.67, 3.33 but D = 2.5 and Gini 0.5. The θ = −1 rule has loss ≈ 53.27 here, and the allocation matched to that loss has Gini ≈ 0.484 against θ = −1's 0.571.</p>
+      <p><b>Example B.</b> In HYPE, Hyperliquid cut the aggregate short position by 20.59 percent and the price later peaked 13.51 percent higher, so equity covers the loss up to a residual leverage of 7.40. The common cut in Eq. 17 is 20.53 percent, and an account needs a further cut only if its initial leverage exceeds 7.4029/(1 − 0.2053) ≈ 9.32. The two accounts with leverages 1 and 9 therefore both keep 79.5 percent at κ = 0. Water-filling, whose cap is 1.315, keeps all of the first and 14.6 percent of the second. Of the 8,144 HYPE positions, water-filling leaves 7,154 untouched and puts the entire reduction on the other 990. All three rules have zero uncovered loss at the realized peak.</p>
+      <p>The animation computes all of these rules on Example A. Each bar is one account's 10 units; the filled part is what it keeps, the dashed line is b<sub>i</sub>, and red marks units above b<sub>i</sub>, which the exchange pays d dollars each for. The rules are computed by bisection in your browser, using Eqs. 12, 16, 18 and 19, and the panel reports loss, D and Gini for each.</p>
+      <div class="player" id="pAdlRules">
+        <div class="ptitle"><span class="label">Animation · five rules on four accounts</span>
+          <div class="scen"><button class="chip" data-scen="10" aria-pressed="true">rebound 10%</button><button class="chip" data-scen="20" aria-pressed="false">rebound 20%</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 230" role="img" aria-label="Four bars, one per account, showing the units kept under each rule, the break point where equity stops covering the loss, and the uncovered part in red."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--ok)"></i>kept, covered by equity</span><span><i class="sw" style="background:var(--bad)"></i>kept, uncovered</span><span><i class="sw" style="background:var(--raise)"></i>cut</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> for one rebound the fairest allocation at a given risk uses two common cut levels and the equity caps b<sub>i</sub> (Proposition 2, Eq. 16), found by bisection from Eqs. 18 and 19; at zero risk it is a common cut followed by a leverage cap set by the rebound (Eq. 17).</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Axioms">
+      <span class="num">7 · CONSISTENCY AND SPLITTING</span>
+      <h2>Which fairness axioms does the new rule keep?</h2>
+      <p>The θ-family was built to satisfy axioms, so a rule that beats it on variance should be checked against the same axioms. Two matter most: consistency (Section 5) and split-proofness, which says a trader cannot keep more of a position by spreading it, with its equity, over several accounts in unequal proportions. A split makes one piece more leveraged and the other less, which is what a manipulator would try.</p>
+      <div class="fact"><span class="label">Corollary 1 · split-proof at zero risk</span>
+        <p>Under Assumptions 1 to 3, if R<sup>min</sup> = 0 then the allocation r<sup>0</sup> is split-proof.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why can splitting not help when zero risk is achievable?</span></summary><div class="pfbody">
+        <p>The paper's proof. Let d be the largest price increase among the scenarios; if d = 0 the allocation is proportional and there is nothing to show. The highest price has positive weight in CVaR and all losses rise with price, so zero risk means zero loss at the highest price. Let c<sub>i</sub> = min{q<sub>i</sub>, e<sub>i</sub>/d}. By Eq. 17, r<sub>i</sub> = min{αq<sub>i</sub>, c<sub>i</sub>} with α set to meet the target. Split account i into accounts j ∈ J with Σ q<sub>j</sub> = q<sub>i</sub> and Σ e<sub>j</sub> = e<sub>i</sub>.</p>
+        <p>Case 1, zero risk is still feasible after the split. At the old α the pieces keep Σ<sub>j</sub> min{αq<sub>j</sub>, c<sub>j</sub>} ≤ min{αΣq<sub>j</sub>, Σe<sub>j</sub>/d} = min{αq<sub>i</sub>, e<sub>i</sub>/d} = r<sub>i</sub>, so the total kept is at most Ê and α must stay or rise. Every other account keeps at least as much as before.</p>
+        <p>Case 2, zero risk becomes infeasible. Then Σ c<sub>k</sub> &lt; Ê, and every risk-minimizing allocation gives each account at least c<sub>k</sub>: if one kept less, moving a little position to it from an account above its own cap would lower the loss at the highest price without raising it elsewhere. Before the split each other account kept at most c<sub>k</sub>. In both cases the others keep at least as much as before, and since the total is fixed, the pieces of i together keep at most r<sub>i</sub>.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p><b>Example A.</b> Our check of Case 1. Suppose the owner of D splits it into a piece with 7 units and $15 of equity and a piece with 3 units and $35. At a 10 percent rebound their caps are 1.5 and 3 units. Solving 30α + min{7α, 1.5} + min{3α, 3} = 30 gives α = 28.5/33 ≈ 0.864, so the pieces keep 1.5 + 2.59 ≈ 4.09 units, less than the 5 that D kept whole. The split hurts.</p>
+      <div class="fact"><span class="label">Proposition 3 · consistency at minimum risk</span>
+        <p>Under Assumptions 1 to 3, r<sup>0</sup> is consistent for any fixed distribution of peak prices and confidence level β, even when R<sup>min</sup> &gt; 0.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does restricting to a subset change nothing at κ = 0?</span></summary><div class="pfbody">
+        <p>The paper's proof. Take a subset M and its original total Ê<sub>M</sub> = Σ<sub>i∈M</sub> r<sub>i</sub><sup>0</sup>. If the accounts in M could reach lower risk by sharing Ê<sub>M</sub> differently, pasting the new residuals into the full allocation would keep the total at Ê and, because risk is a sum over accounts (Lemma 1), lower the full risk below the minimum: impossible. If they could reach the same minimum risk with smaller variance, then by Eq. 5, with their total fixed, Σ<sub>i∈M</sub> r<sub>i</sub><sup>2</sup>/q<sub>i</sub> would be smaller, and pasting would give a minimum-risk allocation of the full batch with smaller variance than r<sup>0</sup>: impossible again. Uniqueness of the solution of Eq. 9 finishes the proof.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>For intermediate κ both properties can fail, because restricting to a subset recomputes R<sup>min</sup> and R<sup>prop</sup> for that subset, which can move the bound. The paper tests this on all 18 markets (Table 2). At κ = 0 the consistency test changed cuts by 0.00 points on average, with the only nonzero individual changes being numerical errors on positions worth $0.36 and less than one cent. At κ = 0.05, restricting the batch cut a 1,000-XRP position worth $2,150 by 23.0 instead of 68.6 percent, and the largest individual change across κ was 46 points. Path independence fails even at minimum risk: reaching a higher target in two steps cut one XRP position worth $181,671 by 30.8 instead of 64.8 percent, a change of 34 points.</p>
+      <p>Splits behave as Corollary 1 predicts. With a 70:30 split of position against 30:70 of equity, applied to the 50 largest exposed positions per market, 23 of 341 splits were profitable at κ = 0 on the realized path, all of them in ZEC, the only market where zero risk was infeasible, with a largest gain of 0.9 percent of the position. Above minimum risk profitable splits became common: 171 of 341 at κ = 0.5, and gains up to 16.1 percent at κ = 0.05. Every θ-rule with θ ≤ 0 is split-proof, so this is a real trade-off.</p>
+      <p>Merging accounts cuts the other way. Merging an exposed account with an unexposed one lets spare equity cover the other's loss, and every rule rewards it. On scenarios from the preceding month (Table 3), the mean gain from such a merger was 31.4 percent of the combined position under water-filling, 22.0 percent under θ = −1 with all 337 pairs gaining, 9.3 percent under θ = −0.3, 7.2 percent at κ = 0 and 3.8 percent at κ = 0.25. Merging two exposed accounts gained little under any rule, 0.4 to 1.2 percent on average.</p>
+      <p class="short"><b>In short:</b> at κ = 0 the rule is consistent always (Proposition 3) and split-proof when zero risk is achievable (Corollary 1); above minimum risk both fail in the data, while the gains from merging are smaller under the κ-rules than under water-filling or θ = −1.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · The data">
+      <span class="num">8 · REBUILDING ONE MINUTE ON HYPERLIQUID</span>
+      <h2>How do you replay a crash you only partly observe?</h2>
+      <p>Comparing rules on the real event needs every short position immediately before each batch, including the ones the exchange never touched, together with their equity. The exchange publishes only the fills it executed, so the population has to be rebuilt.</p>
+      <p>The data come from the HyperReplay and HyperMultiAssetedADL repositories: an account snapshot at block 758,750,000 (20:04:54 UTC), trades and ledger movements from 20:00 to 22:00 UTC, one-minute mark prices, and 34,983 deleveraging fills. All fills in a market with the same block time form a batch, and in each market the paper takes the first batch with at least 1 percent of that market's deleveraged notional. Every rule must cut exactly what Hyperliquid cut in that batch. The 18 markets are BTC, ETH, SOL, HYPE, XPL, PUMP, ENA, AVAX, FARTCOIN, XRP, ASTER, LINK, LTC, ZEC, DOGE, SUI, PENGU and IP (IP replacing MNT, which lacks price history), with batches between 21:16:04 and 21:17:06 UTC.</p>
+      <p>Each account's equity just before the batch is its cash plus unrealized profit across markets, and it is split among its positions in proportion to their marked notional:</p>
+      <div class="math" data-tex="V_{i}(\tau)=C_{i}(\tau)+\sum_{m}U_{im}(\tau),\qquad e_{im}=V_{i}(\tau)\,\frac{p_{m,\tau}\,|q_{im}|}{\sum_{k}p_{k,\tau}\,|q_{ik}|}."></div>
+      <p class="eqn">Eqs. 20 and 21</p>
+      <p>In words: equity is cash C<sub>i</sub> plus the paper profit U<sub>im</sub> in each market m, and each market's position gets the share of equity matching its share of the account's dollar exposure, which gives every position in an account the same leverage. Accounts missing from the snapshot, positions with nonpositive equity, and positions with leverage above twice the market's highest observed leverage setting are dropped.</p>
+      <p>The result is 39,482 short positions worth $5.233 billion, of which Hyperliquid closed $543.9 million, 10.39 percent. Of these positions, 2,292, holding 13.51 percent of the notional, had zero or negative unrealized profit at the batch price, and Hyperliquid cut none of them. The reconstruction is close to Schlegel and Mamageishvili's (39,915 positions, $5.219 billion, 10.24 percent): the Gini of Hyperliquid's cuts comes out 0.833 against their 0.834, θ = −1 gives 0.380 against 0.386, the largest difference across eight allocations is 0.008, and both studies rank the allocations the same way.</p>
+      <p>Risk is measured over 24 hours at β = 0.95 under three sets of peak prices. The <b>realized path</b> takes the actual highest price after the batch (Hyperliquid marks to 23:59 UTC, then Binance minute highs rescaled to join them). <b>Resampled returns</b> build 300 equally likely 24-hour paths per market from six four-hour blocks of one-minute Binance log returns, drawn with replacement either from the 30 days before the batch or from the 7 days after; only the first could have been known at the time. Averaged across markets by notional, the peak-to-batch ratio had mean 1.026 and 95th percentile 1.073 for the preceding month, and 1.054 and 1.172 for the following week. A further test uses <b>fixed rebounds</b> of 2, 5, 10, 15, 20, 30 and 50 percent, solved with Proposition 2.</p>
+      <p class="short"><b>In short:</b> the paper rebuilds 39,482 short positions and their equities from a snapshot and two hours of trades, matches an earlier replay to within 0.008 in Gini, and measures risk as 24-hour CVaR<sub>0.95</sub> on realized, resampled and fixed-rebound peaks.</p>
+    </section>
+
+    <!-- 9 -->
+    <section data-sec="9 · The fairness gap">
+      <span class="num">9 · THE FAIRNESS GAP AT EQUAL RISK</span>
+      <h2>How much more evenly could the exchange have cut, without more risk?</h2>
+      <p>The central experiment fixes, in each market separately, the risk of a given θ-rule, and solves Eq. 7 with that bound; the solution is the <span class="term">matched allocation</span>. Matching market by market rules out shifting risk from one market to another. Because θ-rules with θ ≤ 0 have risk at most R<sup>prop</sup> (Schlegel and Mamageishvili, Proposition 5.4), the matched allocation has exactly the same risk (otherwise it could move toward proportional division and lower its variance) and, since the θ-rule is itself feasible, no larger variance. Nothing guarantees a lower Gini.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Rule</th><th class="n">Gini, realized</th><th class="n">Gini, prior month</th><th class="n">Gini, next week</th><th class="n">Excess risk, realized ($k)</th></tr></thead>
+        <tbody>
+          <tr><td>Hyperliquid</td><td class="n">0.833</td><td class="n">0.833</td><td class="n">0.833</td><td class="n">525</td></tr>
+          <tr><td>Water-filling</td><td class="n">0.731</td><td class="n">0.731</td><td class="n">0.731</td><td class="n">0</td></tr>
+          <tr><td>κ = 0</td><td class="n">0.026</td><td class="n">0.056</td><td class="n">0.232</td><td class="n">0</td></tr>
+          <tr><td>θ = −1</td><td class="n">0.380</td><td class="n">0.380</td><td class="n">0.380</td><td class="n">38</td></tr>
+          <tr><td>matched to θ = −1</td><td class="n">0.024</td><td class="n">0.030</td><td class="n">0.164</td><td class="n">38</td></tr>
+          <tr><td>θ = −0.3</td><td class="n">0.124</td><td class="n">0.124</td><td class="n">0.124</td><td class="n">223</td></tr>
+          <tr><td>matched to θ = −0.3</td><td class="n">0.017</td><td class="n">0.012</td><td class="n">0.062</td><td class="n">223</td></tr>
+          <tr><td>Proportional</td><td class="n">0.000</td><td class="n">0.000</td><td class="n">0.000</td><td class="n">519</td></tr>
+        </tbody>
+      </table></div>
+      <p>The table is a selection from the paper's Table 1. The θ-rules and water-filling have the same Gini under every scenario set because they do not look at prices; only their risk changes. On the realized path the θ = −1 rule's loss exceeds the minimum by about $38,000 across the 18 markets, and keeping that loss fixed brings the Gini from 0.380 to 0.024 and the mean absolute deviation of cuts from 4.00 to 0.15 percentage points. With returns from the preceding month the matched Gini is 0.030, again a reduction of more than 90 percent. The following week had larger rebounds, exposing more positions, and the matched Gini rises to 0.164; across five random seeds it ranged from 0.03 to 0.06 for the preceding month and from 0.12 to 0.23 for the following week.</p>
+      <p>At minimum risk the contrast is starkest: water-filling has Gini 0.731 under all three scenario sets, while the minimum-variance allocation among the risk minimizers has 0.026, 0.056 and 0.232. BTC and ETH, 63 percent of the notional, are like Example A at 10 percent: θ = −1 already attains minimum risk there, so its matched allocation is r<sup>0</sup>.</p>
+      <p>The matched allocation has the lower Gini in 50 of the 54 market and scenario combinations. In the four exceptions (ASTER for the preceding month; DOGE, XRP and HYPE for the following week) the Gini rose, for example from 0.714 to 0.903 in DOGE, but the variance still fell, as the theory requires. In some markets the gain is small: from 0.207 to 0.205 in XPL and from 0.675 to 0.661 in ZEC.</p>
+      <p>The reason there is so much room is exposure. If the price rises by a fraction σ &gt; 0 and account i keeps its whole position, it loses σp<sub>τ</sub>q<sub>i</sub>, and its equity covers that exactly when</p>
+      <div class="math" data-tex="\ell_{i}\le\frac{1}{\sigma}."></div>
+      <p class="eqn">Eq. 23</p>
+      <p>A position whose leverage exceeds 1/σ is called <span class="term">exposed</span>.</p>
+      <p>Redistributing cuts among unexposed positions leaves the exchange's loss unchanged. At each market's realized 24-hour peak only 1.59 percent of the 39,482 positions were exposed, holding 0.70 percent of the notional. Almost every cut is therefore free to move.</p>
+      <p>The fixed-rebound test shows how the gap depends on the threat. At a 2 percent rebound only leverage above 50 is exposed and the highest in the sample is 41.55, so proportional division has zero loss and Gini 0. At 10 percent, 1.33 percent of positions (0.61 percent of notional) are exposed; at 30 percent, 10.04 and 30.38 percent; at 50 percent, 18.87 percent of positions holding 54.53 percent of notional. The matched Gini rises steadily, from 0.008 at 5 percent to 0.2055 at 50 percent, but beats θ = −1 in all 126 market and rebound pairs, and even at 50 percent the reduction from 0.380 is about 46 percent.</p>
+      <p class="short"><b>In short:</b> at the same risk as θ = −1 in every market, the variance-minimizing allocation lowers the Gini from 0.380 to 0.024 on the realized path, because only 0.70 percent of the notional was exposed to the rebound that followed.</p>
+    </section>
+
+    <!-- 10 -->
+    <section data-sec="10 · Auditing">
+      <span class="num">10 · AUDITING WHAT THE EXCHANGE DID</span>
+      <h2>Whom did Hyperliquid's own rule treat worse?</h2>
+      <p>The replay also allows an audit of the rule Hyperliquid actually used, whose details the exchange does not publish. The fairness literature compares how groups are treated after conditioning on a risk score; here the risk score is leverage.</p>
+      <p>In each market the positions are split into five equal-count leverage bands. Within each band the paper compares the position-weighted mean cut h̄(S) = Σ<sub>i∈S</sub> q<sub>i</sub>h<sub>i</sub>/Σ<sub>i∈S</sub> q<sub>i</sub> across groups, here margin modes or size quintiles, and averages the largest within-band difference:</p>
+      <div class="math" data-tex="\Pi(r)=\sum_{g}w_{g}\Big[\max_{a}\bar h(S_{ga})-\min_{a}\bar h(S_{ga})\Big]."></div>
+      <p class="eqn">Eq. 28</p>
+      <p>In words: the conditional parity gap is the typical spread, within a leverage band, between the best and worst treated groups, with each band weighted by its share of notional.</p>
+      <p>The finding is about margin mode. On <span class="term">isolated margin</span> a position has its own collateral; on <span class="term">cross margin</span> positions share an account's collateral. Hyperliquid reduced 10,296 of 19,170 isolated positions (53.7 percent) but only 1,983 of 19,467 cross positions (10.2 percent), and of the 12,583 positions it reduced, only 22 were closed partially. At comparable leverage, isolated positions were cut 37.2 percentage points more on average, positive in 14 of 18 markets; the absolute gap of Eq. 28 is 38.9 points. Size mattered too, with a gap of 33.7 points: in the highest leverage band the smallest positions were cut 48 percent on average and the largest 18 percent.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Gap (points)</th><th class="n">Hyperliquid</th><th class="n">θ = −1</th><th class="n">θ = −0.3</th><th class="n">κ = 0</th><th class="n">κ = 0.25</th></tr></thead>
+        <tbody>
+          <tr><td>Margin mode</td><td class="n">38.9</td><td class="n">7.1</td><td class="n">2.1</td><td class="n">1.0</td><td class="n">0.6</td></tr>
+          <tr><td>Size</td><td class="n">33.7</td><td class="n">7.1</td><td class="n">2.3</td><td class="n">0.6</td><td class="n">0.6</td></tr>
+        </tbody>
+      </table></div>
+      <p>This is the paper's Table 4 without its resampling intervals (Hyperliquid's margin gap has interval [24.4, 50.5]). The gap survives the obvious objection that isolated positions might sit at the top of each band: with 5, 10, 20 or 50 bands the θ = −1 gap shrinks from 7.1 to 0.4 points, while Hyperliquid's stays between 38.9 and 41.7. Regrouping by four other measures of leverage and profit gives signed gaps of 20 to 27 points. In the profit-per-margin interval (0.5, 0.75], Hyperliquid reduced 81.5 percent of isolated positions and 14.8 percent of cross positions. The paper stresses that these comparisons do not identify the exchange's ranking rule or a causal effect of margin mode. Isolated positions held only 1.57 percent of the short notional.</p>
+      <p class="short"><b>In short:</b> within leverage bands, Hyperliquid cut isolated-margin positions about 37 points more than cross-margin ones and small positions more than large ones; the price-aware rules shrink both gaps to about one point.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Where</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Proposition 1</td><td>every finite θ-rule is the unique minimizer of a sum of convex per-account penalties (Eq. 14)</td></tr>
+          <tr><td>Proposition 2</td><td>single rebound: two common cut levels and the equity caps (Eq. 16); at zero risk, common cut then leverage cap p<sub>τ</sub>/(p − p<sub>τ</sub>) (Eq. 17)</td></tr>
+          <tr><td>Corollary 1, Prop. 3</td><td>r<sup>0</sup> is split-proof if R<sup>min</sup> = 0, and consistent always</td></tr>
+          <tr><td>Data</td><td>39,482 positions, $5.233 billion; Hyperliquid closed $543.9 million (10.39 percent) in 18 markets</td></tr>
+          <tr><td>Table 1, realized</td><td>Gini: Hyperliquid 0.833, water-filling 0.731, θ = −1 0.380, matched 0.024, κ = 0 0.026</td></tr>
+          <tr><td>Table 1, resampled</td><td>matched to θ = −1: 0.030 (preceding month), 0.164 (following week)</td></tr>
+          <tr><td>Section 5</td><td>lower Gini in 50 of 54 market-scenario pairs and in all 126 market-rebound pairs; 0.380 to 0.2055 at a 50 percent rebound</td></tr>
+          <tr><td>Section 5.2</td><td>exposed at the realized peak: 1.59 percent of positions, 0.70 percent of notional</td></tr>
+          <tr><td>Table 2</td><td>at κ = 0: 23 of 341 profitable splits, all in ZEC; at κ = 0.5: 171 of 341</td></tr>
+          <tr><td>Table 3</td><td>exposed and unexposed merger gains: 31.4 percent (water-filling), 22.0 (θ = −1), 7.2 (κ = 0), 3.8 (κ = 0.25)</td></tr>
+          <tr><td>Section 7</td><td>isolated margin cut 37.2 points more than cross margin at comparable leverage; parity gap 38.9 for Hyperliquid, 1.0 at κ = 0</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> All the Example A numbers in this chapter were computed independently in Python and again in the two animations: water-filling, θ = −1 by bisection on Eq. 12, Proposition 2 by bisection on Eqs. 18 and 19, losses, D, Gini, CVaR in both orders and through Eq. 3. We also confirmed that the paper's Example B percentages for θ = −1 satisfy Eq. 12 with a single λ ≈ 0.908. We could not rerun the replay, which depends on the reconstructed data.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is shown.</b> The theory is short and complete. Lemma 1, Propositions 1 to 3 and Corollary 1 are proved in the paper, the proofs use only convexity, KKT conditions and exchange arguments, and each step we rederived holds. The main empirical comparison is internally clean: by construction the matched allocation has the same risk as the θ-rule in every market, so the Gini reductions are not bought with risk on the paper's own scenarios. The reconstruction agrees closely with an independent earlier replay.</p>
+      <p><b>What depends on the setup.</b> The same 300 scenarios are used to choose the allocation and to measure its risk, and at β = 0.95 only 15 of them enter the constraint, so an allocation tuned to them may look worse on fresh scenarios. The paper says this. Only the preceding-month scenarios could have been known at the time; the realized-path result, the most striking, uses hindsight. The model ignores cross-margin offsets between markets, later liquidations, added collateral and funding, and the equity split of Eq. 21 may not match the collateral actually posted on isolated positions. With portfolio losses that can offset, Lemma 1 can fail, and the separable structure with it.</p>
+      <p><b>What is given up.</b> The fairer rule loses axioms the θ-family has. Above minimum risk it is neither consistent nor split-proof, and in the data many splits were profitable; path independence fails even at minimum risk. The penalty a given account faces depends on the whole batch and on the assumed price distribution, which makes the rule harder to state in advance to traders. The paper presents these as findings rather than hiding them.</p>
+      <p><b>What the audit can say.</b> The margin-mode gap is large and robust across banding and leverage measures, but it is descriptive. The snapshot records margin mode about 71 minutes before the batch, and the paper does not claim to identify Hyperliquid's ranking rule.</p>
+      <p><b>Status.</b> A single-author preprint, version 1, not refereed, from one event on one exchange. The author's affiliation is Offchain Labs.</p>
+      <p><b>Why it is worth knowing.</b> The central idea, that a constraint with a kink leaves a large set of equally good solutions and one should then optimize a second objective over that set, is a general tool. Here it says that most of the unfairness of a minimum-risk rule is unnecessary, and it gives a two-number recipe for a single rebound that an exchange could compute in milliseconds.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>P. Anchuri, <a href="https://arxiv.org/abs/2612.40535" target="_blank" rel="noopener">How fair can auto-deleveraging be without increasing risk?</a>, arXiv:2612.40535 (2026). The paper; the <a href="https://arxiv.org/html/2612.40535" target="_blank" rel="noopener">HTML version</a> includes Figures 1 to 4 and the full Tables 1 to 4.</p>
+        <p>C. Schlegel and A. Mamageishvili, <a href="https://arxiv.org/abs/2611.26623" target="_blank" rel="noopener">Path-independent deleveraging rules</a>, arXiv:2611.26623 (2026). The axioms, the log-exponential family and the θ parametrization, with the first replay of 10 October 2025.</p>
+        <p>S. Campbell, N. Hey, C. C. Moallemi and M. Nutz, <a href="https://arxiv.org/abs/2603.15963" target="_blank" rel="noopener">Risk-based auto-deleveraging</a>, arXiv:2603.15963 (2026). ADL as risk minimization; the minimax-leverage (water-filling) policy and its optimality for monotone risk measures.</p>
+        <p class="note">We read the full text of the paper and the abstracts of the two companion papers. Example A, its split, the five-scenario CVaR example, the explanation of the Rockafellar–Uryasev formula, the Cauchy–Schwarz and Gini-bound expansions, the short proof that water-filling is optimal at every price, the checks of the θ-family endpoints and of Example B, and the KKT background are ours. The CVaR formula is from R. T. Rockafellar and S. Uryasev, Optimization of conditional value-at-risk, Journal of Risk 2 (2000), and Young's construction from H. P. Young, Mathematics of Operations Research 12 (1987); we did not open either for this chapter.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.40535v1. Equation, lemma, proposition and table numbers match the paper; the section numbers of this chapter are our own.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-40535',date:'2026-12-26',title:'How Fair Can Auto-Deleveraging Be Without Increasing Risk?',authors:'Anchuri',field:'q-fin.TR',tags:['convex optimization','CVaR','fair division'],mins:45,
+     dek:'When an exchange must close winning positions after a crash, most cuts protect it from nothing, because the position was already covered by its own equity. Minimizing the variance of percentage cuts subject to a CVaR bound gives a two-level rule that, on 39,482 real Hyperliquid positions, lowers the Gini of the cuts from 0.380 to 0.024 at exactly the same risk.'},
     {id:'2612-40476',date:'2026-12-25',title:'Four Moves Suffice, yet Arbitrarily Many Can Be Indispensable: Exact Equivalence Classes of Pure Subtraction Games',authors:'Liu',field:'math.CO',tags:['combinatorial games','Sprague\u2013Grundy','periodicity'],mins:30,
      dek:'In the take-away game with moves 10 to 20 and 31, every one of the twelve moves is needed, yet the four moves 10, 20, 31, 41 give exactly the same game. This paper builds a family where minimal rulebooks have a + 2 moves and shortest ones four, and lists every rulebook that works using one difference test and a small covering argument.'},
     {id:'2612-39553',date:'2026-12-24',title:'Quantum Signal Processing by Nondemolition Measurements',authors:'Tamir',field:'quant-ph',tags:['phase estimation','Fourier analysis','quantum measurement'],mins:45,
@@ -26380,6 +26822,112 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
         })}
       root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
       build(3);
+    })();
+  })();
+
+
+  // ================= 2612.40535: fair auto-deleveraging at bounded risk =================
+  (function(){
+    if(!document.getElementById('pAdlRules'))return;
+    const P0=100,Q=[10,10,10,10],EQ=[1000,250,100,50],NM=['A','B','C','D'],EH=30,QT=40;
+    const sum=a=>a.reduce((x,y)=>x+y,0);
+    const fx=(x,n)=>{const s=(Math.abs(x)<1e-9?0:x).toFixed(n==null?2:n);return s.includes('.')?s.replace(/0+$/,'').replace(/\.$/,''):s};
+    const pct=x=>fx(100*x,1)+'%';
+    function bis(f,lo,hi,target){for(let k=0;k<200;k++){const m=(lo+hi)/2;if(f(m)>target)lo=m;else hi=m}return(lo+hi)/2}
+    function bisUp(f,lo,hi,target){for(let k=0;k<200;k++){const m=(lo+hi)/2;if(f(m)<target)lo=m;else hi=m}return(lo+hi)/2}
+    const lossAt=(r,p)=>r.map((x,i)=>Math.max((p-P0)*x-EQ[i],0));
+    const Dof=r=>sum(r.map((x,i)=>x*x/Q[i]))-EH*EH/QT;
+    function Gof(r){const h=r.map((x,i)=>1-x/Q[i]);let s=0;for(let i=0;i<4;i++)for(let j=0;j<4;j++)s+=Q[i]*Q[j]*Math.abs(h[i]-h[j]);return s/(2*QT*sum(h.map((x,i)=>Q[i]*x)))}
+    function waterfill(){const lam=bisUp(L=>sum(Q.map((q,i)=>Math.min(q,L*EQ[i]/P0))),0,1000,EH);return{r:Q.map((q,i)=>Math.min(q,lam*EQ[i]/P0)),lam}}
+    function thetaRule(th){const phi=x=>(Math.exp(th*x)-1)/th,inv=y=>Math.log(1+th*y)/th;
+      const res=l=>Q.map((q,i)=>inv(l*phi(P0*q/EQ[i]))*EQ[i]/P0);
+      const l=bisUp(l=>sum(res(l)),0,1-1e-12,EH);return{r:res(l),lam:l}}
+    function twoLevel(p,R){const d=p-P0,b=EQ.map(e=>e/d),prop=Q.map(q=>EH/QT*q);
+      if(sum(lossAt(prop,p))<=R+1e-9)return{r:prop,hlo:1-EH/QT,hhi:1-EH/QT,b,slack:true};
+      const hlo=bis(h=>sum(Q.map((q,i)=>Math.min((1-h)*q,b[i]))),0,1,EH-R/d);
+      const hhi=bis(h=>sum(Q.map((q,i)=>Math.max((1-h)*q-b[i],0))),0,1,R/d);
+      const r=Q.map((q,i)=>[(1-hlo)*q,b[i],(1-hhi)*q].sort((x,y)=>x-y)[1]);return{r,hlo,hhi,b}}
+
+    // ---------- animation 1: CVaR as a sum over accounts ----------
+    (function(){
+      const root=document.getElementById('pAdlCvar');if(!root)return;const P=Player(root);
+      const PK=[125,112,106,103,100],PI=0.2,BETA=0.7;
+      const AL={prop:{r:[7.5,7.5,7.5,7.5],nm:'the 25 percent cut for everyone'},wf:{r:[10,10,20/3,10/3],nm:'water-filling'},k0:{r:[25/3,25/3,25/3,5],nm:'the two-level allocation designed for a 10 percent rebound'}};
+      function build(key){const r=AL[key].r,F=[];let acc=0;
+        const w=PK.map(()=>{const v=Math.min(PI,Math.max(1-BETA-acc,0))/(1-BETA);acc+=PI;return v});
+        const Lg=PK.map(p=>lossAt(r,p)),tot=Lg.map(sum),cvS=sum(w.map((x,s)=>x*tot[s])),phi=[0,1,2,3].map(i=>sum(w.map((x,s)=>x*Lg[s][i]))),cvA=sum(phi);
+        let best=null;[0,...tot].forEach(c=>{const g=c+sum(tot.map(L=>PI*Math.max(L-c,0)))/(1-BETA);if(!best||g<best.g-1e-12)best={c,g}});
+        const rs=r.map(x=>fx(x)).join(', ');
+        F.push({st:0,t:'The scenarios',c:`Example A under ${AL[key].nm}: the accounts keep ${rs} units. The peak price over the horizon is one of five values, each with probability 0.2, listed from highest to lowest.`});
+        F.push({st:1,w,t:'Filling the tail',c:`With β = 0.7 the tail has mass 0.3. The highest peak, 125, contributes its full 0.2 and gets weight 0.2/0.3 = 2/3; the next, 112, contributes the remaining 0.1 and gets 1/3. The others get 0. These weights are the w<sub>s</sub> of Lemma 1 and do not depend on the allocation.`});
+        F.push({st:2,w,Lg,t:'Every loss in every scenario',c:`Each cell is [(p − 100)r<sub>i</sub> − e<sub>i</sub>]<sub>+</sub> from Eq. 2. ${Lg.flat().some(x=>x>0)?'Red cells are uncovered: '+PK.map((p,s)=>Lg[s].map((x,i)=>x>1e-9?NM[i]+' at '+p+' ('+fx(x)+')':null).filter(Boolean).join(', ')).filter(Boolean).join('; ')+'.':'No cell is positive.'} Every column is nondecreasing as the price rises, which is why one tail works for all accounts.`});
+        F.push({st:3,w,Lg,tot,t:'Summing each row first',c:`The total uncovered loss per scenario is ${tot.map((x,s)=>fx(x)+' at '+PK[s]).join(', ')}. Weighting by w gives CVaR = (2/3)(${fx(tot[0])}) + (1/3)(${fx(tot[1])}) = ${fx(cvS)}.`});
+        F.push({st:4,w,Lg,tot,phi,t:'Summing each column first',c:`Instead weight each account's own column: φ<sub>A</sub>, …, φ<sub>D</sub> = ${phi.map(x=>fx(x)).join(', ')}. Their sum is ${fx(cvA)}, the same number, as Lemma 1 says. The risk is a sum of one convex term per account.`});
+        F.push({st:5,w,Lg,tot,phi,best,t:'Checking with Eq. 3',c:`The Rockafellar–Uryasev expression c + (1/0.3)Σ 0.2[L<sub>s</sub> − c]<sub>+</sub> is piecewise linear in c, so its minimum is at a kink. Trying c = 0 and every total, the smallest value is ${fx(best.g)} at c = ${fx(best.c)}, the loss at the edge of the tail. It agrees with the tail average.`});
+        F.delay=5600;
+        P.load(F,(fr,el)=>{const cx=[26,72,120,166,212,258,308],y0=40,dy=24;
+          ['peak','w',...NM,'total'].forEach((h,j)=>el('text',{x:cx[j],y:22,class:'lab'}).textContent=h);
+          PK.forEach((p,s)=>{const y=y0+s*dy,inT=fr.st>=1&&fr.w[s]>0;
+            el('rect',{x:6,y:y-12,width:326,height:dy-4,rx:3,fill:inT?'var(--accent)':'var(--raise)',opacity:inT?.22:1});
+            el('text',{x:cx[0],y:y+3,class:'lab',style:'font-size:11px;fill:var(--fg)'}).textContent=p;
+            if(fr.st>=1)el('text',{x:cx[1],y:y+3,class:'lab',style:'font-size:11px;fill:'+(inT?'var(--accent)':'var(--muted)')}).textContent=fr.w[s]===0?'0':(Math.abs(fr.w[s]-2/3)<1e-9?'2/3':Math.abs(fr.w[s]-1/3)<1e-9?'1/3':fx(fr.w[s],3));
+            if(fr.st>=2)for(let i=0;i<4;i++){const v=fr.Lg[s][i],pos=v>1e-9;
+              if(pos)el('rect',{x:cx[2+i]-20,y:y-10,width:40,height:dy-8,rx:3,fill:'var(--bad)',opacity:.85});
+              el('text',{x:cx[2+i],y:y+3,class:'lab',style:'font-size:10.5px;fill:'+(pos?'var(--accent-ink)':'var(--muted)')}).textContent=fx(v,1)}
+            if(fr.st>=3){if(fr.st===3&&inT)el('rect',{x:cx[6]-22,y:y-10,width:44,height:dy-8,rx:3,fill:'var(--cool)'});
+              el('text',{x:cx[6],y:y+3,class:'lab',style:'font-size:10.5px;fill:'+(fr.st===3&&inT?'var(--accent-ink)':'var(--fg)')}).textContent=fx(fr.tot[s],1)}});
+          const yb=y0+5*dy+8;
+          if(fr.st>=4){el('text',{x:cx[1],y:yb+3,class:'lab',style:'font-size:10px;fill:var(--fg)'}).textContent='φᵢ';
+            for(let i=0;i<4;i++){el('rect',{x:cx[2+i]-21,y:yb-10,width:42,height:18,rx:3,fill:'var(--cool)'});
+              el('text',{x:cx[2+i],y:yb+3,class:'lab',style:'font-size:10.5px;fill:var(--accent-ink)'}).textContent=fx(fr.phi[i],2)}}
+          if(fr.st===0)el('text',{x:170,y:yb+3,class:'lab',style:'font-size:10.5px;fill:var(--fg)'}).textContent='keeps '+r.map(x=>fx(x,2)).join(' · ');
+          if(fr.st>=3)el('text',{x:170,y:yb+34,class:'lab',style:'font-size:12px;fill:var(--accent)'}).textContent=fr.st===5?`min over c = ${fx(fr.best.g)} at c = ${fx(fr.best.c)}`:fr.st===4?`Σ φᵢ = ${fx(cvA)} = CVaR`:`CVaR₀.₇ = ${fx(cvS)}`;
+        })}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+      build('prop');
+    })();
+
+    // ---------- animation 2: five rules on four accounts ----------
+    (function(){
+      const root=document.getElementById('pAdlRules');const P=Player(root);
+      function build(reb){const p=P0+reb,d=reb,b=EQ.map(e=>e/d),F=[];
+        const prop=Q.map(q=>EH/QT*q),W=waterfill(),T=thetaRule(-1);
+        const Rp=sum(lossAt(prop,p)),Rmin=sum(lossAt(W.r,p)),Rt=sum(lossAt(T.r,p));
+        const K0=twoLevel(p,Rmin),MT=twoLevel(p,Rt),Rk=Rmin+0.4*(Rp-Rmin),K4=twoLevel(p,Rk);
+        const st=r=>({L:sum(lossAt(r,p)),D:Dof(r),G:Gof(r)});
+        const line=r=>{const s=st(r);return`loss ${fx(s.L)}, D = ${fx(s.D,3)}, Gini = ${fx(s.G,3)}`};
+        const caps=b.map((x,i)=>NM[i]+' '+fx(x)).join(', ');
+        const capSum=sum(b.map((x,i)=>Math.min(x,Q[i])));
+        F.push({r:Q.slice(),nm:'before deleveraging',full:true,t:'The batch',c:`Four short accounts of 10 units at price 100, leverages 1, 4, 10 and 20. The exchange must keep 30 of the 40 units. At a ${reb} percent rebound (price ${p}) each kept unit loses ${d} dollars, so equity covers at most b<sub>i</sub> = e<sub>i</sub>/${d} units (dashed lines): ${caps}. The caps sum to ${fx(capSum)}${capSum>=EH?', at least 30, so zero risk is possible.':', less than 30, so some loss is unavoidable.'}`});
+        F.push({r:prop,nm:'proportional',t:'Proportional division',c:`Everyone keeps 7.5 units, a 25 percent cut. This is the fairest allocation (D = 0), but ${lossAt(prop,p).map((x,i)=>x>1e-9?NM[i]:null).filter(Boolean).join(' and ')||'no account'} ${lossAt(prop,p).filter(x=>x>1e-9).length>1?'end':'ends'} above the cap: ${line(prop)}. So R<sup>prop</sup> = ${fx(Rp)}.`});
+        F.push({r:W.r,nm:'water-filling',t:'Water-filling',c:`Bisection finds the common leverage cap λ = ${fx(W.lam,3)}: A and B are below it and keep everything, C and D are drained to ${fx(W.r[2])} and ${fx(W.r[3])} units. ${line(W.r)}. No allocation can do better at any price, so R<sup>min</sup> = ${fx(Rmin)}.`});
+        F.push({r:T.r,nm:'θ = −1',t:'The θ = −1 rule',c:`Solving 1 − e<sup>−ℓ̂</sup> = λ(1 − e<sup>−ℓ</sup>) (Eq. 12) by bisection gives λ = ${fx(T.lam,5)} and residuals ${T.r.map(x=>fx(x)).join(', ')}. With every leverage at least 1, this rule is close to water-filling. ${line(T.r)}${Rt>Rmin+1e-9?', '+fx(Rt-Rmin)+' above the minimum':', already the minimum'}.`});
+        F.push({r:K0.r,nm:'κ = 0',lv:K0,t:'κ = 0: fairest at minimum risk',c:`Eq. 18 with ${fx(EH-Rmin/d)} covered units gives h<sub>lo</sub> = ${pct(K0.hlo)}, and Eq. 19 with ${fx(Rmin/d)} uncovered units gives h<sub>hi</sub> = ${pct(K0.hhi)}. The medians of Eq. 16 keep ${K0.r.map(x=>fx(x)).join(', ')}. ${line(K0.r)}: the same risk as water-filling with more even cuts.`});
+        if(Rt>Rmin+1e-9)F.push({r:MT.r,nm:'matched to θ = −1',lv:MT,t:'Matched to θ = −1',c:`Using the θ = −1 rule's own loss ${fx(Rt)} as the bound R̄ gives h<sub>lo</sub> = ${pct(MT.hlo)} and h<sub>hi</sub> = ${pct(MT.hhi)} and residuals ${MT.r.map(x=>fx(x)).join(', ')}. ${line(MT.r)}, against Gini ${fx(st(T.r).G,3)} for θ = −1 at the same risk.`});
+        else F.push({r:K0.r,nm:'matched to θ = −1',lv:K0,t:'Matched to θ = −1',c:`The θ = −1 rule already has the minimum loss ${fx(Rmin)} here, so the allocation matched to its risk is the κ = 0 allocation, with Gini ${fx(st(K0.r).G,3)} instead of ${fx(st(T.r).G,3)}. In the paper this is what happens in BTC and ETH.`});
+        F.push({r:K4.r,nm:'κ = 0.4',lv:K4,t:'κ = 0.4',c:`Allowing 40 percent of the excess risk sets R̄ = ${fx(Rmin)} + 0.4(${fx(Rp)} − ${fx(Rmin)}) = ${fx(Rk)}. The levels are h<sub>lo</sub> = ${pct(K4.hlo)} and h<sub>hi</sub> = ${pct(K4.hhi)}, and the accounts keep ${K4.r.map(x=>fx(x)).join(', ')}. ${line(K4.r)}: the extra risk buys a smaller variance.`});
+        const rows=[['proportional',prop],['water-filling',W.r],['θ = −1',T.r],['κ = 0',K0.r],['matched',Rt>Rmin+1e-9?MT.r:K0.r],['κ = 0.4',K4.r]].map(([n,r])=>({n,...st(r)}));
+        F.push({tab:rows,t:'Scoreboard',c:`${[prop,W.r,T.r,K0.r,MT.r,K4.r].every(r=>Math.abs(sum(r)-EH)<1e-6)?'All six allocations keep exactly 30 units in total.':'Some allocation missed the target.'} The κ-rules sit on the frontier: for each level of loss they have the smallest D. The θ = −1 rule and water-filling ignore the rebound, so their cuts are the same at 10 and 20 percent; only their losses change.`});
+        F.delay=6200;
+        P.load(F,(fr,el)=>{
+          if(fr.tab){const cx=[70,160,220,290];['rule','loss','D','Gini'].forEach((h,j)=>el('text',{x:cx[j],y:30,class:'lab'}).textContent=h);
+            fr.tab.forEach((o,k)=>{const y=56+k*26;el('rect',{x:10,y:y-14,width:320,height:22,rx:3,fill:'var(--raise)'});
+              [o.n,fx(o.L),fx(o.D,3),fx(o.G,3)].forEach((v,j)=>el('text',{x:cx[j],y:y+1,class:'lab',style:'font-size:11px;fill:var(--fg)'}).textContent=v)});return}
+          const base=176,sc=11,bw=40;
+          el('text',{x:6,y:14,class:'lab',style:'text-anchor:start;font-size:11px;fill:var(--fg)'}).textContent=fr.nm;
+          if(!fr.full){const s=st(fr.r);el('text',{x:334,y:14,class:'lab',style:'text-anchor:end;font-size:10px;fill:'+(s.L>1e-9?'var(--bad)':'var(--ok)')}).textContent=`loss ${fx(s.L)} · D ${fx(s.D,2)} · G ${fx(s.G,2)}`}
+          if(fr.lv)el('text',{x:6,y:28,class:'lab',style:'text-anchor:start;font-size:9.5px'}).textContent=`h_lo = ${pct(fr.lv.hlo)}   h_hi = ${pct(fr.lv.hhi)}`;
+          for(let i=0;i<4;i++){const x=34+i*78,r=fr.r[i],cov=Math.min(r,b[i]),unc=Math.max(r-b[i],0);
+            el('rect',{x,y:base-Q[i]*sc,width:bw,height:Q[i]*sc,rx:3,fill:'var(--raise)',stroke:'var(--line)'});
+            if(cov>0)el('rect',{x,y:base-cov*sc,width:bw,height:cov*sc,rx:2,fill:'var(--ok)',opacity:fr.full?.35:1});
+            if(unc>1e-9)el('rect',{x,y:base-r*sc,width:bw,height:unc*sc,rx:2,fill:'var(--bad)',opacity:fr.full?.35:1});
+            if(b[i]<Q[i])el('line',{x1:x-6,x2:x+bw+6,y1:base-b[i]*sc,y2:base-b[i]*sc,stroke:'var(--fg)','stroke-width':1.2,'stroke-dasharray':'3 2'});
+            el('text',{x:x+bw/2,y:base-Q[i]*sc-6,class:'lab',style:'font-size:10px;fill:var(--fg)'}).textContent=fr.full?'10':fx(r,2);
+            el('text',{x:x+bw/2,y:base+14,class:'lab',style:'font-size:11px;fill:var(--fg)'}).textContent=NM[i]+' · ℓ '+fx(P0*Q[i]/EQ[i]);
+            el('text',{x:x+bw/2,y:base+27,class:'lab',style:'font-size:9px'}).textContent=fr.full?('b = '+(b[i]>=Q[i]?fx(b[i])+' (all)':fx(b[i]))):('cut '+pct(1-r/Q[i]));}
+        })}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
+      build(10);
     })();
   })();
 
