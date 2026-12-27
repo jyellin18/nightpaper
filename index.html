@@ -20261,10 +20261,415 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-40087" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Sun, Dec 27</span></div>
+  <div class="paperhead">
+    <h1>Branch and Bound with Dual Certificates for Low Autocorrelation Binary Sequences, with the Optimal Sequences of Lengths 67 to 71</h1>
+    <p class="meta">Tristan Hearn · submitted to arXiv Dec 23, 2026 · math.OC, cond-mat.stat-mech · <a href="https://arxiv.org/abs/2612.40087" target="_blank" rel="noopener">arXiv 2612.40087</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">For ten years nobody could prove what the best ±1 sequence of length 67 is, in a problem now used to argue that quantum computers scale better than classical ones; this paper settles lengths 67 to 71 on a single graphics card in at most 14.4 hours each. The problem is to choose N signs so that the sequence looks as little as possible like any shifted copy of itself, measured by a sum of squares called the energy. Tristan Hearn's exhaustive search rests on three pieces of mathematics a first-year student can follow completely: congruences that say the energy can only take every fourth (sometimes every eighth) integer value, a symmetry group of order 8, and a lower bound built from tangent lines of convex functions that is valid for every choice of its free parameters. That last property is the paper's design principle. However the parameters are tuned, the bound can only be weaker, never wrong, so the part of the program one has to trust stays small. Measured on one GPU, the time to prove optimality grows as about 1.53<sup>N</sup>, against 1.73<sup>N</sup> for the node counts of the previous record search, the number that quantum algorithms had been compared with.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what the aperiodic autocorrelations C<sub>k</sub>, the energy E and the merit factor are (Eq. 1.1), and why the problem is a ground-state search for a four-spin Ising model;</li>
+        <li>why C<sub>k</sub> + C<sub>N−k</sub> ≡ N (mod 4) (Lemma 2.1, Eq. 2.1), why E ≡ ⌊N/2⌋ (mod 4), and the mod 8 formula of Theorem 2.2;</li>
+        <li>how a congruence turns a known best energy into a lower search threshold E*;</li>
+        <li>the search tree that fixes entries at both ends, the symmetry group of order 8, and the leader rule of Theorem 3.1;</li>
+        <li>the per-lag bounds b<sub>k</sub> of Eq. 3.1 and the split C<sub>k</sub> = c<sub>k</sub> + a<sub>k</sub><sup>T</sup>y + q<sub>k</sub>(y);</li>
+        <li>convex conjugates, the Fenchel–Young inequality, and why the box certificate of Theorem 3.2 (Eq. 3.2) holds for every multiplier vector;</li>
+        <li>the idea behind the trellis certificate (Lemma 3.3, Theorem 3.4): residues mod 4 fixed by parities, and a two-state shortest path;</li>
+        <li>how integer multipliers and a safety margin make floating-point cuts provably safe (Eqs. 3.7 to 3.9, Lemma 3.5);</li>
+        <li>the measured growth rates 1.526<sup>N</sup> and 1.549<sup>N</sup>, the new minima E<sub>67</sub> to E<sub>71</sub>, and what they do and do not say about quantum advantage.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>N, s</dt><dd>sequence length, and a sequence s = [s<sub>0</sub>, …, s<sub>N−1</sub>] with every s<sub>i</sub> ∈ {−1, 1}</dd>
+        <dt>C<sub>k</sub></dt><dd>aperiodic autocorrelation at lag k, 1 ≤ k ≤ N − 1: the sum of the N − k products s<sub>i</sub>s<sub>i+k</sub></dd>
+        <dt>E(s), E<sub>N</sub></dt><dd>energy Σ C<sub>k</sub>², and its minimum over all 2<sup>N</sup> sequences</dd>
+        <dt>N²/(2E)</dt><dd>merit factor; large is good</dd>
+        <dt>E<sup>best</sup>, E*</dt><dd>the best energy known, and the threshold: the largest energy below E<sup>best</sup> allowed by a congruence</dd>
+        <dt>S<sub>0</sub>, S<sub>1</sub>, S</dt><dd>sums of the entries in even positions, in odd positions, and in all positions</dd>
+        <dt>d (or m), F</dt><dd>depth of a node (number of entries fixed at each end), and the number F = N − 2d of free entries</dd>
+        <dt>y</dt><dd>the vector of free entries of a node, y ∈ {−1, 1}<sup>F</sup></dd>
+        <dt>c<sub>k</sub>, a<sub>k</sub>, q<sub>k</sub>(y)</dt><dd>the parts of C<sub>k</sub> with two fixed factors, one fixed and one free, and two free factors</dd>
+        <dt>f<sub>k</sub>, Q<sub>k</sub></dt><dd>number of products in C<sub>k</sub> with at least one free factor, and with two free factors (so |q<sub>k</sub>| ≤ Q<sub>k</sub>)</dd>
+        <dt>⟨r⟩</dt><dd>distance from the integer r to the nearest multiple of 4</dd>
+        <dt>b<sub>k</sub></dt><dd>a guaranteed lower bound on |C<sub>k</sub>| for every completion of the node (Eq. 3.1)</dd>
+        <dt>φ<sub>k</sub>, φ<sub>k</sub>*</dt><dd>the convex function max{|x| − Q<sub>k</sub>, b<sub>k</sub>}² and its convex conjugate</dd>
+        <dt>λ, A</dt><dd>a multiplier vector, one real number per lag; the matrix whose rows are the a<sub>k</sub><sup>T</sup></dd>
+        <dt>z<sub>i</sub>, T<sub>j</sub>, p<sub>t</sub></dt><dd>z<sub>i</sub> = (1 − s<sub>i</sub>)/2 ∈ {0, 1}; the sums T<sub>j</sub> of Lemma 3.3; their parities</dd>
+        <dt>σ, G<sub>k</sub></dt><dd>a positive scale and integers with λ<sub>k</sub> = σG<sub>k</sub> (Section 3.3)</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: short sequences.</b> The paper's own N = 4 example, the constant sequence [+ + + +] against [+ + + −], and the length-7 sequence s = [+ + + − − + −]. They are small enough that every autocorrelation can be written out by hand.</li>
+        <li><b>Example B: one node at N = 20.</b> The node that fixes the first four entries to + + − + and the last four to + − + +, leaving 12 free. The minimum at N = 20 is E<sub>20</sub> = 26, so a search to prove it uses the threshold E* = 22. This node and the N = 20 search are ours, not the paper's; every number for them was computed by us, by brute force in Python and again by the code in the animations.</li>
+      </ul>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The problem">
+      <span class="num">1 · SEQUENCES THAT DO NOT RESEMBLE THEIR SHIFTS</span>
+      <h2>What exactly is being minimized?</h2>
+      <p>Everything later in the paper is a statement about one function of a sign sequence, so the first job is to define it and to see it at work on small cases.</p>
+      <p>Take a sequence of N signs. Slide a copy of it k places to the right, multiply the entries that now sit on top of each other, and add the products. The result is the <span class="term">aperiodic autocorrelation</span> at lag k. If the sequence resembles its shifted copy, most products are +1 and the sum is large; if it looks unrelated, the products cancel and the sum is near zero. The <span class="term">energy</span> adds up the squares of all these sums, so a low energy means the sequence is unlike every one of its shifts at once.</p>
+      <div class="def"><span class="label">Definition · autocorrelations and energy (Eq. 1.1)</span>
+        <div class="math" data-tex="C_{k}=\sum_{i=0}^{N-k-1}s_{i}s_{i+k},\quad 1\leq k\leq N-1,\qquad E(s)=\sum_{k=1}^{N-1}C_{k}^{2}."></div>
+        <p class="eqn">Eq. 1.1</p>
+        <p>In words: the autocorrelation C<sub>k</sub> is the sum of the N − k products of entries k apart, and the energy is the sum of their squares. The <span class="term">LABS problem</span> (low autocorrelation binary sequences) asks for E<sub>N</sub>, the smallest energy over all 2<sup>N</sup> sequences, or equivalently for the largest <span class="term">merit factor</span> N²/(2E).</p>
+      </div>
+      <p>The lag-k sum has N − k terms, each ±1. If n of them are −1 then C<sub>k</sub> = (N − k) − 2n. So C<sub>k</sub> always has the parity of N − k, a fact used constantly below.</p>
+      <p><b>Example A.</b> For N = 4 the constant sequence [+ + + +] has C<sub>1</sub> = 3, C<sub>2</sub> = 2, C<sub>3</sub> = 1 and E = 9 + 4 + 1 = 14, while [+ + + −] has C<sub>1</sub> = 1, C<sub>2</sub> = 0, C<sub>3</sub> = −1 and E = 2. The paper shows nothing beats 2: the lag-1 sum has three ±1 terms, hence is odd, and C<sub>3</sub> = s<sub>0</sub>s<sub>3</sub> = ±1, so E ≥ 1 + 1 = 2. Thus E<sub>4</sub> = 2 and the best merit factor is 4. For the length-7 sequence [+ + + − − + −] the six autocorrelations are 0, −1, 0, −1, 0, −1, so E = 3 and the merit factor is 49/6 ≈ 8.17.</p>
+      <p>The animation computes the autocorrelations by literally sliding the sequence over itself. Each frame is one lag: the top row is s, the second row is s shifted by k, the third row holds the products of the overlapping entries (highlighted where the product is −1), and the bars at the bottom collect the values C<sub>k</sub> found so far. The chips switch between the three sequences of Example A.</p>
+      <div class="player" id="pLabsSlide">
+        <div class="ptitle"><span class="label">Animation · sliding a sequence over itself</span>
+          <div class="scen"><button class="chip" data-scen="barker" aria-pressed="true">+++−−+−</button><button class="chip" data-scen="four" aria-pressed="false">+++−</button><button class="chip" data-scen="flat" aria-pressed="false">++++</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 230" role="img" aria-label="A sign sequence, a shifted copy beneath it, their products, and a bar chart of the autocorrelations computed so far."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>product −1 / current lag</span><span><i class="sw" style="background:var(--cool)"></i>autocorrelation found</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The length-7 sequence reaches a floor that the parity observation gives for free, and the following short argument is ours rather than the paper's. Exactly ⌊N/2⌋ of the lags have N − k odd, each such C<sub>k</sub> is odd and hence at least 1 in absolute value, so every sequence has E ≥ ⌊N/2⌋. Sequences with every |C<sub>k</sub>| ≤ 1 meet this floor; they are the classical Barker sequences, and the length-7 example is one. By our brute-force enumeration, E<sub>N</sub> for N = 3 to 16 is 1, 2, 2, 7, 3, 8, 12, 13, 5, 10, 6, 19, 15, 24: the floor is attained at N = 3, 4, 5, 7, 11 and 13 and at no other length up to 16, and the minimum jumps around rather than growing smoothly.</p>
+      <p>Three communities care about these numbers. In radar and sonar a transmitted pulse is coded by the signs, and the off-peak autocorrelations appear as sidelobes that can hide a weak echo. In statistical physics the energy is the Hamiltonian of the <span class="term">Bernasconi model</span>, a spin glass without disorder, and E<sub>N</sub> is its ground state. And in the last few years LABS has become a test problem for quantum optimization. Shaydulin et al. compared the growth with N of the time the quantum approximate optimization algorithm (QAOA) needs in noiseless simulation with classical methods, and reported about 1.46<sup>N</sup> for QAOA at depth p = 12, about 1.21<sup>N</sup> for QAOA combined with quantum minimum finding, about 1.34<sup>N</sup> for memetic tabu search and about 1.73<sup>N</sup> for branch and bound. The paper's remark is pointed: such a comparison is only as informative as the classical method it is measured against, and the largest N with known E<sub>N</sub> had not moved since 2016, when Packebusch and Mertens determined E<sub>66</sub>.</p>
+      <p>A connection of our own explains why LABS suits a quantum computer. Squaring C<sub>k</sub> gives terms s<sub>i</sub>s<sub>i+k</sub>s<sub>j</sub>s<sub>j+k</sub>, so E is a polynomial of degree four in the spins. Replacing each s<sub>i</sub> by a Pauli-Z operator turns it into a diagonal Hamiltonian on N qubits whose ground states are the optimal sequences. It is a QUBO-like problem with four-body instead of two-body couplings, which is exactly the setting QAOA and annealers target.</p>
+      <p class="short"><b>In short:</b> the autocorrelation C<sub>k</sub> sums the N − k products of entries k apart and has the parity of N − k; the energy E = Σ C<sub>k</sub>² (Eq. 1.1) is a four-spin Ising energy, and E<sub>N</sub> was known only up to N = 66.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Arithmetic">
+      <span class="num">2 · ARITHMETIC OF THE ENERGY</span>
+      <h2>Which values can the energy take at all?</h2>
+      <p>An exhaustive search proves that no sequence has energy below the best one known. If the energy can only take some residues modulo 4 or 8, the search has a smaller job: it only needs to rule out the allowed values below the target, and the largest of them can sit well below the target. Section 2 of the paper supplies these congruences.</p>
+      <p>The first one pairs lag k with lag N − k. Between them, C<sub>k</sub> and C<sub>N−k</sub> have (N − k) + k = N products, and the claim is that an even number of them are −1.</p>
+      <div class="fact"><span class="label">Lemma 2.1 · paired lags (Eq. 2.1)</span>
+        <div class="math" data-tex="C_{k}+C_{N-k}\equiv N\pmod{4}."></div>
+        <p class="eqn">Eq. 2.1</p>
+        <p>This holds for every s ∈ {−1, 1}<sup>N</sup> and 1 ≤ k ≤ N − 1. In words: whatever the sequence, the autocorrelations at two lags that add up to N have a sum that leaves the same remainder as N on division by 4.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why must the number of −1 products be even?</span></summary><div class="pfbody">
+        <p>Multiply all N products together. The products of C<sub>k</sub> are s<sub>i</sub>s<sub>i+k</sub> for 0 ≤ i &lt; N − k, so an index t appears as a factor once if t &lt; N − k (as the left factor) and once if t ≥ k (as the right factor). In C<sub>N−k</sub> it appears once if t &lt; k and once if t ≥ N − k. Exactly one of "t &lt; N − k" and "t ≥ N − k" holds, and exactly one of "t ≥ k" and "t &lt; k", so every s<sub>t</sub> occurs exactly twice in total. The product of all N terms is therefore Π s<sub>t</sub>² = 1, which means the number of factors equal to −1 is even, say 2n. Then C<sub>k</sub> + C<sub>N−k</sub> = N − 2·(2n) = N − 4n ≡ N (mod 4).</p>
+      </div></details>
+      <p><b>Example A.</b> For [+ + + − − + −] with N = 7, C<sub>1</sub> + C<sub>6</sub> = 0 + (−1) = −1 and C<sub>2</sub> + C<sub>5</sub> = −1 + 0 = −1, and −1 ≡ 3 ≡ 7 (mod 4). The lemma was used before, by Wiggenbrock, to bound autocorrelations in a search; Section 4 below will use it the same way.</p>
+      <p>The second congruence comes from squaring. The square of an even integer is a multiple of 4 and the square of an odd integer is 1 more than a multiple of 4, so modulo 4 the energy simply counts the odd autocorrelations. Since C<sub>k</sub> has the parity of N − k, that count is ⌊N/2⌋.</p>
+      <div class="fact"><span class="label">Fact · the energy modulo 4 (Section 2)</span>
+        <div class="math" data-tex="E\equiv\lfloor N/2\rfloor\pmod{4}."></div>
+        <p>In words: all sequences of one length have energies that differ by multiples of 4. Prestwich used this step of 4 in an earlier search, crediting it to Militzer et al.</p>
+      </div>
+      <p>This is what turns a target into a threshold. If the best known energy is E<sup>best</sup> and all energies satisfy E ≡ a (mod 2<sup>e</sup>), then any energy below the target is at most</p>
+      <div class="math" data-tex="E^{\ast}=\max\{E<E^{\rm best}:E\equiv a\pmod{2^{e}}\},"></div>
+      <p>and the search only has to show that no sequence has E ≤ E*. In words: the threshold is the largest value below the target that the congruence still allows. At N = 67, for instance, ⌊67/2⌋ = 33 ≡ 1 (mod 4) and the best known energy is 241, so the energies below it are at most 237.</p>
+      <p>Going to modulo 8 needs a little more. Write S<sub>0</sub> and S<sub>1</sub> for the sums of the entries in the even and the odd positions, and S = S<sub>0</sub> + S<sub>1</sub>.</p>
+      <div class="fact"><span class="label">Theorem 2.2 · the energy modulo 8</span>
+        <div class="math" data-tex="E\equiv\begin{cases}N/2-N+S_{0}^{2}+S_{1}^{2}\pmod{8},&N\text{ even},\\[2pt](N-1)/2+2S_{0}S_{1}\pmod{8},&N\text{ odd}.\end{cases}"></div>
+        <p>In particular, for N ≡ 2 (mod 4),</p>
+        <div class="math" data-tex="E\equiv 3N/2-2\pmod{8}."></div>
+        <p>In words: modulo 8, the energy depends only on two numbers, the sums of the entries in the even and in the odd positions. When N leaves remainder 2 on division by 4, it does not depend on the sequence at all, and energies of that length are spaced 8 apart.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where do S<sub>0</sub> and S<sub>1</sub> come from?</span></summary><div class="pfbody">
+        <p>The paper's proof, with the "simplification" it mentions written out by us. First, an even integer C = 2j has C² − 2C = 4j(j − 1), and j(j − 1) is even, so C² ≡ 2C (mod 8); an odd integer has C² ≡ 1 (mod 8). Hence, modulo 8, E is the number of odd autocorrelations plus twice the sum of the even ones.</p>
+        <p>Second, expanding a square of a sum, S² = Σ s<sub>i</sub>² + 2 Σ<sub>i&lt;j</sub> s<sub>i</sub>s<sub>j</sub>, and grouping the pairs by their distance k = j − i gives</p>
+        <div class="math" data-tex="S^{2}=N+2\sum_{k=1}^{N-1}C_{k},\qquad(S_{0}-S_{1})^{2}=N+2\sum_{k=1}^{N-1}(-1)^{k}C_{k},"></div>
+        <p>where the second identity is the first one applied to the alternated sequence [(−1)<sup>i</sup>s<sub>i</sub>], whose lag-k autocorrelation is (−1)<sup>k</sup>C<sub>k</sub>.</p>
+        <p>For N even the odd autocorrelations sit at odd k, there are N/2 of them, and the even ones at even k. Adding the identities gives S² + (S<sub>0</sub> − S<sub>1</sub>)² = 2N + 4 Σ<sub>k even</sub> C<sub>k</sub>. The left side equals 2S<sub>0</sub>² + 2S<sub>1</sub>², so 2 Σ<sub>k even</sub> C<sub>k</sub> = S<sub>0</sub>² + S<sub>1</sub>² − N, and E ≡ N/2 + S<sub>0</sub>² + S<sub>1</sub>² − N.</p>
+        <p>For N odd the odd autocorrelations sit at even k, there are (N − 1)/2 of them, and the even ones at odd k. Subtracting the identities gives S² − (S<sub>0</sub> − S<sub>1</sub>)² = 4 Σ<sub>k odd</sub> C<sub>k</sub>, and the left side equals 4S<sub>0</sub>S<sub>1</sub>. So 2 Σ<sub>k odd</sub> C<sub>k</sub> = 2S<sub>0</sub>S<sub>1</sub>, and E ≡ (N − 1)/2 + 2S<sub>0</sub>S<sub>1</sub>.</p>
+        <p>Finally, for N ≡ 2 (mod 4) both position classes contain the odd number N/2 of entries, so S<sub>0</sub> and S<sub>1</sub> are odd, their squares are 1 modulo 8, and E ≡ N/2 − N + 2 = 2 − N/2. Since 2N − 4 is divisible by 8 when N ≡ 2 (mod 4), 2 − N/2 ≡ 3N/2 − 2 (mod 8).</p>
+      </div></details>
+      <p><b>Example A.</b> For [+ + + − − + −], S<sub>0</sub> = s<sub>0</sub> + s<sub>2</sub> + s<sub>4</sub> + s<sub>6</sub> = 1 + 1 − 1 − 1 = 0 and S<sub>1</sub> = 1 − 1 + 1 = 1, so the theorem predicts E ≡ 3 + 0 = 3 (mod 8), and indeed E = 3. For [+ + + −], S<sub>0</sub> = 2 and S<sub>1</sub> = 0, giving E ≡ 2 − 4 + 4 = 2, and E = 2. We also checked Lemma 2.1, the mod 4 fact and Theorem 2.2 on every sequence of every length from 2 to 14 by computer, with no exception.</p>
+      <p>Where the mod 8 rule pays is at N ≡ 2 (mod 4). At N = 54, for example, the known minimum is 175 and the threshold drops by 8, to 167, instead of by 4. At other lengths the residue modulo 8 depends on S<sub>0</sub> and S<sub>1</sub>, so it could split the search into classes with different thresholds; the paper's searches use a single threshold. At N = 70 the search used 291, the threshold from the mod 4 rule, instead of the 287 that Theorem 2.2 allows, which is harmless because no energy congruent to 7 modulo 8 lies between 288 and 294. Czégel's paper also contains the N ≡ 2 (mod 4) case of the theorem and uses the step of 8 in its threshold.</p>
+      <p><b>Example B.</b> At N = 20, ⌊20/2⌋ = 10 ≡ 2 (mod 4) and E<sub>20</sub> = 26, so E* = 22. Since 20 ≡ 0 (mod 4) the residue modulo 8 depends on the sequence, and the single threshold is 22.</p>
+      <p class="short"><b>In short:</b> paired lags satisfy C<sub>k</sub> + C<sub>N−k</sub> ≡ N (mod 4) (Eq. 2.1), energies satisfy E ≡ ⌊N/2⌋ (mod 4), and modulo 8 the energy depends only on S<sub>0</sub> and S<sub>1</sub> (Theorem 2.2); a search therefore only has to exclude E ≤ E*, which is 4 or 8 below the best known energy.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Search tree">
+      <span class="num">3 · THE SEARCH TREE AND ITS SYMMETRIES</span>
+      <h2>How do you enumerate 2<sup>71</sup> sequences without enumerating them?</h2>
+      <p>Branch and bound fixes entries one decision at a time and abandons a partial sequence as soon as a lower bound shows that every way of finishing it is too expensive. Two design choices decide how early that can happen: which entries to fix first, and how to avoid searching eight copies of every answer.</p>
+      <p>The paper fixes entries from both ends inward. A <span class="term">node</span> of depth d fixes the first d and the last d entries, and its four children fix one more entry at each end; for odd N a node of depth (N − 1)/2 has one free entry and two children. A node with no free entries is a <span class="term">leaf</span>, and its energy is computed exactly. A node is <span class="term">cut</span> when a lower bound on the energy of every completion exceeds the threshold E*, and a leaf with E ≤ E* would be a sequence below the target.</p>
+      <p>Why both ends? Each product of C<sub>N−k</sub> has the form s<sub>i</sub>s<sub>i+N−k</sub> with i &lt; k, so for k ≤ d both factors are among the fixed ones. At depth d the d longest lags are therefore known exactly, and Lemma 2.1 then pins down the residue of C<sub>k</sub> modulo 4 for the d shortest lags too. Fixing from one end only would leave every lag partly free.</p>
+      <p>Three operations leave the energy unchanged: negation (every C<sub>k</sub> is a sum of products of two entries, so flipping all signs changes nothing), reversal (it reads every product backwards) and alternation s<sub>i</sub> ↦ (−1)<sup>i</sup>s<sub>i</sub> (it multiplies C<sub>k</sub> by (−1)<sup>k</sup>, which disappears in the square). Together they generate a group of order 8, and the search should look at only one member of each orbit.</p>
+      <div class="def"><span class="label">Definition · key and leader rule (Section 3.1)</span>
+        <p>The <span class="term">key</span> of a sequence at depth d is the vector of its entries at positions 0, 1, N − 2, N − 1, followed by the positions j, N − 1 − j for j = 2, …, d − 1. A node of depth d is <span class="term">kept</span> if no image of it under the group has a lexicographically larger key at depth d. In words: among the up to eight symmetric versions of a partial sequence, only the one whose fixed entries, read in this fixed order, come first in dictionary order (with + before −) is searched.</p>
+      </div>
+      <p>The rule is applied at the root depth and again at depth 2. Applying a filter at two depths is dangerous: if the two filters ranked nodes differently, an orbit could lose its representative at one depth and its other members at the other, and be discarded entirely. For even N this is a real risk, because alternation then changes the sign of exactly one of s<sub>j</sub> and s<sub>N−1−j</sub>. The ordering of positions above is chosen so that the key at depth 2 is the leading part of the key at every deeper level.</p>
+      <div class="fact"><span class="label">Theorem 3.1 · the symmetry reduction is safe</span>
+        <p>Let 2 ≤ d, 2d ≤ N, and E<sup>best</sup> be an integer. If every completion of every node of depth d that is kept at depth d and at depth 2 has energy at least E<sup>best</sup>, then every s ∈ {−1, 1}<sup>N</sup> has E(s) ≥ E<sup>best</sup>.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does some member of every orbit survive both filters?</span></summary><div class="pfbody">
+        <p>Take any s and let s′ be the image of s whose key at depth d is largest among the eight images. The images of s′ are the images of s, so no image of the depth-d node agreeing with s′ has a larger key, and that node is kept at depth d. It is also kept at depth 2: the key at depth 2 consists of the first four entries of the key at depth d, so an image with a larger depth-2 key would have a larger depth-d key, contradicting the choice of s′. Since s′ completes a kept node, the hypothesis gives E(s′) ≥ E<sup>best</sup>, and E(s) = E(s′) because the group preserves energy.</p>
+      </div></details>
+      <p><b>Example A.</b> The eight sequences of length 4 with E = 2 form a single orbit: + + + −, + + − +, + − + +, + − − −, − + + +, − + − −, − − + − and − − − +. The length-7 sequence is more symmetric and its orbit has only four members, + + + − − + −, + − + + − − −, − + − − + + + and − − − + + − +. Among all 128 sequences of length 7 there are 8 orbits of size 4 and 12 of size 8. <b>Example B.</b> At N = 20 there are 16 nodes of depth 2, and the leader rule keeps 3 of them; the node of Example B has depth-2 key (+, +, +, +), which is kept.</p>
+      <p class="short"><b>In short:</b> nodes fix d entries at each end, so the d longest lags are exact; negation, reversal and alternation form a group of order 8, and a lexicographic leader rule applied consistently at two depths keeps at least one member of every orbit (Theorem 3.1).</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Per-lag bounds">
+      <span class="num">4 · BOUNDING ONE LAG AT A TIME</span>
+      <h2>What does a partial sequence already force?</h2>
+      <p>Before any clever bound, the search needs bookkeeping: at a node, how much of each autocorrelation is decided, and how much could the free entries still change it?</p>
+      <p>Call the free entries y ∈ {−1, 1}<sup>F</sup>, F = N − 2d. Each product in C<sub>k</sub> has zero, one or two free factors, so</p>
+      <div class="math" data-tex="C_{k}=c_{k}+a_{k}^{T}y+q_{k}(y),\qquad|q_{k}(y)|\leq Q_{k}."></div>
+      <p>In words: the number c<sub>k</sub> collects the products of two fixed entries and is a known number, a<sub>k</sub><sup>T</sup>y collects the products of a fixed and a free entry and is linear in y, and q<sub>k</sub> collects the products of two free entries, of which there are Q<sub>k</sub>, so |q<sub>k</sub>| ≤ Q<sub>k</sub>. Write f<sub>k</sub> for the number of products with at least one free factor. For a node that fixes both ends, Q<sub>k</sub> = max{F − k, 0}.</p>
+      <p>Three facts bound |C<sub>k</sub>| from below for every completion. The free products can move C<sub>k</sub> by at most f<sub>k</sub> from c<sub>k</sub>. The value C<sub>k</sub> has the parity of N − k, so it is at least 1 in absolute value when N − k is odd. And for k ≤ d the partner C<sub>N−k</sub> = c<sub>N−k</sub> is fully fixed, so by Eq. 2.1, C<sub>k</sub> ≡ N − c<sub>N−k</sub> (mod 4), and the smallest absolute value of an integer with that residue is ⟨N − c<sub>N−k</sub>⟩, the distance to the nearest multiple of 4.</p>
+      <div class="def"><span class="label">Definition · per-lag bounds (Eq. 3.1)</span>
+        <div class="math" data-tex="b_{k}=\begin{cases}\max\{|c_{k}|-f_{k},\;(N-k)\bmod 2,\;\langle N-c_{N-k}\rangle\},&1\leq k\leq d,\\[2pt]\max\{|c_{k}|-f_{k},\;(N-k)\bmod 2\},&d<k\leq N-1.\end{cases}"></div>
+        <p class="eqn">Eq. 3.1</p>
+        <p>In words: the number b<sub>k</sub> is the best of three guaranteed floors on |C<sub>k</sub>|, one from how little is left free, one from parity, one from the mod 4 pairing with a fixed long lag. These numbers form the combined bound of Packebusch and Mertens, and |C<sub>k</sub>| ≥ b<sub>k</sub> ≥ 0 for every completion.</p>
+      </div>
+      <p>The simplest test follows at once. Because C<sub>k</sub>² ≥ b<sub>k</sub>² for every lag, every completion has E ≥ Σ b<sub>k</sub>², and a node is cut without further computation when Σ b<sub>k</sub>² &gt; E*.</p>
+      <p><b>Example B.</b> Here N = 20, d = 4 and F = 12. The longest lags are fixed: C<sub>19</sub> = 1, C<sub>18</sub> = 2, C<sub>17</sub> = −1, C<sub>16</sub> = 0. At lag 15, c<sub>15</sub> = 3 and only f<sub>15</sub> = 2 products are free, so |C<sub>15</sub>| ≥ 3 − 2 = 1. At lag 2, nothing is fixed directly (c<sub>2</sub> = 0, f<sub>2</sub> = 14), but ⟨20 − c<sub>18</sub>⟩ = ⟨18⟩ = 2, so the mod 4 pairing forces |C<sub>2</sub>| ≥ 2. Working through all 19 lags gives</p>
+      <div class="math" data-tex="b=(1,2,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,2,1),\qquad\sum_{k}b_{k}^{2}=18\le 22."></div>
+      <p>So the simple test does not cut this node, even though, by brute force over its 4,096 completions, the smallest energy below it is 50. The gap between 18 and 50 is what the next two sections try to close.</p>
+      <p class="short"><b>In short:</b> at a node each C<sub>k</sub> splits into a fixed part, a linear part and a bounded quadratic part; the floors b<sub>k</sub> of Eq. 3.1 from range, parity and the mod 4 pairing give the cheap cut Σ b<sub>k</sub>² &gt; E*, which treats the lags as if they were independent.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Dual certificates">
+      <span class="num">5 · DUAL CERTIFICATES</span>
+      <h2>How can a bound couple the lags and still be impossible to get wrong?</h2>
+      <p>The per-lag bounds ignore that the same free entry appears in many lags. In Example B the entries y<sub>0</sub> = s<sub>4</sub> and y<sub>11</sub> = s<sub>15</sub> appear in C<sub>15</sub> = 3 + y<sub>0</sub> + y<sub>11</sub> and in C<sub>14</sub> = −2 + y<sub>0</sub> + y<sub>1</sub> + y<sub>10</sub> + y<sub>11</sub>. Lag 15 wants them to be −1, lag 14 wants them to be +1, and they cannot do both. Over all ±1 choices the smallest value of C<sub>14</sub>² + C<sub>15</sub>² is 5, while b<sub>14</sub>² + b<sub>15</sub>² = 0 + 1 = 1. The paper's main tool captures such conflicts with weights λ<sub>k</sub>, one per lag, and is built so that every choice of weights gives a valid bound.</p>
+      <p>The background is a fact about convex functions that we spell out first. A convex function lies above each of its tangent lines; for x² this reads x² ≥ λx − λ²/4 for every real λ, with equality at λ = 2x, because x² − λx + λ²/4 = (x − λ/2)². In general, for a function φ define its <span class="term">convex conjugate</span></p>
+      <div class="math" data-tex="\varphi^{\ast}(\lambda)=\sup_{x}\{\lambda x-\varphi(x)\}."></div>
+      <p>In words: the conjugate φ*(λ) is the largest amount by which the line of slope λ through the origin rises above φ; lowering the line by that amount makes it touch φ from below. By definition, then, φ(x) ≥ λx − φ*(λ) for all x and λ, the <span class="term">Fenchel–Young inequality</span>. For φ(x) = x² the conjugate is λ²/4, which recovers the tangent-line inequality.</p>
+      <p>The paper applies this to a function that already encodes the per-lag information. Write x<sub>k</sub> = c<sub>k</sub> + a<sub>k</sub><sup>T</sup>y for the part of C<sub>k</sub> that is linear in y. Since |q<sub>k</sub>| ≤ Q<sub>k</sub>, |C<sub>k</sub>| ≥ |x<sub>k</sub>| − Q<sub>k</sub>, and |C<sub>k</sub>| ≥ b<sub>k</sub> from Eq. 3.1, so</p>
+      <div class="math" data-tex="C_{k}^{2}\ \ge\ \varphi_{k}(x_{k}),\qquad \varphi_{k}(x)=\max\{|x|-Q_{k},\,b_{k}\}^{2}."></div>
+      <p>In words: the function φ<sub>k</sub> is flat at height b<sub>k</sub>² while |x| ≤ Q<sub>k</sub> + b<sub>k</sub> and grows like a shifted parabola outside. Its conjugate is</p>
+      <div class="math" data-tex="\varphi_{k}^{\ast}(\lambda)=\begin{cases}|\lambda|\,(Q_{k}+b_{k})-b_{k}^{2},&|\lambda|\leq 2b_{k},\\[2pt]|\lambda|\,Q_{k}+\lambda^{2}/4,&|\lambda|>2b_{k}.\end{cases}"></div>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where does this formula come from?</span></summary><div class="pfbody">
+        <p>The paper calls it a short computation; here it is, written out by us. By symmetry take λ ≥ 0 and x ≥ 0. On the flat part 0 ≤ x ≤ Q + b the expression λx − b² increases with x and is largest at x = Q + b, where it equals λ(Q + b) − b². On the outer part x &gt; Q + b it is λx − (x − Q)², a downward parabola with derivative λ − 2(x − Q), so its peak is at x = Q + λ/2. That point lies in the outer part only if λ/2 &gt; b, and then the value is λQ + λ²/2 − λ²/4 = λQ + λ²/4. If λ ≤ 2b, the outer part is decreasing from the start and the flat-part value λ(Q + b) − b² is the supremum. Negative λ is the mirror image, which produces |λ|.</p>
+      </div></details>
+      <p>Now add the Fenchel–Young inequalities over all lags. The terms λ<sub>k</sub>x<sub>k</sub> sum to Σ λ<sub>k</sub>c<sub>k</sub> + λ<sup>T</sup>Ay, where A is the matrix with rows a<sub>k</sub><sup>T</sup>. The free entries only enter through λ<sup>T</sup>Ay = Σ<sub>j</sub> (A<sup>T</sup>λ)<sub>j</sub>y<sub>j</sub>, and since each y<sub>j</sub> is ±1 that sum is at least −Σ<sub>j</sub> |(A<sup>T</sup>λ)<sub>j</sub>|. The result is the paper's central bound.</p>
+      <div class="fact"><span class="label">Theorem 3.2 · the box certificate (Eq. 3.2)</span>
+        <div class="math" data-tex="E\ \geq\ \sum_{k=1}^{N-1}\bigl(\lambda_{k}c_{k}-\varphi_{k}^{\ast}(\lambda_{k})\bigr)-\sum_{j=1}^{F}\bigl|(A^{T}\lambda)_{j}\bigr|"></div>
+        <p class="eqn">Eq. 3.2</p>
+        <p>This holds for every completion of the node and every vector λ = [λ<sub>k</sub>] with real entries. In words: pick any real weight for each lag; the number on the right can be computed from the node alone, and it is a lower bound for the energy of every way of filling in the free entries.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Which step could fail for a badly chosen λ?</span></summary><div class="pfbody">
+        <p>None. Each completion satisfies C<sub>k</sub>² ≥ φ<sub>k</sub>(x<sub>k</sub>) by the two floors above. Fenchel–Young gives φ<sub>k</sub>(x<sub>k</sub>) ≥ λ<sub>k</sub>x<sub>k</sub> − φ<sub>k</sub>*(λ<sub>k</sub>) for each real λ<sub>k</sub>. Summing over k,</p>
+        <div class="math" data-tex="E\geq\sum_{k}\bigl(\lambda_{k}c_{k}-\varphi_{k}^{\ast}(\lambda_{k})\bigr)+\lambda^{T}Ay,"></div>
+        <p>and λ<sup>T</sup>Ay = Σ<sub>j</sub>(A<sup>T</sup>λ)<sub>j</sub>y<sub>j</sub> ≥ −Σ<sub>j</sub>|(A<sup>T</sup>λ)<sub>j</sub>| because |y<sub>j</sub>| = 1. The paper notes that the proof uses no property of λ at all.</p>
+      </div></details>
+      <p>The paper calls the right side the <span class="term">box certificate</span>: −Σ|(A<sup>T</sup>λ)<sub>j</sub>| is also the minimum of λ<sup>T</sup>Ay over the box [−1, 1]<sup>F</sup>, so the certificate is a dual bound for the problem with the free entries relaxed to that box. Two readings of this, both ours, help. At λ = 0 the certificate equals Σ b<sub>k</sub>², because φ<sub>k</sub>*(0) = −b<sub>k</sub>², so it is never worse than the simple test if λ = 0 is among the choices tried. And the same Fenchel–Young chain shows that for every y in the box the certificate is at most Σ φ<sub>k</sub>(x<sub>k</sub>(y)), the relaxed objective: this is weak duality, and it caps what any λ can achieve.</p>
+      <div class="fact"><span class="label">Fact · tuning cannot break correctness (Section 3.2)</span>
+        <p>Both certificates of the paper are valid for every λ. The rules that choose λ, the number of iterations and the order of the tests, which the paper calls the tuning, can only make a cut happen sooner or later. They cannot make a cut invalid, so they lie outside what has to be trusted.</p>
+      </div>
+      <p><b>Example B, by hand.</b> Put all weights to zero except λ<sub>15</sub> = 3 and λ<sub>14</sub> = −3. Lag 15 has c = 3, Q = 0, b = 1, and since |λ| = 3 &gt; 2b, φ*(3) = 9/4, so it contributes 3·3 − 9/4 = 6.75. Lag 14 has c = −2, Q = 0, b = 0 and contributes (−3)(−2) − 9/4 = 3.75. In A<sup>T</sup>λ the weights on y<sub>0</sub> and y<sub>11</sub> cancel (3 − 3 = 0), and y<sub>1</sub> and y<sub>10</sub> get −3 each, costing 6. These two lags now contribute 6.75 + 3.75 − 6 = 4.5 instead of b<sub>14</sub>² + b<sub>15</sub>² = 1, and the other 17 lags still contribute their b<sub>k</sub>² = 17, so the certificate is 21.5. That is above 18 but not above 22. The value 4.5 is also the minimum of C<sub>14</sub>² + C<sub>15</sub>² with the free entries relaxed to [−1, 1], reached at y<sub>0</sub> + y<sub>11</sub> = −1.5, y<sub>1</sub> + y<sub>10</sub> = 2, where the derivatives 2x<sub>15</sub> = 3 and 2x<sub>14</sub> = −3 are exactly the weights chosen.</p>
+      <p>That last observation is how the search chooses λ. It runs projected-gradient steps with Barzilai–Borwein step sizes that move a point y ∈ [−1, 1]<sup>F</sup> so as to reduce Σ φ<sub>k</sub>(x<sub>k</sub>), starting from the point found at the parent node, and takes the multipliers to be the derivatives λ<sub>k</sub> = φ<sub>k</sub>′(x<sub>k</sub>). At most eight steps are taken at N = 67 and 68 and at most ten elsewhere, and the certificate is evaluated after each step. The certificates are evaluated at depths d ≥ 18, where F ≤ 32.</p>
+      <p>The animation runs this iteration on Example B in your browser, with one simplification of ours: a fixed step size 0.03 from y = 0 instead of Barzilai–Borwein steps from the parent's point. The top panel plots the certificate after each step (filled dots, green once above 22) and the relaxed objective (open dots), with the threshold E* = 22 dashed. The bottom panel shows the current multipliers by lag. Only the long lags 12 to 15 get nonzero weights: they have few free products, so their flat zones are narrow and the free entries can push x<sub>k</sub> out of them.</p>
+      <div class="player" id="pLabsCert">
+        <div class="ptitle"><span class="label">Animation · the box certificate on one node</span></div>
+        <div class="stage"><svg viewBox="0 0 340 230" role="img" aria-label="Top: certificate value per gradient step against the threshold 22. Bottom: multiplier for each lag."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>certificate</span><span><i class="sw" style="background:var(--ok)"></i>certificate above E*</span><span><i class="sw" style="background:var(--accent)"></i>λ<sub>k</sub> &gt; 0</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Two features of the run are worth noticing. The node is cut after two steps, at 22.76, although the relaxed objective is still near 29.5. And the certificate is not monotone: at step 4 it falls to 17.57. That does no harm, because each value is a valid bound on its own and the search only needs one of them above E*. This is the practical meaning of a certificate valid for every λ.</p>
+      <p class="short"><b>In short:</b> with φ<sub>k</sub>(x) = max{|x| − Q<sub>k</sub>, b<sub>k</sub>}² and its conjugate, Fenchel–Young summed over lags gives a lower bound (Theorem 3.2, Eq. 3.2) that couples the lags through A<sup>T</sup>λ and holds for every λ; gradient steps on the box relaxation supply good multipliers, and a bad choice only weakens the bound.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Trellis">
+      <span class="num">6 · RESIDUES MODULO 4 AND THE TRELLIS</span>
+      <h2>Can the congruences be used inside the bound, not just in the threshold?</h2>
+      <p>The box certificate relaxes the free entries to real numbers in [−1, 1], and so forgets that C<sub>k</sub> takes only integer values with a definite residue modulo 4. The paper's second certificate puts that arithmetic back, at the price of a small dynamic program.</p>
+      <p>Let the node fix m entries at each end, so the free entries are s<sub>m</sub>, …, s<sub>N−m−1</sub>, and assume F = N − 2m ≥ 2. Recode each sign as a bit z<sub>i</sub> = (1 − s<sub>i</sub>)/2, which is 0 for + and 1 for −, and define the end-pair sums</p>
+      <div class="math" data-tex="T_{j}=\sum_{i=0}^{j-1}\bigl(z_{i}+z_{N-1-i}\bigr),\qquad 0\leq j\leq N."></div>
+      <p>In words: the sum T<sub>j</sub> counts the minus signs among the first j and the last j entries.</p>
+      <div class="fact"><span class="label">Lemma 3.3 · residues from parities (Eq. 3.3)</span>
+        <div class="math" data-tex="C_{k}\equiv N-k-2T_{k}\pmod{4},\qquad T_{k}\equiv T_{N-k}\pmod{2}."></div>
+        <p class="eqn">Eq. 3.3</p>
+        <p>In words: the residue of C<sub>k</sub> modulo 4 is decided by whether T<sub>k</sub> is even or odd, and the lags k and N − k share that parity.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does a count of minus signs at the ends control every lag?</span></summary><div class="pfbody">
+        <p>From the paper's appendix. Substituting s<sub>i</sub> = 1 − 2z<sub>i</sub> into Eq. 1.1 gives</p>
+        <div class="math" data-tex="C_{k}=(N-k)-2L_{k}+4\sum_{i=0}^{N-k-1}z_{i}z_{i+k},\qquad L_{k}=\sum_{i=0}^{N-k-1}(z_{i}+z_{i+k})."></div>
+        <p>The sum L<sub>k</sub> contains z<sub>i</sub> once for i &lt; N − k and once for i ≥ k, whereas T<sub>k</sub> contains z<sub>i</sub> once for i &lt; k and once for i ≥ N − k. Each index meets exactly one condition of each pair, so L<sub>k</sub> + T<sub>k</sub> = 2Σ<sub>i</sub> z<sub>i</sub>. Hence 2L<sub>k</sub> ≡ −2T<sub>k</sub> ≡ 2T<sub>k</sub> (mod 4), which gives the first congruence. The second follows in the same way from T<sub>k</sub> + T<sub>N−k</sub> = 2Σ<sub>i</sub> z<sub>i</sub>.</p>
+      </div></details>
+      <p><b>Example A.</b> For [+ + + − − + −] the bits are z = 0 0 0 1 1 0 1, and T<sub>1</sub>, …, T<sub>6</sub> = 1, 1, 2, 4, 5, 5. Lag 2 gives 7 − 2 − 2 = 3 ≡ −1, and indeed C<sub>2</sub> = −1; lag 4 gives 7 − 4 − 8 = −5 ≡ −1, and C<sub>4</sub> = −1. The pairs (T<sub>1</sub>, T<sub>6</sub>), (T<sub>2</sub>, T<sub>5</sub>), (T<sub>3</sub>, T<sub>4</sub>) are (odd, odd), (odd, odd), (even, even), as the lemma requires.</p>
+      <p>Moving inward through the free entries, the parity changes only when a pair of mirror entries disagree. If p<sub>t</sub> is the parity of T<sub>m+t</sub>, then</p>
+      <div class="math" data-tex="p_{t+1}=p_{t}\oplus d_{t},\qquad d_{t}=\begin{cases}0,&s_{m+t}=s_{N-1-m-t},\\1,&\text{otherwise},\end{cases}"></div>
+      <p class="eqn">Eq. 3.4</p>
+      <p>where ⊕ is addition modulo 2. In words: one bit per mirror pair, "same" or "different", determines the residue modulo 4 of every autocorrelation, and Lemma 3.3 applied to the free block alone does the same for the products of two free entries q<sub>v</sub>.</p>
+      <p>The <span class="term">trellis certificate</span> τ(λ) of Eq. 3.6 replaces the parabola in the box certificate by a function ψ(λ, r, b) that, as Eq. 3.5 requires, is at least λC − C² for every integer C with residue r modulo 4 and |C| ≥ b; the best choice is the maximum over those C. It then minimizes over all 2<sup>H</sup> choices of the bits d = (d<sub>0</sub>, …, d<sub>H−1</sub>), H = ⌊F/2⌋, of a sum whose t-th term depends only on d<sub>t</sub> and on the running parity p<sub>t+1</sub>. The full formula, with its pieces β, ρ<sub>v</sub> and σ<sub>t</sub>, is in the paper's appendix.</p>
+      <div class="fact"><span class="label">Theorem 3.4 · the trellis certificate</span>
+        <p>Every completion of the node satisfies E ≥ τ(λ), for every real vector λ.</p>
+      </div>
+      <p>The minimum over 2<sup>H</sup> bit strings looks expensive, but each term sees only the current parity, which has two possible values. Such a minimum is a shortest path in a layered graph with two states per layer (a <span class="term">trellis</span>), and a Viterbi-type recursion computes it in O(H) operations: keep, for each parity, the cheapest way to reach it after t pairs, and extend both by one layer at a time,</p>
+      <div class="math" data-tex="V_{t}(p)=\min_{p'\in\{0,1\}}\bigl\{V_{t-1}(p')+w_{t}(p\oplus p')\bigr\}+\sigma_{t}(p),\qquad 1\le t\le H-1,"></div>
+      <p>with the answer min{V<sub>H−1</sub>(0), V<sub>H−1</sub>(1)}. In words: a decision about the whole string reduces to two running totals and a comparison per step. The idea is the same as in the decoding of convolutional codes, which is where the Viterbi algorithm comes from.</p>
+      <details class="pf"><summary><span class="tagd">proof sketch</span><span class="q">How does the proof of Theorem 3.4 go?</span></summary><div class="pfbody">
+        <p>The paper's argument, condensed. Fix a completion. Its bits d<sub>t</sub> and parities p<sub>t</sub> determine a residue r<sub>k</sub> for every lag, by Eq. 2.1 for the lags k ≤ m and by Lemma 3.3 for the rest. Then Eq. 3.5 and |C<sub>k</sub>| ≥ b<sub>k</sub> give E ≥ Σ λ<sub>k</sub>C<sub>k</sub> − Σ ψ(λ<sub>k</sub>, r<sub>k</sub>, b<sub>k</sub>) (Eq. A.1). Expanding Σ λ<sub>k</sub>C<sub>k</sub> as in Eq. A.2, the linear part g<sup>T</sup>y with g = A<sup>T</sup>λ is bounded below pair by pair: a mirror pair with equal signs contributes ±(g<sub>m+t</sub> + g<sub>N−1−m−t</sub>) and one with opposite signs ±(g<sub>m+t</sub> − g<sub>N−1−m−t</sub>), which is where w<sub>t</sub>(d<sub>t</sub>) comes from. The free-free products obey |q<sub>v</sub>| ≤ Q<sub>v</sub> with a residue fixed by the parities, which sharpens −|λ|Q to −|λ|Q + β. Collecting terms gives the sum inside the minimum of Eq. 3.6 for this particular d, so the minimum is a lower bound for every completion.</p>
+      </div></details>
+      <p>In the searches the trellis certificate is evaluated for a weighted mean of the multipliers from the gradient steps, rounded and, except at N = 67, multiplied by 0.8. At N = 70 and 71, and in the scaling runs of Section 8 below, a table decides when to run it, using among other things the depth and the gap by which the best box certificate at the node falls short of E*.</p>
+      <p class="short"><b>In short:</b> one "same or different" bit per mirror pair fixes every residue modulo 4 (Lemma 3.3, Eq. 3.4); the trellis certificate (Eq. 3.6, Theorem 3.4) uses these residues inside the bound and is evaluated by a two-state shortest-path recursion in O(H) steps.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Floating point">
+      <span class="num">7 · TRUSTING FLOATING-POINT CUTS</span>
+      <h2>What if the GPU rounds the bound up by mistake?</h2>
+      <p>A GPU computes in single precision, with about seven significant digits. A certificate that comes out 22.0000003 when its exact value is 21.9999999 would cut a node that should survive, and the proof would be wrong. Section 3.3 shows how the kernel avoids this.</p>
+      <p>The multipliers are stored as λ<sub>k</sub> = σG<sub>k</sub>, with integers |G<sub>k</sub>| ≤ 127 and one positive single-precision scale σ. Let K be a set of lags with σ|G<sub>k</sub>| ≤ 2b<sub>k</sub>, the flat branch of φ<sub>k</sub>*, and define the integers</p>
+      <div class="math" data-tex="I_{1}=\sum_{k=1}^{N-1}\bigl(G_{k}c_{k}-|G_{k}|\,Q_{k}\bigr)-\sum_{k\in K}|G_{k}|\,b_{k}-\sum_{j=1}^{F}\bigl|(A^{T}G)_{j}\bigr|,"></div>
+      <div class="math" data-tex="I_{2}=\sum_{k\notin K}G_{k}^{2},\qquad I_{3}=\sum_{k\in K}b_{k}^{2}."></div>
+      <p>In words: everything that depends on the node is collected into three exact integers, and σ enters only at the end. Since (|λ|/2 − b<sub>k</sub>)² ≥ 0, the parabola branch |λ|Q<sub>k</sub> + λ²/4 is an upper bound on φ<sub>k</sub>* for every λ, and Theorem 3.2 gives</p>
+      <div class="math" data-tex="E\geq\sigma I_{1}-\tfrac{1}{4}\sigma^{2}I_{2}+I_{3}."></div>
+      <p class="eqn">Eq. 3.7</p>
+      <p>Because the certificate is valid for every λ, the same holds with σ replaced by tσ for any 0 ≤ t ≤ 1. The right side is then a concave quadratic in t, and if its peak lies in the allowed range the best scale can be taken for free.</p>
+      <div class="math" data-tex="E\geq I_{3}+I_{1}^{2}/I_{2}\qquad\text{when } 0<2I_{1}\leq\sigma I_{2}."></div>
+      <p class="eqn">Eq. 3.8</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where does I<sub>1</sub>²/I<sub>2</sub> come from?</span></summary><div class="pfbody">
+        <p>Written out by us. Replacing σ by tσ in Eq. 3.7 gives h(t) = tσI<sub>1</sub> − t²σ²I<sub>2</sub>/4 + I<sub>3</sub>. Then h′(t) = σI<sub>1</sub> − tσ²I<sub>2</sub>/2 vanishes at t* = 2I<sub>1</sub>/(σI<sub>2</sub>), which lies in (0, 1] exactly when 0 &lt; 2I<sub>1</sub> ≤ σI<sub>2</sub>. Substituting, h(t*) = 2I<sub>1</sub>²/I<sub>2</sub> − I<sub>1</sub>²/I<sub>2</sub> + I<sub>3</sub> = I<sub>3</sub> + I<sub>1</sub>²/I<sub>2</sub>. The lag set K stays valid when λ shrinks, since σt|G<sub>k</sub>| ≤ σ|G<sub>k</sub>| ≤ 2b<sub>k</sub>.</p>
+      </div></details>
+      <p><b>Example B.</b> Our hand choice is λ = σG with σ = 1, G<sub>15</sub> = 3, G<sub>14</sub> = −3 and the other G<sub>k</sub> zero. The zero lags all lie in K; lags 14 and 15 do not, since 3 &gt; 2b<sub>15</sub> = 2 and 3 &gt; 2b<sub>14</sub> = 0. Then I<sub>1</sub> = (9 + 6) − 0 − 6 = 9, I<sub>2</sub> = 9 + 9 = 18 and I<sub>3</sub> = 18 − 1 − 0 = 17. Eq. 3.7 gives 9 − 18/4 + 17 = 21.5, the value computed in Section 5, and t* = 18/18 = 1, so Eq. 3.8 gives 17 + 81/18 = 21.5 as well.</p>
+      <p>The integers are computed exactly. The kernel puts a lag in K only when σ|G<sub>k</sub>| is below 2b<sub>k</sub> by a relative margin of 10<sup>−5</sup>, and it cuts a node only when the computed bound is at least</p>
+      <div class="math" data-tex="E^{\ast}+1.001+10^{-5}\,\Sigma,"></div>
+      <p class="eqn">Eq. 3.9</p>
+      <p>where Σ is the sum of the absolute values of the terms of the bound. In words: the computed bound must reach E* + 1 with a small absolute and a small relative cushion to spare, so that rounding cannot turn a bound just below the threshold into a cut.</p>
+      <div class="fact"><span class="label">Lemma 3.5 · single precision is safe</span>
+        <p>Let N ≤ 71 and 0 ≤ E* ≤ 1000, and let the operations be carried out in IEEE single precision with rounding to nearest, except that the quotient in Eq. 3.8 may be off by two units in the last place. If a node is cut by Eq. 3.7 or 3.8, then every completion of the node has energy larger than E*.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How large can the rounding error be?</span></summary><div class="pfbody">
+        <p>The autocorrelation C<sub>k</sub> has N − k products, so |c<sub>k</sub>| + Q<sub>k</sub> + Σ<sub>j</sub>|(a<sub>k</sub>)<sub>j</sub>| ≤ N − k and b<sub>k</sub> ≤ N − k. Hence |I<sub>1</sub>| ≤ 2·127 Σ(N − k) = 127N(N − 1) &lt; 2<sup>24</sup>, and similarly I<sub>2</sub> ≤ 127²(N − 1) &lt; 2<sup>24</sup> and I<sub>3</sub> ≤ Σ(N − k)² &lt; 2<sup>24</sup>, so all three are converted to single precision exactly. With unit roundoff u = 2<sup>−24</sup>, Eq. 3.7 has one rounding in σI<sub>1</sub>, two in σ²I<sub>2</sub>/4 and two in the additions; Eq. 3.8 has one each in the square and the addition and a relative error of at most 4u in the quotient. Either way the computed value is within 8uΣ of the exact one, and the computed threshold of Eq. 3.9 is at least (1 − 8u) times its exact value. So the exact bound is at least (1 − 8u)(E* + 1.001 + 10<sup>−5</sup>Σ) − 8uΣ, which exceeds E* because 8u &lt; 5·10<sup>−7</sup> and E* ≤ 1000. Underflow changes the result by far less than the constant 1, and fusing a multiply and an add only removes a rounding.</p>
+      </div></details>
+      <p>The trellis certificate is handled differently: σ is a power of two, every number that enters is an integer multiple of min{σ, 1}, and the kernel cuts only when the bound is at least E* + 0.001 and the sum of the absolute values stays below 2<sup>23</sup>min{σ, 1}, so its additions and minima are exact. At N = 67 the parent's multipliers were tested in double precision with margin 0.001, where Σ &lt; 10<sup>6</sup> makes the rounding errors smaller than 10<sup>−8</sup>.</p>
+      <p>The paper goes one step further. The congruences, the bounds, the symmetry reduction and the argument that combines them into "no sequence of length N has energy below the target" were checked in the Lean 4 proof assistant with Mathlib. The registry entry checks the statements of Section 2 and Theorem 3.2; Theorem 3.1, Lemma 3.3 and Theorem 3.4 are proved in the same development but not among the registry-checked statements, and Eqs. 3.7 and 3.8, Lemma 3.5 and the odd-N middle step were added later, in a model of floating point that ignores underflow and overflow. The double-precision test at N = 67, the exactness of the trellis additions and the GPU kernel itself are not formalized.</p>
+      <p class="short"><b>In short:</b> integer multipliers and one scale reduce each certificate to three exact integers (Eq. 3.7), the best rescaling gives I<sub>3</sub> + I<sub>1</sub>²/I<sub>2</sub> (Eq. 3.8), and a margin of 1.001 plus a relative 10<sup>−5</sup> (Eq. 3.9) makes every single-precision cut provably safe (Lemma 3.5).</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Scaling">
+      <span class="num">8 · HOW THE SEARCH SCALES</span>
+      <h2>How fast does the proof get harder as N grows?</h2>
+      <p>With the pieces assembled, the questions become empirical: how many nodes does the search visit, and how does its running time grow with N? Before the paper's numbers, a complete search small enough to watch.</p>
+      <p>The animation runs an exhaustive search for N = 20 in your browser and draws one bar per depth. Each bar is split into nodes dropped by the leader rule (grey), cut by Σ b<sub>k</sub>² (blue), cut by the box certificate (green), leaves (accent) and nodes passed on (pale). This toy is ours: it applies the leader rule at depth 2 only, tries the certificate from depth 2 on with at most eight fixed-size gradient steps from y = 0, and omits the trellis certificate. The chips compare the search with and without the certificate.</p>
+      <div class="player" id="pLabsTree">
+        <div class="ptitle"><span class="label">Animation · a whole search at N = 20</span>
+          <div class="scen"><button class="chip" data-scen="cert" aria-pressed="true">with certificate</button><button class="chip" data-scen="par" aria-pressed="false">Σ b² only</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 230" role="img" aria-label="One horizontal bar per depth of the search tree, split into nodes removed by symmetry, cut by the per-lag bounds, cut by the certificate, leaves, and nodes passed on."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--muted)"></i>symmetry</span><span><i class="sw" style="background:var(--cool)"></i>Σ b² cut</span><span><i class="sw" style="background:var(--ok)"></i>certificate cut</span><span><i class="sw" style="background:var(--accent)"></i>leaf</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>With the per-lag bounds alone the toy search visits 3,760 nodes and reaches 1,328 complete sequences; with the certificate it visits 1,496 and reaches none, because every node at depth 9 is cut. Either way no sequence of energy 22 or less exists, so E<sub>20</sub> = 26. We confirmed this by evaluating all 2<sup>20</sup> sequences: exactly 8 reach 26, one orbit of the group.</p>
+      <p>The paper's measurements use a fixed implementation on one dedicated GPU, an NVIDIA RTX PRO 6000 Blackwell Server Edition, and search every length from 40 to 66 with the threshold E* below the known minimum. No search found a sequence below its threshold, and the 27 searches took 3.3 hours of GPU time in all and 6.0 hours of elapsed time. GPU time counts the search kernel only, and node counts start below depth 15; the expansion of the tree to depth 15 runs on the processor. Below N = 52 every search takes less than 6 seconds and is dominated by tiny subtrees, so the fit uses N = 52 to 66.</p>
+      <div class="tbl"><table>
+        <thead><tr><th class="n">N</th><th class="n">E<sub>N</sub></th><th class="n">E*</th><th class="n">nodes</th><th class="n">GPU time (s)</th><th class="n">ns/node</th><th class="n">time to find (s)</th></tr></thead>
+        <tbody>
+          <tr><td class="n">52</td><td class="n">166</td><td class="n">162</td><td class="n">1.78·10<sup>9</sup></td><td class="n">11.3</td><td class="n">6.3</td><td class="n">6.5</td></tr>
+          <tr><td class="n">54</td><td class="n">175</td><td class="n">167</td><td class="n">2.71·10<sup>9</sup></td><td class="n">19.6</td><td class="n">7.2</td><td class="n">13.2</td></tr>
+          <tr><td class="n">56</td><td class="n">192</td><td class="n">188</td><td class="n">8.64·10<sup>9</sup></td><td class="n">66.8</td><td class="n">7.7</td><td class="n">37.1</td></tr>
+          <tr><td class="n">58</td><td class="n">197</td><td class="n">189</td><td class="n">1.27·10<sup>10</sup></td><td class="n">98.2</td><td class="n">7.7</td><td class="n">66.8</td></tr>
+          <tr><td class="n">60</td><td class="n">218</td><td class="n">214</td><td class="n">5.10·10<sup>10</sup></td><td class="n">415.6</td><td class="n">8.2</td><td class="n">164.4</td></tr>
+          <tr><td class="n">62</td><td class="n">235</td><td class="n">227</td><td class="n">1.22·10<sup>11</sup></td><td class="n">1005.4</td><td class="n">8.2</td><td class="n">463.8</td></tr>
+          <tr><td class="n">63</td><td class="n">207</td><td class="n">203</td><td class="n">5.89·10<sup>10</sup></td><td class="n">504.5</td><td class="n">8.6</td><td class="n">306.3</td></tr>
+          <tr><td class="n">64</td><td class="n">208</td><td class="n">204</td><td class="n">7.65·10<sup>10</sup></td><td class="n">671.9</td><td class="n">8.8</td><td class="n">412.6</td></tr>
+          <tr><td class="n">65</td><td class="n">240</td><td class="n">236</td><td class="n">3.19·10<sup>11</sup></td><td class="n">2637.9</td><td class="n">8.3</td><td class="n">1603.0</td></tr>
+          <tr><td class="n">66</td><td class="n">257</td><td class="n">249</td><td class="n">6.29·10<sup>11</sup></td><td class="n">5586.4</td><td class="n">8.9</td><td class="n">3798.7</td></tr>
+        </tbody>
+      </table></div>
+      <p>The table is a selection from the paper's Table 1, which lists every N from 52 to 66. The lengths 54, 58, 62 and 66 are the N ≡ 2 (mod 4) cases, where E* sits 8 below the minimum. A least-squares fit of log time against N over 52 to 66 gives growth 1.526<sup>N</sup> (standard error 0.038), and node counts grow as 1.497<sup>N</sup> (0.038). Fits over the halves give 1.49<sup>N</sup> for 52 to 59 (0.05) and 1.47<sup>N</sup> for 59 to 66 (0.13), too uncertain to show whether the rate changes. Individual steps vary wildly: the ratio of successive node counts ranges from 0.48 at N = 63 to 4.17 at N = 65, and it follows the minimum energy rather than N. At N = 63 the minimum 207 is below the previous length's 235, so the threshold cuts off more of the tree.</p>
+      <div class="fact"><span class="label">Fact · growth of the proof time (Section 4.2)</span>
+        <p>On one GPU with a fixed code, the time to prove E<sub>N</sub> optimal grows as about 1.526<sup>N</sup> over N = 52 to 66. Packebusch and Mertens reported about 1.73<sup>N</sup> nodes and N·1.73<sup>N</sup> time. The bases differ by a factor of about 3.3 every ten lengths, between 2.0 and 5.6 allowing two standard errors, and the two rates were fitted over different ranges.</p>
+      </div>
+      <p>The comparison needs care in two ways. Packebusch and Mertens found all optimal sequences with the best known energy as a reference, so the closest analogue here is a search with threshold E<sub>N</sub> itself; its GPU time grows as 1.536<sup>N</sup> (0.039) and its node count as 1.500<sup>N</sup>. And the rates Shaydulin et al. reported for QAOA and memetic tabu search measure the time to find an optimal sequence, while their branch-and-bound rate measures the time to prove optimality. To compare like with like, the paper also measured the expected time to find: each search for N = 52 to 66 was repeated with the threshold raised to E<sub>N</sub>, every chunk of the search was timed (4.2 GPU hours in all), and the expected time until the first optimal sequence appears, with the chunks in random order, is the last column of the table. It is 0.38 to 0.68 of the proof time and grows as 1.549<sup>N</sup> (0.040), the same rate within error. Finding is only about twice as cheap as proving for this kind of search, and the paper concludes that heuristics, which give no proof, remain the methods of choice when only a sequence is wanted.</p>
+      <p>Two remarks in the paper explain the engineering. A stronger bound pays only through the subtrees it removes. A semidefinite relaxation certified by a Cholesky factorization cut 30 and 45 percent of the nodes the box certificate left at depths 18 and 19 in a sample at N = 67, but those subtrees were about 9 and 5 times smaller than average, and one iteration cost as much as 7 to 18 box-certificate steps. And because the subtrees below the root-depth nodes are independent, the search lists them in a fixed order and splits them into chunks; at N = 67 the 523,632 kept nodes of depth 11 with Σ b<sub>k</sub>² ≤ E* form 27 chunks of at most 20,000, which can run on different sessions or GPUs with a hash check on resume.</p>
+      <p class="short"><b>In short:</b> proof time grows as about 1.526<sup>N</sup> on one GPU over N = 52 to 66, against 1.73<sup>N</sup> nodes for the 2016 search; finding an optimum grows as 1.549<sup>N</sup> and costs about half of proving, which is the fair comparison for heuristic and quantum methods.</p>
+    </section>
+
+    <!-- 9 -->
+    <section data-sec="9 · New minima">
+      <span class="num">9 · MINIMA AT NEW LENGTHS</span>
+      <h2>What are the optimal energies for N = 67 to 71?</h2>
+      <p>The point of a faster exact method is to move the frontier. For each new length the search takes the best energy known from Knauer's table of merit-factor records, subtracts 4 by the mod 4 rule to get E*, and shows that no sequence reaches E*. None did, so in every case the best known energy is the minimum, as has happened for every exhaustive result to date.</p>
+      <div class="tbl"><table>
+        <thead><tr><th class="n">N</th><th class="n">E<sub>N</sub></th><th class="n">E*</th><th class="n">nodes</th><th class="n">GPU time (h)</th><th class="n">merit factor</th></tr></thead>
+        <tbody>
+          <tr><td class="n">67</td><td class="n">241</td><td class="n">237</td><td class="n">5.97·10<sup>11</sup></td><td class="n">1.44</td><td class="n">9.31</td></tr>
+          <tr><td class="n">68</td><td class="n">250</td><td class="n">246</td><td class="n">9.88·10<sup>11</sup></td><td class="n">2.49</td><td class="n">9.25</td></tr>
+          <tr><td class="n">69</td><td class="n">274</td><td class="n">270</td><td class="n">2.57·10<sup>12</sup></td><td class="n">6.33</td><td class="n">8.69</td></tr>
+          <tr><td class="n">70</td><td class="n">295</td><td class="n">291</td><td class="n">6.00·10<sup>12</sup></td><td class="n">14.36</td><td class="n">8.31</td></tr>
+          <tr><td class="n">71</td><td class="n">275</td><td class="n">271</td><td class="n">3.86·10<sup>12</sup></td><td class="n">10.41</td><td class="n">9.17</td></tr>
+        </tbody>
+      </table></div>
+      <p>This combines the paper's Tables 2 and 3. All searches ran on an RTX PRO 6000 except part of N = 71, which ran on an A100. For comparison, Packebusch and Mertens needed about a week of wall-clock time on 248 cores for N = 64 and the equivalent of roughly 32 and 55 days for N = 65 and 66.</p>
+      <p>The paper gives one optimal sequence per length in <span class="term">run-length notation</span>: the sequence starts with a run of + entries, runs alternate in sign, and each digit is a run length in hexadecimal. For N = 67 the code is B412323441121121221231121111111111, so the sequence begins with eleven + signs (B = 11), then four −, one +, two −, and so on. We decoded all five codes and recomputed the energies, getting 241, 250, 274, 295 and 275 at lengths 67, 68, 69, 70 and 71, and the merit factors 9.31, 9.25, 8.69, 8.31 and 9.17. The listed sequences at 69 and 71 extend those at 68 and 70 by one entry, at the start and at the end respectively, which is visible in the codes: the N = 69 code is the N = 68 code with its leading A (ten) replaced by B (eleven).</p>
+      <p>Reliability is addressed by checks rather than proof of the code. The optimal leaves of every configuration agree with a plain search at N = 20, 23, …, 44, covering every residue modulo 4. Three of the 27 chunks at N = 67 were searched again on a second GPU without the trellis certificate. The first part of the N = 68 search was repeated on a second GPU with identical totals. The code is public.</p>
+      <p class="short"><b>In short:</b> the minima E<sub>67</sub> to E<sub>71</sub> are 241, 250, 274, 295 and 275, each proved by one exhaustive search of at most 14.4 GPU hours, and in every case equal to the best energy already known.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Where</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Lemma 2.1</td><td>C<sub>k</sub> + C<sub>N−k</sub> ≡ N (mod 4) for every sequence (Eq. 2.1)</td></tr>
+          <tr><td>Section 2</td><td>E ≡ ⌊N/2⌋ (mod 4); thresholds 4 below the target</td></tr>
+          <tr><td>Theorem 2.2</td><td>E mod 8 depends only on S<sub>0</sub>, S<sub>1</sub>; E ≡ 3N/2 − 2 (mod 8) for N ≡ 2 (mod 4)</td></tr>
+          <tr><td>Theorem 3.1</td><td>leader rule over a group of order 8, applied at two depths, is safe</td></tr>
+          <tr><td>Theorem 3.2</td><td>box certificate (Eq. 3.2) valid for every multiplier vector</td></tr>
+          <tr><td>Theorem 3.4</td><td>trellis certificate (Eq. 3.6) with residues mod 4, O(H) evaluation</td></tr>
+          <tr><td>Lemma 3.5</td><td>single-precision cuts with margin E* + 1.001 + 10<sup>−5</sup>Σ are safe for N ≤ 71, E* ≤ 1000</td></tr>
+          <tr><td>Table 1</td><td>proof time 1.526<sup>N</sup> (s.e. 0.038), nodes 1.497<sup>N</sup>, over N = 52 to 66; 3.3 GPU hours for N = 40 to 66</td></tr>
+          <tr><td>Section 4.2</td><td>time to find 1.549<sup>N</sup>, 0.38 to 0.68 of the proof time; threshold-E<sub>N</sub> search 1.536<sup>N</sup></td></tr>
+          <tr><td>Tables 2, 3</td><td>E<sub>67</sub> = 241, E<sub>68</sub> = 250, E<sub>69</sub> = 274, E<sub>70</sub> = 295, E<sub>71</sub> = 275; at most 14.36 GPU hours each</td></tr>
+          <tr><td>Appendix A</td><td>congruences, bounds, symmetry reduction and the overall argument verified in Lean 4 with Mathlib (registry entry covers Section 2 and Theorem 3.2)</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We verified Lemma 2.1, the mod 4 rule, Theorem 2.2 and Lemma 3.3 on all sequences of lengths 2 to 14; computed E<sub>N</sub> for N ≤ 16 and N = 20 by brute force; recomputed the thresholds of Table 2 from the mod 4 rule; and decoded the five sequences of Table 3 and recomputed their energies and merit factors. All agree with the paper. The N = 20 search, Example B and its certificates are our own computations and are not in the paper. We did not run the GPU code.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is shown.</b> The mathematics is complete and short: the congruences, the symmetry reduction, both certificates and the floating-point lemma are proved in the paper, and the central ones are machine-checked in Lean. The design that every bound holds for every multiplier vector is a real advance in auditability. It separates the small trusted core from the heuristic tuning, so changes for speed need no new proofs. Each step we rederived holds.</p>
+      <p><b>What rests on the computation.</b> The new minima are as trustworthy as the GPU kernel, which is not verified. The paper says so plainly, and supports it with agreement against plain search at small lengths, repeated chunks on a second GPU, and the fact that every length from 40 to 66 returned the known minimum. A full independent checker is left open; at N = 67 a log of every cut would hold about 40 TB, so it would have to check certificates as the search emits them. The results also agree with the best sequences already known, so they confirm rather than improve the records.</p>
+      <p><b>What the growth rates mean.</b> The rate 1.526<sup>N</sup> is fitted over 15 lengths on one machine, with a standard error of 0.038, and the two halves of the range give rates too uncertain to tell whether it is drifting. The 1.73<sup>N</sup> it is compared with is a node count over a different range and a different task. The paper is careful to say that the comparison is of growth, not of hardware, and that only proof times should be compared with proof times.</p>
+      <p><b>What it says about quantum advantage.</b> Nothing directly; the paper does not test QAOA. It does show that the classical exact baseline quoted in the QAOA scaling study was not the end of the classical story, and its own measurement shows that for this exact search the time to find grows at the same rate as the time to prove, within error.</p>
+      <p><b>Status.</b> A single-author preprint, version 1, not refereed. The author states that large language models were used to write and profile the GPU code and for proofreading.</p>
+      <p><b>Why it is worth knowing.</b> Weak duality is usually taught as a theorem about optimal values. Here it is used as an engineering principle: any guess at the dual variables yields a bound that is safe to act on, so an optimizer can be aggressive about speed and still produce a proof. The same idea underlies safe bounds in mixed-integer programming and could be used in other exhaustive searches.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>T. Hearn, <a href="https://arxiv.org/abs/2612.40087" target="_blank" rel="noopener">Branch and bound with dual certificates for low autocorrelation binary sequences, with the optimal sequences of lengths 67–71</a>, arXiv:2612.40087 (2026). The paper; the <a href="https://arxiv.org/html/2612.40087" target="_blank" rel="noopener">HTML version</a> has the full Table 1, Figure 1 and the appendix formulas for the trellis certificate.</p>
+        <p>T. Packebusch and S. Mertens, <a href="https://arxiv.org/abs/1512.02475" target="_blank" rel="noopener">Low autocorrelation binary sequences</a>, arXiv:1512.02475, J. Phys. A 49 (2016) 165001. The previous record search to N = 66, with the combined bound of Eq. 3.1 and the Θ(N·1.73<sup>N</sup>) running time.</p>
+        <p>R. Shaydulin et al., <a href="https://arxiv.org/abs/2308.02342" target="_blank" rel="noopener">Evidence of scaling advantage for the quantum approximate optimization algorithm on a classically intractable problem</a>, arXiv:2308.02342, Science Advances 10 (2024). The QAOA scaling study on LABS that this paper's comparison addresses.</p>
+        <p>S. D. Prestwich, <a href="https://arxiv.org/abs/1305.6187" target="_blank" rel="noopener">Improved branch-and-bound for low autocorrelation binary sequences</a>, arXiv:1305.6187 (2013). Tighter per-lag bounds and the step of 4 in the threshold.</p>
+        <p class="note">We read the full text of the paper and the abstracts of the other three. Example B, the N = 20 search, the brute-force table of E<sub>N</sub> for N ≤ 16, the floor E ≥ ⌊N/2⌋ and its link to Barker sequences, the four-spin Ising reading, the tangent-line introduction to conjugates, the derivation of φ<sub>k</sub>*, the simplification in Theorem 2.2, the derivation of Eq. 3.8, the λ = 0 and weak-duality remarks, and all checks are ours.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.40087v1. Equation, lemma, theorem and table numbers match the paper; the section numbers of this chapter are our own.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-40087',date:'2026-12-27',title:'Branch and Bound with Dual Certificates for Low Autocorrelation Binary Sequences, with the Optimal Sequences of Lengths 67 to 71',authors:'Hearn',field:'math.OC',tags:['branch and bound','convex duality','quantum benchmarks'],mins:40,
+     dek:'The LABS problem, now a benchmark for quantum optimization, asks for the \u00b11 sequence least like its own shifts, and its exact frontier had been stuck at length 66 since 2016. Congruences modulo 4 and 8, a symmetry group of order 8 and a Fenchel\u2013Young lower bound valid for every multiplier vector prove the minima for lengths 67 to 71 on one GPU, with proof time growing as about 1.53<sup>N</sup>.'},
     {id:'2612-40535',date:'2026-12-26',title:'How Fair Can Auto-Deleveraging Be Without Increasing Risk?',authors:'Anchuri',field:'q-fin.TR',tags:['convex optimization','CVaR','fair division'],mins:45,
      dek:'When an exchange must close winning positions after a crash, most cuts protect it from nothing, because the position was already covered by its own equity. Minimizing the variance of percentage cuts subject to a CVaR bound gives a two-level rule that, on 39,482 real Hyperliquid positions, lowers the Gini of the cuts from 0.380 to 0.024 at exactly the same risk.'},
     {id:'2612-40476',date:'2026-12-25',title:'Four Moves Suffice, yet Arbitrarily Many Can Be Indispensable: Exact Equivalence Classes of Pure Subtraction Games',authors:'Liu',field:'math.CO',tags:['combinatorial games','Sprague\u2013Grundy','periodicity'],mins:30,
@@ -26928,6 +27333,146 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
         })}
       root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(+b.dataset.scen)}));
       build(10);
+    })();
+  })();
+
+  // ================= 2612.40087: low autocorrelation binary sequences =================
+  (function(){
+    if(!document.getElementById('pLabsSlide'))return;
+    // ---- core numerics (Eqs. 1.1, 3.1, 3.2) ----
+    const corr=s=>{const N=s.length,C=[0];for(let k=1;k<N;k++){let v=0;for(let i=0;i+k<N;i++)v+=s[i]*s[i+k];C.push(v)}return C};
+    const energy=s=>corr(s).reduce((x,c)=>x+c*c,0);
+    const sgn=x=>x>0?'+':'−';
+    const fx=(x,n)=>{const s=(Math.abs(x)<1e-9?0:x).toFixed(n==null?2:n);return(s.includes('.')?s.replace(/0+$/,'').replace(/\.$/,''):s).replace('-','−')};
+    const dist4=r=>{r=((r%4)+4)%4;return Math.min(r,4-r)};
+    function nodeData(N,pre,suf){const m=pre.length,F=N-2*m,val=new Array(N).fill(0),fixed=new Array(N).fill(false);
+      for(let i=0;i<m;i++){val[i]=pre[i];fixed[i]=true;val[N-m+i]=suf[i];fixed[N-m+i]=true}
+      const c=new Array(N).fill(0),f=new Array(N).fill(0),Q=new Array(N).fill(0),b=new Array(N).fill(0),a=[];
+      for(let k=0;k<N;k++)a.push(new Array(F).fill(0));
+      for(let k=1;k<N;k++){for(let i=0;i+k<N;i++){const j=i+k;
+          if(fixed[i]&&fixed[j])c[k]+=val[i]*val[j];
+          else if(fixed[i]){a[k][j-m]+=val[i];f[k]++}
+          else if(fixed[j]){a[k][i-m]+=val[j];f[k]++}
+          else{Q[k]++;f[k]++}}}
+      for(let k=1;k<N;k++){let v=Math.max(Math.abs(c[k])-f[k],(N-k)%2);if(k<=m)v=Math.max(v,dist4(N-c[N-k]));b[k]=v}
+      return{N,m,F,c,a,f,Q,b}}
+    const phiS=(l,Q,b)=>Math.abs(l)<=2*b?Math.abs(l)*(Q+b)-b*b:Math.abs(l)*Q+l*l/4;
+    const phi=(x,Q,b)=>{const t=Math.max(Math.abs(x)-Q,b);return t*t};
+    const dphi=(x,Q,b)=>Math.abs(x)-Q>b?2*(Math.abs(x)-Q)*(x>0?1:-1):0;
+    function cert(D,lam){const{N,F,c,a,Q,b}=D;let v=0;for(let k=1;k<N;k++)v+=lam[k]*c[k]-phiS(lam[k],Q[k],b[k]);
+      for(let j=0;j<F;j++){let g=0;for(let k=1;k<N;k++)g+=lam[k]*a[k][j];v-=Math.abs(g)}return v}
+    function relaxed(D,y){const{N,F,c,a,Q,b}=D,x=[0];let v=0;for(let k=1;k<N;k++){let s=c[k];for(let j=0;j<F;j++)s+=a[k][j]*y[j];x.push(s);v+=phi(s,Q[k],b[k])}return{x,v}}
+    // projected gradient on y in the box; multipliers are the derivatives (Section 3.2), fixed step size (our simplification)
+    function iterate(D,n,eta){const{N,F,a,Q,b}=D;let y=new Array(F).fill(0);const out=[];
+      for(let it=0;it<=n;it++){const R=relaxed(D,y),lam=[0];for(let k=1;k<N;k++)lam.push(dphi(R.x[k],Q[k],b[k]));
+        out.push({y:y.slice(),lam,cert:cert(D,lam),prim:R.v});
+        const g=new Array(F).fill(0);for(let j=0;j<F;j++)for(let k=1;k<N;k++)g[j]+=lam[k]*a[k][j];
+        y=y.map((v,j)=>Math.max(-1,Math.min(1,v-eta*g[j])))}
+      return out}
+    const sumb2=D=>D.b.reduce((x,v)=>x+v*v,0);
+
+    // ---------- animation 1: sliding the sequence over itself ----------
+    (function(){
+      const root=document.getElementById('pLabsSlide');const P=Player(root);
+      const SEQ={barker:[1,1,1,-1,-1,1,-1],four:[1,1,1,-1],flat:[1,1,1,1]};
+      function build(key){const s=SEQ[key],N=s.length,C=corr(s),E=energy(s),F=[];const str=s.map(sgn).join(' ');
+        F.push({k:0,t:'The sequence',c:`The sequence is s = [${str}], of length N = ${N}. Each autocorrelation C<sub>k</sub> slides a copy of s by k places, multiplies the entries that overlap and adds the products. There are N − 1 = ${N-1} lags, k = 1 to ${N-1}.`});
+        for(let k=1;k<N;k++){const pr=[];for(let i=0;i+k<N;i++)pr.push(s[i]*s[i+k]);
+          const neg=pr.filter(x=>x<0).length;
+          F.push({k,pr,t:`Lag ${k}`,c:`Shift by ${k}: there ${N-k===1?'is':'are'} N − k = ${N-k} overlapping ${N-k===1?'pair':'pairs'}, with ${pr.length===1?'product':'products'} ${pr.map(sgn).join(' ')}. So C<sub>${k}</sub> = ${N-k} − 2·${neg} = ${fx(C[k])}, ${(N-k)%2?'odd, as it must be with an odd number of terms':'even, as it must be with an even number of terms'}.`});}
+        const odd=Math.floor(N/2);
+        F.push({k:N,t:'The energy',c:`The energy is E(s) = ${C.slice(1).map(c=>c<0?'('+fx(c)+')²':fx(c)+'²').join(' + ')} = ${E}, and the merit factor is N²/(2E) = ${N*N}/${2*E} = ${fx(N*N/(2*E),2)}. ${E===odd?`This equals ⌊N/2⌋ = ${odd}, the number of odd autocorrelations, so no sequence of length ${N} can do better.`:`Its ${odd} odd autocorrelations alone force E ≥ ${odd}; this sequence sits ${E-odd} above that floor.`}`});
+        F.delay=4200;
+        P.load(F,(fr,el)=>{const w=Math.min(34,Math.floor(300/(2*N-1))),x0=(340-w*(2*N-1))/2,cell=(x,y,v,hi,txt)=>{
+            el('rect',{x,y,width:w-3,height:22,rx:3,fill:hi?'var(--accent)':'var(--raise)',stroke:'var(--line)',opacity:hi?.9:1});
+            el('text',{x:x+(w-3)/2,y:y+15,class:'lab',style:'font-size:12px;fill:'+(hi?'var(--accent-ink)':'var(--fg)')}).textContent=txt==null?sgn(v):txt};
+          el('text',{x:6,y:30,class:'lab',style:'text-anchor:start;font-size:10px'}).textContent='s';
+          for(let i=0;i<N;i++)cell(x0+i*w,16,s[i],false);
+          const k=fr.k;
+          if(k>=1&&k<N){el('text',{x:6,y:62,class:'lab',style:'text-anchor:start;font-size:10px'}).textContent='shift '+k;
+            for(let i=0;i<N;i++)cell(x0+(i+k)*w,48,s[i],false);
+            for(let i=0;i+k<N;i++)cell(x0+(i+k)*w,80,0,fr.pr[i]<0,sgn(fr.pr[i]));
+            el('text',{x:6,y:94,class:'lab',style:'text-anchor:start;font-size:10px'}).textContent='product';}
+          // bars of C_k computed so far
+          const by=180,sc=Math.min(10,40/Math.max(1,...C.slice(1).map(Math.abs))),bw=Math.min(30,260/(N-1));
+          el('line',{x1:30,x2:320,y1:by,y2:by,stroke:'var(--line)'});
+          for(let j=1;j<N;j++){const x=40+(j-1)*(280/(N-1)),show=j<=Math.min(k,N-1)||k===N;
+            el('text',{x:x+bw/2,y:by+44,class:'lab',style:'font-size:9.5px'}).textContent='k='+j;
+            if(!show)continue;const h=C[j]*sc;
+            el('rect',{x,y:h>=0?by-h:by,width:bw-4,height:Math.max(Math.abs(h),1.5),rx:2,fill:j===k?'var(--accent)':'var(--cool)'});
+            el('text',{x:x+bw/2-2,y:h>=0?by-h-4:by-h+11,class:'lab',style:'font-size:10px;fill:var(--fg)'}).textContent=fx(C[j])}
+          if(k===N)el('text',{x:170,y:124,class:'lab',style:'font-size:13px;fill:var(--accent)'}).textContent=`E = ${E}   merit factor ${fx(N*N/(2*E),2)}`;
+        })}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+      build('barker');
+    })();
+
+    // ---------- animation 2: the box certificate on Example B ----------
+    (function(){
+      const root=document.getElementById('pLabsCert');if(!root)return;const P=Player(root);
+      const N=20,EST=22,D=nodeData(N,[1,1,-1,1],[1,-1,1,1]),S=sumb2(D),IT=iterate(D,6,0.03),F=[];
+      const lam2=new Array(N).fill(0);lam2[14]=-3;lam2[15]=3;const c2=cert(D,lam2);
+      const act=l=>l.map((v,k)=>Math.abs(v)>1e-9?`λ<sub>${k}</sub> = ${fx(v)}`:null).filter(Boolean).join(', ');
+      F.push({lam:new Array(N).fill(0),hist:[],t:'λ = 0',c:`Example B: N = 20, the first four entries + + − + and the last four + − + + are fixed, F = 12 entries are free, and the threshold is E* = 22. With every multiplier zero the certificate is Σ b<sub>k</sub>² = ${S}, the simple bound. It does not exceed 22, so the node survives.`});
+      F.push({lam:lam2,hist:[],hand:c2,t:'Two lags by hand',c:`Lags 14 and 15 share the free entries y<sub>0</sub> and y<sub>11</sub> with opposite pulls. Choosing ${act(lam2)} raises the certificate to ${fx(c2)}: those two lags now contribute 4.5 instead of b<sub>14</sub>² + b<sub>15</sub>² = 1. Still not above 22.`});
+      IT.forEach((o,i)=>{const best=Math.max(...IT.slice(0,i+1).map(z=>z.cert)),cut=best>EST,first=cut&&Math.max(...IT.slice(0,i).map(z=>z.cert),-1e9)<=EST;
+        F.push({lam:o.lam,hist:IT.slice(0,i+1),t:i===0?'Start of the iteration':'Step '+i,
+          c:(i===0?`The search starts at the centre of the box, y = 0, and sets λ<sub>k</sub> = φ<sub>k</sub>′(x<sub>k</sub>): ${act(o.lam)}. The certificate is ${fx(o.cert)}. The relaxed objective Σ φ<sub>k</sub>(x<sub>k</sub>) at this y is ${fx(o.prim)}, a ceiling that no certificate can pass.`
+            :`One projected-gradient step moves y and gives ${act(o.lam)}. Certificate ${fx(o.cert)}, relaxed objective ${fx(o.prim)}. `+(first?`This is above E* = 22, so every completion has E &gt; 22 and the node is cut.`:cut?`The best value so far, ${fx(best)}, already cut the node; ${o.cert<best-1e-9?'this step gives a weaker bound, which is still valid but simply not used.':'the bound keeps improving.'}`:'Not yet above 22.'))})});
+      F.delay=5200;
+      P.load(F,(fr,el)=>{
+        // top: certificate history
+        const X=i=>40+i*45,Y=v=>14+(32-v)*5.2;
+        [16,20,24,28,32].forEach(v=>{el('line',{x1:34,x2:326,y1:Y(v),y2:Y(v),stroke:'var(--line)',opacity:.5});el('text',{x:28,y:Y(v)+3,class:'lab',style:'text-anchor:end;font-size:9px'}).textContent=v});
+        el('line',{x1:34,x2:326,y1:Y(EST),y2:Y(EST),stroke:'var(--bad)','stroke-dasharray':'4 3'});
+        el('text',{x:326,y:Y(EST)-4,class:'lab',style:'text-anchor:end;font-size:9.5px;fill:var(--bad)'}).textContent='E* = 22';
+        el('line',{x1:34,x2:326,y1:Y(S),y2:Y(S),stroke:'var(--muted)','stroke-dasharray':'2 3'});
+        el('text',{x:326,y:Y(S)+11,class:'lab',style:'text-anchor:end;font-size:9px'}).textContent='Σ b² = 18';
+        if(fr.hand!=null){el('circle',{cx:X(0),cy:Y(fr.hand),r:4,fill:'var(--accent)'});el('text',{x:X(0)+8,y:Y(fr.hand)+3,class:'lab',style:'text-anchor:start;font-size:10px;fill:var(--fg)'}).textContent='hand choice '+fx(fr.hand)}
+        fr.hist.forEach((o,i)=>{el('circle',{cx:X(i),cy:Y(o.prim),r:3,fill:'none',stroke:'var(--muted)'});
+          el('circle',{cx:X(i),cy:Y(o.cert),r:4,fill:o.cert>EST?'var(--ok)':'var(--cool)'});
+          if(i>0){const p=fr.hist[i-1];el('line',{x1:X(i-1),y1:Y(p.cert),x2:X(i),y2:Y(o.cert),stroke:'var(--cool)','stroke-width':1.2})}
+          el('text',{x:X(i),y:Y(14)+10,class:'lab',style:'font-size:9px'}).textContent=i});
+        // bottom: multipliers by lag
+        const by=196;el('line',{x1:20,x2:330,y1:by,y2:by,stroke:'var(--line)'});
+        for(let k=1;k<N;k++){const x=20+(k-1)*16.3,l=fr.lam[k],h=l*3.2;
+          if(Math.abs(l)>1e-9)el('rect',{x,y:h>=0?by-h:by,width:12,height:Math.abs(h),rx:2,fill:l>0?'var(--accent)':'var(--cool)'});
+          if(k%2===1||k>=12)el('text',{x:x+6,y:by+(l<0?-4:12),class:'lab',style:'font-size:8.5px'}).textContent=k}
+        el('text',{x:20,y:by-22,class:'lab',style:'text-anchor:start;font-size:9.5px'}).textContent='multipliers λ_k by lag k';
+      })})();
+
+    // ---------- animation 3: a whole search at N = 20 ----------
+    (function(){
+      const root=document.getElementById('pLabsTree');if(!root)return;const P=Player(root);
+      const N=20,EST=22,H=N/2;
+      function leader2(pre,suf){const v={0:pre[0],1:pre[1],[N-2]:suf[suf.length-2],[N-1]:suf[suf.length-1]},pos=[0,1,N-2,N-1],key=pos.map(i=>v[i]);
+        for(const ng of[1,-1])for(const rv of[0,1])for(const al of[0,1]){const im=pos.map(i=>{const j=rv?N-1-i:i;return v[j]*ng*(al&&i%2?-1:1)});
+          for(let t=0;t<4;t++){if(im[t]>key[t])return false;if(im[t]<key[t])break}}return true}
+      function run(useCert){const st=[];for(let d=0;d<=H;d++)st.push({vis:0,sym:0,par:0,box:0,leaf:0});let found=0;
+        (function visit(pre,suf){const d=pre.length,s=st[d];s.vis++;
+          if(d===2&&!leader2(pre,suf)){s.sym++;return}
+          if(N-2*d===0){s.leaf++;if(energy(pre.concat(suf))<=EST)found++;return}
+          const D=nodeData(N,pre,suf);if(sumb2(D)>EST){s.par++;return}
+          if(useCert&&d>=2){const it=iterate(D,8,0.03);if(Math.max(...it.map(o=>o.cert))>EST){s.box++;return}}
+          for(const x of[1,-1])for(const y of[1,-1])visit(pre.concat([x]),[y].concat(suf))})([],[]);
+        st.shift();return{st,found,total:st.reduce((x,s)=>x+s.vis,0)}}
+      const cache={};
+      function build(key){const R=cache[key]||(cache[key]=run(key==='cert')),F=[],cm=key==='cert';
+        F.push({upto:0,R,t:'The plan',c:`An exhaustive search for N = 20 with threshold E* = 22. Each node fixes d entries at each end and has four children. A node is dropped by the leader rule at depth 2, cut when Σ b<sub>k</sub>² &gt; 22${cm?', or cut when the box certificate (Eq. 3.2) exceeds 22 within eight gradient steps':''}. If no leaf with E ≤ 22 survives, then E<sub>20</sub> ≥ 26.`});
+        R.st.forEach((s,i)=>{const d=i+1,cont=s.vis-s.sym-s.par-s.box-s.leaf;
+          F.push({upto:d,R,t:'Depth '+d,c:(s.vis===0?`No node reaches depth ${d}.`:`${s.vis} node${s.vis===1?'':'s'} at depth ${d}.`)+(s.sym?` The leader rule keeps ${s.vis-s.sym} of the 16 and drops ${s.sym} symmetric copies.`:'')+(s.par?` The parity and congruence bounds Σ b<sub>k</sub>² cut ${s.par}.`:'')+(s.box?` The box certificate cuts ${s.box} more.`:'')+(s.leaf?` ${s.leaf} complete sequences are reached and their energies computed; ${R.found} ${R.found===1?'has':'have'} E ≤ 22.`:'')+(cont>0?` ${cont} go on to depth ${d+1}.`:(s.leaf||!s.vis?'':' Nothing goes on.'))})});
+        const other=cache[cm?'par':'cert']||(cache[cm?'par':'cert']=run(!cm));
+        F.push({upto:H+1,R,t:'Total',c:`${R.total} nodes in all${R.st[H-1].leaf?`, of which ${R.st[H-1].leaf} are leaves`:', and not one complete sequence is ever reached'}. No sequence with E ≤ 22 exists, and since every energy at N = 20 is 2 more than a multiple of 4, the known energy 26 is the minimum.`+(other?` The other setting visits ${other.total} nodes.`:'')});
+        F.delay=4200;
+        P.load(F,(fr,el)=>{const st=fr.R.st,mx=Math.max(...st.map(s=>s.vis)),sc=250/Math.max(mx,1);
+          st.forEach((s,i)=>{const y=12+i*20,d=i+1;el('text',{x:24,y:y+11,class:'lab',style:'text-anchor:end;font-size:10px'}).textContent='d'+d;
+            if(d>fr.upto)return;let x=30;const seg=(n,col)=>{if(!n)return;el('rect',{x,y,width:Math.max(n*sc,1.5),height:14,fill:col});x+=n*sc};
+            seg(s.sym,'var(--muted)');seg(s.par,'var(--cool)');seg(s.box,'var(--ok)');seg(s.leaf,'var(--accent)');seg(s.vis-s.sym-s.par-s.box-s.leaf,'var(--raise)');
+            el('text',{x:x+4,y:y+11,class:'lab',style:'text-anchor:start;font-size:10px;fill:var(--fg)'}).textContent=s.vis});
+          if(fr.upto>H)el('text',{x:330,y:222,class:'lab',style:'text-anchor:end;font-size:12px;fill:var(--accent)'}).textContent=fr.R.total+' nodes';
+        })}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+      build('cert');
     })();
   })();
 
