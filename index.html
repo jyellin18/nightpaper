@@ -20664,10 +20664,364 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-40953" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Mon, Dec 28</span></div>
+  <div class="paperhead">
+    <h1>Proportional Cake Cutting in Linear Expected Queries</h1>
+    <p class="meta">Nisarg Shah · submitted to arXiv Dec 24, 2026 · cs.GT, cs.AI, cs.DS · <a href="https://arxiv.org/abs/2612.40953" target="_blank" rel="noopener">arXiv 2612.40953</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">Dividing a cake among n people so that each gets at least 1/n of it by her own taste takes on the order of n log n questions if the protocol is deterministic, and this paper shows that flipping coins brings it down to a constant times n on average, settling a question that had been open for more than twenty years. The cake is the interval [0, 1], each person values its parts differently, and the only way to learn anything is to ask: "what is this interval worth to you?" or "where would you cut so that the piece from here is worth t?" The classical protocol of Even and Paz halves the group again and again and pays about 2n questions per level for log<sub>2</sub> n levels. Nisarg Shah's protocol never halves anything. It computes several rough divisions of the whole cake, each good for some people, blends them with weights so that the guarantees add up exactly, and hands the small leftover of unmet entitlement to a recursive call on a constant fraction of the people. Two pieces of mathematics carry the chapter: a weighted blending lemma that is almost obvious once drawn, and a short averaging argument on a circle that lets two people split any interval in any real ratio with a constant expected number of questions. The same scheme also handles "burnt cake", where the interval is a chore and everyone must take at most 1/n of the work.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>valuations as measures, proportional and weighted divisions (Definition 5), and the two Robertson–Webb queries, evaluate and cut;</li>
+        <li>the Even–Paz divide-and-conquer protocol and why it uses at most n + 2n⌈log<sub>2</sub> n⌉ queries (Proposition 7), for cake and for burnt cake;</li>
+        <li>why every protocol that always succeeds must query every agent (Proposition 6), so n queries are unavoidable;</li>
+        <li>how two complete divisions are blended with weights λ and 1 − λ so that every agent gets at least the weighted average of her two shares (Lemma 10);</li>
+        <li>how two agents split an interval in an arbitrary real ratio with O(1 + log(1/min{λ, 1 − λ})) expected queries, using bisection and random arcs on a circle (Proposition 8), and how this extends to many agents (Corollary 9);</li>
+        <li>what a round is (Definition 11), how Algorithm 1 settles most of the weight in a constant number of rounds and recurses on at most a fixed fraction of the agents (Lemma 12), and why the total is linear;</li>
+        <li>the ingredients of a round: random cells from the average measure (Lemma 13), a reference agent, lists, suggestions, a charge test, and rounding within a group (Lemma 16);</li>
+        <li>the matching lower bounds: Θ(n log n) for deterministic protocols (Theorem 4) and for connected pieces (Theorem 3), and the open question about high probability.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>C = [0, 1]</dt><dd>the cake (or, for burnt cake, the chore)</dd>
+        <dt>n, i</dt><dd>number of agents, and an agent</dd>
+        <dt>v<sub>i</sub>, c<sub>i</sub></dt><dd>agent i's valuation (cake) or cost measure (burnt cake): a finite, nonnegative, nonatomic measure on C</dd>
+        <dt>μ<sub>i</sub></dt><dd>either v<sub>i</sub> or c<sub>i</sub>, when a statement covers both problems; μ alone is the average of the measures</dd>
+        <dt>P = (P<sub>1</sub>, …, P<sub>n</sub>)</dt><dd>a division: disjoint pieces, each a finite union of intervals</dd>
+        <dt>w<sub>i</sub></dt><dd>weights, positive and summing to 1; proportionality is w<sub>i</sub> = 1/n</dd>
+        <dt>λ</dt><dd>a blending weight in (0, 1)</dd>
+        <dt>Combine(P, Q; λ)</dt><dd>the blended division of Lemma 10</dd>
+        <dt>φ, ψ, α</dt><dd>in Proposition 8: normalized valuations of the smaller and the larger claimant, and the smaller weight α = min{λ, 1 − λ}</dd>
+        <dt>ξ(x)</dt><dd>F(x) − x, where F(x) is ψ's value of the prefix of φ-rank x</dd>
+        <dt>γ, x<sub>i</sub></dt><dd>the weight of a round, and the amount of agent i's weight it settles</dd>
+        <dt>k, a</dt><dd>agents in a call of Algorithm 1, and the smallest weight there; all weights lie in [a, 2a]</dd>
+        <dt>b, I<sub>j</sub>, μ<sub>j</sub></dt><dd>number of cells b = ⌊k/g⌋, the cells, and their average masses</dd>
+        <dt>r, z<sub>j</sub></dt><dd>the reference agent, and her mass of cell I<sub>j</sub></dd>
+        <dt>e<sub>i</sub></dt><dd>a recorded value: a lower bound on agent i's value of her cell</dd>
+        <dt>K, δ, η, g, B, ℓ, C<sub>0</sub></dt><dd>fixed constants of the protocol (Appendix D); K = 8192, δ = 1/(8192K), η = 1/256</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: four agents with blocky tastes.</b> Agent A values the cake by length. Agent B values only the left half [0, 1/2], uniformly. Agent C values only the right half [1/2, 1], uniformly. Agent D values only the middle [1/4, 3/4], uniformly. Every valuation is normalized to total 1, so B, C and D have density 2 where they care and 0 elsewhere. All cut points are multiples of 1/8, so every step can be checked by hand. This example is ours, not the paper's.</li>
+        <li><b>Example B: the paper's Figure 1.</b> Three agents A, B, C who all measure by length, and two complete divisions: P gives [0, 1/2) to A and [1/2, 1] to B; Q gives [0, 1/4) to A and [1/4, 1] to C.</li>
+      </ul>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The model">
+      <span class="num">1 · CAKES, TASTES AND QUESTIONS</span>
+      <h2>What exactly has to be divided, and what may a protocol ask?</h2>
+      <p>Counting questions only makes sense once it is clear what a person's taste is, what counts as fair, and what a single question is. The paper fixes all three in Section 2.</p>
+      <p>A taste is a way of assigning a value to every piece of the interval. Values add over disjoint pieces, are never negative, and a single point is worth nothing. Mathematically this is a <span class="term">measure</span> that is <span class="term">nonatomic</span>. The everyday example is a density: if agent i has a nonnegative function f<sub>i</sub> on [0, 1], her value of an interval is the integral of f<sub>i</sub> over it. Nonatomicity gives the one fact protocols lean on, a version of the intermediate value theorem: as y moves right from x, the value of [x, y] rises continuously from 0, so every amount between 0 and the value of [x, 1] is the value of some interval [x, y].</p>
+      <div class="def"><span class="label">Definition · divisions and proportionality (Section 2)</span>
+        <p>A <span class="term">division</span> P = (P<sub>1</sub>, …, P<sub>n</sub>) gives each agent a piece, a finite union of intervals, possibly empty, with distinct pieces disjoint. It is <span class="term">complete</span> if the pieces cover C and <span class="term">connected</span> if each agent gets at most one interval. A division of the cake is <span class="term">proportional</span> if</p>
+        <div class="math" data-tex="v_{i}(P_{i})\geq \frac{v_{i}(C)}{n}\quad\text{for every agent } i,"></div>
+        <p>and a division of the burnt cake is proportional if it is complete and</p>
+        <div class="math" data-tex="c_{i}(P_{i})\leq \frac{c_{i}(C)}{n}\quad\text{for every agent } i."></div>
+        <p>In words: for cake, everyone gets at least a 1/n share by her own measure; for a chore, all of the work is handed out and nobody does more than a 1/n share of it by her own measure.</p>
+      </div>
+      <p>Pieces may be disconnected. That freedom turns out to be essential, because Section 8 shows that with connected pieces the n log n barrier cannot be broken even with randomness.</p>
+      <div class="def"><span class="label">Definition · the Robertson–Webb queries (Section 2)</span>
+        <p>An <span class="term">evaluation query</span> asks an agent for her measure of an interval [x, y]. A <span class="term">cut query</span> gives an agent a point x and an amount t no larger than her measure of [x, 1], and asks for a point y ≥ x with μ<sub>i</sub>([x, y]) = t. A protocol is charged one unit per query; computation on the answers is free. It may draw independent uniform random numbers, and its query count is measured in expectation over its own coins and in the worst case over all agents' measures. In words: the protocol learns tastes only by asking "how much is this worth to you?" and "where would you cut to get this much?", and pays for every question.</p>
+      </div>
+      <p>Weights generalize proportionality and are what the recursion actually needs.</p>
+      <div class="def"><span class="label">Definition 5 · weights</span>
+        <p>Weights are numbers w<sub>1</sub>, …, w<sub>n</sub> &gt; 0 with Σ w<sub>i</sub> = 1. A division of the cake <span class="term">meets the weights</span> if v<sub>i</sub>(P<sub>i</sub>) ≥ w<sub>i</sub>v<sub>i</sub>(C) for every i, and a division of the burnt cake meets them if it is complete and c<sub>i</sub>(P<sub>i</sub>) ≤ w<sub>i</sub>c<sub>i</sub>(C) for every i. In words: agent i is entitled to the fraction w<sub>i</sub> of the cake as she sees it, or must take at most the fraction w<sub>i</sub> of the work.</p>
+      </div>
+      <p>Two small reductions come first. Both protocols begin by asking every agent for her total, which costs n evaluation queries. For cake, agents whose total is zero get nothing and drop out. For burnt cake, an agent whose total cost is zero can simply take the whole chore. Otherwise every measure is rescaled to total 1, so "a 1/n share" means a value of at least 1/n.</p>
+      <p><b>Example A.</b> Agent D's measure of an interval is twice the length of its overlap with [1/4, 3/4]. An evaluation query on [0, 1/2] returns 1/2. A cut query from x = 1/2 with t = 1/4 returns y = 5/8, because the overlap of [1/2, 5/8] with D's region has length 1/8. Agent B's measure of [1/2, 1] is 0, and a cut query by B from 1/2 with t = 0 is answered by 1/2 itself.</p>
+      <p class="short"><b>In short:</b> tastes are nonatomic measures on [0, 1], fairness means each agent gets at least 1/n of her total (or at most 1/n of her cost), and a protocol is charged for every evaluate or cut question it asks.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Divide and conquer">
+      <span class="num">2 · THE CLASSICAL n log n PROTOCOL</span>
+      <h2>How does one divide fairly at all, and what does it cost?</h2>
+      <p>Before improving on n log n one needs the protocol that achieves it. Even and Paz's divide-and-conquer is also the fallback that keeps the new protocol's running time bounded on every run, so it is worth knowing exactly.</p>
+      <p>The idea is to split the group, not the cake, in half. Ask every agent where she would cut so that the left part is worth k/m of the current interval to her, where k is half the group size rounded down. Sort the marks. For cake, the k agents with the leftmost marks get the left part, up to the largest of their marks, and the rest get the right part. Everyone on the left was promised at least k/m of the current value by her own mark, and everyone on the right sees at least (m − k)/m on her side, because her own mark is to the right of the cut. Recurse on both halves.</p>
+      <div class="fact"><span class="label">Proposition 7 · divide and conquer</span>
+        <p>For either problem, there is a deterministic protocol that makes at most</p>
+        <div class="math" data-tex="n+2n\lceil\log_{2}n\rceil"></div>
+        <p>queries and always returns a complete, proportional and connected division. In words: about 2n questions per level of halving, for log<sub>2</sub> n levels, plus the n questions for the totals.</p>
+      </div>
+      <p>For burnt cake the one change is to send agents to the opposite side: the k agents with the <em>rightmost</em> marks take the left part, which ends at the smallest of their marks. An agent whose mark is to the right of the cut finds the left part cheap, at most k/m of her cost, and an agent whose mark is to the left of the cut finds the right part cheap.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is every agent's guarantee preserved at each split, and why the query count?</span></summary><div class="pfbody">
+        <p>The paper's proof, by induction on the number m of agents in a call on [a, b]. For m = 1 the agent takes [a, b]. For m ≥ 2 put k = ⌊m/2⌋, so 1 ≤ k &lt; m. Each agent i reports μ<sub>i</sub>([a, b]) and cuts from a with amount (k/m)μ<sub>i</sub>([a, b]), returning her mark x<sub>i</sub>; an agent with μ<sub>i</sub>([a, b]) = 0 has mark a. Then μ<sub>i</sub>([a, x<sub>i</sub>]) = (k/m)μ<sub>i</sub>([a, b]) and μ<sub>i</sub>([x<sub>i</sub>, b]) = ((m − k)/m)μ<sub>i</sub>([a, b]). Order the agents by mark, ties by index.</p>
+        <p>For cake, L is the first k agents and s the largest of their marks. Each i in L has x<sub>i</sub> ≤ s, so μ<sub>i</sub>([a, s]) ≥ (k/m)μ<sub>i</sub>([a, b]). Each j outside L comes after every member of L, so x<sub>j</sub> ≥ s and μ<sub>j</sub>([s, b]) ≥ ((m − k)/m)μ<sub>j</sub>([a, b]). By induction the k agents of L each get at least 1/k of their value of [a, s], hence at least 1/m of their value of [a, b], and likewise on the right. For burnt cake, L is the last k agents and s the smallest of their marks, and the same two inequalities hold with ≤.</p>
+        <p>The count: the totals cost n queries, and a call with m ≥ 2 agents costs at most 2m (one evaluation and one cut each). Calls at the same depth have disjoint sets of agents, so each depth costs at most 2n, and a call at depth t has at most ⌈n/2<sup>t</sup>⌉ agents, so calls with at least two agents occur only at the ⌈log<sub>2</sub> n⌉ depths t &lt; log<sub>2</sub> n.</p>
+      </div></details>
+      <p><b>Example A, cake.</b> With m = 4 and k = 2, the marks are the points where [0, x] is worth 1/2: A at 1/2, B at 1/4, C at 3/4, D at 1/2. Sorted, with the tie between A and D broken by index, the order is B, A, D, C. So B and A take [0, 1/2] and D and C take [1/2, 1]. On the left, B values [0, 1/2] at 1 and A at 1/2; their half-marks are both 1/4, so A (first by index) takes [0, 1/4] and B takes [1/4, 1/2]. On the right, D values [1/2, 1] at 1/2 with half-mark 5/8, and C values it at 1 with half-mark 3/4, so D takes [1/2, 5/8] and C takes [5/8, 1]. The final values are A 1/4, B 1/2, C 3/4, D 1/4: everyone has at least 1/4. The run uses 4 + 8 + 4 + 4 = 20 queries, exactly the bound n + 2n⌈log<sub>2</sub> n⌉ = 4 + 16 = 20.</p>
+      <p>The animation runs the recursion on Example A, computing every mark from the densities. Each frame is one call: the current interval is outlined, each agent's mark is drawn as a tick in her color, and the chosen cut is the bright vertical line. The chip switches to the burnt-cake version, where the same densities are costs and agents go to the side opposite their marks.</p>
+      <div class="player" id="pCkEP">
+        <div class="ptitle"><span class="label">Animation · Even–Paz on Example A</span>
+          <div class="scen"><button class="chip" data-scen="cake" aria-pressed="true">cake</button><button class="chip" data-scen="burnt" aria-pressed="false">burnt cake</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="Four agents' density profiles on the unit interval, their marks for the current call, the chosen cut, and the pieces assigned so far."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>A</span><span><i class="sw" style="background:var(--cool)"></i>B</span><span><i class="sw" style="background:var(--ok)"></i>C</span><span><i class="sw" style="background:var(--deep)"></i>D</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>In the burnt version, the top call puts D and C, whose marks are rightmost, on the left half [0, 1/2], where C has no cost at all and D's cost is 1/2. The final costs are A 1/4, B 0, C 0 and D 1/4, each at most 1/4.</p>
+      <p>The protocol cannot be improved deterministically. Theorem 4 of the paper (Section 8 below) says every deterministic protocol needs Ω(n log n) queries for either problem, even with disconnected pieces. So any linear protocol must use randomness.</p>
+      <p class="short"><b>In short:</b> Even–Paz halves the group, using each agent's own mark to guarantee her share on her side, and spends at most 2n queries on each of ⌈log<sub>2</sub> n⌉ levels (Proposition 7); for burnt cake the agents go to the side opposite their marks.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Why n is needed">
+      <span class="num">3 · THE LINEAR LOWER BOUND</span>
+      <h2>Could a clever protocol skip asking some agents?</h2>
+      <p>The target of the paper is O(n). Before chasing it, one should see why nothing smaller is possible, because the argument is short and shows how lower bounds in this model work: an agent who is never asked can secretly care only about a part of the cake she does not get.</p>
+      <div class="fact"><span class="label">Proposition 6 · linear lower bound</span>
+        <p>Let n ≥ 2 and consider the profile in which every agent's measure is length. For either problem, every randomized protocol that returns a proportional division on every profile queries every agent almost surely on this profile. In particular it makes at least n queries almost surely there.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How does an unasked agent get cheated?</span></summary><div class="pfbody">
+        <p>When everyone measures by length, every proportional division gives each agent length exactly 1/n: for cake the lengths are at least 1/n and add up to at most 1; for burnt cake they are at most 1/n and add up to 1. Suppose agent i goes unqueried with positive probability. On every such run her piece is a finite union of intervals of total length 1/n, strictly between 0 and 1. For cake, the complement of her piece then contains a nonempty open interval; for burnt cake, her piece contains one.</p>
+        <p>Every nonempty open interval contains one with rational endpoints, and there are only countably many of those. So some fixed rational interval J has the property that, with positive probability, agent i is unqueried and J misses her piece (cake) or J lies inside her piece (burnt cake). Now change agent i's measure to length restricted to J, normalized to total 1. On runs where she is never asked, the protocol sees exactly the same answers from everyone else and returns exactly the same division. With positive probability she then gets value 0 (cake) or cost 1 (burnt cake), which violates proportionality.</p>
+      </div></details>
+      <p><b>Example A, adapted.</b> Take n = 4 and the all-length profile. If some protocol, on a run where agent A is never asked, hands her [0, 1/4), then the same run on a profile where A values only [1/2, 3/4], by length and normalized, produces the same answers from B, C and D and the same division, and A ends with value 0. This instance of the argument is ours.</p>
+      <p>So the truth lies between n and n log n for randomized protocols. Even and Paz had already given a randomized protocol with O(n) expected <em>cuts</em>, but it uses Θ(n log n) expected evaluations. Edmonds and Pruhs gave a randomized protocol with O(n) expected queries that guarantees each agent a constant fraction of her share, not the full 1/n. Exact proportionality with O(n) queries is what Edmonds and Pruhs later called the outstanding open question in this area, and it is what Theorems 1 and 2 provide.</p>
+      <div class="fact"><span class="label">Theorems 1 and 2 · the main results</span>
+        <p>For cake cutting in the Robertson–Webb model, there is a randomized protocol that makes O(n) queries in expectation and always returns a complete proportional division consisting of O(n) intervals. The same holds for burnt cake cutting. Hence the optimal expected number of queries is Θ(n) for both problems.</p>
+      </div>
+      <p class="short"><b>In short:</b> an unasked agent could value only a gap in her piece, so every agent must be queried (Proposition 6), and the paper closes the gap between this n and Even–Paz's n log n from above (Theorems 1 and 2).</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Blending divisions">
+      <span class="num">4 · BLENDING TWO DIVISIONS WITH WEIGHTS</span>
+      <h2>How can two partial successes be added into one exact one?</h2>
+      <p>Randomized protocols easily produce divisions that are good for some agents and useless for others. The paper's main structural idea is a way to average whole divisions of the cake, so that guarantees from different divisions add up with prescribed weights.</p>
+      <p>Lay two complete divisions P and Q over each other and cut at all of their boundaries. Each little interval of this common refinement has one owner under P and one under Q. If they are the same agent, she keeps it. If not, the two owners split that interval, the P-owner taking the fraction λ by her own measure and the Q-owner the fraction 1 − λ by his. Summing over the little intervals, every agent ends up with at least λ times her P-share plus 1 − λ times her Q-share.</p>
+      <div class="fact"><span class="label">Lemma 10 · combining divisions</span>
+        <p>Let P and Q be complete divisions consisting of E<sub>P</sub> and E<sub>Q</sub> intervals, and let 0 &lt; λ &lt; 1. A randomized procedure returns a complete division A = Combine(P, Q; λ) of at most 7(E<sub>P</sub> + E<sub>Q</sub>) intervals such that every agent i satisfies</p>
+        <div class="math" data-tex="v_{i}(A_{i})\geq \lambda v_{i}(P_{i})+(1-\lambda)v_{i}(Q_{i})\ \text{ (cake)},\qquad c_{i}(A_{i})\leq \lambda c_{i}(P_{i})+(1-\lambda)c_{i}(Q_{i})\ \text{ (burnt cake)}."></div>
+        <p>It terminates almost surely and uses O((E<sub>P</sub> + E<sub>Q</sub>)(1 + log(1/min{λ, 1 − λ}))) expected queries. In words: blending two complete divisions with weights λ and 1 − λ gives each agent at least the weighted average of what the two divisions gave her, at a cost proportional to the number of intervals.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does the inequality add up interval by interval?</span></summary><div class="pfbody">
+        <p>The boundaries of P and Q together cut C into at most E<sub>P</sub> + E<sub>Q</sub> − 1 intervals, each inside one interval of P and one of Q. Take one of them, J. If P and Q give J to the same agent i, she receives it, and v<sub>i</sub>(J) = λv<sub>i</sub>(J) + (1 − λ)v<sub>i</sub>(J). Otherwise the P-owner and the Q-owner divide J by Proposition 8 (Section 5) with weights λ and 1 − λ, so the P-owner gets at least λ times her value of J and the Q-owner at least 1 − λ times his. Agent i's P-share is the union of the little intervals P gives her, and similarly for Q, so summing the guarantees over all J gives the inequality. For burnt cake the same summation with ≤ works. By Proposition 8 each J becomes at most seven intervals, which gives the interval count, and the query bound comes from Proposition 8's cost per split.</p>
+      </div></details>
+      <p><b>Example B.</b> The common refinement of P and Q has three intervals: [0, 1/4), owned by A in both, so A keeps it; [1/4, 1/2), owned by A under P and by C under Q; and [1/2, 1], owned by B under P and by C under Q. With λ = 1/2 and everyone measuring length, each disputed interval is cut in the middle. The result gives A [0, 1/4) ∪ [1/4, 3/8), C [3/8, 1/2) ∪ [3/4, 1], and B [1/2, 3/4). Agent A receives 3/8, the average of her shares 1/2 and 1/4. Agent B receives 1/4, the average of 1/2 and 0, and C receives 3/8, the average of 0 and 3/4. This is the paper's Figure 1.</p>
+      <p>The animation builds Combine(P, Q; λ) for Example B, and the chip changes λ to 1/4. Because all three agents measure by length, each disputed interval can be split with one cut at the fraction λ; with different measures this step is Proposition 8, the subject of the next section.</p>
+      <div class="player" id="pCkComb">
+        <div class="ptitle"><span class="label">Animation · Combine on Example B</span>
+          <div class="scen"><button class="chip" data-scen="h" aria-pressed="true">λ = 1/2</button><button class="chip" data-scen="q" aria-pressed="false">λ = 1/4</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 200" role="img" aria-label="Two divisions of the unit interval drawn as colored bars, their common refinement, and the blended division with each agent's share."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>A</span><span><i class="sw" style="background:var(--cool)"></i>B</span><span><i class="sw" style="background:var(--ok)"></i>C</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Why blending is powerful is best seen in the paper's own arithmetic. Suppose twenty agents are split into a group of five and a group of fifteen, and each group finds a proportional division of the <em>whole</em> cake among itself. Blend the first division with weight 1/4 and the second with weight 3/4. An agent of the first group had at least 1/5 in the first division, so she now has at least (1/4)(1/5) = 1/20; an agent of the second group had at least 1/15 in the second, so she has at least (3/4)(1/15) = 1/20. Two smaller problems on the full cake have been glued into the bigger one without any further cutting decisions.</p>
+      <p>Blending is also how partial progress is banked. A division in which agent i gets value at least x<sub>i</sub>/γ, blended in with weight γ, contributes at least x<sub>i</sub> to her final value, whatever the other divisions do. Section 6 builds the whole protocol from this bookkeeping.</p>
+      <p class="short"><b>In short:</b> refine two complete divisions by all their boundaries, keep agreed intervals, and let the two owners of each disputed interval split it λ to 1 − λ; every agent then gets at least the λ-weighted average of her two shares (Lemma 10).</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Two agents, any ratio">
+      <span class="num">5 · SPLITTING AN INTERVAL IN AN ARBITRARY RATIO</span>
+      <h2>How do two people split a piece λ to 1 − λ when λ is irrational?</h2>
+      <p>Blending needs a primitive: two agents with different measures must split an interval so that one gets at least the fraction λ by her measure and the other at least 1 − λ by his. The weights produced by the recursion may be irrational, and Brandl and Mackenzie proved that no deterministic protocol does this with a bounded number of queries when some weight is irrational. Proposition 8 does it with randomness, at a cost that grows only like log(1/λ).</p>
+      <div class="fact"><span class="label">Proposition 8 · two-agent division</span>
+        <p>Let I be an interval, 0 &lt; λ &lt; 1, and consider two agents. A randomized procedure partitions I into pieces A<sub>1</sub>, A<sub>2</sub> with v<sub>1</sub>(A<sub>1</sub>) ≥ λv<sub>1</sub>(I) and v<sub>2</sub>(A<sub>2</sub>) ≥ (1 − λ)v<sub>2</sub>(I) for cake, and c<sub>1</sub>(A<sub>1</sub>) ≤ λc<sub>1</sub>(I) and c<sub>2</sub>(A<sub>2</sub>) ≤ (1 − λ)c<sub>2</sub>(I) for burnt cake. It terminates almost surely, uses O(1 + log(1/min{λ, 1 − λ})) expected queries, and always introduces at most six boundary points inside I.</p>
+      </div>
+      <p>Normalize both measures on I. Let α = min{λ, 1 − λ} ≤ 1/2, let φ be the measure of the agent entitled to α (the <span class="term">smaller claimant</span>) and ψ that of the other (the larger claimant). It suffices to find a piece with φ-value exactly α and ψ-value at most α: the smaller claimant takes it, and the larger claimant's complement is worth at least 1 − α to him. (For burnt cake, run the cake procedure on the cost measures with the weights swapped and exchange the pieces.)</p>
+      <p><b>Step 1: bisect until α ≥ 1/4.</b> While α &lt; 1/4, cut the current interval into two halves of equal φ-value, give the half with the larger ψ-value to the larger claimant, keep the other, renormalize, and double α. The kept half has at most half of the old ψ-value, so a piece with at most 2α of its ψ-value has at most α of the old ψ-value, while 2α of its φ-value is exactly the old target. Each bisection costs a constant number of queries, and there are about log<sub>2</sub>(1/(4α)) of them. For instance, α = 1/10 becomes 1/5 and then 2/5 after two bisections.</p>
+      <p><b>Step 2: the circle.</b> Use the cumulative φ-value as a coordinate on the kept interval and glue its two ends, so that it becomes a circle of circumference 1 on which φ is just arc length. An <span class="term">arc</span> may wrap around the gluing point, and is then the union of two intervals of cake. Let F(x) be the ψ-value of the prefix of φ-rank x, extended by F(x + 1) = F(x) + 1, and define</p>
+      <div class="math" data-tex="\xi(x)=F(x)-x,\qquad \psi(\text{arc from }x\text{ to }y)-\varphi(\text{arc from }x\text{ to }y)=\xi(y)-\xi(x)."></div>
+      <p>In words: ξ measures how far the larger claimant's cumulative value runs ahead of the smaller claimant's; it is periodic, and an arc is acceptable exactly when ξ does not rise along it. The idea goes back to Brams, Jones and Klamler, who used it to show that two agents can cut a pie in any proportions with two radial cuts.</p>
+      <p>Two experiments are available, and each trial picks one of them with probability 1/2. The <b>one-arc experiment</b> draws x uniformly and offers the arc from x to x + α. The <b>two-arc experiment</b> draws independent uniform x, t<sub>0</sub>, d<sub>0</sub>, sets t = t<sub>0</sub> mod α and d = d<sub>0</sub> mod (1 − α), and offers the arcs from x to x + t and from x + t + d to x + d + α. Both offers have φ-value exactly α. The trial asks the larger claimant for his value of the offer and accepts if it is at most α; otherwise it tries again.</p>
+      <div class="fact"><span class="label">Fact · each trial succeeds with probability at least 1/1152 (Appendix C)</span>
+        <p>Let p<sub>1</sub> be the success probability of the one-arc experiment. If p<sub>1</sub> ≥ 1/576 that experiment alone succeeds often enough. Otherwise the two-arc experiment succeeds with probability at least 1/16 − 18p<sub>1</sub> ≥ 1/16 − 18/576 = 1/32. Since each experiment is chosen half the time, every trial succeeds with probability at least (1/2)·(1/576) = 1/1152, and the expected number of trials is constant.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is p<sub>1</sub> positive, and why does the two-arc experiment rescue the case when p<sub>1</sub> is tiny?</span></summary><div class="pfbody">
+        <p>Positivity: ξ is bounded and periodic, so for uniform x the difference ξ(x + α) − ξ(x) has mean zero. A random variable with mean zero cannot be strictly positive almost surely, so it is at most zero with positive probability, which is p<sub>1</sub> &gt; 0. This alone gives no constant lower bound, which is why the second experiment exists.</p>
+        <p>The rescue. Choose a set H of φ-ranks of length 1/2 containing the highest values of ξ, and let H<sup>c</sup> be its complement. If x is in H and x + α is in H<sup>c</sup>, then ξ(x + α) ≤ ξ(x), a success. The reverse crossing has the same probability because x and x + α are both uniform, so a shift by α changes membership in H with probability at most 2p<sub>1</sub>, and a shift by mα with probability at most 2|m|p<sub>1</sub>.</p>
+        <p>Now look at four points x, x + t<sub>0</sub>, x + d<sub>0</sub>, x + t<sub>0</sub> + d<sub>0</sub>, and the event that the first and last lie in H while the middle two lie in H<sup>c</sup>. Put σ = 2x + t<sub>0</sub> + d<sub>0</sub> mod 1; given σ, the points x and y = x + t<sub>0</sub> are still independent and uniform, and the four points are x, σ − x, y, σ − y. With ϱ(σ) = Pr(z ∈ H and σ − z ∈ H) for uniform z, inclusion–exclusion shows Pr(z ∈ H<sup>c</sup> and σ − z ∈ H<sup>c</sup>) = ϱ(σ) as well, so the event has probability E ϱ(σ)<sup>2</sup> ≥ (E ϱ(σ))<sup>2</sup> = (1/4)<sup>2</sup> = 1/16.</p>
+        <p>Finally, the actual endpoints differ from these four points by integer multiples of α: writing t<sub>0</sub> = t + mα and d<sub>0</sub> = d + l(1 − α) with 0 ≤ m ≤ 3 and 0 ≤ l ≤ 1, the three shifts have coefficients of size at most 3, 2 and 4. So the probability that any endpoint changes membership is at most 2(3 + 2 + 4)p<sub>1</sub> = 18p<sub>1</sub>. With probability at least 1/16 − 18p<sub>1</sub>, both offered arcs start in H and end in H<sup>c</sup>, so on each the ψ-value is at most the φ-value, and the offer is accepted. The protocol never needs to know ξ, H or p<sub>1</sub>.</p>
+      </div></details>
+      <p>The animation is ours. The smaller claimant measures by length, α = 3/8 (the value of the paper's Figure 5), and the larger claimant's density on the eight eighths of the circle is 3, 2, 1, 0, 0, 0, 1, 1, which has total 1. The top panel shows ψ's density, the middle panel ξ, and each frame offers an arc and computes its ψ-value. The last frames compute the acceptance probability of each experiment on this example, the first exactly and the second on a grid.</p>
+      <div class="player" id="pCkArc">
+        <div class="ptitle"><span class="label">Animation · random arcs on the circle</span></div>
+        <div class="stage"><svg viewBox="0 0 340 232" role="img" aria-label="The larger claimant's density on the unrolled circle, the function xi, and the offered arc with its value."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>ψ density</span><span><i class="sw" style="background:var(--accent)"></i>offered arc</span><span><i class="sw" style="background:var(--ok)"></i>accepted</span><span><i class="sw" style="background:var(--bad)"></i>rejected</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>On this example the one-arc experiment succeeds exactly when x lies in [1/8, 2/3], so p<sub>1</sub> = 13/24, far above the guaranteed 1/1152. The guarantee is a worst case over all measures, and its small constant only affects the constant hidden in O(n).</p>
+      <p>From two agents to many, the paper uses a weighted version of Fink's successive-pairs protocol. Agents are inserted one at a time; when a newcomer with weight f arrives and the agents already present have total weight W, every current owner splits her current piece with the newcomer by Proposition 8, keeping the fraction W/(W + f).</p>
+      <div class="fact"><span class="label">Corollary 9 · several agents</span>
+        <p>Let I be an interval and M ≥ 1, and let some agents have numbers f<sub>i</sub> ≥ 1/M with Σ f<sub>i</sub> ≤ 1 for cake and Σ f<sub>i</sub> = 1 for burnt cake. A randomized procedure partitions I into pieces A<sub>i</sub> with v<sub>i</sub>(A<sub>i</sub>) ≥ f<sub>i</sub>v<sub>i</sub>(I) for cake, or c<sub>i</sub>(A<sub>i</sub>) ≤ f<sub>i</sub>c<sub>i</sub>(I) for burnt cake, using O(M<sup>3</sup>) expected queries and O(M<sup>2</sup>) boundary points.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does each old owner keep her guarantee after a newcomer arrives?</span></summary><div class="pfbody">
+        <p>An old owner i held at least f<sub>i</sub>/W of her value of I, and keeps at least the fraction W/(W + f) of every part of it, so she now has at least</p>
+        <div class="math" data-tex="\frac{W}{W+f}\cdot\frac{f_{i}}{W}=\frac{f_{i}}{W+f}."></div>
+        <p>The newcomer gets at least f/(W + f) of each old piece by her measure, and the old pieces partition I, so she has at least f/(W + f) of her value of I. After the last insertion W + f = 1, which is the claim by induction. There are at most M agents and each insertion splits at most M pieces, so there are O(M<sup>2</sup>) splits, each with both weights at least 1/M and hence O(log M) expected queries by Proposition 8; evaluating the current pieces at each of the M insertions brings the total to O(M<sup>3</sup>).</p>
+      </div></details>
+      <p><b>Example B.</b> To give A, B and C the weights 1/2, 1/4, 1/4 of one interval: A owns it; B arrives with f = 1/4 and W = 1/2, so A keeps 2/3 and B gets 1/3; C arrives with f = 1/4 and W = 3/4, so A and B each keep 3/4 of their pieces. Agent A ends with (2/3)(3/4) = 1/2, B with (1/3)(3/4) = 1/4 and C with 1/4. This arithmetic is ours.</p>
+      <p class="short"><b>In short:</b> after bisecting down to α ≥ 1/4, a random arc or a random pair of arcs on the circle of the smaller claimant's measure is acceptable to the other agent with probability at least 1/1152 (Proposition 8); inserting agents one at a time extends this to many agents (Corollary 9).</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Rounds and recursion">
+      <span class="num">6 · ROUNDS, SETTLED WEIGHT AND THE RECURSION</span>
+      <h2>How do rough divisions add up to an exact one in linear time?</h2>
+      <p>Blending turns partial guarantees into exact ones, but only if someone produces the partial guarantees cheaply and the leftover shrinks fast. This section is the protocol's skeleton: rounds that each settle a fixed fraction of the remaining entitlement, then a recursive call on the leftover.</p>
+      <div class="def"><span class="label">Definition 11 · round</span>
+        <p>A round concerns k agents with normalized measures and weights w<sub>i</sub> ∈ [a, 2a] summing to one, where a is the smallest weight, so 1/(2k) ≤ a ≤ 1/k. For 0 &lt; γ ≤ 1/2, a <span class="term">γ-round</span> returns a complete division P, the <span class="term">provisional division</span>, and amounts 0 ≤ x<sub>i</sub> ≤ w<sub>i</sub> with Σ x<sub>i</sub> = γ, such that</p>
+        <div class="math" data-tex="\gamma\, v_{i}(P_{i})\geq x_{i}\ \text{ (cake)},\qquad \gamma\, c_{i}(P_{i})\leq x_{i}\ \text{ (burnt cake)}."></div>
+        <p>The round <span class="term">settles</span> the amount x<sub>i</sub> of agent i's weight, and agent i is <span class="term">partly settled</span> if 0 &lt; x<sub>i</sub> &lt; w<sub>i</sub>. In words: if P is later blended in with weight γ, it delivers at least x<sub>i</sub> to agent i, and the round has paid off γ of the total entitlement 1.</p>
+      </div>
+      <p>Algorithm 1 runs up to B rounds on the set U of agents not yet touched. After round t, with W<sub>t</sub> the total weight in U at its start, it records the provisional division P<sub>t</sub> with blending weight γW<sub>t</sub>, and every agent with a positive settled amount leaves U with remaining weight w̄<sub>i</sub> = w<sub>i</sub> − W<sub>t</sub>x<sub>i</sub>. The rounds stop once U has fewer than ηk agents, with η = 1/256. Then each agent with remaining weight is split into ⌊8w̄<sub>i</sub>/(3a)⌋ copies sharing it equally, the copies are divided by a recursive call, giving a division Q, the recorded divisions are blended into P<sup>*</sup>, and the answer is Combine(P<sup>*</sup>, Q; 1 − W̄), with W̄ the total remaining weight. Below a fixed size k<sub>0</sub> = ⌈2g/η⌉ the algorithm uses Corollary 9 directly.</p>
+      <div class="fact"><span class="label">Lemma 12 · from rounds to a complete division</span>
+        <p>Fix either problem and γ ∈ (0, 1/2]. Suppose that, for some integer g ≥ 12B/η and every k ≥ 2g, a procedure performs a γ-round on k agents with O(k) expected queries, returns a provisional division with O(k) intervals, leaves at most 6(⌊k/g⌋ + 1) agents partly settled, and gives each partly settled agent x<sub>i</sub> ≤ 5w<sub>i</sub>/8. Then Algorithm 1 terminates almost surely and returns a division that meets the weights, with O(k) expected queries and O(k) intervals.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do the weights work out, and why is the recursive call small?</span></summary><div class="pfbody">
+        <p><b>The weights.</b> Round t ran with normalized weights w<sub>i</sub>/W<sub>t</sub>, so γv<sub>i</sub>(P<sub>t,i</sub>) ≥ x<sub>i</sub>, that is (γW<sub>t</sub>)v<sub>i</sub>(P<sub>t,i</sub>) ≥ W<sub>t</sub>x<sub>i</sub>: blending P<sub>t</sub> with weight γW<sub>t</sub> settles W<sub>t</sub>x<sub>i</sub> of agent i's weight. Every positive remainder lies in [3a/8, 2a], because a partly settled agent has W<sub>t</sub>x<sub>i</sub> ≤ 5w<sub>i</sub>/8. Each copy then has weight in [3a/8, 3a/4], since y/⌊y⌋ ∈ [1, 2) for y ≥ 1, so the copies' weights are within a factor 2 of each other, as the recursion requires. By induction Q gives W̄v<sub>i</sub>(Q<sub>i</sub>) ≥ w̄<sub>i</sub>; the recorded weights sum to 1 − W̄, so Lemma 10 gives (1 − W̄)v<sub>i</sub>(P<sup>*</sup><sub>i</sub>) ≥ w<sub>i</sub> − w̄<sub>i</sub>, and the last blend gives v<sub>i</sub>(A<sub>i</sub>) ≥ w<sub>i</sub>.</p>
+        <p><b>The size.</b> A round on k′ agents settles positive amounts for at least γk′/2 of them, because the amounts total γ and each normalized weight is at most 2/k′. So after B rounds, with (1 − γ/2)<sup>B</sup> ≤ η, at most ηk agents are still untouched. Each round leaves at most 12k/g partly settled agents, so at most 12Bk/g ≤ ηk in all. Each of these at most 2ηk agents makes at most six copies, so the recursive call has at most αk agents with α = 12η = 3/64.</p>
+        <p><b>The cost.</b> Every blending proportion lies in [ζ, 1 − ζ] for a constant ζ, so forming P<sup>*</sup> takes O(k) queries and O(k) intervals. Blending with Q only once matters: the factor 7 of Lemma 10 then hits the recursive output once, so the interval count satisfies E(k) ≤ C′k + 7E(αk), and since 7α = 21/64 &lt; 1 this gives E(k) ≤ C′k/(1 − 7α). The queries satisfy T(k) ≤ C″k + T(αk), whose solution is a geometric series, T(k) ≤ C″k(1 + α + α<sup>2</sup> + …) = O(k).</p>
+      </div></details>
+      <p>Rounds settle amounts of at most half an agent's weight, and that creates a nuisance: an agent with a tiny unsettled remainder would still need a copy in the recursion. Lemma 16 fixes this by moving amounts inside a group of agents so that most weights are settled in full.</p>
+      <div class="fact"><span class="label">Lemma 16 · rounding within a group</span>
+        <p>Consider an ordered group of m agents with weights a ≤ w<sub>i</sub> ≤ 2a and amounts 0 ≤ x<sub>i</sub> ≤ w<sub>i</sub>/2 with total X. Without further queries one can compute amounts 0 ≤ x′<sub>i</sub> ≤ w<sub>i</sub> with the same total such that every prefix total does not decrease, Σ<sub>i≤t</sub> x′<sub>i</sub> ≥ Σ<sub>i≤t</sub> x<sub>i</sub>, and at most six agents are partly settled, each with x′<sub>i</sub> ≤ 5w<sub>i</sub>/8.</p>
+      </div>
+      <p><b>Figure 4 of the paper.</b> Six agents with equal weights 1 carry amounts totaling 51/20: five halves and one twentieth. The rounding first gives full weights to the longest initial segment whose weights sum to at most X − a/8 = 51/20 − 1/8, which is two agents. The remaining 11/20 is filled in half-weights: agent 3 gets 1/2 and agent 4 gets 1/20. Since 1/20 &lt; a/8, it is moved back to agent 3, who ends with 11/20. Agents 1 and 2 are fully settled, agent 3 is partly settled with 9/20 left for later rounds, and the rest have nothing settled.</p>
+      <p>The ordering matters because the group of a cell is sorted by decreasing recorded value, and moving amounts toward the front moves them to agents who need less of the cell per unit settled. Corollary 17 makes this exact.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does moving amounts forward never raise the charge of a cell?</span></summary><div class="pfbody">
+        <p>Corollary 17: let κ<sub>1</sub>, …, κ<sub>m</sub> be real numbers and S<sub>t</sub> = Σ<sub>i≤t</sub>(x′<sub>i</sub> − x<sub>i</sub>), so S<sub>t</sub> ≥ 0 and S<sub>m</sub> = 0. Summation by parts gives</p>
+        <div class="math" data-tex="\sum_{i=1}^{m}\kappa_{i}(x'_{i}-x_{i})=\sum_{t=1}^{m-1}(\kappa_{t}-\kappa_{t+1})S_{t}."></div>
+        <p>If the κ<sub>i</sub> are nonincreasing, every term is nonnegative; if nondecreasing, nonpositive. With κ<sub>i</sub> = 1/e<sub>i</sub> in order of decreasing e<sub>i</sub>, the κ<sub>i</sub> are nondecreasing, so the charge Σ x<sub>i</sub>/e<sub>i</sub> of the cell does not increase.</p>
+      </div></details>
+      <p class="short"><b>In short:</b> a γ-round banks γ of the entitlement through a provisional division (Definition 11); B rounds bank all but a small part, rounding leaves few partly settled agents (Lemma 16), and the recursion runs on at most 3k/64 copies, so the total is linear (Lemma 12).</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Inside a round">
+      <span class="num">7 · INSIDE A ROUND FOR THE CAKE</span>
+      <h2>How can a fixed fraction of the entitlement be settled with O(k) queries?</h2>
+      <p>Everything so far is bookkeeping. The real work is a round that costs only O(k) queries, and this is where the randomness does something Even–Paz cannot. The paper's round has five steps: random cells, a reference agent, lists, suggestions and a test. The details involve many constants; this section follows the ideas and states the numbers the paper proves.</p>
+      <p><b>Cells.</b> A round first cuts the cake into b = ⌊k/g⌋ cells at b − 1 random points drawn from the average measure μ of the k agents. Such a point costs one cut query: choose a uniformly random agent and ask her to cut from 0 at a uniformly random fraction of her total. Random cells are large where people care on average, and their sizes have small moments.</p>
+      <div class="fact"><span class="label">Lemma 13 · random partition</span>
+        <p>The average masses μ<sub>j</sub> = μ(I<sub>j</sub>) of the cells satisfy</p>
+        <div class="math" data-tex="\mathbb{E}\,\mu_{j}^{3}=\frac{6}{b(b+1)(b+2)},\qquad k^{3}\sum_{j}\mathbb{E}\,\mu_{j}^{3}\leq 24g^{2}k,\qquad \mathbb{E}\sum_{j}(1+k\mu_{j})^{3}\leq 100g^{2}k."></div>
+        <p>In words: although single cells can be large, the sum of the cubes of their average masses is, on average, of the same order as if every cell had mass about 1/b; this is what keeps the cost of the final cuts linear.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where does 6/(b(b + 1)(b + 2)) come from?</span></summary><div class="pfbody">
+        <p>Because μ is nonatomic, the values μ([0, x]) at the b − 1 sampled points are independent uniform numbers on [0, 1], and the cell masses are the b gaps between their order statistics, including the two end gaps. The gap vector is uniformly distributed on the simplex, so the gaps are exchangeable, and it suffices to look at the first gap. It exceeds t exactly when all b − 1 points exceed t, which has probability (1 − t)<sup>b−1</sup>. For a nonnegative variable X, E X<sup>3</sup> = ∫ 3t<sup>2</sup> Pr(X &gt; t) dt, so</p>
+        <div class="math" data-tex="\mathbb{E}\,\mu_{j}^{3}=\int_{0}^{1}3t^{2}(1-t)^{b-1}\,dt=\frac{6}{b(b+1)(b+2)}."></div>
+        <p>The integral is a Beta integral, 3·2!(b − 1)!/(b + 2)!, which we wrote out. Since b ≥ k/(2g), k<sup>3</sup> Σ<sub>j</sub> E μ<sub>j</sub><sup>3</sup> ≤ 6k<sup>3</sup>/b<sup>2</sup> ≤ 24g<sup>2</sup>k, and the inequality (u + u′)<sup>3</sup> ≤ 4(u<sup>3</sup> + u′<sup>3</sup>) gives the last bound.</p>
+      </div></details>
+      <p><b>Check.</b> With b = 2 there is one random point and the first cell's mass is a uniform number U, so E U<sup>3</sup> = 1/4, and indeed 6/(2·3·4) = 1/4.</p>
+      <p><b>Charge.</b> A round has to decide, cell by cell, which candidates get a share of the cell and how much weight that share settles. Suppose candidate i values cell I<sub>j</sub> at least e<sub>i</sub> &gt; 0. To settle x<sub>i</sub> in a round of weight γ, it suffices to give her the fraction x<sub>i</sub>/(γe<sub>i</sub>) of her value of the cell. By Corollary 9, fractions summing to at most one can be met at once, so the round needs every cell to satisfy</p>
+      <div class="math" data-tex="\sum_{i\ \text{candidate of}\ I_{j}}\frac{x_{i}}{e_{i}}\leq\gamma ."></div>
+      <p>In words: the <span class="term">charge</span> of a cell, the sum of x<sub>i</sub>/e<sub>i</sub> over its candidates, must stay at most γ. A unit of settled weight costs less charge when given to someone who values the cell more. The paper's Figure 2 puts numbers on this: the same charge χ settles χ/5 through list members who value the cell at least 1/5, but 3χ/5 through one agent with recorded value 3/5, a gain of 2χ/5.</p>
+      <p><b>Reference and lists.</b> A uniformly random <span class="term">reference agent</span> r reports her value z<sub>j</sub> of every cell (b queries). Since her values sum to 1, they say how much weight the cells must jointly carry. Each cell gets a list of h<sub>j</sub> = ⌈2γz<sub>j</sub>/a⌉ + 1 distinct agents, and each listed agent reports her value of her cell. Algorithm 2 then improves the lists: it repeatedly picks a cell with probability proportional to how far its worst listed value falls below the reference value, asks a random unlisted agent about that cell, and swaps her in if she is better. Lemma 14 shows that after ⌈400k/δ⌉ attempts the remaining shortfall is at most twice a quantity L<sub>r</sub> measuring how much the reference agent's values exceed high quantiles, except with probability 1/100, and that with probability at least 9/10 at least k/20 unlisted agents have at least as much excess as r.</p>
+      <p><b>Suggestions.</b> Lists cannot find the few agents who love a particular cell. So every unlisted agent, independently with probability Kγ, suggests one cell: with probability 1/Z she samples a point from her own valuation and suggests its cell, and otherwise she picks a cell uniformly. Conditional on the cells, she suggests I<sub>j</sub> with probability (v<sub>ij</sub> + s)/Z, where s = ℓ/k and Z = 1 + bs ≤ 2. An agent who values a cell highly is thus likely to point at it. Lemma 15 controls the total gain of these suggestions by Chebyshev's inequality after capping each gain, so that the failure probability does not depend on the size of the shortfall.</p>
+      <p><b>Test.</b> Using only values it has measured, the round tries finitely many vectors (R<sub>j</sub>) of positive integers with Σ(1 + R<sub>j</sub>)<sup>3</sup> ≤ C<sub>0</sub>k. For each, it records e<sub>i</sub> = min{v<sub>ij</sub>, R<sub>j</sub>/k}, visits each cell's candidates in order of decreasing e<sub>i</sub>, gives each the largest amount x<sub>i</sub> ≤ w<sub>i</sub>/2 that keeps the cell's charge at most γ, and accepts if the amounts total at least γ. The cap R<sub>j</sub>/k on recorded values keeps the realization cheap: Lemma 18 divides each cell with Corollary 9 at a cost of O((1 + R<sub>j</sub>)<sup>3</sup>) queries, which the constraint keeps at O(k) in total.</p>
+      <div class="fact"><span class="label">Lemma 19 · a round for the cake</span>
+        <p>Let k ≥ 2g. Repeating independent trials of Algorithm 3 until one is accepted is a γ-round on k agents. Each trial is accepted with probability at least 0.87. The round uses O(k) expected queries, its provisional division has O(k) intervals, at most 6(⌊k/g⌋ + 1) agents are partly settled, and each of them has x<sub>i</sub> ≤ 5w<sub>i</sub>/8.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof idea</span><span class="q">Where does the 0.87 come from?</span></summary><div class="pfbody">
+        <p>The proof exhibits, for the analysis only, one assignment of amounts that the test would accept. Three things can go wrong, each with small probability: the cell sizes can make Σ(1 + kH<sub>j</sub>)<sup>3</sup> too large, which by Markov's inequality applied to Lemma 13 has probability at most 1/100 (the paper's Eq. 1); the list event can fail, with probability at most 1/100 + 1/10 by Lemma 14; and the suggestions can fall short, with probability at most 1/100 by Lemma 15. On the remaining event the shortfall Δ left by the lists satisfies Δ ≤ D + L<sub>r</sub> ≤ 3L<sub>r</sub> (Eq. 2), the retained suggestions gain at least 3γkL<sub>r</sub> ≥ γkΔ, and the amounts reach γ. So a trial is accepted with probability at least 1 − 0.01 − 0.11 − 0.01 = 0.87, and the expected number of trials is at most 1/0.87.</p>
+      </div></details>
+      <p>The constants are large and are fixed in Appendix D: K = 8192, δ = 1/(8192K), then γ ≤ δ/[1600(1 + C<sub>1</sub>)], ℓ = max{4/γ, 2<sup>18</sup>/(Kγ)}, η = 1/256, and B, g and C<sub>0</sub> in that order. The paper makes no attempt to optimize them, and the hidden constant in O(n) is therefore astronomically large.</p>
+      <p><b>Burnt cake.</b> A chore has a new difficulty: a cell nobody wants must still be fully assigned. The round for burnt cake (Algorithm 4, Lemma 20) therefore first builds a covering list for every cell by doubling: it draws 4h fresh agents for h = 1, 2, 4, … until the h-th smallest cost is at most ah/(2γ). Suggestions are sampled from the <em>average</em> cost measure, by the probabilities π<sub>j</sub> = (μ<sub>j</sub> + s)/Z of Eq. 3, because sampling from an agent's own cost measure would never point her to a cell that is free for her. The test fills each cell with work fractions, cheapest candidates first. Each trial is accepted with probability at least 0.86.</p>
+      <p class="short"><b>In short:</b> a round cuts the cake at random points of the average measure (Lemma 13), calibrates lists against a random reference agent, lets unlisted agents suggest cells they like, and accepts once measured values show the charge of every cell can stay at most γ; each trial succeeds with probability at least 0.87 for cake and 0.86 for burnt cake (Lemmas 19 and 20).</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Assembly and limits">
+      <span class="num">8 · ASSEMBLY AND LOWER BOUNDS</span>
+      <h2>How do the pieces make Theorems 1 and 2, and where does randomness stop helping?</h2>
+      <p>With rounds in hand, the main theorems are an application of Lemma 12, and the remaining results of the paper explain why both randomness and disconnected pieces are needed.</p>
+      <p><b>Proof of Theorems 1 and 2.</b> Ask every agent for her total and apply the reductions, n queries. Run Algorithm 1 on the m remaining agents with equal weights 1/m, using the rounds of Lemma 19 for cake and Lemma 20 for burnt cake; with the constants of Appendix D they meet the hypotheses of Lemma 12. The division meets the weights, uses O(m) expected queries and has O(m) intervals. To make the protocol stop on every run, not just almost surely, it switches to the Even–Paz protocol once it has made ⌈n log<sub>2</sub>(2n)⌉ queries. Since n + 2n⌈log<sub>2</sub> n⌉ ≤ 3⌈n log<sub>2</sub>(2n)⌉, this switch at most quadruples the number of queries on any run, and so it does not change the expectation by more than a constant factor.</p>
+      <div class="fact"><span class="label">Theorem 3 · connected pieces</span>
+        <p>For cake cutting and burnt cake cutting in the Robertson–Webb model, any randomized protocol that always returns a complete, proportional and connected division must make Ω(n log n) queries in expectation.</p>
+      </div>
+      <p>For cake this is the lower bound of Arndt, Pruhs and Tran, proved in a restricted query model; the paper removes the restrictions by simulating each Robertson–Webb query with two restricted ones on their hard instances. For burnt cake it reflects the same instances. On those instances there are known disjoint intervals B<sub>0</sub>, …, B<sub>n</sub>, each worth 1/(n + 1) to every agent; each agent's cost on B<sub>j</sub>, for 1 ≤ j ≤ n − 1, is her valuation reflected about the midpoint of B<sub>j</sub> and scaled by (n + 1)/(n − 1). For the agent receiving the j-th chore piece J and the reflected cake piece I, the paper derives</p>
+      <div class="math" data-tex="(n-1)\,c_{i}(J)+(n+1)\,v_{i}(I)=2,"></div>
+      <p>so c<sub>i</sub>(J) ≤ 1/n forces v<sub>i</sub>(I) ≥ (2 − (n − 1)/n)/(n + 1) = 1/n. In words: a fair connected division of the chore turns into a fair connected division of the cake with the same order of agents, so the chore problem is at least as hard.</p>
+      <div class="fact"><span class="label">Theorem 4 · deterministic protocols</span>
+        <p>For cake cutting and burnt cake cutting in the Robertson–Webb model, any deterministic protocol that always returns a proportional division must make Ω(n log n) queries. Hence the optimal deterministic number is Θ(n log n) for both problems.</p>
+      </div>
+      <p>For cake this is due to Cseh and Fleiner, and Appendix E gives a different proof; for burnt cake the paper removes an assumption from the lower bound of Farhadi and Hajiaghayi, that a protocol making q queries outputs O(q) intervals. The key step, for cake, rounds any output to one whose boundaries lie at queried points: cut C at every point the protocol touched, at most 2q + 1 segments, and give each whole segment to the owner of its leftmost piece of positive length. Spreading each agent's mass of each segment uniformly over that piece gives a new profile with the same answers to every query, so a deterministic protocol must return the same division, which must be proportional there, and that makes the rounded division proportional on the original profile.</p>
+      <p>Together the results give a clean picture, which the paper states: Θ(n) in expectation for randomized protocols, and Θ(n log n) for deterministic protocols and for randomized protocols that must return connected pieces.</p>
+      <p><b>The open question.</b> The O(n) bound holds in expectation. By Markov's inequality it gives O(n/δ) queries with probability 1 − δ, but whether a protocol can make at most cn queries with probability at least 1 − δ for an absolute constant c and every fixed δ is open (Open Question 1), for cake and for burnt cake. The obstacle in this protocol is that each round succeeds only with constant probability per trial.</p>
+      <p class="short"><b>In short:</b> Algorithm 1 with the cake or chore rounds, plus an Even–Paz fallback after ⌈n log<sub>2</sub>(2n)⌉ queries, proves Theorems 1 and 2; connected pieces (Theorem 3) and determinism (Theorem 4) each force Ω(n log n).</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Where</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Theorems 1, 2</td><td>randomized proportional division of cake and of burnt cake with O(n) expected queries and O(n) intervals; optimal, Θ(n)</td></tr>
+          <tr><td>Proposition 6</td><td>every always-correct protocol queries every agent almost surely when all measures are length; at least n queries</td></tr>
+          <tr><td>Proposition 7</td><td>Even–Paz: at most n + 2n⌈log<sub>2</sub> n⌉ queries, deterministic, connected, for both problems</td></tr>
+          <tr><td>Theorem 3</td><td>connected pieces: Ω(n log n) expected queries even with randomness, both problems</td></tr>
+          <tr><td>Theorem 4</td><td>deterministic: Ω(n log n) queries for both problems, with no restriction on output endpoints</td></tr>
+          <tr><td>Proposition 8</td><td>two agents, any real ratio λ: O(1 + log(1/min{λ, 1 − λ})) expected queries, at most six interior boundaries; trial success at least 1/1152</td></tr>
+          <tr><td>Corollary 9</td><td>several agents with fractions f<sub>i</sub> ≥ 1/M: O(M<sup>3</sup>) expected queries, O(M<sup>2</sup>) boundaries</td></tr>
+          <tr><td>Lemma 10</td><td>Combine(P, Q; λ): at most 7(E<sub>P</sub> + E<sub>Q</sub>) intervals, each agent gets the λ-weighted average of her shares</td></tr>
+          <tr><td>Lemma 12</td><td>recursion on at most αk agents, α = 12η = 3/64 with η = 1/256; 7α &lt; 1</td></tr>
+          <tr><td>Lemma 13</td><td>E μ<sub>j</sub><sup>3</sup> = 6/(b(b + 1)(b + 2)); E Σ(1 + kμ<sub>j</sub>)<sup>3</sup> ≤ 100g<sup>2</sup>k</td></tr>
+          <tr><td>Lemma 16</td><td>rounding within a group: at most six partly settled agents, each with x<sub>i</sub> ≤ 5w<sub>i</sub>/8</td></tr>
+          <tr><td>Lemmas 19, 20</td><td>each trial of a round accepted with probability at least 0.87 (cake) and 0.86 (burnt cake)</td></tr>
+          <tr><td>Appendix D</td><td>K = 8192, δ = 1/(8192K), η = 1/256; the other constants chosen from these</td></tr>
+          <tr><td>Section 7</td><td>fallback to Even–Paz after ⌈n log<sub>2</sub>(2n)⌉ queries at most quadruples the count</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We ran Even–Paz on Example A by hand and in the animation's code (cake values 1/4, 1/2, 3/4, 1/4; burnt costs 1/4, 0, 0, 1/4; 20 queries in each case), reproduced Figure 1 and Figure 4 of the paper, and verified Lemma 13's formula as a Beta integral and at b = 2. For the arc example we computed p<sub>1</sub> = 13/24 exactly and the two-arc success probability numerically (a little over one half). The paper has no experiments; it is a purely theoretical result.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is shown.</b> Full proofs are given for every stated result: the main theorems, the two-agent division, the combination lemma, the recursion, both rounds, and the lower bounds. The pieces we checked in detail, Propositions 6, 7 and 8, Corollary 9, Lemmas 10, 12, 13 and 16, and the reflection identity of Theorem 3, are correct as far as we can follow them. The rounds of Sections 5 and 6 are long probabilistic arguments with many constants; we followed their structure and the bookkeeping of failure probabilities, but did not recheck every inequality of Appendix D.</p>
+      <p><b>What is claimed about the literature.</b> The paper presents Theorem 1 as answering questions of Woeginger and Sgall, Edmonds and Pruhs, and Arndt et al. We opened the two Arndt et al. abstracts, which match the descriptions given, but did not read the older papers, so we report the history as the paper tells it.</p>
+      <p><b>What the bound is not.</b> It is an expectation, not a high-probability bound, as Open Question 1 says. The constants are enormous, so the protocol is a proof of existence for linear complexity rather than a practical procedure; for any realistic n, Even–Paz uses far fewer queries. The model also assumes truthful agents who answer exactly; strategic behavior is not addressed.</p>
+      <p><b>Status.</b> A single-author preprint, version 1, not refereed.</p>
+      <p><b>Why it is worth knowing.</b> Two ideas transfer well beyond cake. Blending complete solutions with weights converts many "good for some people" objects into one "exactly fair for everyone" object, and it is the reason recursion on a small leftover suffices. And the circle argument of Proposition 8 is a clean example of how a mean-zero periodic function forces a random choice to succeed, with a second, correlated experiment upgrading "positive probability" to "constant probability". Both are the kind of probabilistic reasoning that also appears in randomized algorithms for matching and load balancing.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>N. Shah, <a href="https://arxiv.org/abs/2612.40953" target="_blank" rel="noopener">Proportional cake cutting in linear expected queries</a>, arXiv:2612.40953 (2026). The paper; the <a href="https://arxiv.org/html/2612.40953" target="_blank" rel="noopener">HTML version</a> has Figures 1, 2, 4 and 5 and all appendices.</p>
+        <p>S. Arndt, K. Pruhs and T. Tran, <a href="https://arxiv.org/abs/2605.21829" target="_blank" rel="noopener">An Ω(n log n) randomized lower bound for cutting a cake into proportionally fair pieces</a>, arXiv:2605.21829 (2026). The connected-pieces lower bound that Theorem 3 extends.</p>
+        <p>S. Arndt, S. Im, B. Moseley and K. Pruhs, <a href="https://arxiv.org/abs/2606.07238" target="_blank" rel="noopener">No, cake cutting really is a piece of cake</a>, arXiv:2606.07238 (2026). A deterministic protocol with O(n) cuts and O(n<sup>2</sup>) evaluations, refuting a conjecture of Even and Paz, and the source of the open question this paper answers.</p>
+        <p class="note">We read the full text of the paper and the abstract pages of the other two. Example A, its Even–Paz run in both versions, the arc example with its density, p<sub>1</sub> = 13/24 and the two-arc estimate, the remark after Proposition 6, the three-agent Corollary 9 arithmetic, the Beta-integral step and the b = 2 check are ours.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.40953v1. Theorem, lemma, proposition, figure and equation numbers match the paper; the section numbers of this chapter are our own.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-40953',date:'2026-12-28',title:'Proportional Cake Cutting in Linear Expected Queries',authors:'Shah',field:'cs.GT',tags:['fair division','randomized algorithms','query complexity'],mins:40,
+     dek:'Dividing [0, 1] among n people so that each gets at least 1/n by her own measure needs about n log n questions for any deterministic protocol, and this paper shows that randomness brings it down to O(n) in expectation, which is optimal. Rough divisions of the whole cake are blended with weights so that their guarantees add up exactly, two people split any interval in any real ratio using random arcs on a circle, and the small leftover recurses on a constant fraction of the people.'},
     {id:'2612-40087',date:'2026-12-27',title:'Branch and Bound with Dual Certificates for Low Autocorrelation Binary Sequences, with the Optimal Sequences of Lengths 67 to 71',authors:'Hearn',field:'math.OC',tags:['branch and bound','convex duality','quantum benchmarks'],mins:40,
      dek:'The LABS problem, now a benchmark for quantum optimization, asks for the \u00b11 sequence least like its own shifts, and its exact frontier had been stuck at length 66 since 2016. Congruences modulo 4 and 8, a symmetry group of order 8 and a Fenchel\u2013Young lower bound valid for every multiplier vector prove the minima for lengths 67 to 71 on one GPU, with proof time growing as about 1.53<sup>N</sup>.'},
     {id:'2612-40535',date:'2026-12-26',title:'How Fair Can Auto-Deleveraging Be Without Increasing Risk?',authors:'Anchuri',field:'q-fin.TR',tags:['convex optimization','CVaR','fair division'],mins:45,
@@ -27474,6 +27828,128 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
       root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
       build('cert');
     })();
+  })();
+
+
+  // ================= paper 2612.40953: proportional cake cutting =================
+  (function(){
+    const frc=x=>{if(Math.abs(x)<1e-12)return '0';for(let d=1;d<=64;d++){const n=Math.round(x*d);if(Math.abs(x*d-n)<1e-9){if(d===1)return String(n);return n+'/'+d}}return x.toFixed(3)};
+    const COL=['var(--accent)','var(--cool)','var(--ok)','var(--deep)'];
+
+    // ---------- animation 1: Even–Paz on Example A ----------
+    (function(){
+      const root=document.getElementById('pCkEP');if(!root)return;const P=Player(root);
+      const NM=['A','B','C','D'],DEN=[[1,1,1,1,1,1,1,1],[2,2,2,2,0,0,0,0],[0,0,0,0,2,2,2,2],[0,0,2,2,2,2,0,0]];
+      const meas=(i,x,y)=>{let s=0;for(let j=0;j<8;j++){const lo=Math.max(x,j/8),hi=Math.min(y,(j+1)/8);if(hi>lo)s+=DEN[i][j]*(hi-lo)}return s};
+      const cut=(i,x,t)=>{if(t<=1e-12)return x;let acc=0;for(let j=0;j<8;j++){const lo=Math.max(x,j/8),hi=(j+1)/8;if(hi<=lo)continue;const v=DEN[i][j]*(hi-lo);if(acc+v>=t-1e-12){return lo+(t-acc)/DEN[i][j]}acc+=v}return 1};
+      const X=x=>22+300*x,X0=X(0),RY=i=>40+i*28;
+      function runFix(burnt){const F=[],own=[];let q=4;
+        F.push({t:'The tastes',iv:null,marks:null,own:[],q,c:`Example A: A values the cake by length, B only [0, 1/2], C only [1/2, 1], D only [1/4, 3/4], each normalized to total 1, so the bars have height 1 or 2. ${burnt?'Here the densities are read as <b>costs</b>: everyone must take at most 1/4 of her own cost. ':''}The totals cost 4 evaluation queries.`});
+        function rec(a,b,S){const m=S.length;
+          if(m===1){own.push([a,b,S[0]]);return}
+          const k=Math.floor(m/2),tot=S.map(i=>meas(i,a,b)),mk=S.map((i,u)=>tot[u]<=1e-12?a:cut(i,a,(k/m)*tot[u]));
+          const ord=S.map((i,u)=>({i,x:mk[u]})).sort((p,r)=>(p.x-r.x)||(p.i-r.i));
+          let L,s;if(!burnt){L=ord.slice(0,k).map(o=>o.i);s=Math.max(...ord.slice(0,k).map(o=>o.x))}else{L=ord.slice(m-k).map(o=>o.i);s=Math.min(...ord.slice(m-k).map(o=>o.x))}
+          const R=S.filter(i=>!L.includes(i)).sort((p,r)=>p-r);q+=2*m;
+          const markTxt=ord.map(o=>`${NM[o.i]} ${frc(o.x)}`).join(', ');
+          F.push({t:`Call on [${frc(a)}, ${frc(b)}] with ${S.map(i=>NM[i]).join(', ')}`,iv:[a,b],marks:S.map((i,u)=>[i,mk[u]]),cutAt:s,own:own.slice(),q,
+            c:`Here m = ${m} and k = ${k}. Each agent reports her ${burnt?'cost':'value'} of the interval (${S.map((i,u)=>NM[i]+' '+frc(tot[u])).join(', ')}) and cuts where the part from ${frc(a)} is ${k}/${m} of it. Sorted marks, ties by index: ${markTxt}. `+(burnt?`The <b>last</b> ${k} (${L.map(i=>NM[i]).join(', ')}) take the left part, which ends at the smallest of their marks, s = ${frc(s)}, so they find it cheap; ${R.map(i=>NM[i]).join(', ')} take [${frc(s)}, ${frc(b)}].`:`The first ${k} (${L.map(i=>NM[i]).join(', ')}) take [${frc(a)}, ${frc(s)}], up to the largest of their marks; ${R.map(i=>NM[i]).join(', ')} take [${frc(s)}, ${frc(b)}].`)+` Queries so far: ${q}.`});
+          rec(a,s,L.sort((p,r)=>p-r));rec(s,b,R)}
+        rec(0,1,[0,1,2,3]);
+        const vals=[0,1,2,3].map(i=>own.filter(o=>o[2]===i).reduce((z,o)=>z+meas(i,o[0],o[1]),0));
+        const ok=vals.every(v=>burnt?v<=0.25+1e-9:v>=0.25-1e-9);
+        F.push({t:'The division',iv:null,marks:null,own:own.slice(),q,vals,
+          c:`Pieces: ${own.slice().sort((p,r)=>p[0]-r[0]).map(o=>`${NM[o[2]]} [${frc(o[0])}, ${frc(o[1])}]`).join(', ')}. ${burnt?'Costs':'Values'}: ${vals.map((v,i)=>NM[i]+' '+frc(v)).join(', ')}, every one ${burnt?'at most':'at least'} 1/4${ok?'':' (check failed)'}. Total queries ${q}, equal to the bound n + 2n⌈log<sub>2</sub> n⌉ = 20.`});
+        F.delay=6500;return F}
+      function build(sc){const F=runFix(sc==='burnt');
+        P.load(F,(fr,el)=>{
+          for(let i=0;i<4;i++){const y=RY(i);el('text',{x:10,y:y-3,class:'lab',style:'font-size:11px;fill:'+COL[i]}).textContent=NM[i];
+            el('line',{x1:X0,x2:X(1),y1:y,y2:y,stroke:'var(--line)'});
+            for(let j=0;j<8;j++){const d=DEN[i][j];if(d)el('rect',{x:X(j/8)+0.5,y:y-d*10,width:300/8-1,height:d*10,fill:COL[i],opacity:.35})}}
+          if(fr.iv){const[a,b]=fr.iv;el('rect',{x:X(a),y:12,width:X(b)-X(a),height:RY(3)-6,fill:'none',stroke:'var(--fg)','stroke-dasharray':'4 3','stroke-width':1.2,rx:4});
+            fr.marks.forEach(([i,x])=>{const y=RY(i);el('line',{x1:X(x),x2:X(x),y1:y-24,y2:y+3,stroke:COL[i],'stroke-width':2.5});el('circle',{cx:X(x),cy:y-24,r:3,fill:COL[i]})});
+            el('line',{x1:X(fr.cutAt),x2:X(fr.cutAt),y1:10,y2:176,stroke:'var(--fg)','stroke-width':1.6})}
+          const by=150;el('rect',{x:X0,y:by,width:300,height:20,fill:'var(--raise)',rx:3});
+          fr.own.forEach(([a,b,i])=>{el('rect',{x:X(a),y:by,width:X(b)-X(a),height:20,fill:COL[i]});if(X(b)-X(a)>14)el('text',{x:(X(a)+X(b))/2,y:by+14,class:'lab',style:'font-size:11px;fill:var(--accent-ink)'}).textContent=NM[i]});
+          [0,.25,.5,.75,1].forEach(x=>{el('line',{x1:X(x),x2:X(x),y1:by+20,y2:by+24,stroke:'var(--muted)'});el('text',{x:X(x),y:by+35,class:'lab'}).textContent=frc(x)});
+          el('text',{x:X0,y:by-6,class:'lab',style:'text-anchor:start'}).textContent='pieces assigned';
+          el('text',{x:X(1),y:226,class:'lab',style:'text-anchor:end;font-size:11px;fill:var(--accent)'}).textContent='queries: '+fr.q;
+          if(fr.vals)el('text',{x:X0,y:226,class:'lab',style:'text-anchor:start;font-size:11px;fill:var(--fg)'}).textContent=fr.vals.map((v,i)=>NM[i]+' '+frc(v)).join('  ');
+        })}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+      build('cake');
+    })();
+
+    // ---------- animation 2: Combine on Example B ----------
+    (function(){
+      const root=document.getElementById('pCkComb');if(!root)return;const P=Player(root);
+      const NM=['A','B','C'],PD=[[0,.5,0],[.5,1,1]],QD=[[0,.25,0],[.25,1,2]];
+      const X=x=>34+290*x;
+      function build(sc){const lam=sc==='h'?.5:.25,lt=frc(lam),lt1=frc(1-lam);
+        const pts=[...new Set([0,1,...PD.map(p=>p[1]),...QD.map(p=>p[1])])].sort((a,b)=>a-b),segs=[];
+        for(let u=0;u+1<pts.length;u++){const lo=pts[u],hi=pts[u+1],m=(lo+hi)/2;segs.push({lo,hi,p:PD.find(s=>s[0]<=m&&m<s[1])[2],q:QD.find(s=>s[0]<=m&&m<s[1])[2]})}
+        const shareP=i=>PD.filter(s=>s[2]===i).reduce((z,s)=>z+s[1]-s[0],0),shareQ=i=>QD.filter(s=>s[2]===i).reduce((z,s)=>z+s[1]-s[0],0);
+        const F=[],res=[];
+        F.push({show:1,res:[],t:'Division P',c:`P gives A [0, 1/2) and B [1/2, 1]; C gets nothing. All three agents measure by length, so the shares are A 1/2, B 1/2, C 0.`});
+        F.push({show:2,res:[],t:'Division Q',c:`Q gives A [0, 1/4) and C [1/4, 1]; B gets nothing. Shares: A 1/4, B 0, C 3/4. Neither division is fair to everyone.`});
+        F.push({show:3,res:[],t:'Common refinement',c:`Cut at every boundary of either division: ${segs.map(s=>`[${frc(s.lo)}, ${frc(s.hi)}) owned by ${NM[s.p]} under P and ${NM[s.q]} under Q`).join('; ')}.`});
+        segs.forEach(s=>{if(s.p===s.q){res.push([s.lo,s.hi,s.p]);F.push({show:3,res:res.slice(),hl:s,t:'Agreement',c:`On [${frc(s.lo)}, ${frc(s.hi)}) both divisions name ${NM[s.p]}, so ${NM[s.p]} keeps all of it.`})}
+          else{const m=s.lo+lam*(s.hi-s.lo);res.push([s.lo,m,s.p],[m,s.hi,s.q]);F.push({show:3,res:res.slice(),hl:s,t:'A disputed interval',c:`On [${frc(s.lo)}, ${frc(s.hi)}) the P-owner ${NM[s.p]} takes the fraction λ = ${lt} and the Q-owner ${NM[s.q]} the fraction ${lt1}. With length measures one cut at ${frc(m)} does it; with other measures this is Proposition 8.`})}});
+        const got=i=>res.filter(r=>r[2]===i).reduce((z,r)=>z+r[1]-r[0],0);
+        F.push({show:3,res:res.slice(),fin:true,t:'Every agent gets the weighted average',c:NM.map((n,i)=>`${n} receives ${frc(got(i))} = ${lt}·${frc(shareP(i))} + ${lt1}·${frc(shareQ(i))}`).join('; ')+`. This is Lemma 10 with equality, because no agent gains anything from the other owner's part of a disputed interval.`});
+        F.delay=5600;
+        P.load(F,(fr,el)=>{
+          const bar=(y,list,lab,dim)=>{el('text',{x:6,y:y+14,class:'lab',style:'text-anchor:start;font-size:11px'}).textContent=lab;el('rect',{x:X(0),y,width:290,height:20,fill:'var(--raise)',rx:3});
+            list.forEach(([a,b,i])=>{el('rect',{x:X(a),y,width:X(b)-X(a)-.8,height:20,fill:COL[i],opacity:dim?.45:1});if(X(b)-X(a)>12)el('text',{x:(X(a)+X(b))/2,y:y+14,class:'lab',style:'font-size:11px;fill:var(--accent-ink)'}).textContent=NM[i]})};
+          bar(14,PD,'P',fr.show>=3);if(fr.show>=2)bar(52,QD,'Q',fr.show>=3);
+          if(fr.show>=3){pts.forEach(x=>el('line',{x1:X(x),x2:X(x),y1:8,y2:132,stroke:'var(--muted)','stroke-dasharray':'3 3'}));
+            if(fr.hl)el('rect',{x:X(fr.hl.lo),y:8,width:X(fr.hl.hi)-X(fr.hl.lo),height:124,fill:'none',stroke:'var(--fg)','stroke-width':1.4,rx:3});
+            bar(102,fr.res,'A(λ)',false)}
+          [0,.25,.5,.75,1].forEach(x=>el('text',{x:X(x),y:148,class:'lab'}).textContent=frc(x));
+          if(fr.fin)NM.forEach((n,i)=>{el('text',{x:X(0)+i*100,y:178,class:'lab',style:'text-anchor:start;font-size:11.5px;fill:'+COL[i]}).textContent=`${n}: ${frc(got(i))}`})
+        })}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));build(b.dataset.scen)}));
+      build('h');
+    })();
+
+    // ---------- animation 3: random arcs (Proposition 8) ----------
+    (function(){
+      const root=document.getElementById('pCkArc');if(!root)return;const P=Player(root);
+      const D=[3,2,1,0,0,0,1,1],AL=3/8;
+      const F0=x=>{let s=0;for(let j=0;j<8;j++){const lo=j/8,hi=(j+1)/8;if(x>=hi)s+=D[j]/8;else if(x>lo)s+=D[j]*(x-lo)}return s};
+      const Fx=x=>{const n=Math.floor(x+1e-12);return F0(x-n)+n},xi=x=>Fx(x)-x,arc=(x,y)=>Fx(y)-Fx(x);
+      // exact-enough acceptance set of the one-arc experiment
+      const G=2400;let acc1=0;const okSet=[];for(let u=0;u<G;u++){const x=(u+.5)/G,ok=arc(x,x+AL)<=AL+1e-12;okSet.push(ok);if(ok)acc1++}
+      const p1=acc1/G;
+      // two-arc success probability on a grid
+      const H=36;let acc2=0;for(let a=0;a<H;a++)for(let b=0;b<H;b++)for(let c=0;c<H;c++){const x=(a+.5)/H,t=((b+.5)/H)%AL,d=((c+.5)/H)%(1-AL);if(arc(x,x+t)+arc(x+t+d,x+d+AL)<=AL+1e-12)acc2++}
+      const p2=acc2/(H*H*H);
+      const one=x=>({arcs:[[x,x+AL]],v:arc(x,x+AL)}),two=(x,t,d)=>({arcs:[[x,x+t],[x+t+d,x+d+AL]],v:arc(x,x+t)+arc(x+t+d,x+d+AL),t,d});
+      const F=[];
+      F.push({t:'The setup',c:`The circle has circumference 1 and the smaller claimant measures it by length, so every arc of length α = 3/8 is worth exactly 3/8 to her. The larger claimant's density on the eight eighths is 3, 2, 1, 0, 0, 0, 1, 1: he cares mostly about the start. An offer is accepted when he values it at most 3/8.`});
+      F.push({xi:true,t:'The function ξ',c:`The middle panel plots ξ(x) = F(x) − x, where F(x) is the larger claimant's value of [0, x]. It starts and ends at 0, so it is periodic. On an arc from x to y his value minus hers is ξ(y) − ξ(x): an arc is acceptable exactly when ξ does not rise along it.`});
+      [0,1/4,1/2,3/4].forEach(x=>{const o=one(x),ok=o.v<=AL+1e-12;F.push({xi:true,offer:o,ok,mark:x,t:`One arc from x = ${frc(x)}`,c:`The arc from ${frc(x)} to ${frc(x+AL>1?x+AL-1:x+AL)}${x+AL>1?' (wrapping past 1)':''} is worth ${frc(o.v)} to the larger claimant. ${ok?`That is at most 3/8: accepted. Here ξ falls from ${frc(xi(x))} to ${frc(xi(x+AL))}.`:`That exceeds 3/8: rejected, and a fresh trial is drawn. Here ξ rises from ${frc(xi(x))} to ${frc(xi(x+AL))}.`}`})});
+      F.push({xi:true,set:true,t:'How often one arc works',c:`Scanning all starting points, the one-arc offer is accepted exactly for x in [1/8, 2/3], shaded green on the axis, so p<sub>1</sub> = ${Math.abs(p1-13/24)<2e-3?'13/24 ≈ ':''}${p1.toFixed(3)}. The mean of ξ(x + α) − ξ(x) over x is 0, which is why p<sub>1</sub> can never be 0. No constant lower bound on p<sub>1</sub> holds for all measures, and when p<sub>1</sub> is small the two-arc experiment takes over.`});
+      [[1/4,1/8,1/4],[3/4,1/8,1/4]].forEach(([x,t,d])=>{const o=two(x,t,d),ok=o.v<=AL+1e-12;F.push({xi:true,offer:o,ok,mark:x,t:`Two arcs from x = ${frc(x)}`,c:`The two-arc experiment with t = 1/8 and d = 1/4, as in the paper's Figure 5: arcs of lengths 1/8 and 1/4 separated by a gap of 1/4, total length 3/8. Their value to the larger claimant is ${frc(arc(x,x+t))} + ${frc(arc(x+t+d,x+d+AL))} = ${frc(o.v)}: ${ok?'accepted':'rejected'}.`})});
+      F.push({xi:true,set:true,t:'One trial, both experiments',c:`On a ${H}×${H}×${H} grid of (x, t<sub>0</sub>, d<sub>0</sub>), the two-arc offer is accepted with probability about ${p2.toFixed(2)}. A trial picks each experiment half the time, so it succeeds with probability about ${((p1+p2)/2).toFixed(2)} here; the paper proves at least 1/1152 for every pair of measures. Each trial costs a constant number of queries.`});
+      F.delay=6000;
+      const X=x=>22+300*x,DY=62,XY=v=>124-v*130;
+      P.load(F,(fr,el)=>{
+        el('line',{x1:X(0),x2:X(1),y1:DY,y2:DY,stroke:'var(--line)'});
+        for(let j=0;j<8;j++)if(D[j])el('rect',{x:X(j/8)+.5,y:DY-D[j]*14,width:300/8-1,height:D[j]*14,fill:'var(--cool)',opacity:.55});
+        el('text',{x:X(0),y:12,class:'lab',style:'text-anchor:start'}).textContent='larger claimant\u2019s density';
+        el('line',{x1:X(0),x2:X(1),y1:XY(0),y2:XY(0),stroke:'var(--line)'});
+        if(fr.xi){let d='';for(let u=0;u<=160;u++){const x=u/160;d+=(u?'L':'M')+X(x).toFixed(1)+' '+XY(xi(x)).toFixed(1)}el('path',{d,fill:'none',stroke:'var(--fg)','stroke-width':1.6});
+          el('text',{x:X(1),y:XY(0)-6,class:'lab',style:'text-anchor:end'}).textContent='ξ(x) = F(x) − x'}
+        const ay=170;el('rect',{x:X(0),y:ay,width:300,height:12,fill:'var(--raise)',rx:3});
+        if(fr.offer){const c=fr.ok?'var(--ok)':'var(--bad)';fr.offer.arcs.forEach(([a,b])=>{const segs=b<=1?[[a,b]]:a>=1?[[a-1,b-1]]:[[a,1],[0,b-1]];
+            segs.forEach(([p,q])=>{el('rect',{x:X(p),y:ay-3,width:Math.max(X(q)-X(p),1),height:18,fill:c,opacity:.85,rx:2});el('rect',{x:X(p),y:DY-44,width:Math.max(X(q)-X(p),1),height:44,fill:'var(--accent)',opacity:.13})})});
+          el('line',{x1:X(fr.mark),x2:X(fr.mark),y1:ay-8,y2:ay+20,stroke:'var(--accent)','stroke-width':2});
+          el('text',{x:X(.5),y:216,class:'lab',style:'font-size:11.5px;fill:'+(fr.ok?'var(--ok)':'var(--bad)')}).textContent=`his value ${frc(fr.offer.v)} ${fr.ok?'≤':'>'} 3/8`}
+        if(fr.set){let start=null;for(let u=0;u<=G;u++){const on=u<G&&okSet[u];if(on&&start===null)start=u;if(!on&&start!==null){el('rect',{x:X(start/G),y:ay+16,width:X(u/G)-X(start/G),height:5,fill:'var(--ok)'});start=null}}
+          el('text',{x:X(.5),y:216,class:'lab',style:'font-size:11.5px;fill:var(--fg)'}).textContent=`p\u2081 ≈ ${p1.toFixed(3)}`+(F.indexOf(fr)===F.length-1?`   two arcs ≈ ${p2.toFixed(2)}`:'')}
+        [0,.25,.5,.75,1].forEach(x=>el('text',{x:X(x),y:ay+32,class:'lab'}).textContent=frc(x));
+      })})();
   })();
 
 })();
