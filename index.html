@@ -21016,10 +21016,362 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-42356" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Tue, Dec 29</span></div>
+  <div class="paperhead">
+    <h1>Sharper Bounds for the Limiting Value of Robbins’ Problem</h1>
+    <p class="meta">José María Grau Ribas, Raúl Sánchez Galán · submitted to arXiv Dec 25, 2026 · math.PR · <a href="https://arxiv.org/abs/2612.42356" target="_blank" rel="noopener">arXiv 2612.42356</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">Nobody knows the best way to pick a small number from a stream of random numbers when each one must be kept or thrown away the moment it appears, and this paper traps the answer for long streams between 2.303 and 2.3083 with a proof that a computer carries out in exact, safely rounded arithmetic. The game is Robbins’ problem. Numbers X<sub>1</sub>, …, X<sub>n</sub>, independent and uniform on [0, 1], are shown one at a time; exactly one must be chosen, on the spot and for good, and the score is its rank among all n, where rank 1 is the smallest. The aim is to make the expected rank as small as possible. The limit V of the best expected rank as n grows has resisted exact solution since Herbert Robbins posed the problem in 1990, because the best rule depends on everything seen so far: a rejected number still counts against you if it ends up below the one you keep. Grau Ribas and Sánchez Galán work in a Poisson model where the problem looks the same at every moment, prove an exact identity that measures how far any concrete rule is from the unknown optimum by charging only its wrong decisions, and squeeze V from both sides. A separate simulation, with a proved coverage guarantee, locates V near 2.30651, so the true value is now known to about seven digits even though no formula for it is expected to exist.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what Robbins’ problem asks, why its value v<sub>n</sub> increases to a limit V, and why the best rule must remember rejected values, unlike the classical secretary problem;</li>
+        <li>how to solve the two-value case exactly, v<sub>2</sub> = 5/4, by comparing the cost of stopping with the cost of continuing;</li>
+        <li>what a memoryless threshold rule is, and why the best such rules stall at 2.32659;</li>
+        <li>the planar Poisson model with sinking points, why the cost of selecting a point is 1 + x + h(x) (Eq. 2), and how finite n maps into it;</li>
+        <li>the reference rule (select the first point of height at most 2), its cost 7/3 and the probabilities S(z);</li>
+        <li>the two estimates of the unknown cost W(h) in Lemma 2, including the differential equation (3) and its explicit solution (4);</li>
+        <li>the comparison identity of Proposition 3 (Eq. 5), and how Lemma 4 turns it into the lower bound 2.303;</li>
+        <li>how a rule that only counts points in cells gives the upper bound 2.3083, and how a simulated near-optimal rule gives V = 2.30650915 ± 0.00000004.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>X<sub>1</sub>, …, X<sub>n</sub></dt><dd>independent uniform values on [0, 1], shown in order</dd>
+        <dt>τ</dt><dd>a stopping time: the index chosen, decided using only values already seen</dd>
+        <dt>v<sub>n</sub>, V</dt><dd>the smallest expected rank with n values, and its limit as n → ∞</dd>
+        <dt>t, x</dt><dd>in the Poisson model: logarithmic time and the height of a point at arrival</dd>
+        <dt>s = e<sup>−t</sup></dt><dd>remaining linear time (Appendix A and Lemma 2)</dd>
+        <dt>h, h(x)</dt><dd>the history (current heights of rejected points), and how many of them lie below x</dd>
+        <dt>h + δ<sub>x</sub></dt><dd>the history with one more point at height x</dd>
+        <dt>W(h)</dt><dd>the minimal expected final rank from history h; V = W(∅)</dd>
+        <dt>S(z), F(h)</dt><dd>for the reference rule: probability that a rejected point of height z ends below the selection, and the expected rank from h</dd>
+        <dt>X*, w(h)</dt><dd>height of the eventual selection in current units; the smallest possible mean number of old points below it</dd>
+        <dt>A<sub>r</sub>, B<sub>r</sub>(z), U<sup>r</sup>(h)</dt><dd>for a rule r that ignores the history: its cost from ∅, the chance its selection lies above z, and the upper estimate of Lemma 2(b)</dd>
+        <dt>b<sub>t</sub>, σ, T</dt><dd>a rule’s threshold at time t, its selection time, and the time after which it follows the reference rule</dd>
+        <dt>𝔞<sub>t</sub>, 𝔯<sub>t</sub></dt><dd>losses from wrong acceptances and wrong rejections in Proposition 3</dd>
+        <dt>Φ(q), 𝒜(q), ℛ</dt><dd>the computable lower bound of Section 3 and its acceptance and rejection parts</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: two values.</b> With n = 2 everything can be done by hand. The first value X<sub>1</sub> = x is seen; keeping it costs one rank plus one more if X<sub>2</sub> turns out smaller, and passing forces X<sub>2</sub>. This example is the paper’s v<sub>2</sub> = 5/4; the computation is ours.</li>
+        <li><b>Example B: a short history.</b> In the Poisson model, a history with rejected points at heights 1, 2 and 3 (and its smaller versions {1} and {1, 2}). These histories are ours; every number computed for them comes from formulas in the paper.</li>
+      </ul>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · The game">
+      <span class="num">1 · THE GAME</span>
+      <h2>What is being minimized, and why is it hard?</h2>
+      <p>Choosing on the spot from a random stream is the oldest problem in optimal stopping, and its famous version, the secretary problem, has a clean answer. Robbins’ problem changes two things about the secretary problem, and each change is what makes it stubborn, so it is worth stating precisely.</p>
+      <p>The values are seen exactly, not just compared with each other, and their distribution is known. Any continuous distribution can be turned into the uniform one by applying its distribution function, which preserves order, so there is no loss in taking uniform values. The score is the rank of the chosen value, so choosing the second smallest costs 2 and choosing the largest costs n. A <span class="term">stopping time</span> τ is a rule that decides whether to stop at step k using only X<sub>1</sub>, …, X<sub>k</sub>.</p>
+      <div class="def"><span class="label">Definition · Robbins’ problem (Section 1.1)</span>
+        <p>With X<sub>1</sub>, …, X<sub>n</sub> independent and uniform on [0, 1], the minimal expected rank is</p>
+        <div class="math" data-tex="v_{n}=\inf_{\tau}\,\mathbb{E}\Bigl[\,\sum_{j=1}^{n}\mathbf{1}_{\{X_{j}\leq X_{\tau}\}}\Bigr],"></div>
+        <p>where τ runs over stopping times with values in {1, …, n}. The sum counts the values at or below the chosen one, which is its rank. In words: v<sub>n</sub> is the best average rank any on-the-spot selection rule can guarantee.</p>
+      </div>
+      <p>The sequence v<sub>n</sub> is nondecreasing and bounded, so the limit V = lim v<sub>n</sub> exists. The paper cites Assaf and Samuel-Cahn and Bruss and Ferguson for both facts; the bound comes from explicit rules like those of Section 2 below. Exact values are known only for n ≤ 4: v<sub>2</sub> = 5/4, v<sub>3</sub> = 1.3915… and v<sub>4</sub> = 1.4932….</p>
+      <p><b>Example A.</b> With two values, suppose X<sub>1</sub> = x. Keeping it gives rank 1 plus 1 if X<sub>2</sub> &lt; x, which has probability x, so the expected cost of stopping is 1 + x. Passing means taking X<sub>2</sub>, whose rank is 1 plus 1 if x &lt; X<sub>2</sub>, so the expected cost of continuing is 1 + (1 − x) = 2 − x. A rule is any choice of when to stop, and the best one stops exactly when 1 + x &lt; 2 − x, that is, when x &lt; 1/2.</p>
+      <div class="fact"><span class="label">Fact · the two-value case (our computation of the paper’s v<sub>2</sub>)</span>
+        <p>For the rule “stop at X<sub>1</sub> if X<sub>1</sub> &lt; c”, the expected rank is</p>
+        <div class="math" data-tex="E(c)=\int_{0}^{c}(1+x)\,dx+\int_{c}^{1}(2-x)\,dx=\frac{3}{2}-c+c^{2},"></div>
+        <p>which is smallest at c = 1/2, where it equals 5/4 = v<sub>2</sub>. In words: stop when the first value is in the lower half, and the average rank is a quarter above the best possible.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where does 3/2 − c + c² come from?</span></summary><div class="pfbody">
+        <p>The first integral is c + c<sup>2</sup>/2. The second is 2(1 − c) − (1 − c<sup>2</sup>)/2 = 3/2 − 2c + c<sup>2</sup>/2. Adding gives 3/2 − c + c<sup>2</sup>. Its derivative −1 + 2c vanishes at c = 1/2, and E(1/2) = 3/2 − 1/2 + 1/4 = 5/4. The rule with c = 1/2 is optimal among all rules, not only threshold rules, because at each x it picks the smaller of the two costs 1 + x and 2 − x, and no rule can do better than the smaller cost at every x.</p>
+      </div></details>
+      <p>The animation sweeps the threshold c. The top panel shows the two costs as lines over the first value x: stopping (1 + x) and continuing (2 − x). The thick path is the cost the rule actually pays at each x, and the shaded area above the level 1 is E(c) − 1, because x is uniform. The bottom panel tracks E(c) as c moves.</p>
+      <div class="player" id="pRbTwo">
+        <div class="ptitle"><span class="label">Animation · choosing the threshold for two values</span></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="Costs of stopping and continuing as functions of the first value, the path paid by a threshold rule, and the expected rank as a function of the threshold."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>stop: 1 + x</span><span><i class="sw" style="background:var(--cool)"></i>continue: 2 − x</span><span><i class="sw" style="background:var(--ok)"></i>paid by the rule</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>Already at n = 3 the clean picture breaks. At step 2 the cost of stopping at X<sub>2</sub> is 1 plus the number of values below X<sub>2</sub>, and that includes X<sub>1</sub> if it was smaller, even though X<sub>1</sub> was rejected. So the right decision at step 2 depends on X<sub>1</sub>, not only on X<sub>2</sub>. The paper puts the difficulty in one sentence: the past never becomes irrelevant. The optimal rule depends on the complete history of observations, and Gnedin showed that this remains true in the limit n → ∞.</p>
+      <p>The contrast with the secretary problem is sharp. If only relative ranks can be observed (is the new value the smallest so far, second smallest, and so on?), the limiting minimal expected rank is known exactly,</p>
+      <div class="math" data-tex="\prod_{j=1}^{\infty}\Bigl(\frac{j+2}{j}\Bigr)^{1/(j+1)}=3.8695\ldots"></div>
+      <p>Seeing the actual values helps a great deal, from 3.87 down to about 2.31, but it also destroys the structure that made the relative-rank version solvable.</p>
+      <p class="short"><b>In short:</b> v<sub>n</sub> is the best expected rank of an on-the-spot choice from n uniform values; for n = 2 one stops below 1/2 and gets 5/4, but from n = 3 on, the best decision depends on rejected values, and the limit V has no known formula.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Memoryless rules">
+      <span class="num">2 · RULES THAT FORGET</span>
+      <h2>How well can one do while ignoring the past?</h2>
+      <p>Upper bounds for V are easy in principle: any explicit rule has an expected rank at least V, so computing that rank gives an upper bound. The simplest rules throw away the history, and seeing how far they get shows how much the history is worth.</p>
+      <div class="def"><span class="label">Definition · memoryless rule (Section 1.2)</span>
+        <p>A <span class="term">memoryless rule</span> selects X<sub>k</sub> if it lies below a threshold that depends only on k and n. In words: at each step there is a fixed bar, and the rule takes the first value under the bar, never looking back.</p>
+      </div>
+      <p>The thresholds 2/(n − k + 2) give V ≤ 7/3 (Bruss and Ferguson). The bar starts near 2/n and rises to 1 at the last step, so early on the rule only accepts values that are already very small, and near the end it accepts almost anything. Assaf and Samuel-Cahn reached 2.3267, and the best memoryless rules have the limiting value 2.32659…. Mixing thresholds with relative ranks (Meier and Sögner) gave 2.32614, and Gnedin and Carreira used rejected values in a sliding window to get 2.313633, certified by a computation of Prellberg.</p>
+      <p><b>Example A.</b> For n = 2 the Bruss–Ferguson thresholds are 2/(2 − 1 + 2) = 2/3 at the first step and 2/2 = 1 at the second. The second threshold accepts anything, as it must. By the formula for E(c), the first threshold gives E(2/3) = 3/2 − 2/3 + 4/9 = 23/18 ≈ 1.278, a little worse than the optimal 5/4. This computation is ours; it shows on the smallest case that a good asymptotic rule need not be optimal for small n.</p>
+      <div class="fact"><span class="label">Fact · the value of the past (Section 6)</span>
+        <p>The best memoryless rules attain 2.32659. By the paper’s estimate V = 2.30651, using the past lowers the expected rank by a further 0.0201. In words: remembering rejected values is worth about two hundredths of a rank, and that small gap is the whole difficulty of the problem.</p>
+      </div>
+      <p>Lower bounds are the hard direction, because they are statements about all rules at once, including ones no one has written down. Assaf and Samuel-Cahn proved V &gt; 1.8502. Whether V exceeds 2 was listed as open in Bruss’s 2005 survey and settled only in 2026, by V &gt; 2.0038 with a formal proof in Lean and by V &gt; 2.2202 from Gnedin and Carreira, who compared all rules with a reference rule. Before this paper the certified interval was [2.2202, 2.313633], of length 0.0934.</p>
+      <p class="short"><b>In short:</b> rules with a fixed bar per step are easy to analyze and reach 2.32659 at best; certified lower bounds lagged far behind, and the paper’s task is to close the gap from both sides.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · The Poisson model">
+      <span class="num">3 · THE POISSON LIMIT</span>
+      <h2>What does the game look like when n is infinite?</h2>
+      <p>For large n the problem has a limit that is easier to reason about, because it looks the same at every moment. The paper does all its work there, and the key formulas are short once the picture is clear.</p>
+      <p>Points (t, x) arrive according to a Poisson process of unit intensity on (0, ∞)<sup>2</sup>: in any region of the plane of area a, the number of points is Poisson with mean a, independently across disjoint regions. Here t is a logarithmic time and x the height at arrival. After arrival a point <span class="term">sinks</span>: at time t + u its height is x e<sup>−u</sup>. One point has to be selected at its arrival, and all others are rejected.</p>
+      <div class="def"><span class="label">Definition · the stationary Poisson model (Section 2.1)</span>
+        <p>For finite n, step k corresponds to the time and height</p>
+        <div class="math" data-tex="t=-\log\Bigl(1-\frac{k}{n}\Bigr),\qquad x=(n-k)X_{k}."></div>
+        <p>The <span class="term">history</span> h is the set of current heights of the rejected points, and h(x) is the number of them below x. In words: a point’s height is the expected number of future values that will land below it, and that number shrinks as the future shrinks.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Why does this map produce sinking points of unit intensity?</span></summary><div class="pfbody">
+        <p>This reasoning is ours; the paper states the map and cites the convergence. After step k there are n − k values to come, and each lands below X<sub>k</sub> with probability X<sub>k</sub>, so (n − k)X<sub>k</sub> is the expected number of later values below it. At time t the number of remaining steps is n − k = n e<sup>−t</sup>, so a fixed value X has height n e<sup>−t</sup>X, which decays like e<sup>−t</sup>: the sinking. Moving one step from k changes t by about 1/(n − k), so steps arrive at rate n − k per unit of t, and each one’s height is uniform on [0, n − k]. That is one point per unit of time per unit of height.</p>
+      </div></details>
+      <p>Now the cost of a selection becomes a simple formula.</p>
+      <div class="fact"><span class="label">Eq. 2 · the cost of selecting x</span>
+        <p>If a point of height x is selected when the history is h, its expected final rank is</p>
+        <div class="math" data-tex="1+x+h(x)."></div>
+        <p>In words: one for the point itself, x for the expected number of later points that will arrive below it, and h(x) for the rejected points already below it.</p>
+      </div>
+      <p class="eqn">Eq. 2</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is the mean number of later points below exactly x?</span></summary><div class="pfbody">
+        <p>A point arriving u time units later lies below the selected one if its arrival height is below the selected point’s height at that time, x e<sup>−u</sup>. Points arrive at unit intensity, so the expected number is the integral of x e<sup>−u</sup> over u from 0 to ∞, which is x. Rejected points keep their order with the selected point forever, because all heights shrink by the same factor; so the ones below it now (h(x) of them) stay below, and the ones above stay above.</p>
+      </div></details>
+      <p>Let W(h) be the minimal expected rank when the history is h. The values v<sub>n</sub> converge to the value of the Poisson problem, so V = W(∅). The model is stationary: from an empty history, the future looks exactly like the start, which is why the paper calls it the stationary Poisson model.</p>
+      <div class="def"><span class="label">Definition · the reference rule (Section 2.1)</span>
+        <p>The <span class="term">reference rule</span> selects the first point of height at most 2. It selects at rate 2, and the selected height is uniform on [0, 2]. A rejected point of current height z ends up below the point selected by this rule with probability</p>
+        <div class="math" data-tex="S(z)=1-\tfrac{z}{3}\ \ (z\leq 2),\qquad S(z)=\tfrac{4}{3z^{2}}\ \ (z>2),"></div>
+        <p>and its expected rank from history h on is</p>
+        <div class="math" data-tex="F(h)=\frac{7}{3}+\sum_{z\in h}S(z)."></div>
+        <p>In words: the reference rule always costs 7/3 among the new points, plus the expected number of old points that end up below its choice.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where do S(z) and 7/3 come from?</span></summary><div class="pfbody">
+        <p>These computations are ours; the paper states the results. Let u be the waiting time until the rule selects, exponential with rate 2, and let X be the selected height, uniform on [0, 2] and independent of u. An old point of height z has sunk to z e<sup>−u</sup> by then and is below the selection when z e<sup>−u</sup> &lt; X.</p>
+        <p>For z ≤ 2 the probability is E[1 − z e<sup>−u</sup>/2] = 1 − (z/2)E[e<sup>−u</sup>] = 1 − (z/2)(2/3) = 1 − z/3, since E[e<sup>−u</sup>] = 2/(2 + 1) = 2/3.</p>
+        <p>For z &gt; 2 the point must first sink below 2, which needs u &gt; a = log(z/2). Then the probability is the integral over u &gt; a of 2e<sup>−2u</sup>(1 − z e<sup>−u</sup>/2), which equals e<sup>−2a</sup> − (z/3)e<sup>−3a</sup> = 4/z<sup>2</sup> − 8/(3z<sup>2</sup>) = 4/(3z<sup>2</sup>). The two formulas agree at z = 2, where both give 1/3.</p>
+        <p>For 7/3, use Eq. 2 at the selection: 1 + E[X] + E[number of rejected points below X]. Here E[X] = 1. Rejected points arrived above 2; one that arrived u units before the selection has height y e<sup>−u</sup>, and the expected number below X, given u, is the integral over y &gt; 2 of P(y e<sup>−u</sup> &lt; X), which works out to e<sup>u</sup> − 2 + e<sup>−u</sup>. Integrating over u from 0 to the selection time and taking expectations with rate 2 gives E[e<sup>τ</sup>] − E[e<sup>−τ</sup>] − 2E[τ] = 2 − 2/3 − 1 = 1/3. Total: 1 + 1 + 1/3 = 7/3. A simulation of 100,000 runs gave 2.328 ± 0.009.</p>
+      </div></details>
+      <p>The bar of 2 is the limit of the Bruss–Ferguson thresholds: in heights, the bar 2/(n − k + 2) becomes (n − k)·2/(n − k + 2), which tends to 2 when many steps remain. This identification is our remark; it explains why the reference rule’s cost 7/3 matches the bound V ≤ 7/3 of Section 2.</p>
+      <p><b>Example B.</b> For the history {1, 2, 3}, the reference rule’s extra cost is S(1) + S(2) + S(3) = 2/3 + 1/3 + 4/27 = 31/27, so F = 7/3 + 31/27 = 94/27 ≈ 3.481. For {1} alone, F = 7/3 + 2/3 = 3.</p>
+      <p>The animation draws one sample path of the Poisson model under the reference rule. The horizontal axis is time, the vertical axis height. Every point that arrives with height up to 8 is drawn; each rejected point leaves a trail as it sinks. The dashed line is the bar at 2. At the selection the frame counts the rejected points below the chosen one and evaluates Eq. 2. Points that arrived above 8 are not drawn, but in both paths the selection comes before time log 4 ≈ 1.386, so those points are still above 8e<sup>−t</sup> &gt; 2 at that moment and cannot lie below the selection: the count h(x) shown is exact.</p>
+      <div class="player" id="pRbPath">
+        <div class="ptitle"><span class="label">Animation · the reference rule on a sample path</span>
+          <div class="scen"><button class="chip" data-scen="a" aria-pressed="true">path 1</button><button class="chip" data-scen="b" aria-pressed="false">path 2</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="Points arriving over time at random heights, sinking after rejection, and the first point below height 2 being selected."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--muted)"></i>rejected, sinking</span><span><i class="sw" style="background:var(--accent)"></i>selected</span><span><i class="sw" style="background:var(--bad)"></i>rejected and below it</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The two paths show both faces of the problem. On path 1 the rule picks a low point with nothing below it and pays 1.912 in expectation. On path 2 two rejected points have sunk below the bar by the time a point under 2 arrives, and the selection pays 4.707. A rule that remembers would notice on path 2 that the old points at 1.24 and 1.64 are lurking, and might hold out for something lower than 1.707. Deciding when that is worth it is exactly what nobody can compute.</p>
+      <p class="short"><b>In short:</b> in the limit, values become points of a planar Poisson process that sink as e<sup>−t</sup>; selecting x from history h costs 1 + x + h(x) (Eq. 2), V = W(∅), and the rule “take the first point below 2” costs F(h) = 7/3 + Σ S(z).</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Two estimates">
+      <span class="num">4 · BRACKETING THE UNKNOWN COST</span>
+      <h2>How can one bound a cost that nobody can compute?</h2>
+      <p>Every argument in the paper needs W(h), the optimal cost from a history h, and W is unknown even at h = ∅, where it is V itself. The way around this is to bound W(h) above and below by quantities that can be computed, with V appearing only as an additive constant.</p>
+      <p>Suppose the eventual selection happens after a further time u at height x. Its height in current units is X* = x e<sup>u</sup>: scaled back to the present, so it can be compared directly with the current heights of the old points. An old point z ∈ h ends up below the selection exactly when z &lt; X*. A rule <span class="term">ignores h</span> if its decisions depend only on points that arrive later. For such a rule r, let A<sub>r</sub> be its expected rank from the empty history and B<sub>r</sub>(z) the probability that X* &gt; z. The simplest example is an <span class="term">open-loop rule</span>, which selects the first point below a threshold that is a fixed function of time.</p>
+      <div class="fact"><span class="label">Lemma 2 · two estimates of the optimal cost</span>
+        <p>Let h be a history with F(h) &lt; ∞.</p>
+        <p>(a) W(h) ≥ V + w(h), where w(h) = inf E h(X*), the infimum over all rules. Moreover w(h) = ω(1) for the solution of</p>
+        <div class="math" data-tex="\omega^{\prime}(s)=-\int_{0}^{\infty}(\omega(s)-h(z))_{+}\,\mathrm{d}z,\qquad\omega(0+)=h(\infty),"></div>
+        <p>where h(∞) ≤ ∞ is the number of points of h.</p>
+        <p>(b) W(h) ≤ U<sup>r</sup>(h) = A<sub>r</sub> + Σ<sub>z∈h</sub> B<sub>r</sub>(z) for every rule r that ignores h.</p>
+        <p>In words: the optimal cost is at least V for the new points plus the least possible number of old points below the choice, and at most what any history-blind rule pays.</p>
+      </div>
+      <p class="eqn">Eq. 3</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do the two inequalities hold, and where does the differential equation come from?</span></summary><div class="pfbody">
+        <p>The final rank splits into the rank among the new points and the number of old points below the selection. The first part has expectation at least V for every rule, because the new points form a fresh copy of the problem. The second is h(X*). Taking the best possible value of each part separately can only help, which gives (a).</p>
+        <p>For w(h) only the heights of the new points matter. Measure heights in current units and time linearly, so that the total remaining time is one; then new points arrive at unit rate in the plane and old points stay where they are. Let ω(s) be the value with remaining time s. A new point at height z costs h(z) if taken and ω(s) if passed over, so it is worth taking exactly when h(z) &lt; ω(s). During a short time ds, the expected saving from taking such points is ds times the integral of (ω(s) − h(z))<sub>+</sub> over z, which is Eq. 3. The initial value h(∞) says that with no time left, every old point ends up below the selection; this reading of the boundary condition is ours.</p>
+        <p>For (b), a rule that ignores h pays A<sub>r</sub> among the new points, and each old point z adds the probability B<sub>r</sub>(z) that it lies below the selection.</p>
+      </div></details>
+      <p>Equation 3 is solvable by hand. Order the history as z<sub>1</sub> &lt; z<sub>2</sub> &lt; … and let Σ<sub>l</sub> = z<sub>1</sub> + … + z<sub>l−1</sub>. While ω is between l − 1 and l, the integrand is positive on [0, z<sub>l</sub>] and the integral is (ω − l + 1)z<sub>l</sub> + Σ<sub>l</sub>, so ω falls at that speed, and the passage from l to l − 1 takes the time</p>
+      <div class="math" data-tex="z_{l}^{-1}\log(1+z_{l}/\Sigma_{l})."></div>
+      <p class="eqn">Eq. 4</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">How does Eq. 4 follow from the speed?</span></summary><div class="pfbody">
+        <p>This step is ours. Write u = ω − (l − 1), so u runs from 1 down to 0 and u′ = −(u z<sub>l</sub> + Σ<sub>l</sub>). This linear equation has the solution u(s) = (1 + Σ<sub>l</sub>/z<sub>l</sub>)e<sup>−z<sub>l</sub>s</sup> − Σ<sub>l</sub>/z<sub>l</sub>, counting s from the moment ω = l. Setting u = 0 gives e<sup>−z<sub>l</sub>s</sup> = Σ<sub>l</sub>/(Σ<sub>l</sub> + z<sub>l</sub>), so s = z<sub>l</sub><sup>−1</sup> log(1 + z<sub>l</sub>/Σ<sub>l</sub>). For l = 1, Σ<sub>1</sub> = 0 and the passage takes forever: ω decays exponentially toward 0 without reaching it.</p>
+      </div></details>
+      <p><b>Example B.</b> For the single point h = {1}, ω starts at 1 and obeys ω′ = −ω, so w({1}) = e<sup>−1</sup> ≈ 0.368. More generally w({z}) = e<sup>−z</sup>, which has a direct meaning: the best strategy takes any new point below z, and it fails only if none arrives in a region of area z, which happens with probability e<sup>−z</sup>. So Lemma 2 brackets the cost from {1} as</p>
+      <div class="math" data-tex="2.303+0.368\approx 2.671\ \leq\ W(\{1\})\ \leq\ F(\{1\})=3,"></div>
+      <p>using V &gt; 2.303 from Theorem 1 and the reference rule as r. For the full history {1, 2, 3}, Eq. 4 gives passage times log(2)/3 ≈ 0.231 from 3 to 2 and log(3)/2 ≈ 0.549 from 2 to 1, so ω reaches 1 at s ≈ 0.780 and then decays as e<sup>−(s−0.780)</sup>, ending at w ≈ 0.803. These numbers are our evaluation of the paper’s formulas.</p>
+      <p>The animation traces ω(s) for Example B. On the right, the three old points sit at heights 1, 2 and 3, and the shaded bar marks which heights of a new point are worth taking at the current s (those with h(z) &lt; ω).</p>
+      <div class="player" id="pRbOmega">
+        <div class="ptitle"><span class="label">Animation · solving Eq. 3 for the history {1, 2, 3}</span></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="The value omega as a function of remaining time, falling from 3 to about 0.8, with the set of acceptable heights shrinking past each old point."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--deep)"></i>ω(s)</span><span><i class="sw" style="background:var(--ok)"></i>heights worth taking</span><span><i class="sw" style="background:var(--muted)"></i>old points</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The two estimates already decide many choices. The optimal rule selects x when 1 + x + h(x) is below the cost of continuing, W(h + δ<sub>x</sub>), where h + δ<sub>x</sub> is h with the new point added to the rejected ones. If the selection cost is below the lower estimate, the optimal rule must select. Section 5.2 of the paper uses exactly this: since V &gt; 2.3017, the optimal rule selects every point with</p>
+      <div class="math" data-tex="1+x+h(x)\lt 2.3017+w(h+\delta_{x})."></div>
+      <p class="eqn">Eq. 7</p>
+      <p>It also never selects a point with D(x) = 1 + x + h(x) − F(h + δ<sub>x</sub>) &gt; 0, because rejecting and switching to the reference rule is cheaper. At the very start, with h = ∅, Eq. 7 reads x − e<sup>−x</sup> &lt; 1.3017, which holds for x &lt; 1.5203, and D(x) &gt; 0 means x − 4/3 − (1 − x/3) &gt; 0, that is, x &gt; 7/4. So the unknown optimal first threshold lies between 1.520 and 1.75. That interval is our computation from Eq. 7 and the formula for D; it is consistent with the paper’s base rule, whose first threshold is 1.56.</p>
+      <p class="short"><b>In short:</b> W(h) lies between V + w(h), where w(h) solves the explicit differential equation (3) with passage times (4), and the cost U<sup>r</sup>(h) of any history-blind rule; Eq. 7 turns the lower estimate into decisions the optimal rule is forced to make.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · The lower bound">
+      <span class="num">5 · THE COMPARISON IDENTITY</span>
+      <h2>How can a concrete rule measure its own distance from the optimum?</h2>
+      <p>A lower bound on V must rule out every possible strategy, so it cannot come from computing any one rule. The paper’s main tool turns this around: it writes V exactly as the cost of a concrete rule minus the losses that rule suffers from its wrong decisions, and then bounds those losses.</p>
+      <p>Consider a rule β that, up to a time T, selects a point (t, x) exactly when x &lt; b<sub>t</sub>, where the threshold b<sub>t</sub> ≤ M<sub>0</sub> may depend on the past, and that follows the reference rule after T. Let C be its expected rank, σ the time of its selection and h<sub>t</sub> the history at time t ≤ σ.</p>
+      <div class="fact"><span class="label">Proposition 3 · a comparison identity</span>
+        <p>Put</p>
+        <div class="math" data-tex="\mathfrak{a}_{t}=\int_{0}^{b_{t}}\bigl[1+x+h_{t}(x)-W(h_{t}+\delta_{x})\bigr]_{+}\,\mathrm{d}x,\qquad\mathfrak{r}_{t}=\int_{b_{t}}^{\infty}\bigl[W(h_{t}+\delta_{x})-1-x-h_{t}(x)\bigr]_{+}\,\mathrm{d}x."></div>
+        <p>Then, with E[X; A] = E[X 1<sub>A</sub>],</p>
+        <div class="math" data-tex="V=C-\mathbb{E}\int_{0}^{T\wedge\sigma}(\mathfrak{a}_{t}+\mathfrak{r}_{t})\,\mathrm{d}t-\mathbb{E}\bigl[F(h_{T})-W(h_{T});\,\sigma>T\bigr]."></div>
+        <p>In words: the optimal cost equals the rule’s cost minus the total excess it pays for accepting points it should reject (𝔞<sub>t</sub>) and rejecting points it should accept (𝔯<sub>t</sub>), minus what it loses by switching to the reference rule at T if it is still active.</p>
+      </div>
+      <p class="eqn">Eq. 5</p>
+      <details class="pf"><summary><span class="tagd">proof idea</span><span class="q">Why does the gap split into a sum over individual decisions?</span></summary><div class="pfbody">
+        <p>The paper’s proof first restricts selections before T to heights at most M, so only finitely many relevant points arrive. Let W<sub>M</sub>(t, h) be the minimal cost under that restriction. By backward induction over those points, the optimal cost at the arrival of such a point is the smaller of 1 + x + h(x) and W<sub>M</sub>(t, h + δ<sub>x</sub>).</p>
+        <p>Let D<sub>i</sub> be the expected cost if β makes the decisions at the first i points and the optimal cost is charged after them. Then D<sub>0</sub> is the optimal cost, and D<sub>i</sub> tends to C minus the end correction. Going from D<sub>i</sub> to D<sub>i+1</sub> changes nothing if β’s decision at point i + 1 attains the minimum, and otherwise adds the absolute difference between the two costs. Because points arrive with intensity dt dx independently of the past, summing these increments gives the integral of 𝔞<sub>t</sub> + 𝔯<sub>t</sub>. Letting M → ∞, with dominated convergence justified by the bounds W<sub>M</sub> ≤ F and F(h + δ<sub>x</sub>) ≤ F(h) + 1, gives Eq. 5.</p>
+        <p>The structure is a telescoping sum: replace optimal decisions by β’s decisions one point at a time, and pay for each disagreement exactly once.</p>
+      </div></details>
+      <p>The strength of Eq. 5 is where W appears. The unknown optimal cost enters only through the integrands 𝔞<sub>t</sub> and 𝔯<sub>t</sub>, and only at points where β decides wrongly. A good β is rarely wrong, so crude estimates of W there cost little. Lemma 2 provides those estimates: replacing W by its lower estimate V + w in 𝔞<sub>t</sub>, and by an upper estimate U<sup>r</sup> in 𝔯<sub>t</sub>, can only make the subtracted terms larger, so V ends up bounded below.</p>
+      <p>One complication remains: the lower estimate contains V itself. The paper handles this with a fixed-point argument. Replace V in that estimate by a trial number q. With C<sub>0</sub> = E[1 + X + h<sub>σ</sub>(X); σ ≤ T], where X is the selected height, and p<sub>T</sub> = P(σ &gt; T), define</p>
+      <div class="math" data-tex="\mathcal{A}(q)=\int_{0}^{T}\mathbb{E}\Bigl[\int_{0}^{b_{t}}\bigl[1+x+h_{t}(x)-q-w(h_{t}+\delta_{x})\bigr]_{+}\,\mathrm{d}x;\,\sigma>t\Bigr]\,\mathrm{d}t,"></div>
+      <div class="math" data-tex="\mathcal{R}=\int_{0}^{T}\mathbb{E}\Bigl[\int_{b_{t}}^{\infty}\bigl[U^{r}(h_{t}+\delta_{x})-1-x-h_{t}(x)\bigr]_{+}\,\mathrm{d}x;\,\sigma>t\Bigr]\,\mathrm{d}t,"></div>
+      <div class="math" data-tex="\Phi(q)=C_{0}+p_{T}\,q+\mathbb{E}\bigl[w(h_{T});\,\sigma>T\bigr]-\mathcal{A}(q)-\mathcal{R}."></div>
+      <p>The history-blind rule r inside ℛ may be chosen separately for each t, x and lowest rejected height m<sub>t</sub>.</p>
+      <div class="fact"><span class="label">Lemma 4 · the fixed-point test</span>
+        <p>If Φ(q) &gt; q, then V ≥ Φ(q) &gt; q. In words: plug in a candidate lower bound q; if the computable quantity Φ(q) comes out larger than q, then q really is a lower bound, and Φ(q) is an even better one.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is it enough to check one number q?</span></summary><div class="pfbody">
+        <p>On the event σ &gt; T, the cost of β after T is F(h<sub>T</sub>), and this cancels against the F(h<sub>T</sub>) in Eq. 5. Inserting Lemma 2 into Eq. 5 gives V ≥ Φ(V). Points below b<sub>t</sub> are selected at rate b<sub>t</sub>, so as a function of q the slope of 𝒜 is at least −E∫<sub>0</sub><sup>T∧σ</sup> b<sub>t</sub> dt = p<sub>T</sub> − 1. Hence Φ(q) − q, whose slope is p<sub>T</sub> − 1 minus the slope of 𝒜, is nonincreasing in q. It is at most 0 at q = V and positive at the given q, so q &lt; V. Then Lemma 2(a) holds with q in place of V, and the same insertion gives V ≥ Φ(q).</p>
+      </div></details>
+      <p>The lemma needs no prior lower bound on V. All that remains is to choose a good rule β and evaluate Φ(q) rigorously.</p>
+      <div class="def"><span class="label">The base rule of Section 3</span>
+        <p>β has two deterministic thresholds d<sub>t</sub> ≤ a<sub>t</sub>. Until time T it selects a point of height x if x &lt; d<sub>t</sub>, or if x &lt; a<sub>t</sub> and no earlier point lies below it. Its threshold in the sense of Proposition 3 is b<sub>t</sub> = max{d<sub>t</sub>, min(a<sub>t</sub>, m<sub>t</sub>)}, with m<sub>t</sub> the lowest rejected height. In words: a low bar that always applies, and a higher bar that applies only while the new point would be the lowest seen so far.</p>
+      </div>
+      <p>The paper uses T = 5.5, thresholds d<sub>t</sub> from 1.40 to 2.05 and a<sub>t</sub> from 1.56 to 2.22, and q = 2.303. The time interval is split into 230 slots, and the law of the history while β is active is explicit: m<sub>t</sub> has an elementary density, and given m<sub>t</sub> the other rejected points form a Poisson process (Appendix A.1). Every term is reduced to a finite sum and evaluated with <span class="term">directed rounding</span>: each operation is rounded in the safe direction, and constants and elementary functions are enclosed in intervals. The result:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Term</th><th>Rigorous bound</th></tr></thead>
+        <tbody>
+          <tr><td>C<sub>0</sub></td><td>≥ 2.31664143</td></tr>
+          <tr><td>p<sub>T</sub> q + E[w(h<sub>T</sub>); σ &gt; T]</td><td>≥ 0.00743769</td></tr>
+          <tr><td>𝒜(q)</td><td>≤ 0.00900241</td></tr>
+          <tr><td>ℛ</td><td>≤ 0.01189255</td></tr>
+          <tr><td>V ≥ Φ(q)</td><td>≥ 2.303184</td></tr>
+        </tbody>
+      </table></div>
+      <p>Since 2.303184 &gt; 2.303 = q, Lemma 4 applies and V ≥ 2.303184. The losses from wrong acceptances and wrong rejections together are about 0.021, which is why the bound is close to the rule’s own cost.</p>
+      <p>The paper is candid about what limits this. Even with exact integration, its base rule, comparison rules and the estimates of Lemma 2 would raise the lower bound only to about 2.3039, as a simulation shows. The main loss is Lemma 2(a): for typical histories its right side is too small by roughly 0.08.</p>
+      <p class="short"><b>In short:</b> Eq. 5 writes V as a concrete rule’s cost minus its losses at wrong decisions; bounding those losses with Lemma 2 and closing the loop with the fixed-point test of Lemma 4 gives V ≥ 2.303184 in safely rounded arithmetic.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · The upper bound">
+      <span class="num">6 · A RULE WITH FINITE MEMORY</span>
+      <h2>How much memory does it take to beat 2.3136?</h2>
+      <p>The upper bound needs an explicit rule whose expected rank can be computed exactly, with rounding errors controlled. Memoryless rules stall at 2.32659, so the rule must remember something, but a full history would make the computation impossible. The paper’s compromise is to remember counts.</p>
+      <p>Heights are divided into cells by numbers e<sub>0</sub> &lt; e<sub>1</sub> &lt; …, and the cells sink together with the points. Time is divided into stages. In stage j the rule selects every point below e<sub>j</sub>. It remembers how many rejected points lie in each fine cell between e<sub>j</sub> and about 2.4 in current height, and in one or two coarse cells above them. Of the rejected points below e<sub>j</sub> it remembers only the approximate sum of their heights. At the start of each short time slot it chooses one of two actions from a table:</p>
+      <div class="def"><span class="label">The two actions (Section 4)</span>
+        <p>(a) Select every point below e<sub>i</sub> + θ(e<sub>i+1</sub> − e<sub>i</sub>), where θ is a multiple of 1/4.</p>
+        <p>(b) Select every point below e<sub>i</sub>, and select the first point that arrives in cell i during the slot if at most ρ of the recorded points of that cell lie below it.</p>
+        <p>In words: either raise the bar partway into a cell, or keep the bar at the cell’s floor but accept a newcomer inside the cell if few old points there would beat it.</p>
+      </div>
+      <p>The bookkeeping trick is that recorded positions may be lower than true positions but never higher. After action (a) with θ &gt; 0, the rejected points of cell i have relative position u &gt; θ, and the rule records (u − θ)/(1 − θ), which is uniform on (0, 1) and at most u. This keeps the recorded points of each cell independent and uniform, so the state is just a vector of counts, and the cost computed from recorded positions overestimates the true one. Overestimating is the safe direction for an upper bound.</p>
+      <p>The rule needs to account for the low points too. A rejected point of frozen height z below the bar ends up below the selection with probability 1 − z E τ, where τ is the linear time until selection, so the expected rank is affine in the sum ϑ of the low heights with slope −E τ. That is why remembering only the sum suffices. Caps on the counts force the rule to forget some points, chosen at random, and a charge covers the worst case for each forgotten point. At t = 2.48 the rule switches to one of 65 open-loop rules chosen by the counts, ending with the reference rule.</p>
+      <div class="fact"><span class="label">Lemma 5 · the recursion is safe</span>
+        <p>The backward recursion of Appendix B computes a number that is at least the expected rank of an admissible rule. In words: whatever the table says, some real rule does at least that well, so the number is an upper bound for V.</p>
+      </div>
+      <p>The configuration has 24 stages, time slots of length at most 0.006 and up to 57 million states. The recursion gives V ≤ 2.308260. The bound improves slowly with memory: with 28 million states instead of 57 million, it gives 2.30847.</p>
+      <p class="short"><b>In short:</b> a rule that tracks only counts of rejected points in sinking cells, with positions recorded conservatively, can be evaluated exactly by backward recursion, and with 57 million states it proves V ≤ 2.308260.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · The numerical value">
+      <span class="num">7 · SEVEN DIGITS BY SIMULATION</span>
+      <h2>Where in the interval does V actually lie?</h2>
+      <p>A rigorous interval of width 0.0053 is a big improvement, but simulation can say much more, provided the confidence statement is itself justified. The paper simulates a rule that is almost optimal and bounds how far it is from optimal.</p>
+      <p>The starting point is the excess cost of selecting x over rejecting it and continuing with the reference rule,</p>
+      <div class="math" data-tex="D(x)=1+x+h(x)-F(h+\delta_{x})=x-\tfrac{4}{3}-S(x)+h(x)-\sum_{z\in h}S(z)."></div>
+      <p>This function increases with x. The rule π sees only rejected points below L = 96 and uses the conditional mean of D(x) given them, with a correction 4(e<sup>t</sup> − 1)/(3L) for the unseen points. Until T = 15 log 2 it selects a point of height x ≤ 9/2 exactly when x lies below the zero b<sub>t</sub> of D̂ + α, where α ∈ [0, 1/2] is a fitted function of t and the visible points that anticipates the gain from later decisions. After T it follows the reference rule. Comparison with the reference rule gives its cost as</p>
+      <div class="math" data-tex="C_{\pi}=\tfrac{7}{3}-\mathbb{E}\int_{0}^{T\wedge\sigma}\!\int_{b_{t}}^{2}\widehat{D}(x)\,\mathrm{d}x\,\mathrm{d}t."></div>
+      <p class="eqn">Eq. 6</p>
+      <p>The integrals are observable along a simulated path, so C<sub>π</sub> can be estimated without bias. In words: every moment that π’s bar differs from 2, it gains or loses the excess D̂ on the points in between, compared with the reference rule.</p>
+      <p>To bound the loss C<sub>π</sub> − V, the paper follows the paths of an optimal rule π* instead, which needs only the cost of π. The unknown π* still cannot be simulated, but two facts constrain it: it never selects a point with D(x) &gt; 0, and by Eq. 7 it selects every point satisfying 1 + x + h(x) &lt; 2.3017 + w(h + δ<sub>x</sub>). So it can be active at time t only if no earlier point satisfied Eq. 7, an observable event.</p>
+      <div class="fact"><span class="label">Theorem 6 · a simulable enclosure</span>
+        <p>Random variables G ∈ [−0.89, 2.81] and Y ∈ [0, 39.3], defined in Section S2 of the supplement, can be simulated, and</p>
+        <div class="math" data-tex="\tfrac{7}{3}-\mathbb{E}G-\Gamma\,\mathbb{E}Y-3\cdot 10^{-9}\ \leq\ V\ \leq\ \tfrac{7}{3}-\mathbb{E}G+10^{-10},\qquad\Gamma=1.3348457."></div>
+        <p>In words: V is caught between two expectations of bounded random variables, and the gap between them, Γ E Y, is an upper bound for π’s loss, about 6.5 · 10<sup>−7</sup>.</p>
+      </div>
+      <p>Because G and Y are bounded, exponential inequalities give confidence intervals without appealing to a limit theorem. From 3.6 · 10<sup>9</sup> copies of G and 10<sup>9</sup> of Y, the paper obtains [2.30650844, 2.30651003] at 95% and [2.30650823, 2.30651024] at 99.9%, with coverage proved in Section S2.5 of the supplement for ideal random numbers and exact arithmetic. A sharper estimate of the loss, replacing W in Eq. 5 by the cost of continuing with π, has a second-order error estimated below 10<sup>−9</sup> and gives</p>
+      <div class="math" data-tex="V=2.30650915\pm 0.00000004\qquad\text{(one standard error).}"></div>
+      <p class="eqn">Eq. 1</p>
+      <p>This comes from C<sub>π</sub> = 2.306509507 (standard error 37 in the last digits) and loss 0.000000357 (standard error 5). Unlike Theorem 1, these results depend on random numbers.</p>
+      <p class="short"><b>In short:</b> a near-optimal rule simulated billions of times, with its loss bounded by tracking where the optimal rule is forced to act, locates V at 2.30650915 ± 4 · 10<sup>−8</sup>, inside the proved interval.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Where</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Theorem 1</td><td>2.303 &lt; V &lt; 2.3083, computer assisted; computed bounds 2.303184 and 2.308260; v<sub>n</sub> &lt; 2.3083 for every n</td></tr>
+          <tr><td>Previous certified</td><td>2.2202 (Gnedin, Carreira) and 2.313633 (sliding window, certified by Prellberg); interval length 0.0934, now 0.0053</td></tr>
+          <tr><td>Section 3</td><td>C<sub>0</sub> ≥ 2.31664143, 𝒜(q) ≤ 0.00900241, ℛ ≤ 0.01189255, q = 2.303, T = 5.5, 230 slots</td></tr>
+          <tr><td>Section 4</td><td>24 stages, slots ≤ 0.006, up to 57 million states, V ≤ 2.308260; 28 million states give 2.30847</td></tr>
+          <tr><td>Theorem 6</td><td>99.9% interval [2.30650823, 2.30651024]; 95% interval [2.30650844, 2.30651003]; loss bound ≈ 6.5 · 10<sup>−7</sup></td></tr>
+          <tr><td>Eq. 1</td><td>V = 2.30650915 ± 0.00000004 (one standard error); C<sub>π</sub> = 2.306509507, loss 0.000000357</td></tr>
+          <tr><td>Section 6</td><td>best memoryless rules 2.32659; the past is worth 0.0201; exact integration with the same ingredients would give only about 2.3039</td></tr>
+          <tr><td>Known small n</td><td>v<sub>2</sub> = 5/4, v<sub>3</sub> = 1.3915…, v<sub>4</sub> = 1.4932…; relative ranks only: 3.8695…</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We derived v<sub>2</sub> = 5/4 and the memoryless value 23/18 for n = 2, the formulas for S(z) and the reference cost 7/3 (and confirmed 7/3 by simulation, 2.328 ± 0.009), the passage times of Eq. 4, and the values w({1}) = e<sup>−1</sup> and w({1, 2, 3}) ≈ 0.803. We did not rerun the paper’s certified computations or its simulations; the ancillary programs are available with the arXiv submission.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is shown.</b> The mathematical framework is proved in the paper: Eq. 2, Lemma 2 with the explicit solution (4), the comparison identity of Proposition 3, the fixed-point test of Lemma 4 and the safety of the recursion in Lemma 5. These are short, clean arguments, and the ones we followed in detail are correct as far as we can tell.</p>
+      <p><b>What rests on computation.</b> The two numbers 2.303184 and 2.308260 are outputs of programs with directed rounding and interval enclosures. The authors state the condition plainly: the bounds are rigorous provided that the processor, the compiler and the programs work correctly. Many reductions to finite sums are described in Appendix A and in a supplement that we did not read, so we report the bounds as the paper states them. Unlike the 2026 bound V &gt; 2.0038, these are not formally verified in a proof assistant.</p>
+      <p><b>What is statistical.</b> The value 2.30650915 and the intervals of Theorem 6 depend on random numbers. Their coverage is proved for ideal random numbers and exact arithmetic, which is a stronger statement than usual for a simulation, but still not a proof about V.</p>
+      <p><b>What remains open.</b> No closed form for V is known, and the paper argues that none should be expected: the cost after one rejected point involves the cost after two, and so on without end. The authors also say that certified bounds with a precision of 10<sup>−6</sup> seem to require a new idea, since their lower bound is limited mainly by the slack in Lemma 2(a).</p>
+      <p><b>Status.</b> Version 1 of a two-author preprint, not refereed. The paper states that its arguments and programs were developed with extensive use of Claude (Anthropic), and that the authors take full responsibility for the content.</p>
+      <p><b>Why it is worth knowing.</b> The comparison identity is a general technique: to bound the distance from an unknowable optimum, write the gap as a sum over a concrete policy’s mistakes and estimate the optimum only where those mistakes happen. The same telescoping idea is behind regret bounds in online learning and performance-difference arguments in reinforcement learning (this connection is ours). The problem itself is a compact case of what makes real decisions hard: information you have already passed over still determines how good your current choice is.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>J. M. Grau Ribas and R. Sánchez Galán, <a href="https://arxiv.org/abs/2612.42356" target="_blank" rel="noopener">Sharper bounds for the limiting value of Robbins’ problem</a>, arXiv:2612.42356 (2026). The paper; the <a href="https://arxiv.org/html/2612.42356" target="_blank" rel="noopener">HTML version</a> has Table 1 and both appendices, and the programs and supplement are ancillary files.</p>
+        <p>A. Gnedin and M. C. S. Carreira, <a href="https://arxiv.org/abs/2612.20230" target="_blank" rel="noopener">Robbins’ minimum rank problem</a>, arXiv:2612.20230 (2026). The Poisson embedding used here, memoryless rules with value 2.32659, sliding-window rules below 2.313633, and the earlier comparison bound V &gt; 2.2202.</p>
+        <p>L. Brice, F. T. Bruss, A. Majumdar and J.-F. Raskin, <a href="https://arxiv.org/abs/2608.27419" target="_blank" rel="noopener">Algorithms for Robbins’ problem using Markov decision processes</a>, arXiv:2608.27419. Finite-n approximations up to n = 100 and simple memory structures that are close to optimal.</p>
+        <p class="note">We read the full text of the paper and the abstract pages of the other two. Example A and its threshold sweep, the value 23/18, the check of the time and height map, the derivations of S(z) and 7/3, the derivation of Eq. 4 from the speed, the Example B histories and their numbers, the interval [1.520, 1.75] for the first threshold, the sample paths in the animation, and the connection to regret bounds are ours.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.42356v1 (main text and appendices; the separate supplement was not read). Theorem, lemma, proposition and equation numbers match the paper; the section numbers of this chapter are our own.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-42356',date:'2026-12-29',title:'Sharper Bounds for the Limiting Value of Robbins\u2019 Problem',authors:'Grau Ribas, S\u00e1nchez Galán',field:'math.PR',tags:['optimal stopping','Poisson process','computer-assisted proof'],mins:35,
+     dek:'Pick one of n uniform random numbers on the spot so that its rank among all n is as small as possible: the best long-run expected rank V has no known formula, because rejected numbers keep counting against you. An exact identity that charges a concrete rule only for its wrong decisions, plus a rule that remembers counts in sinking cells, prove 2.303 &lt; V &lt; 2.3083, and a simulation with proved coverage puts V at 2.30651.'},
     {id:'2612-40953',date:'2026-12-28',title:'Proportional Cake Cutting in Linear Expected Queries',authors:'Shah',field:'cs.GT',tags:['fair division','randomized algorithms','query complexity'],mins:40,
      dek:'Dividing [0, 1] among n people so that each gets at least 1/n by her own measure needs about n log n questions for any deterministic protocol, and this paper shows that randomness brings it down to O(n) in expectation, which is optimal. Rough divisions of the whole cake are blended with weights so that their guarantees add up exactly, two people split any interval in any real ratio using random arcs on a circle, and the small leftover recurses on a constant fraction of the people.'},
     {id:'2612-40087',date:'2026-12-27',title:'Branch and Bound with Dual Certificates for Low Autocorrelation Binary Sequences, with the Optimal Sequences of Lengths 67 to 71',authors:'Hearn',field:'math.OC',tags:['branch and bound','convex duality','quantum benchmarks'],mins:40,
@@ -27950,6 +28302,137 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
           el('text',{x:X(.5),y:216,class:'lab',style:'font-size:11.5px;fill:var(--fg)'}).textContent=`p\u2081 ≈ ${p1.toFixed(3)}`+(F.indexOf(fr)===F.length-1?`   two arcs ≈ ${p2.toFixed(2)}`:'')}
         [0,.25,.5,.75,1].forEach(x=>el('text',{x:X(x),y:ay+32,class:'lab'}).textContent=frc(x));
       })})();
+  })();
+
+
+  // ================= 2612.42356: Robbins' problem =================
+  (function(){
+    const fx=(v,d)=>v.toFixed(d===undefined?3:d);
+    // --- Example A: threshold sweep for n = 2 ---
+    (function(){
+      const root=document.getElementById('pRbTwo');if(!root)return;const P=Player(root);
+      const E=c=>1.5-c+c*c;
+      const X=x=>34+286*x,Y=c=>18+(2-c)*112,EY=v=>222-(v-1.25)*200;
+      const cs=[{c:0,t:'Never stop at X₁',m:'With c = 0 the rule always passes and takes X₂, paying 2 − x for every x. The shaded area above the level 1 is ∫(1 − x)dx = 1/2, so E(0) = 3/2.'},
+        {c:1,t:'Always stop at X₁',m:'With c = 1 the rule always keeps X₁ and pays 1 + x. By symmetry the area is again 1/2, so E(1) = 3/2: a coin flip between the two values would do as well.'},
+        {c:0.25,t:'Threshold 1/4',m:'Stop only below 1/4. For x between 1/4 and 1/2 the rule passes although stopping is cheaper: it pays 2 − x on the line above 1 + x. E(1/4) = 3/2 − 1/4 + 1/16 = 1.3125.'},
+        {c:2/3,t:'Threshold 2/3 (Bruss–Ferguson)',m:'The memoryless thresholds 2/(n − k + 2) give 2/3 at the first step. Now the rule stops for x between 1/2 and 2/3, where continuing would be cheaper. E(2/3) = 23/18 ≈ 1.278.'},
+        {c:0.5,t:'Threshold 1/2: optimal',m:'At c = 1/2 the rule pays the lower of the two lines at every x, because they cross exactly there. E(1/2) = 3/2 − 1/2 + 1/4 = 5/4 = v₂, the bottom of the parabola below.'}];
+      const F=cs.map(o=>({c:o.c,t:o.t,c_:o.m}));
+      F.forEach(f=>{f.c2=f.c;f.c=`${f.c_} <b>E(c) = ${fx(E(f.c2),4)}</b>`});
+      F.delay=5200;
+      P.load(F,(fr,el)=>{const c=fr.c2;
+        el('line',{x1:X(0),y1:Y(1),x2:X(1),y2:Y(1),stroke:'var(--line)'});
+        el('line',{x1:X(0),y1:Y(2),x2:X(0),y2:Y(1),stroke:'var(--line)'});
+        [1,1.5,2].forEach(v=>el('text',{x:X(0)-14,y:Y(v)+3,class:'lab'}).textContent=v);
+        [0,0.5,1].forEach(v=>el('text',{x:X(v),y:Y(1)+12,class:'lab'}).textContent=v);
+        el('text',{x:X(1),y:Y(1)+12,class:'lab',style:'text-anchor:end'}).textContent='';
+        // shaded paid area
+        let d=`M${X(0)} ${Y(1)}`;for(let u=0;u<=100;u++){const x=u/100,v=x<c?1+x:2-x;d+=`L${X(x).toFixed(1)} ${Y(v).toFixed(1)}`}d+=`L${X(1)} ${Y(1)}Z`;
+        el('path',{d,fill:'var(--ok)',opacity:.22});
+        el('line',{x1:X(0),y1:Y(1),x2:X(1),y2:Y(2),stroke:'var(--accent)','stroke-width':1.4});
+        el('line',{x1:X(0),y1:Y(2),x2:X(1),y2:Y(1),stroke:'var(--cool)','stroke-width':1.4});
+        let p='';for(let u=0;u<=100;u++){const x=u/100,v=x<c?1+x:2-x;p+=(u?'L':'M')+X(x).toFixed(1)+' '+Y(v).toFixed(1)}
+        el('path',{d:p,fill:'none',stroke:'var(--ok)','stroke-width':3});
+        el('line',{x1:X(c),y1:Y(2)-4,x2:X(c),y2:Y(1),stroke:'var(--fg)','stroke-width':1,'stroke-dasharray':'3 3'});
+        el('text',{x:X(c),y:Y(2)-6,class:'lab',style:'fill:var(--fg)'}).textContent='c = '+(Math.abs(c-2/3)<1e-9?'2/3':c);
+        el('text',{x:X(0.5),y:Y(1)+24,class:'lab'}).textContent='first value x';
+        // bottom: E(c)
+        let q='';for(let u=0;u<=100;u++){const x=u/100;q+=(u?'L':'M')+X(x).toFixed(1)+' '+EY(E(x)).toFixed(1)}
+        el('line',{x1:X(0),y1:EY(1.25),x2:X(1),y2:EY(1.25),stroke:'var(--line)','stroke-dasharray':'2 3'});
+        el('path',{d:q,fill:'none',stroke:'var(--deep)','stroke-width':1.6});
+        el('circle',{cx:X(c),cy:EY(E(c)),r:4.5,fill:'var(--ok)'});
+        el('text',{x:X(0)-14,y:EY(1.25)+3,class:'lab'}).textContent='1.25';
+        el('text',{x:X(0)-14,y:EY(1.5)+3,class:'lab'}).textContent='1.5';
+        el('text',{x:X(0.5),y:EY(1.5)-2,class:'lab'}).textContent='E(c) over c';
+      });
+    })();
+
+    // --- Poisson model: reference rule on a sample path ---
+    function mb(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+    function path(seed,H){const r=mb(seed);let t=0;const P=[];for(;;){t+=-Math.log(1-r())/H;const y=r()*H;P.push({t,y});if(y<=2||P.length>40)break}return P}
+    function wlow(h){const z=[...h].sort((a,b)=>a-b),L=z.length;let s=0;
+      for(let l=L;l>=1;l--){const Sg=z.slice(0,l-1).reduce((a,b)=>a+b,0),zl=z[l-1];const tau=Sg>0?Math.log(1+zl/Sg)/zl:Infinity;
+        if(s+tau>=1){const r=1-s,u=(1+Sg/zl)*Math.exp(-zl*r)-Sg/zl;return l-1+u}s+=tau}return 0}
+    (function(){
+      const root=document.getElementById('pRbPath');if(!root)return;const P=Player(root);
+      const SEEDS={a:2,b:56},H=8,TM=1.0;
+      const X=t=>30+296*t/TM,Y=y=>204-y*23;
+      function load(seed){
+        const pts=path(seed,H),n=pts.length,sel=pts[n-1];
+        const F=[{k:-1,t:'Start',c:'The history is empty. Points will arrive at random times and heights, one per unit of area. The reference rule takes the first one at or below the dashed bar at height 2.'}];
+        pts.forEach((p,i)=>{const cur=pts.slice(0,i).map(q=>q.y*Math.exp(-(p.t-q.t)));
+          if(i<n-1)F.push({k:i,t:`Arrival ${i+1} at t = ${fx(p.t,2)}`,c:`A point arrives at height ${fx(p.y,2)}, above the bar, so it is rejected and starts to sink. ${cur.length?'The earlier rejected points have sunk to '+cur.map(z=>fx(z,2)).join(', ')+'.':'It is the first point.'}`});
+          else{const below=cur.filter(z=>z<p.y);const hx=below.length,cost=1+p.y+hx;
+            F.push({k:i,sel:true,t:`Arrival ${i+1}: selected`,c:`A point arrives at height x = ${fx(p.y)} ≤ 2, and the rule takes it. The rejected points are now at ${cur.map(z=>fx(z,2)).join(', ')}; ${hx?hx+' of them '+(hx>1?'lie':'lies')+' below x (in red), so h(x) = '+hx:'none lies below x, so h(x) = 0'}.`});
+            const lo=2.3017+wlow([...cur,p.y]);
+            F.push({k:i,sel:true,fin:true,t:'The cost, by Eq. 2',c:`Expected final rank 1 + x + h(x) = 1 + ${fx(p.y)} + ${hx} = <b>${fx(cost)}</b>, where ${fx(p.y)} is the mean number of later points that will land below the choice. The rule averages 7/3 over all paths. Test Eq. 7 with the drawn points: 2.3017 + w(h + δ<sub>x</sub>) ≥ ${fx(lo)}, ${cost<lo?'which is larger than the selection cost, so the optimal rule would also select here.':'which is below the selection cost, so Lemma 2 cannot tell whether the optimal rule would take this point.'}`});}});
+        F.delay=4200;
+        P.load(F,(fr,el)=>{const now=fr.k>=0?pts[fr.k].t:0;
+          el('line',{x1:X(0),y1:Y(0),x2:X(TM),y2:Y(0),stroke:'var(--line)'});
+          el('line',{x1:X(0),y1:Y(0),x2:X(0),y2:Y(8),stroke:'var(--line)'});
+          [0,2,4,6,8].forEach(v=>el('text',{x:X(0)-12,y:Y(v)+3,class:'lab'}).textContent=v);
+          [0,0.5,1].forEach(v=>el('text',{x:X(v),y:Y(0)+12,class:'lab'}).textContent=v);
+          el('text',{x:X(TM/2),y:Y(0)+24,class:'lab'}).textContent='time t';
+          el('line',{x1:X(0),y1:Y(2),x2:X(TM),y2:Y(2),stroke:'var(--accent)','stroke-width':1,'stroke-dasharray':'5 4'});
+          el('text',{x:X(0)+4,y:Y(2)-4,class:'lab',style:'text-anchor:start;fill:var(--accent)'}).textContent='bar 2';
+          const selY=fr.sel?pts[fr.k].y:null;
+          for(let i=0;i<=fr.k;i++){const p=pts[i];if(fr.sel&&i===fr.k)continue;
+            let d='';for(let u=0;u<=24;u++){const tt=p.t+(now-p.t)*u/24;d+=(u?'L':'M')+X(tt).toFixed(1)+' '+Y(p.y*Math.exp(-(tt-p.t))).toFixed(1)}
+            const z=p.y*Math.exp(-(now-p.t)),red=fr.sel&&z<selY;
+            el('path',{d,fill:'none',stroke:'var(--muted)','stroke-width':1,opacity:.6});
+            el('circle',{cx:X(p.t),cy:Y(p.y),r:2.2,fill:'var(--muted)',opacity:.5});
+            el('circle',{cx:X(now),cy:Y(z),r:4,fill:red?'var(--bad)':'var(--muted)'});}
+          if(fr.sel){const p=pts[fr.k];el('circle',{cx:X(p.t),cy:Y(p.y),r:6,fill:'var(--accent)'});
+            el('line',{x1:X(0),y1:Y(p.y),x2:X(TM),y2:Y(p.y),stroke:'var(--accent)','stroke-width':.8,opacity:.5});
+            el('text',{x:X(p.t)-9,y:Y(p.y)+14,class:'lab',style:'text-anchor:end;fill:var(--accent)'}).textContent='x = '+fx(p.y,2);
+            if(fr.fin){const cur=pts.slice(0,fr.k).map(q=>q.y*Math.exp(-(p.t-q.t)));const hx=cur.filter(z=>z<p.y).length;
+              el('text',{x:X(TM/2),y:14,class:'lab',style:'font-size:12px;fill:var(--fg)'}).textContent=`1 + x + h(x) = ${fx(1+p.y+hx)}`;}}
+          else if(fr.k>=0){const p=pts[fr.k];el('circle',{cx:X(p.t),cy:Y(p.y),r:5,fill:'none',stroke:'var(--fg)','stroke-width':1.4});}
+        });
+      }
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(SEEDS[b.dataset.scen])}));
+      load(SEEDS.a);
+    })();
+
+    // --- Eq. 3 for the history {1, 2, 3} ---
+    (function(){
+      const root=document.getElementById('pRbOmega');if(!root)return;const P=Player(root);
+      const z=[1,2,3];
+      const t3=Math.log(2)/3,t2=Math.log(3)/2,s2=t3,s1=t3+t2;
+      function om(s){if(s<=s2){const r=s,Sg=3,zl=3;return 2+(1+Sg/zl)*Math.exp(-zl*r)-Sg/zl}
+        if(s<=s1){const r=s-s2,Sg=1,zl=2;return 1+(1+Sg/zl)*Math.exp(-zl*r)-Sg/zl}
+        return Math.exp(-(s-s1))}
+      const speed=w=>{let v=0;for(let i=0;i<=3;i++){const lo=i?z[i-1]:0,hi=i<3?z[i]:Infinity;if(w>i)v+=(w-i)*(hi-lo)}return v};
+      const X=s=>34+220*s,Y=w=>200-w*58,HX=300,HY=h=>200-h*50;
+      const ss=[0,0.12,s2,0.5,s1,0.9,1];
+      const F=ss.map((s,i)=>{const w=om(s),acc=w>2?3:w>1?2:1;let c;
+        if(i===0)c='With no remaining time the selection is forced above every old point, so ω(0) = h(∞) = 3. Read the curve from left to right as more and more remaining time.';
+        else if(s===s2)c=`At s = log(2)/3 ≈ ${fx(s2)}, Eq. 4 with z₃ = 3 and Σ₃ = 1 + 2 = 3 says ω has reached 2. From now on a new point is worth taking only if at most one old point lies below it.`;
+        else if(s===s1)c=`After a further log(3)/2 ≈ ${fx(t2)} (Eq. 4 with z₂ = 2, Σ₂ = 1), ω reaches 1 at s ≈ ${fx(s1)}. Now only new points below 1 are taken, and Σ₁ = 0 means ω will never reach 0.`;
+        else if(i===ss.length-1)c=`At s = 1, the full remaining time, ω(1) = e<sup>−(1 − ${fx(s1)})</sup> ≈ ${fx(w)}. So w({1, 2, 3}) ≈ ${fx(w)}: no rule can expect fewer old points below its choice, and W({1, 2, 3}) ≥ V + ${fx(w)} &gt; ${fx(2.303+w)}.`;
+        else c=`At s = ${fx(s,2)}, ω = ${fx(w)}. New points below ${acc} are worth taking (h(z) &lt; ω). The speed of descent is the integral of (ω − h(z))<sub>+</sub>, here ${fx(speed(w))}.`;
+        return{s,w,acc,t:`s = ${fx(s,2)}, ω = ${fx(w)}`,c}});
+      F.delay=4600;
+      P.load(F,(fr,el)=>{
+        el('line',{x1:X(0),y1:Y(0),x2:X(1),y2:Y(0),stroke:'var(--line)'});
+        el('line',{x1:X(0),y1:Y(0),x2:X(0),y2:Y(3),stroke:'var(--line)'});
+        [0,1,2,3].forEach(v=>{el('text',{x:X(0)-12,y:Y(v)+3,class:'lab'}).textContent=v;el('line',{x1:X(0),y1:Y(v),x2:X(1),y2:Y(v),stroke:'var(--line)','stroke-dasharray':'2 4',opacity:.6})});
+        [0,0.5,1].forEach(v=>el('text',{x:X(v),y:Y(0)+12,class:'lab'}).textContent=v);
+        el('text',{x:X(0.5),y:Y(0)+24,class:'lab'}).textContent='remaining time s';
+        let d='';for(let u=0;u<=120;u++){const s=u/120*fr.s;d+=(u?'L':'M')+X(s).toFixed(1)+' '+Y(om(s)).toFixed(1)}
+        let g='';for(let u=0;u<=120;u++){const s=u/120;g+=(u?'L':'M')+X(s).toFixed(1)+' '+Y(om(s)).toFixed(1)}
+        el('path',{d:g,fill:'none',stroke:'var(--deep)','stroke-width':1,opacity:.25});
+        el('path',{d,fill:'none',stroke:'var(--deep)','stroke-width':2.4});
+        el('circle',{cx:X(fr.s),cy:Y(fr.w),r:4.5,fill:'var(--deep)'});
+        el('text',{x:X(0.5),y:14,class:'lab',style:'font-size:11.5px;fill:var(--fg)'}).textContent=`ω(${fx(fr.s,2)}) = ${fx(fr.w)}`;
+        // right panel: heights
+        el('line',{x1:HX,y1:HY(0),x2:HX,y2:HY(3.4),stroke:'var(--line)'});
+        el('rect',{x:HX-7,y:HY(fr.acc),width:14,height:HY(0)-HY(fr.acc),fill:'var(--ok)',opacity:.45,rx:2});
+        z.forEach(v=>{el('circle',{cx:HX,cy:HY(v),r:4.5,fill:'var(--muted)'});el('text',{x:HX+16,y:HY(v)+3,class:'lab'}).textContent=v});
+        el('text',{x:HX,y:HY(0)+12,class:'lab'}).textContent='height';
+      });
+    })();
   })();
 
 })();
