@@ -21366,10 +21366,342 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-45627" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Wed, Dec 30</span></div>
+  <div class="paperhead">
+    <h1>Distilling Magic States from Heterogeneous Inputs</h1>
+    <p class="meta">Songqinghao Yang · submitted to arXiv Dec 28, 2026 · quant-ph · <a href="https://arxiv.org/abs/2612.45627" target="_blank" rel="noopener">arXiv 2612.45627</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">A magic-state factory that is fed fifteen noisy inputs can hand back an output that is worse than its single best input, even when every input is far below threshold and every check works perfectly, and this paper works out exactly when that happens and what can be guaranteed instead. Fault-tolerant quantum computers get their one missing ingredient, the T gate, by consuming special ancilla states called magic states, and they clean those states with distillation: combine several noisy copies with cheap Clifford operations, check parities, and keep the output only if the checks pass. Textbook formulas assume all inputs are equally noisy. Real processors do not cooperate, and Yang asks what a fixed circuit can promise when the inputs differ. The answers are sharp. With no bound on how unequal the inputs are, no stabilizer protocol can even guarantee to match the cleanest one. With a calibrated bound r on the ratio of largest to smallest error, the standard 15-to-1 protocol is guaranteed to beat its best input at 1% error for every r up to 346. And if all you know is how often blocks pass the checks, the paper gives the exact worst-case output error, which can be several times larger than what an equal-error fit predicts.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>why magic states are needed, what infidelity means for them, and how a random Clifford turns any noisy T state into a simple phase-flip mixture;</li>
+        <li>how the 15-to-1 protocol becomes a classical parity-check problem: a phase-flip pattern passes when its labels XOR to zero and is harmful when it has odd weight (Eq. S66);</li>
+        <li>why exactly 35 triples are harmful, and the exact acceptance and error formulas (Eqs. S67 to S70), including the threshold 0.14148;</li>
+        <li>the opening example, in which the output error 28p<sup>3</sup> exceeds the cleanest input p<sup>4</sup> by a factor near 28/p, and Theorem 1, which says the best guarantee is 1 + (n − 1)κ and is infinite for qubits;</li>
+        <li>Theorem 2 on bounded spread, the extreme batch of Eq. 5, and the critical spread 346.157 for the 15-to-1 code at δ = 0.01;</li>
+        <li>how many inputs must be accurate, and where, to get linear, quadratic or cubic suppression (7, 14 and 15 for the 15-to-1 code);</li>
+        <li>the sharp error bound from a pass rate alone (Eq. 7), and why one noisy triple is the most dangerous way to be wrong.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>|T⟩</dt><dd>the qubit magic state (|0⟩ + e<sup>iπ/4</sup>|1⟩)/√2, the target of distillation</dd>
+        <dt>n, ρ<sub>j</sub>, p<sub>j</sub></dt><dd>number of inputs, the j-th input state, and its infidelity 1 − ⟨T|ρ<sub>j</sub>|T⟩</dd>
+        <dt>p<sub>min</sub>, p<sub>max</sub></dt><dd>smallest and largest input infidelity in a batch</dd>
+        <dt>A, p<sub>out</sub>, N</dt><dd>acceptance probability; infidelity of the output given acceptance; and N = A·p<sub>out</sub>, the probability of accepting with an error</dd>
+        <dt>e, w</dt><dd>a phase-flip pattern in {0,1}<sup>n</sup>, and its weight (number of flips)</dd>
+        <dt>H<sub>m</sub>, g</dt><dd>the m × (2<sup>m</sup> − 1) matrix whose columns are all nonzero vectors of 𝔽<sub>2</sub><sup>m</sup>, and the all-ones row</dd>
+        <dt>z<sub>i</sub></dt><dd>1 − 2p<sub>i</sub>, the bias of site i</dd>
+        <dt>C, κ<sub>ψ</sub></dt><dd>a guaranteed factor in p<sub>out</sub> ≤ C p<sub>min</sub>, and the flag ratio of the target ψ (Theorem 1)</dd>
+        <dt>r, δ</dt><dd>the spread bound p<sub>max</sub> ≤ r p<sub>min</sub> and the ceiling p<sub>max</sub> ≤ δ</dd>
+        <dt>D<sub>n</sub></dt><dd>the fewest flips that can pass the checks and corrupt the output, maximized over protocols on n inputs</dd>
+        <dt>ε, q</dt><dd>error budget for accurate inputs and ceiling for the others (Sections 6 and 7)</dd>
+        <dt>a, t</dt><dd>a lower bound on the pass rate A, and the per-site error of the worst triple in Eq. 7</dd>
+      </dl>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: the 15-to-1 block.</b> Fifteen inputs, labeled by the fifteen nonzero 4-bit strings 0001 to 1111. Whether a set of phase flips passes the checks is decided by XORing their labels, which can be done by hand. The paper's own batches (one input at s, fourteen at q) recur throughout; numbers we computed from the paper's formulas are marked as ours.</li>
+        <li><b>Example B: four qudits in dimension five.</b> The paper's smallest polynomial code. Each input j suffers a phase shift e<sub>j</sub> ∈ {0, 1, 2, 3, 4}, and everything reduces to two sums modulo 5.</li>
+      </ul>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Magic states">
+      <span class="num">1 · WHY DISTILL</span>
+      <h2>What is a magic state, and what does it mean for one to be noisy?</h2>
+      <p>Error-correcting codes protect stored information well, but a computer must also act on it. In many fault-tolerant architectures the Clifford gates (Hadamard, the phase gate S = diag(1, i), CNOT and Pauli measurements) are comparatively easy to apply to encoded qubits. The paper starts from the standard fact that these gates alone cannot achieve universal quantum computation. One more gate is needed, and the usual choice is T = diag(1, e<sup>iπ/4</sup>). The workaround is <span class="term">gate teleportation</span>: a T gate can be applied with Clifford operations alone if one is handed a copy of a special ancilla.</p>
+      <div class="def"><span class="label">Definition · the magic state and its infidelity</span>
+        <div class="math" data-tex="|T\rangle=\tfrac{1}{\sqrt{2}}\bigl(|0\rangle+e^{i\pi/4}|1\rangle\bigr),\qquad p_{j}=1-\langle T|\rho_{j}|T\rangle ."></div>
+        <p>In words: |T⟩ is what T does to |+⟩, and the infidelity p<sub>j</sub> of a prepared copy ρ<sub>j</sub> is the probability that a perfect test for |T⟩ would reject it.</p>
+      </div>
+      <p>Preparing |T⟩ directly is noisy, so factories use <span class="term">magic-state distillation</span>: take several noisy copies, apply Clifford gates, measure some Pauli parity checks, and keep the output only if the checks pass. Some combinations of faults pass every check and still change the decoded state; the art is to make those combinations rare. The classic performance formulas assume that every input has the same error p. The paper points to a five-to-one logical distillation experiment in which input fidelities varied with position on the processor, and asks the natural question: if one input is already cleaner than the others, will the output improve on it?</p>
+      <p>The setting is strict about knowledge. One fixed protocol is chosen before the batch is seen. It may use ideal Clifford gates, stabilizer ancillas, Pauli measurements, classical randomness, feedforward and postselection, and it returns one output qudit when it accepts. It is not told which input is cleanest. The goal is the smallest factor C with</p>
+      <div class="math" data-tex="p_{\mathrm{out}}\leq C\,p_{\min}\quad\text{for every allowed batch.}"></div>
+      <p>Matching the best input means C ≤ 1. Zang et al. called this requirement universality in the setting of entanglement purification; the paper borrows the idea for a known magic state.</p>
+      <p><b>Example A.</b> In the 15-to-1 block with all inputs at p = 0.01, the output error is about 3.6 × 10<sup>−5</sup> (Section 4 derives this). That beats every input by a factor near 280. The question of this paper is what happens when the fifteen p<sub>j</sub> differ.</p>
+      <p class="short"><b>In short:</b> Clifford gates plus magic states give universal quantum computation; distillation cleans magic states with checks and postselection; the paper asks whether one fixed protocol can promise p<sub>out</sub> ≤ C p<sub>min</sub> when the inputs are unequally noisy.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Twirling">
+      <span class="num">2 · FROM STATES TO COIN FLIPS</span>
+      <h2>Why can every noisy input be treated as a biased coin?</h2>
+      <p>A noisy qubit state has three real parameters, which would make every later calculation messy. The paper removes two of them for free, using a Clifford gate that fixes the target.</p>
+      <p>Let J = (X + Y)/√2. Its eigenstates are |T⟩ with eigenvalue +1 and Z|T⟩ with eigenvalue −1. For each input independently, apply I or J with probability 1/2 each. In the basis {|T⟩, Z|T⟩} the gate J is diag(1, −1), so conjugating by it flips the sign of the off-diagonal entries of ρ<sub>j</sub> and keeps the diagonal. The average keeps only the diagonal:</p>
+      <div class="math" data-tex="\rho_{i}=(1-p_{i})\,|T\rangle\langle T|+p_{i}\,Z|T\rangle\langle T|Z ."></div>
+      <p class="eqn">Eq. S65</p>
+      <p>In words: after this averaging, input i is a perfect |T⟩ that suffers a phase flip Z with probability p<sub>i</sub>, independently of the others. The averaging preserves fidelity, so p<sub>i</sub> is still the infidelity.</p>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Why are |T⟩ and Z|T⟩ eigenvectors of J, with eigenvalues +1 and −1?</span></summary><div class="pfbody">
+        <p>This verification is ours. In the computational basis X + Y has entries 1 − i above the diagonal and 1 + i below it, so J has e<sup>−iπ/4</sup> above and e<sup>iπ/4</sup> below. Then J|0⟩ = e<sup>iπ/4</sup>|1⟩ and J|1⟩ = e<sup>−iπ/4</sup>|0⟩. Applying J to |0⟩ + e<sup>iπ/4</sup>|1⟩ gives e<sup>iπ/4</sup>|1⟩ + |0⟩, the same vector. Applying it to Z|T⟩ ∝ |0⟩ − e<sup>iπ/4</sup>|1⟩ gives e<sup>iπ/4</sup>|1⟩ − |0⟩, the negative. Since J is a Clifford gate (it maps Paulis to Paulis), the averaging costs nothing in the fault-tolerance budget.</p>
+      </div></details>
+      <p>The reduction preserves the worst case, not only the typical case. The paper's argument (Appendix S2.1) is that the diagonalized states already belong to the allowed set of inputs, so any guarantee valid for all inputs must hold for them, and any guarantee proved for phase-flip inputs transfers back through the averaging. A second free symmetry is to permute the n input slots uniformly at random. That preserves any uniform factor C, because the condition N ≤ C p<sub>min</sub> A is linear in the accepted map.</p>
+      <div class="fact"><span class="label">Fact · affine in each rate (Eq. S39)</span>
+        <p>For a permutation-averaged protocol, both A and N are affine functions of each single p<sub>j</sub> when the others are held fixed. In words: the worst case over a box of allowed rates is always at a corner, so only extreme batches need checking.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is the acceptance affine in each rate?</span></summary><div class="pfbody">
+        <p>Condition on whether input j flipped. With probability 1 − p<sub>j</sub> it did not, and the acceptance is some number a<sub>0</sub> depending only on the other inputs; with probability p<sub>j</sub> it did, and the acceptance is some a<sub>1</sub>. So A = (1 − p<sub>j</sub>)a<sub>0</sub> + p<sub>j</sub>a<sub>1</sub>, which is affine in p<sub>j</sub>. The same holds for N. The paper writes the full expansion with elementary symmetric polynomials in z<sub>j</sub> = p<sub>j</sub>/(1 − p<sub>j</sub>) (Eq. S39); the one-line conditioning argument above is our paraphrase.</p>
+      </div></details>
+      <p><b>Example A.</b> After twirling, a batch of fifteen inputs is just fifteen independent biased coins. A run of the protocol draws a pattern e ∈ {0,1}<sup>15</sup>, where e<sub>i</sub> = 1 means input i suffered a Z, with probability Π p<sub>i</sub><sup>e<sub>i</sub></sup>(1 − p<sub>i</sub>)<sup>1−e<sub>i</sub></sup>.</p>
+      <p class="short"><b>In short:</b> averaging each input over the Clifford pair {I, J} turns it into |T⟩ with a phase flip of probability p<sub>i</sub> (Eq. S65), without changing any worst case; acceptance and error are then affine in each rate.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · The 15-to-1 code">
+      <span class="num">3 · THE CHECKS AS XOR</span>
+      <h2>Which phase-flip patterns slip through the 15-to-1 protocol?</h2>
+      <p>Once inputs are coins, the quantum protocol becomes a classical parity-check problem. Knowing which patterns pass and which of those are harmful is all that matters from here on.</p>
+      <p>Index the 2<sup>m</sup> − 1 inputs by the nonzero vectors of 𝔽<sub>2</sub><sup>m</sup>, and let H<sub>m</sub> be the matrix with those vectors as columns. For m = 4 this is the 15-input block. The protocol prepares an encoded |+<sub>L</sub>⟩ of a CSS code built from the row space of H<sub>m</sub>, injects one physical T gate from each input, measures the X-stabilizers, and keeps the output only for the trivial syndrome. Transversal T implements a logical gate on this code because every word of the row space has weight divisible by eight and every word of its complement g + 𝒞<sub>m</sub> has weight seven modulo eight (Eq. S64). A phase flip on input i becomes a physical Z on qubit i.</p>
+      <div class="def"><span class="label">Definition · accepted and harmful patterns (Eq. S66)</span>
+        <div class="math" data-tex="\mathcal{E}_{\rm acc}=\ker H_{m},\qquad\mathcal{E}_{\rm log}=\{e:\ H_{m}e=0,\ \ g\cdot e=1\}."></div>
+        <p>In words: a pattern of flips passes the checks when the labels of the flipped inputs add up (bitwise XOR) to zero, and it corrupts the output when, in addition, an odd number of inputs flipped.</p>
+      </div>
+      <p>Two consequences follow at once. A single flip at label v gives syndrome v ≠ 0, so it is caught. Two flips at distinct labels u and v give u + v ≠ 0, also caught. Three flips at u, v and u + v give syndrome zero and odd weight, so every such triple is harmful. The code has parameters [[2<sup>m</sup> − 1, 1, 3]].</p>
+      <div class="fact"><span class="label">Fact · counting harmful triples (Eq. S71)</span>
+        <p>There are n(n − 1)/6 harmful triples, which is 35 for n = 15. Each input lies in (n − 1)/2 = 7 of them. In words: choose any two of the fifteen labels and the third is forced, and each triple is counted three times.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Why does each input lie in exactly seven triples?</span></summary><div class="pfbody">
+        <p>This count is ours, and it matches the paper's statement that seven of the 35 triples include a given input. Fix a label u. Any other label v determines the triple {u, v, u + v}, and v and u + v determine the same triple. That pairs up the 14 other labels into 7 triples. Summing over all 15 labels counts each triple three times, giving 15 · 7/3 = 35.</p>
+      </div></details>
+      <p><b>Example A.</b> Flip inputs 0001 and 0010: the syndrome is 0011, so the block is rejected. Add a flip on 0011: the syndrome becomes 0000 and the weight is 3, so the block is accepted with a logical error. Flip 0001, 0010, 0100 and 0111 instead: the XOR is 0000 again, but the weight is 4, so the block passes and the output is fine. A four-flip pattern is harmless here because its logical bit g · e is even.</p>
+      <p>The animation walks through these patterns on the fifteen labeled inputs. Each frame computes the syndrome by XORing the labels of the flipped inputs, then the parity of the weight, and gives the verdict. The last frames mark input 0001 as the cleanest and count, by search over all pairs, the harmful triples that avoid it.</p>
+      <div class="player" id="pMsXor">
+        <div class="ptitle"><span class="label">Animation · syndromes of the 15-to-1 block</span></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="Fifteen inputs labeled by 4-bit strings, with flipped inputs highlighted, their XOR syndrome, and whether the block is accepted and whether the output is corrupted."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--bad)"></i>phase flip</span><span><i class="sw" style="background:var(--ok)"></i>cleanest input</span><span><i class="sw" style="background:var(--cool)"></i>syndrome bit 1</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> label the fifteen inputs by nonzero 4-bit strings; a flip pattern passes when its labels XOR to zero and is harmful when its weight is odd (Eq. S66); weights one and two are always caught, and the 35 triples {u, v, u + v} are the cheapest harmful patterns.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Exact formulas">
+      <span class="num">4 · EXACT FORMULAS</span>
+      <h2>How likely is a block to pass, and how wrong is its output?</h2>
+      <p>Counting triples gives the leading term. For exact numbers at finite error, and for unequal rates, the paper sums over the row space with a character trick.</p>
+      <div class="fact"><span class="label">Eqs. S67 and S68 · acceptance and error with unequal rates</span>
+        <p>Put z<sub>i</sub> = 1 − 2p<sub>i</sub>. Then</p>
+        <div class="math" data-tex="A(\boldsymbol p)=\frac{1}{2^{m}}\sum_{c\in\mathcal C_{m}}\prod_{i}z_{i}^{c_{i}},\qquad K(\boldsymbol p)=\frac{1}{2^{m}}\sum_{c\in g+\mathcal C_{m}}\prod_{i}z_{i}^{c_{i}},"></div>
+        <div class="math" data-tex="N(\boldsymbol p)=\frac{A(\boldsymbol p)-K(\boldsymbol p)}{2},\qquad p_{\rm out}=\frac12\Bigl(1-\frac{K(\boldsymbol p)}{A(\boldsymbol p)}\Bigr)."></div>
+        <p>In words: the pass rate is the average, over the 2<sup>m</sup> words of the row space, of the product of the biases on each word's support; K is the same average over the shifted words, and the gap between them measures the harmful part.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Where does a sum over the row space come from?</span></summary><div class="pfbody">
+        <p>The paper says only "character orthogonality"; the details here are ours. The indicator of H e = 0 can be written as an average of signs: 1<sub>{He=0}</sub> = 2<sup>−m</sup> Σ<sub>y∈𝔽<sub>2</sub><sup>m</sup></sub> (−1)<sup>y·He</sup>, because the average of (−1)<sup>y·s</sup> over all y is 1 when s = 0 and 0 otherwise. Write c = yH, a word of the row space, so y·He = c·e. Taking expectations, the inputs are independent and E[(−1)<sup>e<sub>i</sub></sup>] = 1 − 2p<sub>i</sub> = z<sub>i</sub>, so E[(−1)<sup>c·e</sup>] = Π z<sub>i</sub><sup>c<sub>i</sub></sup>. That is A. For K, insert the extra sign (−1)<sup>g·e</sup>, which shifts c to g + c; so K = A − 2N is the probability of accepting with even weight minus that of accepting with odd weight. Solving gives N = (A − K)/2 and p<sub>out</sub> = N/A.</p>
+      </div></details>
+      <p>For equal rates every word of 𝒞<sub>m</sub> other than zero has weight 2<sup>m−1</sup>, and the words of g + 𝒞<sub>m</sub> have weights 2<sup>m</sup> − 1 (one word) or 2<sup>m−1</sup> − 1 (the rest). With z = 1 − 2p this gives</p>
+      <div class="math" data-tex="A_{n}(p)=\frac{1+n\,z^{(n+1)/2}}{n+1},\qquad p_{{\rm out},n}(p)=\frac12\Bigl[1-\frac{z^{n}+n\,z^{(n-1)/2}}{1+n\,z^{(n+1)/2}}\Bigr],"></div>
+      <p class="eqn">Eqs. S69 and S70</p>
+      <p>with expansions A<sub>n</sub> = 1 − np + O(p<sup>2</sup>) and p<sub>out,n</sub> = (n(n − 1)/6)p<sup>3</sup> + O(p<sup>4</sup>) (Eq. S71). The cubic coefficients for n = 15, 31, 63, 127 are 35, 155, 651 and 2667. There is exactly one nonzero fixed point p<sub>th</sub> in (0, 1/2), and the output improves on equal inputs precisely below it; for n = 15 it is p<sub>th</sub> ≈ 0.14148.</p>
+      <p><b>Example A.</b> At p = 0.01, z = 0.98 and z<sup>8</sup> ≈ 0.8508, so A<sub>15</sub> = (1 + 15 · 0.8508)/16 ≈ 0.8601. The exact output error from Eq. S70 is about 3.609 × 10<sup>−5</sup>, a little above the leading term 35p<sup>3</sup> = 3.5 × 10<sup>−5</sup>. These evaluations are ours.</p>
+      <p>For the case that drives the rest of the paper, one input at error s and the other fourteen at q, the sum collapses. Of the 15 nonzero linear functions, 8 take the value one at the special site and 7 take the value zero, so with x = 1 − 2s and y = 1 − 2q,</p>
+      <div class="math" data-tex="16A=1+7y^{8}+8xy^{7},\qquad 16K=xy^{14}+7xy^{6}+8y^{7}."></div>
+      <p class="eqn">Eq. S73</p>
+      <p>Expanding, the leading output error for s ≤ q is 28q<sup>3</sup> + 7sq<sup>2</sup> + O(q<sup>4</sup>): 28 triples avoid the special input and 7 contain it.</p>
+      <p><b>Example A.</b> With s = 0.003 and q = 0.02, Eq. S73 gives A ≈ 0.7516 and p<sub>out</sub> ≈ 2.471 × 10<sup>−4</sup>. We confirmed both by summing over all 2<sup>15</sup> flip patterns directly. Here the output is better than the fourteen ordinary inputs but about twelve times worse than the clean one, which already previews the next section.</p>
+      <p class="short"><b>In short:</b> acceptance and error are averages of products of biases over the row space (Eqs. S67 and S68); for equal rates they reduce to Eqs. S69 and S70 with p<sub>out</sub> ≈ 35p<sup>3</sup> and threshold 0.14148, and for one special input to Eq. S73 with p<sub>out</sub> ≈ 28q<sup>3</sup> + 7sq<sup>2</sup>.</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Matching the best">
+      <span class="num">5 · THE BEST INPUT</span>
+      <h2>Can any protocol promise to match its cleanest input?</h2>
+      <p>The formula 28q<sup>3</sup> + 7sq<sup>2</sup> has a term that does not involve s at all. If the clean input is very clean, that term dominates, and the output is stuck at the level set by the other fourteen.</p>
+      <div class="fact"><span class="label">Fact · the opening example</span>
+        <p>Let fourteen inputs have phase-flip probability p and the fifteenth p<sup>4</sup>. Then</p>
+        <div class="math" data-tex="p_{\rm out}=28p^{3}+O(p^{4}),\qquad\frac{p_{\rm out}}{p_{\min}}\sim\frac{28}{p}\to\infty\quad(p\to0)."></div>
+        <p>In words: the output beats fourteen of the inputs, yet it exceeds the fifteenth by a factor that grows without bound as everything gets cleaner, with all inputs below threshold and perfect checks.</p>
+      </div>
+      <p><b>Example A.</b> At p = 0.01 the clean input has error 10<sup>−8</sup>, while Eq. S73 gives p<sub>out</sub> ≈ 2.887 × 10<sup>−5</sup>, a ratio near 2887 (28/p = 2800 to leading order). Our evaluation.</p>
+      <p>Is this a defect of the 15-to-1 code or of every protocol? To answer, the paper introduces flags. To reject errors without ever rejecting the ideal target, a measurement outcome must have zero overlap with |ψ⟩. A projection onto a pure stabilizer state does this exactly when that state is orthogonal to |ψ⟩; call such an outcome an <span class="term">error flag</span>.</p>
+      <div class="def"><span class="label">Definition · the flag ratio κ<sub>ψ</sub></span>
+        <p>For a randomized mixture of tests, divide the highest flag probability over pure inputs orthogonal to the target by the lowest. κ<sub>ψ</sub> is the smallest such ratio over all mixtures of tests that detect every error direction, and κ<sub>ψ</sub> = ∞ if none does. In words: how evenly can stabilizer tests catch all the different ways of being wrong.</p>
+      </div>
+      <div class="fact"><span class="label">Theorem 1 · best-input guarantee</span>
+        <p>For n ≥ 2 independent full-rank inputs with 0 &lt; p<sub>j</sub> &lt; δ and any ceiling 0 &lt; δ ≤ 1, the smallest factor a fixed stabilizer protocol can guarantee in p<sub>out</sub> ≤ C p<sub>min</sub> is</p>
+        <div class="math" data-tex="C_{n}^{\star}(\psi)=1+(n-1)\,\kappa_{\psi}."></div>
+        <p>A finite factor exists exactly when the stabilizer states orthogonal to the target span its orthogonal complement, and then one randomized protocol attains it. In words: since κ<sub>ψ</sub> ≥ 1, the best guarantee is at least n, so no fixed protocol can promise even to match the best input, in any prime dimension.</p>
+      </div>
+      <p class="eqn">Eq. 1</p>
+      <p>The protocol that attains the factor is almost a non-protocol. Keep one input chosen uniformly at random, apply the optimal randomized test to each of the others, and accept only if all of them raise a flag. Among accepted runs, the chance of keeping a given input is inversely proportional to its flag probability. The paper's example: if one of two inputs is four times as likely to trigger a flag as the other, the less frequently flagged input survives in four out of five accepted runs. Optimality is proved by semidefinite programming duality (Appendix S1).</p>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Where does four out of five come from?</span></summary><div class="pfbody">
+        <p>This arithmetic is ours. With two inputs, say input 2 flags with probability f and input 1 with probability 4f. The protocol keeps input 1 and tests input 2 with probability 1/2, accepting with probability f; or keeps input 2 and tests input 1, accepting with probability 4f. Given acceptance, input 1 is kept with probability f/(f + 4f) = 1/5 and input 2 with probability 4/5. So the input that raises fewer flags is usually the one kept.</p>
+      </div></details>
+      <p>For qubits the theorem is decisive. The state orthogonal to any qubit stabilizer state is itself a stabilizer state, so a qubit magic state has no flag at all, κ = ∞, and no finite factor exists. The same holds for the qutrit cubic-phase gate state. For prime d &gt; 3 the targets are the cubic-phase states |M<sub>d</sub>⟩ = d<sup>−1/2</sup> Σ<sub>x</sub> ω<sup>x³</sup>|x⟩, and the answer depends on d modulo 3:</p>
+      <div class="math" data-tex="\kappa_{M_{d}}=\begin{cases}\infty,&d\equiv1\pmod 3,\\[2pt]\dfrac{\max_{c\neq0}|S(c)|^{2}}{\min_{c\neq0}|S(c)|^{2}},&d\equiv2\pmod 3,\end{cases}\qquad S(c)=\sum_{x=0}^{d-1}\omega^{x^{3}+cx}."></div>
+      <p class="eqn">Eq. 3</p>
+      <p>At d = 5, cubing permutes the five residues, so the five roots of unity in |M<sub>5</sub>⟩ sum to zero and |+⟩ is an orthogonal stabilizer flag; shifting gives five flags, and κ<sub>M<sub>5</sub></sub> = [(1 + √5)/2]<sup>4</sup>. At d = 7 the only nonzero cubes are 1 and −1, each attained three times, and no flag exists.</p>
+      <details class="pf"><summary><span class="tagd">proof idea</span><span class="q">Why does a sum of d powers of ω vanish only for a permutation?</span></summary><div class="pfbody">
+        <p>The polynomial 1 + X + … + X<sup>d−1</sup> is the minimal polynomial of ω over the rationals, so a sum Σ<sub>x</sub> ω<sup>f(x)</sup> of d powers vanishes exactly when every residue appears once, that is, when f permutes 𝔽<sub>d</sub>. The overlaps of |M<sub>d</sub>⟩ with non-computational stabilizer states reduce, after completing the cube, to S(c)/d up to phase, so a flag exists exactly when x<sup>3</sup> + cx is a permutation for some c. Summing suitable powers over the field (Appendix S1.3) shows this happens only for c = 0, and only when d ≡ 2 (mod 3), where cubing is a bijection.</p>
+      </div></details>
+      <p>Even when a finite factor exists it is expensive. Each accepted branch must flag at least n − 1 inputs, and on identical inputs that are a mixture of the target with probability 1 − p and the maximally mixed state on its orthogonal complement with probability p, any protocol with a finite uniform factor has</p>
+      <div class="math" data-tex="A(p)\leq p^{\,n-1}."></div>
+      <p class="eqn">Eq. 2</p>
+      <p>So demanding a guarantee forces the acceptance to vanish as the inputs approach perfection. The optimal protocol above accepts with probability [p/(d − 1)]<sup>n−1</sup>, which is 10<sup>−27</sup> at d = 11, n = 10 and p = 0.01, and it leaves identical inputs unchanged.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>d</th><th>C<sub>n</sub>* (n = d − 1)</th><th>code (n, ℓ)</th><th>accurate inputs needed</th><th>leading error at equal p</th></tr></thead>
+        <tbody>
+          <tr><td>5</td><td>21.56</td><td>(4, 1)</td><td>3</td><td>(3/2)p<sup>2</sup></td></tr>
+          <tr><td>7</td><td>∞</td><td>(6, 1)</td><td>5</td><td>(5/2)p<sup>2</sup></td></tr>
+          <tr><td>11</td><td>1159.08</td><td>(10, 3)</td><td>7</td><td>(21/100)p<sup>4</sup></td></tr>
+          <tr><td>13</td><td>∞</td><td>(12, 3)</td><td>9</td><td>(55/192)p<sup>4</sup></td></tr>
+        </tbody>
+      </table></div>
+      <p>This is the paper's Table 1. The polynomial codes in the third column do not attain the finite factors of the second; the last two columns are for those codes under independent symmetric phase noise. As a check on the table (ours), 1 + 3[(1 + √5)/2]<sup>4</sup> ≈ 1 + 3 · 6.854 = 21.56, and with the paper's κ<sub>M<sub>11</sub></sub> ≈ 128.676, 1 + 9 · 128.676 ≈ 1159.08.</p>
+      <p class="short"><b>In short:</b> the 15-to-1 output can exceed its best input by a factor near 28/p; Theorem 1 shows that no stabilizer protocol does better than 1 + (n − 1)κ<sub>ψ</sub>, which is infinite for qubit magic states, and any finite guarantee drives the acceptance down to at most p<sup>n−1</sup>.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Bounded spread">
+      <span class="num">6 · A CALIBRATED SPREAD</span>
+      <h2>What can be promised if the inputs are known to be roughly alike?</h2>
+      <p>Theorem 1's counterexamples need one input to be absurdly cleaner than the rest. A calibrated device can usually promise that it is not, and the paper shows that such a promise restores improvement at small errors.</p>
+      <p>Suppose p<sub>max</sub> ≤ r p<sub>min</sub> for a known spread 1 ≤ r &lt; ∞ and p<sub>max</sub> ≤ δ. Let D<sub>n</sub> be the fewest flips that can pass the checks and corrupt the output, maximized over protocols that accept perfect inputs with positive probability. Balada Gaggioli and Mareček showed that quadratic suppression first occurs at nine inputs, so D<sub>n</sub> = 1 for 2 ≤ n ≤ 8 and D<sub>9</sub> = 2; the Reed–Muller protocol gives D<sub>15</sub> ≥ 3.</p>
+      <div class="fact"><span class="label">Theorem 2 · bounded spread</span>
+        <p>At fixed n, the optimal worst-case ratio for T states under p<sub>max</sub> ≤ r p<sub>min</sub> and p<sub>max</sub> ≤ δ satisfies</p>
+        <div class="math" data-tex="C_{n}(r,\delta)=\Theta_{n}\bigl(r\,\delta^{D_{n}-1}\bigr)\qquad(\delta\to0),"></div>
+        <p>uniformly in r. If D<sub>n</sub> ≥ 2, then at small δ one extreme batch determines C<sub>n</sub>(r, δ) exactly:</p>
+        <div class="math" data-tex="(p_{1},p_{2},\ldots,p_{n})=(\delta/r,\ \delta,\ \delta,\ \ldots,\ \delta)."></div>
+        <p>In words: the worst batch has one input as clean as the promise allows and all others at the ceiling, and the guaranteed ratio grows like r times δ<sup>D<sub>n</sub>−1</sup>, so it falls below one once δ is small enough.</p>
+      </div>
+      <p class="eqn">Eqs. 4 and 5</p>
+      <p>The proof has two moves. Permuting the inputs at random stops the circuit from simply keeping input 1. Because A and A p<sub>out</sub> are affine in each rate (Section 2), only extreme rates need testing, and comparing the first accepted and first harmful fault patterns singles out Eq. 5 at small δ.</p>
+      <p>A required success rate changes the picture only by a simple factor. Fix a floor η on the acceptance below the best achievable for protocols of order D<sub>n</sub>. Relative to the optimum with the same floor at equal rates, the optimal worst-case ratio increases, to leading order, by</p>
+      <div class="math" data-tex="1+\frac{n-D_{n}}{n}\,(r-1)."></div>
+      <p class="eqn">Eq. 6</p>
+      <p>The reason: after the random permutation, a pattern of D<sub>n</sub> flips misses the cleanest site with probability (n − D<sub>n</sub>)/n, and only those patterns pay the full factor r. At nine inputs with D<sub>9</sub> = 2 and a tenfold spread, the factor is 1 + (7/9) · 9 = 8.</p>
+      <p><b>Example A.</b> For the 15-to-1 protocol the worst batch is exactly Eq. 5 throughout 0 &lt; δ ≤ 1/7. Using 28q<sup>3</sup> + 7sq<sup>2</sup> with s = δ/r and q = δ, the leading ratio is p<sub>out</sub>/(δ/r) ≈ (28r + 7)δ<sup>2</sup>. Setting it to one at δ = 0.01 suggests a critical spread near 357. The exact crossing comes from solving K = xA in Eq. S73, which reduces to a quadratic:</p>
+      <div class="math" data-tex="r_{\rm crit}(\delta)=\frac{2\delta}{1-x_{*}},\qquad x_{*}=\frac{\sqrt{B^{2}+256y^{14}}-B}{16y^{7}},\qquad B=1+7y^{8}-y^{14}-7y^{6},\ \ y=1-2\delta ."></div>
+      <p class="eqn">Eq. S78</p>
+      <details class="pf"><summary><span class="tagd">derivation</span><span class="q">Why does the crossing reduce to a quadratic in x?</span></summary><div class="pfbody">
+        <p>The output matches the best input when p<sub>out</sub> = s, that is, (1 − K/A)/2 = (1 − x)/2, which is K = xA. Substituting Eq. S73, 16K = xy<sup>14</sup> + 7xy<sup>6</sup> + 8y<sup>7</sup> and 16xA = x + 7xy<sup>8</sup> + 8x<sup>2</sup>y<sup>7</sup>. Moving everything to one side gives 8y<sup>7</sup>x<sup>2</sup> + Bx − 8y<sup>7</sup> = 0 with B as above, as the paper states. The positive root is x<sub>*</sub>, and s = (1 − x<sub>*</sub>)/2 = δ/r gives r<sub>crit</sub>. The algebra between the paper's two lines is ours.</p>
+      </div></details>
+      <p>For ceilings 0.01, 0.02 and 0.03 the critical spreads are approximately 346.157, 83.671 and 35.868, and r<sub>crit</sub>(δ) ∼ 1/(28δ<sup>2</sup>) as δ → 0. So at δ = 0.01 every spread up to 346 guarantees improvement, while 347 admits a counterexample. The acceptance stays above 86%: its minimum over the promised batches, at all rates equal to δ, is (1 + 15(1 − 2δ)<sup>8</sup>)/16 ≈ 0.860090.</p>
+      <p>The animation finds the critical spread by bisection, using only the exact Eq. S73. Each frame evaluates the worst-case ratio F(δ/r, δ)/(δ/r) at the midpoint of the current bracket, compares it with one, and halves the bracket. The dashed curve is the leading-order approximation (28r + 7)δ<sup>2</sup>, which overshoots the crossing by about 3%.</p>
+      <div class="player" id="pMsSpread">
+        <div class="ptitle"><span class="label">Animation · bisecting for the critical spread at δ = 0.01</span></div>
+        <div class="stage"><svg viewBox="0 0 340 236" role="img" aria-label="The ratio of output error to the cleanest input error as a function of the spread r on a log scale, with the line ratio equals one and a bisection bracket shrinking to r near 346."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--deep)"></i>exact ratio, Eq. S73</span><span><i class="sw" style="background:var(--cool)"></i>(28r + 7)δ²</span><span><i class="sw" style="background:var(--accent)"></i>bracket</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The paper also pins down where 15-to-1 stands among its peers. For 0 &lt; δ ≤ 0.01 it minimizes the worst-case ratio among standard single-round, one-output triorthogonal protocols on fifteen inputs with zero-syndrome postselection, including mixtures and permutations. The argument is a uniqueness property: any such matrix that catches all single and double faults is forced to be the Reed–Muller one, and any matrix with a harmful pattern of weight one or two already has output error above 0.75δ<sup>2</sup> on the randomly ordered extreme batch, against at most 0.42δ<sup>2</sup> for Reed–Muller (Eqs. S79 and S80). Optimality over arbitrary stabilizer circuits remains open.</p>
+      <p class="short"><b>In short:</b> with p<sub>max</sub> ≤ r p<sub>min</sub>, the optimal ratio scales as r δ<sup>D<sub>n</sub>−1</sup> (Eq. 4) and is set by the batch (δ/r, δ, …, δ) (Eq. 5); for 15-to-1 at δ = 0.01, improvement over the best input is guaranteed exactly up to r = 346.157.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Accurate inputs">
+      <span class="num">7 · WHERE THE CLEAN INPUTS GO</span>
+      <h2>How many inputs must be good, and which ones?</h2>
+      <p>A factory usually has a budget ε for its output, not a wish to beat its best input. Suppose a subset S of accurate inputs has error at most ε and the rest, U, have errors up to a fixed ceiling q. From here on the paper allows zero error rates and assumes independent symmetric phase noise. Each fault on an accurate input costs one power of ε, so the question becomes combinatorial: what is the fewest number of accurate inputs that every harmful pattern must touch?</p>
+      <div class="def"><span class="label">Definition · suppression order of a clean set (Eq. S89)</span>
+        <div class="math" data-tex="\nu(S)=\min_{e\in\mathcal E_{\rm log}}\bigl|\operatorname{supp}(e)\cap S\bigr| ."></div>
+        <p>At fixed noisy rates, p<sub>out</sub> = Θ(ε<sup>ν(S)</sup>). In words: the output error falls like ε to the power of the smallest number of clean inputs that any harmful pattern must hit.</p>
+      </div>
+      <p>For the Reed–Muller family the answers are sharp (Eq. S91). Linear suppression needs 2<sup>m−1</sup> − 1 clean inputs, placed on a hyperplane {v ≠ 0 : ℓ(v) = 0} for some nonzero linear function ℓ. Quadratic suppression needs 2<sup>m</sup> − 2, all but one. Cubic suppression needs all 2<sup>m</sup> − 1.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why a hyperplane, and why does quadratic need all but one?</span></summary><div class="pfbody">
+        <p>With S a hyperplane, the noisy set is U = {v : ℓ(v) = 1}. An odd number of vectors from U has ℓ-value 1 when summed, so it cannot be zero; every harmful pattern has odd weight and syndrome zero, hence must use a clean input. The largest possible U with this property has 2<sup>m−1</sup> elements, which is why 2<sup>m−1</sup> − 1 clean inputs are needed. For quadratic suppression, if U contains two distinct points u and v, the triple {u, v, u + v} touches at most one clean input, so at most one input may be noisy. For cubic, every point lies in a triple, so no input may be noisy. These are the paper's arguments in Appendix S4.6, lightly expanded.</p>
+      </div></details>
+      <p><b>Example A.</b> In the 15-to-1 block, take ℓ to be the first bit. The seven labels starting with 0 (0001 to 0111) are the clean set, and the eight starting with 1 are noisy. Any XOR of an odd number of labels starting with 1 starts with 1, so it is never 0000: every harmful pattern must include a clean input. Fourteen clean inputs give quadratic suppression, with p<sub>out</sub> = ((n − 1)/2)(q/(1 − q))ε<sup>2</sup> + O(ε<sup>3</sup>) by Eq. S90, and all fifteen give cubic.</p>
+      <p>The hyperplane placement has exact finite-error formulas (Eqs. S82 to S85). With clean error ε = 10<sup>−3</sup> and noisy error q = 0.02, the paper's Table S2 gives, for n = 15, an output error 1.16901 × 10<sup>−5</sup> at acceptance 0.844837, and a full-box tolerance q<sub>max</sub> = 0.15558046: the eight noisy inputs may be as bad as 15.6% and the output still meets the 10<sup>−3</sup> budget. We reproduced the first two numbers from Eq. S82. As n grows the tolerance shrinks like 2 log(2 + √3)/n (Eq. S88), so bigger blocks need roughly half their inputs to improve but tolerate less noise on the rest.</p>
+      <p><b>Example B.</b> In the four-input code at d = 5, let e<sub>j</sub> ∈ {0, 1, 2, 3, 4} be the phase shift on input j. A pattern passes when</p>
+      <div class="math" data-tex="e_{1}+2e_{2}+3e_{3}+4e_{4}\equiv0\pmod 5,"></div>
+      <p>and an accepted pattern corrupts the output when e<sub>1</sub> + e<sub>2</sub> + e<sub>3</sub> + e<sub>4</sub> ≢ 0 (mod 5). For instance (1, 2, 0, 0) passes because its weighted sum is 5, yet its plain sum is 3, a logical error. Every pair of inputs supports four such harmful patterns among its sixteen nonzero shift pairs; we confirmed this for all six pairs by enumeration. Each nonzero shift has probability p<sub>j</sub>/4, so a harmful pair pattern has probability about p<sup>2</sup>/16. If one input has error p<sup>3</sup> and three have error p, each of the three pairs avoiding the cleanest input contributes 4 · p<sup>2</sup>/16 = p<sup>2</sup>/4, so p<sub>out</sub> = 3p<sup>2</sup>/4 + O(p<sup>3</sup>). Again the output suppresses errors overall and still diverges from p<sub>min</sub>. In these polynomial codes any ℓ + 1 sites can support a logical error and no ℓ sites can, so only the number of accurate inputs matters, not their placement.</p>
+      <p class="short"><b>In short:</b> the output falls like ε<sup>ν(S)</sup>, where ν(S) is the fewest clean inputs a harmful pattern must hit; for 15-to-1 that takes 7 clean inputs on a hyperplane for linear, 14 for quadratic and 15 for cubic suppression, and in polynomial codes only the count matters.</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Pass rates">
+      <span class="num">8 · CERTIFYING FROM PASS RATES</span>
+      <h2>What does the fraction of passing blocks reveal about the output?</h2>
+      <p>Sometimes nothing is calibrated, and an experiment records only the fraction of blocks that pass. The paper asks for the largest output error consistent with a pass rate of at least a, over every allocation of independent phase-flip rates with p<sub>j</sub> ≤ (d − 1)/d.</p>
+      <div class="fact"><span class="label">Eq. 7 · the sharp qubit bound (Proposition S8)</span>
+        <p>For the punctured Reed–Muller protocols (n = 2<sup>m</sup> − 1, m ≥ 4), a lower bound A ≥ a gives</p>
+        <div class="math" data-tex="p_{\rm out}\leq\begin{cases}1/2,&a\leq1/4,\\[2pt] t^{3}/a,&a>1/4,\end{cases}\qquad t=\frac{1-\sqrt{(4a-1)/3}}{2},"></div>
+        <p>and the bound is attained. In words: the most dangerous way to reach a given pass rate is to put all the noise on one harmful triple, each of its three inputs flipping with probability t, and leave everything else perfect.</p>
+      </div>
+      <p>The extremal batch is easy to check. With rate t on the three inputs of a triple and zero elsewhere, a block passes when none or all three flip, so A = (1 − t)<sup>3</sup> + t<sup>3</sup>, and it is wrong exactly when all three flip, so N = t<sup>3</sup>. Solving (1 − t)<sup>3</sup> + t<sup>3</sup> = a, which is 1 − 3t + 3t<sup>2</sup> = a, gives the formula for t.</p>
+      <details class="pf"><summary><span class="tagd">proof idea</span><span class="q">Why can no other allocation of errors be worse?</span></summary><div class="pfbody">
+        <p>The paper's proof (Appendix S7.2) splits by the number of noisy sites. With at most four, there is at most one triple, since two triples share at most one site; noise outside the triple only causes rejections and can be dropped, and on the triple the geometric mean of the rates gives the bound by concavity. With five or more noisy sites, suppose some allocation beats the triple. At a maximum of N − F(A), toggling the flip at a site i shifts the syndrome by its label and reverses the parity, which gives the identities (1 − 2p<sub>i</sub>)∂<sub>i</sub>A = q<sub>i</sub> − A and the like (Eq. S149). Summing the stationarity conditions over the sites gives a lower bound on E − N, the probability of an even-weight rejection minus that of an accepted error. An arithmetic-geometric mean bound on the character sum, A ≥ √P with P = Π(1 − 2p<sub>i</sub>), gives an upper bound E − N ≤ (1 − A)<sup>2</sup>/2. The two contradict each other, by the explicit positivity of t<sup>2</sup>[1 + t(1 − 2t)(8 − 9t)]/(2(1 − 2t)) (Eq. S153).</p>
+      </div></details>
+      <p><b>Example A.</b> At A = 0.30, t = (1 − √(0.2/3))/2 ≈ 0.3709 and the triple gives p<sub>out</sub> ≈ 0.1701. At the same acceptance, four linearly independent check columns with error 1 − 0.30<sup>1/4</sup> and perfect inputs elsewhere give zero output error: only the no-flip pattern passes. So the pass rate alone leaves the output anywhere between 0 and 0.17. At A = 0.99, fitting one equal rate to Eq. S69 predicts p<sub>out</sub> ≈ 1.054 × 10<sup>−8</sup>, whereas the noisy triple reaches 3.779 × 10<sup>−8</sup>, larger by a factor of 3.59. We reproduced all three numbers.</p>
+      <p>As the pass rate approaches one, the ratio of the worst case to the equal-rate fit tends to 2n<sup>2</sup>/(9(n − 1)) (Eq. S154), which grows linearly with block size; for n = 15 it is 450/126 ≈ 3.57 (our evaluation). The worst case itself does not depend on n at all, because the extremal triple ignores the other inputs: Table S5 lists 3.779 × 10<sup>−8</sup> at A = 0.99 for n = 15, 31, 63 and 127.</p>
+      <div class="fact"><span class="label">Fact · the two families differ (Appendix S7.1)</span>
+        <p>For the prime-dimensional polynomial codes, equal input error rates maximize p<sub>out</sub> at every attainable acceptance. In words: for those codes the naive equal-rate fit is already the worst case, while for the qubit codes it can underestimate the error several times over.</p>
+      </div>
+      <p>For a fixed number of independent attempts with unchanged input rates, the paper turns a one-sided Clopper–Pearson lower confidence limit on A into an upper confidence limit on p<sub>out</sub> (Appendix S7.4). It also says plainly what pass statistics cannot do: they cannot rule out correlated errors that inject logical triples directly.</p>
+      <p class="short"><b>In short:</b> from a pass rate a ≥ 1/4 alone, the sharp bound is p<sub>out</sub> ≤ t<sup>3</sup>/a, attained by one noisy triple (Eq. 7); at A = 0.99 that is 3.59 times the equal-rate estimate for 15-to-1, while polynomial codes have equal rates as their worst case.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Where</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Theorem 1 (Eq. 1)</td><td>best guaranteed factor 1 + (n − 1)κ<sub>ψ</sub> ≥ n; infinite for qubit T states and for d ≡ 1 (mod 3)</td></tr>
+          <tr><td>Table 1</td><td>C<sub>n</sub>* = 21.56 at d = 5 and 1159.08 at d = 11 (n = d − 1); κ<sub>M<sub>5</sub></sub> = [(1 + √5)/2]<sup>4</sup>, κ<sub>M<sub>11</sub></sub> ≈ 128.676, κ<sub>M<sub>17</sub></sub> ≈ 1128.94</td></tr>
+          <tr><td>Eq. 2</td><td>any finite guarantee forces A(p) ≤ p<sup>n−1</sup>; the optimal protocol accepts [p/(d − 1)]<sup>n−1</sup>, e.g. 10<sup>−27</sup> at d = 11, n = 10, p = 0.01</td></tr>
+          <tr><td>Opening example</td><td>p<sub>out</sub> = 28p<sup>3</sup> + O(p<sup>4</sup>) with p<sub>min</sub> = p<sup>4</sup>; ratio ∼ 28/p</td></tr>
+          <tr><td>Theorem 2, Eq. 6</td><td>C<sub>n</sub>(r, δ) = Θ(rδ<sup>D<sub>n</sub>−1</sup>); D<sub>n</sub> = 1 for n ≤ 8, D<sub>9</sub> = 2, D<sub>15</sub> ≥ 3; penalty factor 8 at n = 9, r = 10</td></tr>
+          <tr><td>Eq. S78</td><td>15-to-1 critical spreads 346.157, 83.671, 35.868 at δ = 0.01, 0.02, 0.03; minimum acceptance 0.860090 at δ = 0.01</td></tr>
+          <tr><td>Eq. S74</td><td>fixed minimum s = 10<sup>−3</sup>: noisy ceiling 0.03177036 (31.77 s), acceptance 0.636409; s = 10<sup>−4</sup>: 0.01504322 (150.43 s), acceptance 0.808802</td></tr>
+          <tr><td>Table S1</td><td>n = 15, 31, 63, 127: clean counts (7, 14, 15) up to (63, 126, 127); cubic coefficients 35, 155, 651, 2667; p<sub>th</sub> = 0.14148029, 0.06939267, 0.03435798, 0.01709455</td></tr>
+          <tr><td>Table S2</td><td>hyperplane placement, ε = 10<sup>−3</sup>, q = 0.02: p<sub>out</sub> = 1.16901 × 10<sup>−5</sup> (n = 15) to 9.52984 × 10<sup>−4</sup> (n = 127); acceptance 0.844837 to 0.258430</td></tr>
+          <tr><td>Eq. 7, Table S5</td><td>at A = 0.30, p<sub>out</sub> ≤ 0.1701; at A = 0.99, equal-rate fit 1.054 × 10<sup>−8</sup> versus maximum 3.779 × 10<sup>−8</sup> (factor 3.59) for n = 15</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We brute-forced the 2<sup>15</sup> flip patterns to confirm Eqs. S67, S68 and S73 on a heterogeneous batch, counted the 35 triples, re-evaluated Eq. S78 (346.157, 83.671, 35.868 and 0.860090), the threshold 0.14148, the hyperplane values of Table S2 for n = 15, the pass-rate numbers 0.1701, 1.054 × 10<sup>−8</sup> and 3.779 × 10<sup>−8</sup>, and the four harmful patterns per pair in the d = 5 code. We did not check the semidefinite-programming proof of Theorem 1, the triorthogonal optimality claim, or the qutrit and higher-dimensional tables.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is shown.</b> The qubit Reed–Muller results are fully explicit: the character-sum formulas, the extreme batch for 15-to-1, the critical spread, the clean-input counts and the pass-rate bound of Proposition S8 all come with proofs short enough to follow, and every number we recomputed matched. The no-go part of Theorem 1 for qubits rests on a simple and convincing fact: a qubit magic state has no stabilizer flag, so no test can catch errors without risking the target.</p>
+      <p><b>What is claimed with longer proofs.</b> The exact value 1 + (n − 1)κ<sub>ψ</sub> uses semidefinite programming duality and a structure theorem for accepted stabilizer branches (Appendix S1). Theorem 2's Θ-scaling, the finite semidefinite test and the n = 2 solution are in Appendix S2, and we followed only their outline. The optimality of 15-to-1 is proved only within one-round triorthogonal protocols with zero-syndrome postselection; optimality over arbitrary stabilizer circuits is stated as open.</p>
+      <p><b>Modeling assumptions.</b> Clifford gates and checks are ideal, inputs are independent, and for Sections 7 and 8 the phase noise is symmetric across nonzero shifts (an extra assumption when d &gt; 2). In real factories the Cliffords are themselves noisy and errors can be correlated; the paper notes that pass statistics cannot detect correlated errors that inject logical triples.</p>
+      <p><b>Status.</b> Version 1 of a single-author preprint, not refereed. The paper discloses that ChatGPT and Gemini were used for analytical derivations, numerical calculations, literature synthesis and editing, and that the author checked all derivations and numerical results.</p>
+      <p><b>Why it is worth knowing.</b> The paper turns a vague engineering worry (some inputs are worse than others) into precise statements, and the tools are ones a student can use: twirling to reduce a quantum channel to coins, a parity-check matrix whose columns are all nonzero vectors, and a character sum that computes probabilities over a linear code. The same Hamming-type matrix underlies the classical [15, 11, 3] Hamming code, whose weight-three codewords are exactly the 35 harmful triples here (this connection is ours). The practical lesson is also clean: a guarantee about a distillation factory needs a guarantee about its inputs, and a pass rate alone can hide a dangerous triple.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Further reading</h2>
+      <div class="refs">
+        <p>S. Yang, <a href="https://arxiv.org/abs/2612.45627" target="_blank" rel="noopener">Distilling magic states from heterogeneous inputs</a>, arXiv:2612.45627 (2026). The paper; the <a href="https://arxiv.org/html/2612.45627" target="_blank" rel="noopener">HTML version</a> contains the main text and all seven appendices.</p>
+        <p>S. Bravyi and A. Kitaev, <a href="https://arxiv.org/abs/quant-ph/0403025" target="_blank" rel="noopener">Universal quantum computation with ideal Clifford gates and noisy ancillas</a>, Phys. Rev. A 71, 022316 (2005). The paper that introduced magic-state distillation, including the 15-to-1 protocol analyzed here.</p>
+        <p>L. Balada Gaggioli and J. Mareček, <a href="https://arxiv.org/abs/2610.31115" target="_blank" rel="noopener">The limits of magic-state distillation</a>, arXiv:2610.31115 (2026). The reduction to a single code projection and the result that quadratic suppression first occurs at nine inputs, used here for D<sub>9</sub> = 2.</p>
+        <p class="note">We read the full text of the paper and the abstract pages of the other two. The eigenvector check for J, the conditioning argument for affinity, the expansion of the character-sum derivation, the seven-triples count, the four-fifths arithmetic, the algebra behind Eq. S78, the label choices in Example A and its numbers at s = 0.003, q = 0.02 and at p = 0.01, the animations, the check of Table 1's entries, the limit 3.57 for n = 15, and the Hamming-code connection are ours.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.45627v1 (main text and Appendices S1 to S7, with the semidefinite-programming and higher-dimensional proofs read in outline). Theorem, proposition and equation numbers match the paper; the section numbers of this chapter are our own.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-45627',date:'2026-12-30',title:'Distilling Magic States from Heterogeneous Inputs',authors:'Yang',field:'quant-ph',tags:['magic states','error correction','probability'],mins:32,
+     dek:'When the inputs to a magic-state factory are unequally noisy, the 15-to-1 protocol can return an output worse than its cleanest input, and no stabilizer protocol can promise otherwise. A calibrated bound on the spread restores a guarantee (up to a spread of 346 at 1% error), and a pass rate alone pins down the worst case exactly.'},
     {id:'2612-42356',date:'2026-12-29',title:'Sharper Bounds for the Limiting Value of Robbins\u2019 Problem',authors:'Grau Ribas, S\u00e1nchez Galán',field:'math.PR',tags:['optimal stopping','Poisson process','computer-assisted proof'],mins:35,
      dek:'Pick one of n uniform random numbers on the spot so that its rank among all n is as small as possible: the best long-run expected rank V has no known formula, because rejected numbers keep counting against you. An exact identity that charges a concrete rule only for its wrong decisions, plus a rule that remembers counts in sinking cells, prove 2.303 &lt; V &lt; 2.3083, and a simulation with proved coverage puts V at 2.30651.'},
     {id:'2612-40953',date:'2026-12-28',title:'Proportional Cake Cutting in Linear Expected Queries',authors:'Shah',field:'cs.GT',tags:['fair division','randomized algorithms','query complexity'],mins:40,
@@ -28431,6 +28763,82 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
         el('rect',{x:HX-7,y:HY(fr.acc),width:14,height:HY(0)-HY(fr.acc),fill:'var(--ok)',opacity:.45,rx:2});
         z.forEach(v=>{el('circle',{cx:HX,cy:HY(v),r:4.5,fill:'var(--muted)'});el('text',{x:HX+16,y:HY(v)+3,class:'lab'}).textContent=v});
         el('text',{x:HX,y:HY(0)+12,class:'lab'}).textContent='height';
+      });
+    })();
+  })();
+
+
+  // ================= 2612.45627: heterogeneous magic-state distillation =================
+  (function(){
+    const bin=v=>v.toString(2).padStart(4,'0');
+    // --- Example A: XOR syndromes of the 15-to-1 block ---
+    (function(){
+      const root=document.getElementById('pMsXor');if(!root)return;const P=Player(root);
+      const labs=[];for(let v=1;v<16;v++)labs.push(v);
+      const syn=S=>S.reduce((a,b)=>a^b,0);
+      const tri=[];for(let a=1;a<16;a++)for(let b=a+1;b<16;b++){const c=a^b;if(c>b)tri.push([a,b,c])}
+      const through1=tri.filter(t=>t.includes(1)),avoid1=tri.filter(t=>!t.includes(1));
+      const pats=[
+        {S:[],t:'No flips',m:'Every input arrived as a perfect |T⟩. The XOR of an empty set is 0000, the weight is 0, so the block passes and the output is correct. This happens with probability Π(1 − p<sub>i</sub>).'},
+        {S:[1],t:'One flip',m:'Input 0001 flipped. The syndrome is its own label, 0001 ≠ 0000, so the block is rejected. Every label is nonzero, so every single flip is caught.'},
+        {S:[1,2],t:'Two flips',m:'Inputs 0001 and 0010 flipped. Their XOR is 0011 ≠ 0000: rejected. Labels are distinct, so two flips never cancel.'},
+        {S:[1,2,3],t:'A harmful triple',m:'Add input 0011. Now 0001 ⊕ 0010 ⊕ 0011 = 0000, so the checks pass, and the weight 3 is odd (g · e = 1). The block is accepted with a logical error: the cheapest way to fool the protocol.'},
+        {S:[5,10,15],t:'Another triple',m:'0101 ⊕ 1010 ⊕ 1111 = 0000 and the weight is odd. Any two labels u, v determine a harmful third label u ⊕ v.'},
+        {S:[1,2,4,7],t:'Four flips, harmless',m:'0001 ⊕ 0010 ⊕ 0100 ⊕ 0111 = 0000, so the block passes, but the weight 4 is even (g · e = 0). The flips cancel on the logical qubit and the output is correct.'},
+        {S:labs.slice(),t:'All fifteen flip',m:'Each bit position is 1 in exactly eight labels, so the XOR of all fifteen is 0000. The weight 15 is odd: accepted, and wrong. Such patterns are vanishingly rare at small p.'},
+        {S:[],clean:1,hi:through1.flat(),t:`Triples through 0001: ${through1.length}`,m:`Suppose input 0001 is the cleanest. Searching all pairs finds ${tri.length} harmful triples, and ${through1.length} of them contain 0001: ${through1.map(t=>'{'+t.map(bin).join(', ')+'}').slice(0,3).join(', ')}, and ${through1.length-3} more. Each costs a factor s from the clean input.`},
+        {S:[2,4,6],clean:1,t:`Triples avoiding 0001: ${avoid1.length}`,m:`The other ${avoid1.length} triples, such as {0010, 0100, 0110} shown here, never touch the clean input. Each has probability about q<sup>3</sup>, which is where p<sub>out</sub> ≈ ${avoid1.length}q<sup>3</sup> + ${through1.length}sq<sup>2</sup> comes from: no matter how clean input 0001 is, these ${avoid1.length} remain.`}
+      ];
+      const F=pats.map(o=>{const s=syn(o.S),w=o.S.length,acc=s===0,bad=acc&&w%2===1;
+        const v=o.S.length===0&&o.clean?'':(acc?(bad?'accepted · logical error':'accepted · output correct'):'rejected');
+        return{S:o.S,s,w,acc,bad,clean:o.clean,hi:o.hi||[],t:o.t,c:o.m+(o.clean&&!o.S.length?'':` <b>syndrome ${bin(s)}, weight ${w}: ${v}</b>`)}});
+      F.delay=5600;
+      P.load(F,(fr,el)=>{
+        labs.forEach((v,i)=>{const col=i%5,row=Math.floor(i/5),x=12+col*64,y=10+row*46;
+          const on=fr.S.includes(v),cl=fr.clean===v,hi=fr.hi.includes(v);
+          el('rect',{x,y,width:56,height:38,rx:6,fill:on?'var(--bad)':cl?'var(--ok)':hi?'var(--accent)':'none',opacity:on||cl?0.85:hi?0.25:1,stroke:'var(--line)','stroke-width':1});
+          el('text',{x:x+28,y:y+17,class:'lab',style:'font-size:12px;fill:'+(on||cl?'#fff':'var(--fg)')}).textContent=bin(v);
+          el('text',{x:x+28,y:y+31,class:'lab',style:'font-size:9.5px;fill:'+(on||cl?'#fff':'var(--muted)')}).textContent='input '+v;});
+        el('text',{x:62,y:174,class:'lab',style:'font-size:11px'}).textContent='syndrome (XOR)';
+        bin(fr.s).split('').forEach((b,i)=>{const x=126+i*26;el('rect',{x,y:160,width:22,height:22,rx:4,fill:b==='1'?'var(--cool)':'none',stroke:'var(--line)'});
+          el('text',{x:x+11,y:175,class:'lab',style:'font-size:12px;fill:'+(b==='1'?'#fff':'var(--fg)')}).textContent=b;});
+        el('text',{x:276,y:174,class:'lab',style:'font-size:11px'}).textContent='weight '+fr.w;
+        const verdict=fr.clean&&!fr.S.length?`${fr.hi.length/3} triples contain the clean input`:fr.clean?'a triple that avoids the clean input':fr.acc?(fr.bad?'passes the checks, flips the output':'passes the checks, output intact'):'caught by the checks';
+        el('text',{x:170,y:212,class:'lab',style:'font-size:12.5px;fill:'+(fr.clean?'var(--fg)':fr.acc?(fr.bad?'var(--bad)':'var(--ok)'):'var(--cool)')}).textContent=verdict;
+      });
+    })();
+
+    // --- Example A: bisection for the critical spread at delta = 0.01 ---
+    (function(){
+      const root=document.getElementById('pMsSpread');if(!root)return;const P=Player(root);
+      const d=0.01;
+      const Fo=(s,q)=>{const x=1-2*s,y=1-2*q,A=(1+7*y**8+8*x*y**7)/16,K=(x*y**14+7*x*y**6+8*y**7)/16;return{A,p:(1-K/A)/2}};
+      const R=r=>Fo(d/r,d).p/(d/r),Lead=r=>(28*r+7)*d*d;
+      const y=1-2*d,B=1+7*y**8-y**14-7*y**6,xs=(Math.sqrt(B*B+256*y**14)-B)/(16*y**7),rc=2*d/(1-xs);
+      const X=r=>36+288*Math.log10(r)/3,Y=v=>196-v*56;
+      const fr=[];let lo=100,hi=1000;
+      fr.push({lo:null,hi:null,mid:null,t:'The worst-case ratio',c:`For each spread r, the worst batch is (δ/r, δ, …, δ) with δ = 0.01. The curve is p<sub>out</sub>/p<sub>min</sub> from the exact Eq. S73. Below the line at 1 the protocol is guaranteed to beat its best input. At r = 1 the ratio is ${R(1).toFixed(4)}; at r = 1000 it is ${R(1000).toFixed(3)}.`});
+      fr.push({lo,hi,mid:null,t:'Bracket [100, 1000]',c:`The ratio is ${R(100).toFixed(4)} at r = 100 (below 1) and ${R(1000).toFixed(4)} at r = 1000 (above 1), so the crossing lies between them. Each step tests the midpoint.`});
+      for(let k=0;k<12;k++){const mid=(lo+hi)/2,v=R(mid),below=v<1;
+        fr.push({lo,hi,mid,v,t:`Step ${k+1}: r = ${mid.toFixed(3)}`,c:`At r = ${mid.toFixed(3)} the clean input has error ${(d/mid).toExponential(3)} and the output ${Fo(d/mid,d).p.toExponential(4)}, ratio ${v.toFixed(5)}. ${below?'Below 1: improvement holds, so the crossing is to the right.':'Above 1: improvement fails, so the crossing is to the left.'}`});
+        if(below)lo=mid;else hi=mid;}
+      fr.push({lo,hi,mid:rc,v:R(rc),fin:true,t:`Critical spread ≈ ${rc.toFixed(3)}`,c:`The bracket is now [${lo.toFixed(3)}, ${hi.toFixed(3)}]. The closed form of Eq. S78 gives r<sub>crit</sub> = ${rc.toFixed(3)}, inside it. Every spread up to 346 guarantees p<sub>out</sub> ≤ p<sub>min</sub>; at 347 the ratio is ${R(347).toFixed(5)}. The leading-order line crosses at ${(1/(28*d*d)-0.25).toFixed(1)}.`});
+      fr.delay=3600;
+      P.load(fr,(f,el)=>{
+        el('line',{x1:X(1),y1:Y(0),x2:X(1000),y2:Y(0),stroke:'var(--line)'});
+        el('line',{x1:X(1),y1:Y(0),x2:X(1),y2:Y(3),stroke:'var(--line)'});
+        [1,10,100,1000].forEach(r=>el('text',{x:X(r),y:Y(0)+13,class:'lab'}).textContent=r);
+        [0,1,2,3].forEach(v=>el('text',{x:X(1)-12,y:Y(v)+3,class:'lab'}).textContent=v);
+        el('text',{x:X(31.6),y:Y(0)+27,class:'lab'}).textContent='spread r (log scale)';
+        el('line',{x1:X(1),y1:Y(1),x2:X(1000),y2:Y(1),stroke:'var(--fg)','stroke-dasharray':'3 3',opacity:.6});
+        if(f.lo){el('rect',{x:X(f.lo),y:Y(3),width:Math.max(1.5,X(f.hi)-X(f.lo)),height:Y(0)-Y(3),fill:'var(--accent)',opacity:.14});
+          [f.lo,f.hi].forEach(r=>el('line',{x1:X(r),y1:Y(3),x2:X(r),y2:Y(0),stroke:'var(--accent)','stroke-width':1.2}));}
+        let a='',b='';for(let u=0;u<=150;u++){const r=10**(3*u/150);a+=(u?'L':'M')+X(r).toFixed(1)+' '+Y(Math.min(3,R(r))).toFixed(1);b+=(u?'L':'M')+X(r).toFixed(1)+' '+Y(Math.min(3,Lead(r))).toFixed(1)}
+        el('path',{d:b,fill:'none',stroke:'var(--cool)','stroke-width':1.6,'stroke-dasharray':'5 3'});
+        el('path',{d:a,fill:'none',stroke:'var(--deep)','stroke-width':2.2});
+        if(f.mid){el('circle',{cx:X(f.mid),cy:Y(f.v),r:4.5,fill:f.fin?'var(--ok)':f.v<1?'var(--ok)':'var(--bad)'});
+          el('text',{x:170,y:16,class:'lab',style:'font-size:11.5px;fill:var(--fg)'}).textContent=`r = ${f.mid.toFixed(3)}   ratio = ${f.v.toFixed(5)}`;}
+        else el('text',{x:170,y:16,class:'lab',style:'font-size:11.5px;fill:var(--fg)'}).textContent='δ = 0.01, batch (δ/r, δ, …, δ)';
       });
     })();
   })();
