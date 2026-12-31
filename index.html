@@ -21696,10 +21696,389 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-47276" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Thu, Dec 31</span></div>
+  <div class="paperhead">
+    <h1>Lollipop Graphs Maximize Cover Time</h1>
+    <p class="meta">Ryan Aghazadeh · submitted to arXiv Dec 29, 2026 · cs.DM (also math.CO, math.PR) · <a href="https://arxiv.org/abs/2612.47276" target="_blank" rel="noopener">arXiv 2612.47276</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">Of all connected graphs on n vertices, the one on which a random walk takes longest to visit every vertex is, for every n ≥ 6, a lollipop: a complete graph on about 2n/3 vertices with a path of the remaining vertices hanging off one corner. A random walk moves to a uniformly chosen neighbor at every step, and its cover time is the first moment it has seen every vertex. Feige showed in 1995 that the largest possible expected cover time is (4/27 + o(1))n<sup>3</sup> and that lollipops reach it to leading order, but leading order leaves room for many near misses, and nobody had proved which graph actually wins. Aghazadeh proves that the exact winner is always a lollipop, that it is unique, and which clique size it has, both when the walk starts at the worst vertex and when it starts from the stationary distribution. The same answer holds when the walk only has to visit a chosen set of r target vertices, for every r. The tools are short and reusable: a walk that returns to its start crosses every directed edge equally often on average, so steps can be counted by watching one edge; the time to visit more targets is submodular, with a bound built from random spanning trees; and on a lollipop the work left after the walk first reaches the end of the path can be computed exactly. Small orders are settled by an exact computer search, and the three main theorems are checked in Lean 4.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what the expected cover time C<sub>x</sub>(G) is, how the stationary distribution π(x) = deg(x)/2m enters, and how to compute cover times for a small graph by solving one linear system per set of visited vertices;</li>
+        <li>why a clique of k vertices with a path of ℓ edges takes about k<sup>2</sup>ℓ steps to cover, and why this peaks at k = 2n/3 with value 4n<sup>3</sup>/27;</li>
+        <li>Lemma 4 (Eq. 1): a closed walk crosses every directed edge E[σ]/2m times on average, and what that gives for round trips (Eq. 2) and for paths of bridges (Eq. 3);</li>
+        <li>the main theorems: the unique maximizers L(⌊2n/3⌋, n − ⌊2n/3⌋) from a worst start and L(⌊(2n + 1)/3⌋, ·) from stationarity, the target-set version (Theorem 1), the best non-lollipop (Theorem 2) and the stability statement (Theorem 3);</li>
+        <li>Lemma 8, which computes exactly what is left to do once the walk first reaches the leaf, and Eq. 17, which decides between neighboring clique sizes;</li>
+        <li>the submodularity bound of Lemma 5 (Eq. 5) with its spanning-tree lengths, and how the dense core and Proposition 7 reduce every competitor to a clique with a few edges missing and one path attached;</li>
+        <li>how the small orders are closed: the two-checkbox trick (Eq. 18), a finite comparison in exact arithmetic, and a Lean verification.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>G, n, m</dt><dd>a connected simple undirected graph, its number of vertices, and its number of edges</dd>
+        <dt>deg(x), y ∼ x</dt><dd>the degree of x, and "y is a neighbor of x"</dd>
+        <dt>X<sub>0</sub>, X<sub>1</sub>, …</dt><dd>simple random walk: each step goes to a uniformly chosen neighbor</dd>
+        <dt>π(x)</dt><dd>the stationary distribution deg(x)/2m</dd>
+        <dt>T<sub>cov</sub>, C<sub>x</sub>(G)</dt><dd>cover time (first time every vertex has been visited) and its mean from start x</dd>
+        <dt>C<sub>max</sub>, C<sub>π</sub></dt><dd>the mean cover time from the worst start, and from a start drawn from π</dd>
+        <dt>H(x, y), H<sub>π</sub>(y)</dt><dd>mean time to first reach y from x, and from a stationary start</dd>
+        <dt>ρ(x, y)</dt><dd>(H(x, y) + H(y, x))/2m, the mean number of times a round trip crosses each directed edge</dd>
+        <dt>L(k, ℓ)</dt><dd>the lollipop: a clique K<sub>k</sub> with a path p<sub>0</sub>p<sub>1</sub>⋯p<sub>ℓ</sub> attached at a = p<sub>0</sub>; n = k + ℓ</dd>
+        <dt>a, v, ordinary</dt><dd>the attachment p<sub>0</sub>, the leaf p<sub>ℓ</sub>, and the clique vertices other than a</dd>
+        <dt>q, M</dt><dd>q = k − 1, and M, the sum of degrees in the part without the path (M = kq for a lollipop)</dd>
+        <dt>A(k, ℓ)</dt><dd>L(k, ℓ) with the clique edge between a and one ordinary vertex x deleted</dd>
+        <dt>T<sub>A</sub>, C<sub>x</sub>(A)</dt><dd>for a set A of targets: the first time all of A has been visited, and its mean from x</dd>
+        <dt>b, s, t</dt><dd>⌊2n/3⌋, ⌊(2n + 1)/3⌋ and ⌈2n/3⌉, the winning clique sizes</dd>
+        <dt>H<sub>h</sub></dt><dd>the harmonic number 1 + 1/2 + ⋯ + 1/h</dd>
+        <dt>R<sub>i</sub>, r<sub>j</sub>, γ<sub>j</sub></dt><dd>the mean work left after first reaching the leaf, its average over the clique, and the extra at a (Section 5)</dd>
+        <dt>η, κ, Λ</dt><dd>ℓ/k, q + 2η and kℓ + 1</dd>
+        <dt>F<sub>G</sub>(U), Q<sub>i</sub>(A)</dt><dd>the expected length of the smallest subtree containing U in a random spanning tree (lengths 1/c), and the adjusted cover time (Section 6)</dd>
+        <dt>S, α, d, X</dt><dd>the dense core, its density, the number of clique edges it misses, and the number of extra edges outside it (Section 7)</dd>
+      </dl>
+      <p>The paper uses the letter A both for a target set and for the graph A(k, ℓ); which one is meant is always clear from whether it has arguments.</p>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: the lollipop L(4, 2).</b> Six vertices: a clique on three ordinary vertices x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub> and the attachment a, then the path a, p<sub>1</sub>, v. It has m = 8 edges, so 2m = 16, and the degrees are 3, 3, 3, 4, 2, 1. The paper identifies it as the slowest graph to cover on six vertices. Every number for it in this chapter can be checked with a pencil or a 6 × 6 linear system; the exact values we quote that do not appear in the paper are from our own computation and are marked.</li>
+        <li><b>Example B: the two ten-vertex lollipops L(6, 4) and L(7, 3).</b> They take exactly the same mean time, 141 steps, to reach the leaf from an ordinary vertex, yet they have different cover times, and which one is larger depends on how the walk starts. This is the paper's Figure 3.</li>
+      </ul>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Cover time">
+      <span class="num">1 · THE QUESTION</span>
+      <h2>How long does a random walk take to see a whole graph?</h2>
+      <p>Picture a token on a vertex of a graph. At every tick it moves along a uniformly chosen edge at its current vertex. This <span class="term">simple random walk</span> is the most basic way to explore a network without a map, and it is the engine behind randomized algorithms for connectivity, sampling and search. The natural cost measure is how long it takes to see everything.</p>
+      <div class="def"><span class="label">Definition · cover times</span>
+        <div class="math" data-tex="C_{x}(G)=\mathbb{E}_{x}[T_{\mathrm{cov}}],\qquad C_{\max}(G)=\max_{x}C_{x}(G),\qquad C_{\pi}(G)=\sum_{x}\pi(x)\,C_{x}(G),\quad \pi(x)=\frac{\deg_{G}(x)}{2m}."></div>
+        <p>In words: T<sub>cov</sub> is the first time at which every vertex has been visited; C<sub>x</sub> is its mean when the walk starts at x; C<sub>max</sub> takes the worst starting vertex, and C<sub>π</sub> averages over starts chosen with probability proportional to degree.</p>
+      </div>
+      <p>The weights π(x) = deg(x)/2m are not arbitrary. They form the <span class="term">stationary distribution</span> of the walk: if the token starts at a random vertex chosen this way, then after one step it is again distributed this way, and so at every later step.</p>
+      <div class="fact"><span class="label">Fact · the stationary distribution</span>
+        <p>For simple random walk on a connected graph, the distribution π(x) = deg(x)/2m is preserved by a step. In words: high-degree vertices are visited in proportion to their degree in the long run.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Why does one step leave π unchanged?</span></summary><div class="pfbody">
+        <p>This standard check is ours. The probability of being at x after one step is the sum over neighbors y of x of π(y) times the chance 1/deg(y) of moving from y to x. Each term is (deg(y)/2m)(1/deg(y)) = 1/2m, and there are deg(x) terms, so the total is deg(x)/2m = π(x). The 2m in the denominator is the sum of all degrees, since every edge contributes to two of them.</p>
+      </div></details>
+      <p>For one fixed graph the cover time can be computed exactly, though not cheaply. The state of the problem is the current vertex together with the set of targets still unvisited. If the walk stands on a target, it is crossed off for free; otherwise it takes one step and the remaining expectation is the average over the neighbors. The paper (Appendix C.2) writes this as a system that is solved in increasing order of the number of targets, starting from C<sub>i</sub>(∅) = 0:</p>
+      <div class="math" data-tex="C_{i}(A)=C_{i}(A\setminus\{i\})\ \ (i\in A),\qquad \deg(i)\bigl(C_{i}(A)-1\bigr)=\sum_{j\sim i}C_{j}(A)\ \ (i\notin A)."></div>
+      <p>In words: for each set A of targets still to visit, the expected remaining time at a non-target vertex is one plus the average over its neighbors. Each set A gives one linear system, and the full cover time is the case A = V.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does this system have exactly one solution?</span></summary><div class="pfbody">
+        <p>This is the paper's argument. The difference of two solutions is zero on the targets and equals the average of its neighbors elsewhere. A function that is the average of its neighbors cannot have a strict maximum or minimum away from the targets: at a maximum all neighbors must share the maximal value, and by connectivity that value spreads until it reaches a target. So the maximum and minimum of the difference are both attained on the targets, where it is zero, and the difference vanishes everywhere.</p>
+      </div></details>
+      <p>The catch is the count. There are 2<sup>n</sup> target sets for each graph, and the number of graphs grows much faster still, so the question of which graph is worst cannot be settled by computation alone. A proof has to rule out almost all graphs by argument.</p>
+      <p><b>Example A.</b> Solving the system for L(4, 2) over its 2<sup>6</sup> = 64 target sets gives, from each ordinary vertex, C<sub>x</sub> = 3081/95 ≈ 32.43, the worst start and the paper's value for the six-vertex maximum. From a the mean is about 30.99, from p<sub>1</sub> about 22.66, and from the leaf v exactly 37/3 (these three are from our computation). Averaging with the weights 3/16, 3/16, 3/16, 4/16, 2/16, 1/16 gives C<sub>π</sub> = 59039/1995 ≈ 29.59, again matching the paper's table for n = 6. The path on six vertices, for comparison, has worst-start cover time 31.</p>
+      <p>The record for large n was set by Feige [7], who proved that C<sub>max</sub>(G) is at most (4/27 + o(1))n<sup>3</sup> for every connected graph on n vertices, and that lollipops attain this to leading order. Brightwell and Winkler [3] had earlier proved that lollipops maximize the hitting time of a single vertex, and suspected that they also maximize cover time. This paper proves that suspicion exactly.</p>
+      <p class="short"><b>In short:</b> the cover time is the time for a random walk to see every vertex; for one graph it is computed by one linear system per target set; the largest possible mean is (4/27 + o(1))n<sup>3</sup>, and the question is which graph attains the exact maximum.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · The lollipop">
+      <span class="num">2 · WHY A LOLLIPOP IS SLOW</span>
+      <h2>What makes a clique with a tail so hard to cover?</h2>
+      <p>Two features slow a walk down: a region where it gets trapped, and a distant place it rarely reaches. A lollipop combines the two in the most efficient way.</p>
+      <div class="def"><span class="label">Definition · the lollipop L(k, ℓ)</span>
+        <p>Take a complete graph K<sub>k</sub> and attach a path p<sub>0</sub>p<sub>1</sub>⋯p<sub>ℓ</sub> at one of its vertices, a = p<sub>0</sub>. The path has ℓ edges and ends at the leaf v = p<sub>ℓ</sub>, so n = k + ℓ. The clique vertices other than a are called ordinary. Paths (k = 2) and cliques (ℓ = 0) count as lollipops. In words: a dense ball of k vertices on a stick of ℓ edges.</p>
+      </div>
+      <p>The paper's heuristic is a three-line estimate. Each time the walk is at a, it steps onto the path with probability 1/k, and from p<sub>1</sub> it reaches the leaf before returning to a with probability only 1/ℓ. So it needs about kℓ visits to a before it reaches the leaf. Between visits it wanders in the clique, and from an ordinary vertex it takes about k steps to come back to a. That makes about k<sup>2</sup>ℓ steps in all. By the time the walk reaches the leaf, it has usually seen the whole clique too, so this is also the cover time to leading order.</p>
+      <div class="math" data-tex="k^{2}\ell=k^{2}(n-k)\ \text{ is largest at }\ k=\tfrac{2n}{3},\ \text{ where it equals }\ \tfrac{4n^{3}}{27}."></div>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Why is k = 2n/3 the best split?</span></summary><div class="pfbody">
+        <p>This calculus is ours. The derivative of f(k) = nk<sup>2</sup> − k<sup>3</sup> is 2nk − 3k<sup>2</sup> = k(2n − 3k), which is positive for k &lt; 2n/3 and negative after, so the maximum is at k = 2n/3. There f = (4n<sup>2</sup>/9)(n/3) = 4n<sup>3</sup>/27. The trade-off is visible in the formula: a bigger clique traps the walk longer (factor k<sup>2</sup>), but leaves a shorter tail to reach (factor ℓ).</p>
+      </div></details>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Is "about kℓ visits to a" exact?</span></summary><div class="pfbody">
+        <p>This refinement is ours. Each visit to a independently leads to the leaf before the next visit with probability (1/k)(1/ℓ): first the step onto the path, then the gambler's-ruin chance 1/ℓ of walking from distance 1 to distance ℓ before returning to distance 0 on a path. So the number of visits to a before the leaf is geometric with mean exactly kℓ. In Example A that is 4 · 2 = 8 visits.</p>
+      </div></details>
+      <p><b>Example A.</b> For L(4, 2) the heuristic gives k<sup>2</sup>ℓ = 32 steps, close to the exact cover time 32.43. <b>Example B.</b> For n = 10 the heuristic is 144 at k = 6 and 147 at k = 7, against the asymptotic 4n<sup>3</sup>/27 ≈ 148.1. The exact worst-start cover times are 143.065 and 142.945, so leading order cannot separate them; Section 4 does.</p>
+      <p>The animation runs one random walk on Example A with a fixed seed and stops at each new discovery. Edge thickness shows how often each edge has been crossed so far, which previews the counting idea of Section 3. The final frame runs 4000 independent walks and compares their average cover time and their average number of visits to a before the leaf with the exact values 3081/95 and kℓ = 8.</p>
+      <div class="player" id="pLolWalk">
+        <div class="ptitle"><span class="label">Animation · a random walk covering L(4, 2)</span></div>
+        <div class="stage"><svg viewBox="0 0 340 214" role="img" aria-label="The lollipop L(4,2): a four-vertex clique on the left with a two-edge path to the right. Visited vertices are filled, the current vertex is ringed, and edges thicken with the number of crossings."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>current vertex</span><span><i class="sw" style="background:var(--ok)"></i>visited</span><span><i class="sw" style="background:var(--cool)"></i>edge crossings</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> the walk needs about kℓ visits to the attachment, each followed by about k steps in the clique, for about k<sup>2</sup>ℓ steps in all; this peaks at k = 2n/3 with value 4n<sup>3</sup>/27, the asymptotic maximum.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Counting edges">
+      <span class="num">3 · COUNTING STEPS BY COUNTING EDGES</span>
+      <h2>How can one edge tell you how long a walk took?</h2>
+      <p>To compare graphs exactly, the paper needs exact formulas for hitting times, not estimates. The key observation is a symmetry of closed walks. Replace every edge by two directed edges, one in each direction, for 2m directed edges in all. A <span class="term">stopping rule</span> decides when to stop using only what the walk has done so far.</p>
+      <div class="def"><span class="label">Lemma 4 · closed walks cross every directed edge equally often</span>
+        <div class="math" data-tex="\mathbb{E}[N_{uv}(\sigma)]=\frac{\mathbb{E}[\sigma]}{2m}."></div>
+        <p class="eqn">Eq. 1</p>
+        <p>Here σ is a stopping rule with E[σ] &lt; ∞ and X<sub>σ</sub> = X<sub>0</sub>, and N<sub>uv</sub>(σ) counts the steps from u to v up to time σ. In words: if the walk ends where it started, then on average it has used every directed edge the same number of times, so the total number of steps is 2m times the count on any single edge.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why must every directed edge get the same count?</span></summary><div class="pfbody">
+        <p>This is the paper's proof. The decision to stop is made before the walk chooses its next neighbor, so each time the walk leaves u, every neighbor is equally likely. Hence all edges out of u have the same expected count, call it c(u). Because the walk ends where it started, it leaves each vertex as often as it enters it. Taking expectations, deg(u)c(u) = Σ<sub>v∼u</sub> c(v), so c(u) is the average of c over the neighbors of u. Where c is largest, every neighbor must have the same value, and by connectivity c is constant. Summing over the 2m directed edges gives E[σ] = 2m · c, which is Eq. 1.</p>
+      </div></details>
+      <p>Apply this to a round trip: walk from x until hitting y, then on until back at x. Its mean length is H(x, y) + H(y, x), so each directed edge is crossed on average</p>
+      <div class="math" data-tex="\rho(x,y)=\frac{H(x,y)+H(y,x)}{2m}"></div>
+      <p>times. In words: ρ(x, y) is the per-edge traffic of a round trip, and the paper uses it as a distance. Chandra et al. [5] showed that it equals the effective resistance between x and y when every edge is a unit resistor, although the paper does not use that language.</p>
+      <p>Going from x to y can take much longer than coming back (from the leaf of a lollipop to the clique is fast; the other way is slow). The paper splits the round trip into the two directions with a second counting argument, giving</p>
+      <div class="math" data-tex="H_{\pi}(y)+H(y,x)=H_{\pi}(x)+H(x,y),\qquad H(x,y)=m\,\rho(x,y)+\tfrac{1}{2}\bigl(H_{\pi}(y)-H_{\pi}(x)\bigr)."></div>
+      <p class="eqn">Eq. 2 (the second identity)</p>
+      <p>In words: a one-way hitting time is half the round trip, corrected by how much harder the target is to hit than the start from a stationary start.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where does the first identity come from?</span></summary><div class="pfbody">
+        <p>This is the paper's argument, condensed. Start a stationary walk, go to y and then on to x. On average it takes H<sub>π</sub>(x) steps to reach x for the first time. The rest of the walk, from that first visit to x until the end, is a closed walk at x. It contains every departure from x made before reaching y and none after. A reversal argument (a route and its reverse have the same probability, the product of 1/deg along the way) shows that there are H(x, y)/(2m) of these departures in each direction, so by Eq. 1 the closed part takes H(x, y) steps on average. Comparing the two ways of counting the whole walk gives H<sub>π</sub>(y) + H(y, x) = H<sub>π</sub>(x) + H(x, y). Adding H(x, y) + H(y, x) = 2mρ(x, y) gives Eq. 2.</p>
+      </div></details>
+      <p>The formulas become concrete on a <span class="term">bridge</span>, an edge whose removal disconnects the graph. A round trip across a bridge crosses it exactly once in each direction, so ρ = 1, and by Eq. 1 the round trip crosses every other directed edge once on average too, leaving each vertex as many times as its degree. The way back stops as soon as it reaches x, so every step from a vertex on the side of x happens on the way out.</p>
+      <div class="fact"><span class="label">Fact · crossing a bridge</span>
+        <p>The mean time to cross a bridge xy, starting at x, is the sum of the degrees of the vertices on the side of x (counting the bridge itself in deg(x)). In words: you pay one step for every edge end on the side you are leaving.</p>
+      </div>
+      <p>On an attached path every edge is a bridge, so the times add. Let p<sub>0</sub>p<sub>1</sub>⋯p<sub>ℓ</sub> be a path attached to a connected graph B at a = p<sub>0</sub>, let v = p<sub>ℓ</sub>, and let M = 2m − 2ℓ be the sum of the degrees of B without the path. Crossing p<sub>j−1</sub>p<sub>j</sub> outward takes M + 2j − 1 steps on average and crossing it back takes 2(ℓ − j) + 1. Summing,</p>
+      <div class="math" data-tex="H(p_{s},a)=s(2\ell-s),\qquad H(p_{s},v)=M(\ell-s)+\ell^{2}-s^{2}."></div>
+      <p class="eqn">Eq. 3</p>
+      <p>In words: walking back to the attachment from p<sub>s</sub> costs s(2ℓ − s), the classic quadratic cost of a path, while walking out to the leaf costs M per remaining edge for the time spent in B, plus a path term. From a vertex i of B the walk must reach a first, so H(i, v) = H(i, a) + H(a, v).</p>
+      <div class="fact"><span class="label">Fact · the lollipop's hitting time [3, 4]</span>
+        <p>From an ordinary vertex of L(k, ℓ) with ℓ ≥ 1, the mean time to hit the leaf is k(k − 1)ℓ + ℓ<sup>2</sup> + k − 1. In words: about k<sup>2</sup>ℓ steps, as the heuristic said, with exact lower-order terms.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">How does this follow from Eq. 3?</span></summary><div class="pfbody">
+        <p>This short derivation is ours; the paper quotes the formula from [3, 4] and states its ingredients. For a lollipop, B is the clique, so M = k(k − 1). Eq. 3 at s = 0 gives H(a, v) = Mℓ + ℓ<sup>2</sup>. From an ordinary vertex, each step goes to a with probability 1/(k − 1), so reaching a takes a geometric number of steps with mean k − 1 = q. Adding, H(x, v) = k(k − 1)ℓ + ℓ<sup>2</sup> + k − 1.</p>
+      </div></details>
+      <p><b>Example A.</b> In L(4, 2) the clique degrees sum to M = 12. From an ordinary vertex x the walk first needs q = 3 steps to reach a. Crossing a → p<sub>1</sub> costs the degrees on a's side: 3 + 3 + 3 + 4 = 13 = M + 1. Crossing p<sub>1</sub> → v costs 13 + 2 = 15 = M + 3. So H(x, v) = 3 + 13 + 15 = 31 = 4 · 3 · 2 + 4 + 3. The way back costs 1 (from v) plus 3 (from p<sub>1</sub>, whose side holds degrees 2 and 1), so H(v, a) = 4 = ℓ<sup>2</sup>. The round trip a → v → a takes 28 + 4 = 32 = 2m · ρ(a, v) with ρ(a, v) = ℓ = 2, so each of the 16 directed edges is crossed twice on average, as Eq. 1 predicts. Finally Eq. 2 reads 28 = 8 · 2 + ½ · Mℓ = 16 + 12, using the paper's identity H<sub>π</sub>(v) − H<sub>π</sub>(a) = Mℓ.</p>
+      <p>The animation computes these numbers on the graph itself: it sums the degrees on the starting side of each bridge, and in the last frame it checks the total against a direct solution of the hitting-time linear system.</p>
+      <div class="player" id="pLolBridge">
+        <div class="ptitle"><span class="label">Animation · bridge by bridge to the leaf of L(4, 2)</span></div>
+        <div class="stage"><svg viewBox="0 0 340 214" role="img" aria-label="The lollipop L(4,2) with the vertices on the starting side of the current bridge shaded and their degrees labeled, and a running total of the expected hitting time."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>bridge being crossed</span><span><i class="sw" style="background:var(--cool)"></i>starting side (degrees summed)</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> a closed walk crosses every directed edge E[σ]/2m times on average (Eq. 1); round trips give the distance ρ and the one-way formula of Eq. 2; along a path of bridges each crossing costs the degrees left behind (Eq. 3), which gives the lollipop's hitting time k(k − 1)ℓ + ℓ<sup>2</sup> + k − 1.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · Main theorems">
+      <span class="num">4 · THE ANSWER</span>
+      <h2>Which lollipop wins, and what if only some vertices must be visited?</h2>
+      <p>Hitting one vertex and covering all of them are the two ends of a spectrum. The paper treats the whole spectrum at once: choose r target vertices before the walk starts, and stop when all of them have been visited, in any order.</p>
+      <div class="def"><span class="label">Definition · covering a target set</span>
+        <div class="math" data-tex="T_{A}=\min\{t\geq 0:\ A\subseteq\{X_{0},\ldots,X_{t}\}\},\qquad C_{x}(A)=\mathbb{E}_{x}[T_{A}]."></div>
+        <p>In words: T<sub>A</sub> is the first time every target in A has been seen. With one target this is a hitting time; with A = V it is the cover time. The goal is to maximize max<sub>x</sub> C<sub>x</sub>(A) or Σ<sub>x</sub> π(x)C<sub>x</sub>(A) over all graphs G and all sets A of size r.</p>
+      </div>
+      <div class="fact"><span class="label">Theorem 1 · target sets</span>
+        <p>Let 1 ≤ r ≤ n, b = ⌊2n/3⌋ and s = ⌊(2n + 1)/3⌋. Over all connected simple graphs on n vertices and all choices of r targets, the expected time to visit every target is maximized as follows. From a worst start with n ≥ 6: take L(b, n − b), start at an ordinary vertex, and let the targets be the leaf and as many other ordinary vertices as possible. From a stationary start with n ≥ 7: take L(s, n − s), with the leaf and as many ordinary vertices as possible as targets; for r = 1 and n ∈ {8, 11, 14} use L(s + 1, n − s − 1) instead. Leftover targets can go anywhere. For r ≥ 2 the graph is unique up to isomorphism. The maximum equals the maximum cover time exactly when r ≥ b − 1, respectively r ≥ s.</p>
+      </div>
+      <div class="fact"><span class="label">Theorem · full cover</span>
+        <p>For every n ≥ 6 the unique maximizing graphs up to isomorphism are L(b, n − b) for C<sub>max</sub> and L(s, n − s) for C<sub>π</sub>. In the first graph the maximizing starts are exactly the ordinary vertices. In words: the slowest graph to cover is a lollipop with ⌊2n/3⌋ clique vertices from the worst start, and with ⌊(2n + 1)/3⌋ from a stationary start; the two differ by one exactly when n ≡ 1 (mod 3).</p>
+      </div>
+      <p>The targets in Theorem 1 have a simple logic. On a lollipop, a walk that has visited both an ordinary vertex and the leaf must have walked the entire path, so targets on the path other than the leaf are free. The leaf is the expensive target, and each extra ordinary target adds a little more. The numbers b − 1 and s in the last sentence are just the number of vertices that can come last: from a known ordinary start, the leaf and the other q − 1 ordinary vertices; from stationarity, the leaf and all q ordinary vertices.</p>
+      <p><b>Example B.</b> For n = 10, b = 6 and s = 7. The full-cover theorem says L(6, 4) is the unique slowest graph from a worst start and L(7, 3) the unique slowest from stationarity. The paper's Figure 3 gives the values: C<sub>max</sub> ≈ 143.065 and C<sub>π</sub> ≈ 131.030 for L(6, 4), and C<sub>max</sub> ≈ 142.945 and C<sub>π</sub> ≈ 134.962 for L(7, 3). Both take exactly 141 steps to hit the leaf from an ordinary vertex: 6 · 5 · 4 + 16 + 5 = 141 and 7 · 6 · 3 + 9 + 6 = 141. When n ≡ 1 (mod 3) the two hitting-time maximizers tie like this, and the paper finds that the tie is broken in opposite directions by the two starting rules: the smaller clique wins from the worst vertex, the larger from stationarity.</p>
+      <p>The six in "n ≥ 6" is real. For 3 ≤ n ≤ 5 the path has the largest expected cover time from either start: with five vertices, a path of two edges leaves room only for a triangle. A sixth vertex turns the triangle into K<sub>4</sub>, and then L(4, 2) beats the path, about 32.4 steps to 31 from a worst start. From a stationary start with only two targets the path still wins at n = 6, which is why Theorem 1 asks for n ≥ 7 there.</p>
+      <p>The animation sweeps the clique size for n = 10. For each k it builds L(k, 10 − k) and solves the cover-time system of Section 1 over all 1023 nonempty target sets, then reports the worst-start time to hit the leaf, the worst-start cover time and the stationary cover time.</p>
+      <div class="player" id="pLolSweep">
+        <div class="ptitle"><span class="label">Animation · every lollipop on ten vertices</span></div>
+        <div class="stage"><svg viewBox="0 0 340 232" role="img" aria-label="A plot against clique size k from 2 to 10 of three exact quantities for the lollipop L(k,10-k): the worst-start hitting time of the leaf, the worst-start cover time, and the stationary cover time."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>hit the leaf (worst start)</span><span><i class="sw" style="background:var(--accent)"></i>C<sub>max</sub></span><span><i class="sw" style="background:var(--deep)"></i>C<sub>π</sub></span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> for n ≥ 6 the slowest graph to cover is the lollipop L(⌊2n/3⌋, ·) from a worst start and L(⌊(2n + 1)/3⌋, ·) from stationarity, uniquely; the same lollipops, with the leaf and ordinary vertices as targets, win for every number of targets (Theorem 1).</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Work at the leaf">
+      <span class="num">5 · A RACE AGAINST THE LEAF</span>
+      <h2>Once the walk reaches the leaf, how much is left to do?</h2>
+      <p>Example B shows that hitting times alone cannot pick the winner: two lollipops can tie exactly. The difference must come from the work that remains after the walk first reaches the leaf, when some clique vertices may still be unseen. The paper computes this remaining work exactly.</p>
+      <p>Start a second clock when the walk first reaches v. Steps before then are free on this clock, but discoveries before then count. Write R<sub>i</sub> for the mean reading of this clock from start i. If the walk reaches the leaf last, the clock reads zero. On L(k, ℓ), with targets the leaf and a set J of j ordinary vertices, define the clique average and the extra wait at the attachment:</p>
+      <div class="math" data-tex="r_{j}=\frac{1}{k}\sum_{i\in S}R_{i},\qquad \gamma_{j}=R_{a}-r_{j}."></div>
+      <p class="eqn">Eq. 12</p>
+      <p>In words: r<sub>j</sub> is the leftover work averaged over the k clique vertices (S here is the clique), and γ<sub>j</sub> is how much more is left when the walk starts at the attachment.</p>
+      <p>A tool from the paper's Section 3.1, which it calls "erase a zero", explains where harmonic numbers come from. Fix the entire walk, and write down for each unseen target how long the walk still has to wait for it. The average of these waits falls by one per step. At a discovery one of the waits is zero, and erasing it raises the average; if r targets remain after the discovery, the jump is the new average divided by r + 1. The average ends at zero, so</p>
+      <div class="math" data-tex="\text{cover time}=\text{initial average wait}+\text{sum of the jumps}."></div>
+      <p><b>Worked example (the paper's).</b> With discovery times 2, 5 and 8 the initial waits are 2, 5, 8, with average 5. At time 2 the waits are 0, 3, 6; erasing the zero leaves 3, 6, with average 4.5, a jump of 3/2. At time 5 the waits are 0, 3; erasing the zero leaves 3, again a jump of 3/2. The total is 5 + 3/2 + 3/2 = 8, the time of the last discovery. In particular, if the average wait is 1 whenever targets remain, visiting h targets costs H<sub>h</sub> = 1 + 1/2 + ⋯ + 1/h.</p>
+      <p>Applied after the leaf, this gives the cost of finishing the clique. With η = ℓ/k and κ = q + 2η, once the walk has seen the leaf it takes κH<sub>h</sub> steps on average to find h ordinary targets from an ordinary vertex, and 2η more from a.</p>
+      <div class="def"><span class="label">Lemma 8 · the work left at the leaf</span>
+        <p>Let Λ = kℓ + 1 and r<sub>0</sub> = 0. On L(k, ℓ), for 1 ≤ j ≤ q, the quantities of Eq. 12 are determined by</p>
+        <div class="math" data-tex="j\,(r_{j}-r_{j-1})=\gamma_{j},\qquad r_{j}+\Lambda\gamma_{j}=\ell^{2}+2\eta+\kappa H_{j}."></div>
+        <p class="eqn">Eq. 13</p>
+        <p>With H<sub>*</sub> = Mℓ + ℓ<sup>2</sup> + q the hit of the leaf from an ordinary vertex and H<sub>π</sub> = Mℓ + h<sub>π</sub> the hit from stationarity, where h<sub>π</sub> = (q<sup>3</sup> + (4ℓ<sup>3</sup> − ℓ)/3)/2m<sub>0</sub> and 2m<sub>0</sub> = M + 2ℓ, the mean time to visit the leaf and j ≥ 1 ordinary targets is H<sub>*</sub> + r<sub>j</sub> from an ordinary non-target start (j ≤ q − 1), and H<sub>π</sub> + r<sub>j</sub> + (ℓ<sup>2</sup> + 2η)γ<sub>j</sub>/κ from stationarity (j ≤ q). In words: each cover time is a hitting time plus a small, exactly computable correction for clique vertices still unseen at the leaf.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do the two equations of Eq. 13 hold?</span></summary><div class="pfbody">
+        <p>This follows the paper. Before the leaf every step is free, so at a non-target vertex the wait R equals the average of the waits at its neighbors. An ordinary non-target vertex i has as neighbors the other q clique vertices, whose waits sum to kr<sub>j</sub> − R<sub>i</sub>; so qR<sub>i</sub> = kr<sub>j</sub> − R<sub>i</sub> and R<sub>i</sub> = r<sub>j</sub>. An ordinary target is crossed off at the start, leaving j − 1 targets, so its wait is r<sub>j−1</sub>. The attachment's wait is r<sub>j</sub> + γ<sub>j</sub>. The j targets sit below the clique average by r<sub>j</sub> − r<sub>j−1</sub> each and a sits above it by γ<sub>j</sub>; these deviations from the average must cancel, which is the first equation.</p>
+        <p>For the second, step onto the path. The clique neighbors of a are lower than a by kγ<sub>j</sub> in total, so the step onto the path raises the wait by kγ<sub>j</sub>, and since every inner path vertex is the average of its two neighbors, each further step raises it by the same amount. This gives</p>
+        <div class="math" data-tex="R_{p_{s}}=r_{j}+(1+ks)\gamma_{j},\qquad R_{v}=r_{j}+\Lambda\gamma_{j}."></div>
+        <p class="eqn">Eq. 14</p>
+        <p>At the leaf the clock starts. From v it takes ℓ<sup>2</sup> steps to reach a (Eq. 3), and from a the remaining work is κH<sub>j</sub> + 2η, so R<sub>v</sub> = ℓ<sup>2</sup> + 2η + κH<sub>j</sub>, which is the second equation. The paper checks the claim κH<sub>h</sub> by showing every step lowers this predicted wait by one on average: from an ordinary vertex, a step to any of the h targets lowers it by κ/h and the step to a raises it by 2η, which adds up over the q neighbors to κ − 2η = q, one per neighbor. From a the wait starts 2η higher and the q clique steps lower it by κ + 2ηq = q + 2ℓ, which pays for a step to each of them and for one excursion onto the path and back, 2ℓ steps on average. The stationary row follows by averaging over edge ends, using ℓ<sup>2</sup> + 2η = η(Λ + 1).</p>
+      </div></details>
+      <p><b>Example A.</b> For L(4, 2): q = 3, M = 12, Λ = 9, η = 1/2 and κ = 4, so the right side of Eq. 13 is 5 + 4H<sub>j</sub>. The following arithmetic is ours. For j = 1: r<sub>1</sub> = γ<sub>1</sub> and r<sub>1</sub> + 9γ<sub>1</sub> = 9, so γ<sub>1</sub> = r<sub>1</sub> = 9/10. For j = 2: r<sub>2</sub> = r<sub>1</sub> + γ<sub>2</sub>/2 and r<sub>2</sub> + 9γ<sub>2</sub> = 11, so γ<sub>2</sub> = 101/95 and r<sub>2</sub> = 136/95. From an ordinary start, full cover needs the leaf and the other two ordinary vertices (a is forced), so C<sub>max</sub> = H<sub>*</sub> + r<sub>2</sub> = 31 + 136/95 = 3081/95, exactly the value of Section 1. For the stationary start, j = 3 gives γ<sub>3</sub> = 3107/2660 and r<sub>3</sub> = 14531/7980; with h<sub>π</sub> = (27 + 10)/16 = 37/16 and H<sub>π</sub> = 24 + 37/16 = 421/16 (the paper's six-vertex single-target value), Lemma 8 gives C<sub>π</sub> = 421/16 + 14531/7980 + 5 · (3107/2660)/4 = 59039/1995, again matching. The whole cover time beyond the hit is less than 1.5 steps here.</p>
+      <p>How large can the correction get? From Eq. 13, (jΛ + 1)γ<sub>j</sub> = jΛγ<sub>j−1</sub> + κ for j ≥ 2, so γ<sub>j</sub> is a weighted average of γ<sub>j−1</sub> and κ; it increases and stays below κ. For k ≥ 60 and 1/3 ≤ η ≤ 2/3 the paper shows R<sub>v</sub> &lt; 4kℓ/5, hence γ<sub>j</sub> &lt; 4/5, and</p>
+      <div class="math" data-tex="r_{j}\leq\gamma_{j}H_{j}<H_{q},\qquad R_{\pi}\leq\frac{\gamma_{j}}{\kappa}R_{v}<k/2."></div>
+      <p class="eqn">Eq. 15</p>
+      <p>In words: the second clock adds less than k/2 steps, while moving one vertex between the clique and the path usually changes the hitting time by more. That is the comparison the paper makes next. Writing primes for L(k + 1, ℓ − 1),</p>
+      <div class="math" data-tex="H_{*}'-H_{*}=q\,\boxed{(2n-3k-2)},\qquad H_{\pi}'-H_{\pi}=k\,\boxed{(2n-3k-1)}+h_{\pi}'-h_{\pi}."></div>
+      <p class="eqn">Eq. 17</p>
+      <p>In words: when the boxed integer is nonzero, its term has size at least q and decides which of the two neighboring lollipops is better, because everything else (the correction |h′<sub>π</sub> − h<sub>π</sub>| &lt; 3, the extra targets below (k + 1)/2, and a deletion effect of 2 with error below 2/5) adds up to less than q. Keep moving vertices into the clique while the boxed number is positive; it changes sign near k = 2n/3, which is where b and s come from.</p>
+      <p><b>Example B.</b> For n = 10 and k = 6, the first boxed number is 2n − 3k − 2 = 0, so the hits from an ordinary vertex tie at 141. Then the second clock decides in favor of the smaller clique; for k ≥ 60 Appendix B bounds its lead strictly between 0 and 8/5 steps. From stationarity the boxed number is 2n − 3k − 1 = 1, which is positive, so the larger clique wins: H<sub>π</sub> rises from 125.5 on L(6, 4) to 6299/48 ≈ 131.23 on L(7, 3) (these two values are our computation). The paper also gives the size of these tie-breaks for n = 3p + 1: about (9/4)(log n)/n steps from a worst start, but 2p − 4/3 + o(1) steps from stationarity. In Example B the worst-start gap is 143.065 − 142.945 ≈ 0.12 and the stationary gap is 134.962 − 131.030 ≈ 3.93.</p>
+      <p class="short"><b>In short:</b> every lollipop cover time is a hitting time plus the work left at the leaf, which Lemma 8 computes exactly by a two-term recursion (Eq. 13) and which stays below k/2 (Eq. 15); Eq. 17 then compares neighboring clique sizes, and its boxed integer changes sign at the winning split.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Submodularity">
+      <span class="num">6 · DIMINISHING RETURNS</span>
+      <h2>How much can one more target cost on a general graph?</h2>
+      <p>The analysis of lollipops is exact, but the theorem is about all graphs. To bound the cover time of an arbitrary graph, the paper bounds the cost of adding targets one at a time. The paper's motivating example: if a walk already must visit both ends of a six-edge path, adding the middle vertex as a target costs nothing, while adding a leaf hanging one edge off the middle costs a detour. The cost should be measured by how much longer the route through the new target is.</p>
+      <p>The ordinary mean C<sub>i</sub>(A) already has diminishing returns (Clark et al. [6]): on each walk the extra time to include x is [T<sub>x</sub> − T<sub>A</sub>]<sub>+</sub>, which cannot increase as A grows. To turn this into a distance, the paper removes the correction term of Eq. 2 and counts in units of m steps. Let σ<sub>A</sub> be the first entry into A, T<sub>A</sub> the time of covering it and Y<sub>A</sub> = X<sub>T<sub>A</sub></sub> the last target discovered.</p>
+      <div class="def"><span class="label">Definition · adjusted cover time</span>
+        <div class="math" data-tex="Q_{i}(A):=\frac{C_{i}(A)}{m}+\frac{H_{\pi}(i)-\mathbb{E}_{i}[H_{\pi}(Y_{A})]}{2m}."></div>
+        <p class="eqn">Eq. 4</p>
+        <p>In words: Q<sub>i</sub>(A) is the cover time in units of m, corrected for how hard the start and the last target are to hit. For a single target x it is exactly the distance ρ(i, x), by Eq. 2.</p>
+      </div>
+      <p>On a tree the start and the targets determine a smallest subtree, and adding a target can only cost the part of its path outside that subtree. For graphs with cycles the paper averages over trees. Draw a spanning tree of G uniformly at random. Give each of its edges length 1/c, where c is the number of edges of G crossing the cut that the tree edge makes. Let F<sub>G</sub>(U) be the expected length of the smallest subtree containing U. A bridge always adds one; an edge in a heavily crossed cut adds little.</p>
+      <div class="def"><span class="label">Lemma 5 · submodularity</span>
+        <div class="math" data-tex="\frac{C_{i}(B)-C_{i}(A)}{2m}\leq Q_{i}(B)-Q_{i}(A)=\mathbb{E}_{i}[Q_{Y_{A}}(U)]\leq F_{G}(B+i)-F_{G}(A+i)."></div>
+        <p class="eqn">Eq. 5</p>
+        <p>This holds for each start i and all A ⊆ B, where U is the set of targets in B still unseen when A is finished and B + i means B ∪ {i}. Moreover Q<sub>i</sub> is submodular: adding a target x increases Q<sub>i</sub>(B) by at most as much as it increases Q<sub>i</sub>(A). In words: new targets cost at most the expected length they add to a random spanning subtree, measured in units of 2m steps.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does an extra target cost at most the length it adds?</span></summary><div class="pfbody">
+        <p>This is an outline of the paper's proof. First, F<sub>G</sub> can be computed without drawing trees: give each spanning forest with exactly two components weight 1/τ(G), where τ(G) counts spanning trees. Then F<sub>G</sub>(U) is the total weight of the forests with vertices of U on both sides, because each such forest extends to a tree in c ways, each counted at length 1/c. So the length that a new target x adds, Δ<sub>x</sub>(U) = F<sub>G</sub>(U + x) − F<sub>G</sub>(U), is the weight of the forests with all of U on one side and x on the other.</p>
+        <p>The paper identifies Δ<sub>x</sub>(U + i) as an expected number of departures that a walk from i to x still has to make from the point of the subtree nearest x (Eq. 6). Now run the walk until B is finished, tracking Δ<sub>x</sub>(U + X<sub>t</sub>) with U the targets still unseen. Between discoveries walking only uses up departures, a discovery changes nothing, and if x is seen the value is set to zero, so the tracked value can only fall on average. At the end its mean is exactly Q<sub>i</sub>(B + x) − Q<sub>i</sub>(B), since only a final trip to x can be needed. Starting from Δ<sub>x</sub>(B + i) and falling, it proves the inequality for one added target; summing over additions gives Eq. 5. The left inequality uses H(z, x) ≤ 2mρ(z, x). Submodularity follows by restarting at T<sub>A</sub> and comparing the two costs, since fewer vertices must stay together on one side.</p>
+      </div></details>
+      <p>Taking A = ∅ and B = V recovers the classical spanning-tree bound of Aleliunas, Karp, Lipton, Lovász and Rackoff [2]: every two-component forest extends to a tree, so F<sub>G</sub>(V) ≤ n − 1 and C<sub>i</sub>(V) ≤ 2m(n − 1).</p>
+      <p><b>Example A (our computation).</b> For L(4, 2) the classical bound is 2m(n − 1) = 16 · 5 = 80. Lemma 5 does better. The two path edges are bridges and contribute length 1 each. Inside K<sub>4</sub>, a spanning tree is either a star (4 of the 16 trees), whose three edges each cut off one vertex with 3 crossing edges, total length 3 · 1/3 = 1, or a path (12 trees), whose two end edges cut 1|3 (length 1/3 each) and middle edge cuts 2|2 with 4 crossings (length 1/4), total 11/12. The average is (4 · 1 + 12 · 11/12)/16 = 15/16, so F<sub>G</sub>(V) = 2 + 15/16 = 47/16. The forest count agrees: L(4, 2) has 47 two-component spanning forests (32 that cut a path edge, 15 that split K<sub>4</sub>) against τ = 16 trees. Eq. 5 with A = ∅ then gives C<sub>i</sub>(V) ≤ 2m · 47/16 = 47 from every start, against the true maximum 32.43.</p>
+      <p class="short"><b>In short:</b> the adjusted cover time Q (Eq. 4) turns single-target costs into the distance ρ and is submodular; each new target costs at most the expected length it adds to a random spanning subtree with edge lengths 1/c (Eq. 5), which sharpens the classical 2m(n − 1) bound.</p>
+    </section>
+
+    <!-- 7 -->
+    <section data-sec="7 · Ruling out graphs">
+      <span class="num">7 · REDUCING THE CHOICE OF GRAPH</span>
+      <h2>Why must a near-winner be a clique with a path attached?</h2>
+      <p>The strategy of the whole proof is a race. Suppose some graph G takes less time to cover than some lollipop L takes just to hit its leaf. Then G loses for every number of targets, because we can always make the leaf of L a target. For every n ≥ 9 the paper shows that every non-lollipop loses this race:</p>
+      <div class="math" data-tex="C_{\max}(G)<\max_{x}\mathbb{E}_{x}[\text{hit the leaf of }L]\leq C_{\max}(L),"></div>
+      <div class="math" data-tex="C_{\pi}(G)<\mathbb{E}_{\pi}[\text{hit the leaf of }L]\leq C_{\pi}(L)."></div>
+      <p>In words: some lollipop takes longer just to reach the end of its path than any non-lollipop takes to visit everything. The second inequality in each line is free, since L cannot be covered without visiting its leaf.</p>
+      <p>To find where a general graph keeps its walk busy, the paper looks for a dense set of vertices. With E(U) the set of edges inside U, the density is</p>
+      <div class="math" data-tex="\alpha=\max_{|U|\geq 2}\frac{|E(U)|}{|U|-1}."></div>
+      <p>In words: α is the largest ratio of edges to "vertices minus one" over all vertex sets of size at least two. A tree has density 1 and a clique on k vertices has density k/2. The <span class="term">core</span> S is a smallest set attaining α. It has k vertices and e edges, missing d = kq/2 − e edges of a clique, so α = k/2 − d/q. Outside the core there are ℓ = n − k vertices and N = ℓ + X edges, where X ≥ 0 counts the edges beyond the minimum needed to connect them.</p>
+      <p><b>Example A.</b> In L(4, 2), the set K<sub>4</sub> has 6 edges over 3, density 2; the whole graph has 8 over 5, density 1.6; no other set does better, so the core is K<sub>4</sub> with α = 2, d = 0, ℓ = 2 and X = 0.</p>
+      <p>The paper then bounds three things: every cut splitting the core crosses at least t = max{q − d, 1 + ⌊α⌋} of its edges; a trip between two core vertices takes a bounded number of steps inside the core (Lemma 6, using the inequality L<sub>as</sub> ≥ t<sup>2</sup>ρ(a, s)<sup>2</sup> of Eq. 7); and sweeping the core has adjusted cost at most δH<sub>q</sub>, by the erase-a-zero identity. Outside the core, contracting S to one vertex and applying Eq. 5 bounds the exterior by a single number w = ℓ − X/min{α, 1 + X, 2(α − 1)}, so extra edges make the exterior cheaper. These combine into Eq. 9, an upper bound on C<sub>i</sub>(V) for every start.</p>
+      <p>Everything is compared with one threshold, slightly below the time the best lollipops take to hit their leaf:</p>
+      <div class="math" data-tex="\Theta=\frac{4n^{3}}{27}-\frac{n^{2}}{4},\qquad (j(j-1)-2)(n-j)\geq\frac{4n^{3}}{27}-\frac{2n^{2}}{9}-\frac{5n}{3}>\Theta\quad(j=\lceil 2n/3\rceil)."></div>
+      <p class="eqn">Eq. 10 (the second inequality)</p>
+      <p>In words: even with a clique edge missing and a stationary start, hitting the leaf of A(j, n − j) takes more than Θ steps, so any graph that might win must have cover time at least Θ.</p>
+      <div class="fact"><span class="label">Proposition 7</span>
+        <p>Let n ≥ 100. If C<sub>max</sub>(G) ≥ Θ, all edges outside G[S] form a single path starting in S. Moreover k ≥ 60, d &lt; k and 1/3 &lt; ℓ/k &lt; 2/3, and along any such sequence ℓ/k → 1/2. In words: a graph that comes close is a nearly complete clique on about 2n/3 vertices with one path of about n/3 edges.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">What does a shortcut, a branch or a missing edge cost?</span></summary><div class="pfbody">
+        <p>This is an outline of the paper's proof. A first crude bound, using Eq. 5 and the arithmetic–geometric mean inequality, forces α &gt; n/4 + 2 when n ≥ 100, so the core is large (k ≥ 55) and holds most edges. Then the paper compares G with the lollipop whose path has length w and whose clique has k̂ = n − w vertices; these may be fractions, since they only enter the formula k̂(k̂ − 1)w + w<sup>2</sup>. One extra edge takes w from ℓ to ℓ − 1/2, so the clique gains half a vertex, worth about k/2 edges, while the graph gained only one. With z = w − k̂/2 and h the distance from the tip (the vertex maximizing H<sub>π</sub>) to the contracted core, the paper shows that C<sub>max</sub>(G) ≥ Θ forces</p>
+        <div class="math" data-tex="\underbrace{\hat{k}z^{2}/2}_{\text{wrong clique size}}+\underbrace{(2w-\hat{k}/2)\,d}_{\text{missing edges}}+\underbrace{\bigl[(\ell-w)(\hat{k}+k-3)-2X\bigr]w}_{\text{shortcuts}}+\underbrace{(w-h)(m-w-h)}_{\text{branches}}\leq\frac{4\hat{k}^{2}}{9}."></div>
+        <p class="eqn">Eq. 11</p>
+        <p>A branch, a shortcut, or at least k̂ missing edges would force a total of at least k̂(k̂ − 6)/2 &gt; 4k̂<sup>2</sup>/9. So the exterior is a single path, w = ℓ and k̂ = k, which gives d &lt; k and |ℓ − k/2| ≤ √(8k/9) &lt; k/6.</p>
+      </div></details>
+      <p>What is left are damaged lollipops: cliques with d edges missing and a path attached. Each missing edge lowers M by two, so by Eq. 3 the trip from the attachment to the leaf gets exactly 2ℓ steps shorter. The paper shows the walk wins back fewer than five steps per missing edge.</p>
+      <div class="fact"><span class="label">Lemma 9 · missing edges</span>
+        <p>Let k ≥ 60, 1/3 ≤ ℓ/k ≤ 2/3 and 1 ≤ d &lt; k. If the k clique vertices form the core, then for either starting rule |C(G) − C(L) + 2dℓ| &lt; 5d, and C(G) &lt; C(A) unless G ≅ A = A(k, ℓ). The unique worst start of A is x, and</p>
+        <div class="math" data-tex="\bigl|C_{\max}(A)-(C_{\max}(L)-2\ell+2)\bigr|<1/5,\qquad\bigl|C_{\pi}(A)-(C_{\pi}(L)-2\ell+1)\bigr|<1/5."></div>
+        <p class="eqn">Eq. 16</p>
+        <p>In words: each missing clique edge costs about 2ℓ steps, and the best single deletion is the edge from the attachment to an ordinary vertex x, which gives back 2 steps from a worst start (x now needs two extra steps to reach a) and 1 from stationarity.</p>
+      </div>
+      <p>This settles the large orders. Restoring the edge of A gains at least 2ℓ − 11/5 &gt; k/2 steps, more than the at most k/2 that Eq. 15 says is lost by erasing every target but the leaf. So hitting the leaf of an intact lollipop beats covering any damaged graph, and Eq. 17 picks the best intact split.</p>
+      <div class="fact"><span class="label">Theorem 2 · the best non-lollipop</span>
+        <p>For every n ≥ 7 the graph attaining the largest value N<sub>n</sub> among non-lollipops is unique up to isomorphism: A(s, n − s) with s = ⌊(2n + 1)/3⌋ for C<sub>max</sub>, with x the unique worst start, and A(t, n − t) with t = ⌈2n/3⌉ for C<sub>π</sub>. In both cases B<sub>n</sub> − N<sub>n</sub> = 2n/3 + O(1), where B<sub>n</sub> is the best lollipop value. In words: the runner-up is the winner's neighbor with one clique edge at the attachment removed, sometimes with one more clique vertex, and it loses by about 2n/3 steps.</p>
+      </div>
+      <div class="fact"><span class="label">Theorem 3 · stability</span>
+        <p>For connected graphs G<sub>n</sub> on n vertices, B<sub>n</sub> − C(G<sub>n</sub>) = o(n<sup>2</sup>) if and only if, for all large n, G<sub>n</sub> is L(k, n − k) with d clique edges deleted, where k = 2n/3 + o(√n) and d = o(n). In words: coming within o(n<sup>2</sup>) of the maximum allows the clique size to drift by o(√n) (changing the clique size by u costs about nu<sup>2</sup> steps) and o(n) deleted edges (each costs about 2n/3), and nothing else.</p>
+      </div>
+      <p><b>Example A (our computation, outside the range of Lemma 9).</b> Deleting the edge from a to x<sub>1</sub> in L(4, 2) gives A(4, 2) with C<sub>max</sub> = 1974/65 ≈ 30.37, about 2.06 below 3081/95, close to the 2ℓ − 2 = 2 of Eq. 16 even at this tiny size. Its worst starts are the two ordinary vertices other than x, not x itself, which matches the paper's remark that at six vertices those two tie for the worst start; Lemma 9's claim that x is the unique worst start is for k ≥ 60.</p>
+      <p class="short"><b>In short:</b> any graph within reach of the maximum has a dense core; shortcuts, branches and many missing edges each cost more than they save (Eq. 11), so for n ≥ 100 only damaged lollipops remain (Proposition 7); each missing edge costs about 2ℓ steps (Lemma 9), so the intact lollipop wins, and the runner-up is A(s, n − s) or A(t, n − t) (Theorem 2).</p>
+    </section>
+
+    <!-- 8 -->
+    <section data-sec="8 · Small orders">
+      <span class="num">8 · ORDERS BELOW 100</span>
+      <h2>How are the small cases closed?</h2>
+      <p>The estimates of Section 7 need n ≥ 100. Below that the paper sharpens them by pairing the two tasks, covering the core and reaching a distant tip, on the same walk, and then finishes with an exact finite computation.</p>
+      <p><b>Worked example (the paper's).</b> Take a path with six edges, start at its middle vertex o, and let x and y be the two ends, three edges away. To cover the path the walk must visit both. One schedule waits for the walk to reach x and return to o, then to reach y and return. Each round trip takes 2m · ρ = 12 · 3 = 36 steps, giving the bound 72. That schedule wastes visits: the walk may have seen y many times while waiting for x. Keep two checkboxes beside one walk: "visit x and return to o" and "visit y and return to o". Check each the first time its task finishes, and pay for half of each wait. Until the first check every step is paid exactly once; afterward only half of each step is paid. At the first check the walk is back at o, so even forgetting all progress the unfinished trip takes at most 36 more steps on average, of which we owe half. We have paid 36 and owe at most 18, giving 54. Stopping as soon as the second tip is hit saves the final return to o, nine steps on average, which leaves 45. This is exact: it takes nine steps to reach either end and another 36 to reach the other.</p>
+      <p>For general graphs the two tasks take very different times, so the shares are unequal: pay a share θ of the wait to cover S and 1 − θ of the wait to hit the tip y. With A = S ∪ {y}, ΔF = F<sub>G</sub>(B + i) − F<sub>G</sub>(A + i) and 0 ≤ θ ≤ 1/2,</p>
+      <div class="math" data-tex="C_{i}(B)\leq\theta C_{i}(S)+(1-\theta)H(i,y)+m\,\Delta F+\max\Bigl\{\theta\max_{s\in S}H(s,y),\ \tfrac{1}{2}C_{y}(B)+\bigl(\tfrac{1}{2}-\theta\bigr)C_{y}(S)\Bigr\}."></div>
+      <p class="eqn">Eq. 18</p>
+      <p>In words: the first three terms are what is paid along the way (shares of the two waits, plus the submodularity bound for the other targets), and the maximum is what may still be owed, depending on whether the tip or the core finishes last.</p>
+      <p>With this, the paper proves Proposition 10: for 9 ≤ n ≤ 99, every graph that is neither a lollipop nor a lollipop L(k, ℓ) (k ≥ 4, ℓ ≥ 1) with one clique edge deleted loses to the best graphs of Theorem 2 under both starting rules. The bounds become explicit formulas in k, d, ℓ, X and the tip distance h. Simpler bounds settle all but 26,333 choices of (k, d, ℓ, X); for those, the range of h is cut into intervals and the program core_comparison.py checks in exact arithmetic that one of the two stopping rules proves both inequalities. After subdividing the 36 unresolved intervals at multiples of 1/(2m), all 1,030 resulting intervals pass.</p>
+      <p>Through order eight, the program all_eight.py solves the system of Section 1 for every target set on every connected graph, generated up to isomorphism. From nine through 99, family_targets.py compares the two remaining families exactly. Some of the recorded values: at orders three through five the path wins, with full-cover maxima 5, 11 and 20 from a worst start and 9/2, 31/3 and 37/2 from stationarity; at seven and eight the stationary single-target maxima are 517/12 and 2175/34. At six vertices the maxima over all graphs reach their final values by the fourth target:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>r (targets)</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+        <tbody>
+          <tr><td>worst start</td><td>31</td><td>319/10</td><td>3081/95</td><td>3081/95</td></tr>
+          <tr><td>stationary</td><td>421/16</td><td>29</td><td>44191/1520</td><td>59039/1995</td></tr>
+        </tbody>
+      </table></div>
+      <p>The six-vertex case also shows why Theorem 2 starts at seven. At n = 6, A(4, 2) still maximizes C<sub>max</sub> among non-lollipops, but its worst start is not unique, and from stationarity a triangle with paths of lengths one and two attached at different vertices wins, with mean 79593/2860, exceeding A(4, 2) by 2293/12012 steps.</p>
+      <p>Finally, the companion Lean 4 development proves Theorems 1, 2 and 3 and the full-cover theorem, following the paper's route. For n &lt; 100 Lean verifies that passing each finite check implies the claimed bound, and the checks themselves are evaluated with native_decide, so that part also trusts Lean's compiler. The proofs for n ≥ 100, the asymptotic tie-break gaps and stability use only Lean's standard axioms. The formalization also pins down constants the text leaves as O(1): in Theorem 2 the gap is within four steps of 2n/3 for n ≥ 100, and the O(d) error in Theorem 3 is at most 5d for large n.</p>
+      <p class="short"><b>In short:</b> pairing two tasks on one walk and paying shares of each wait (Eq. 18) sharpens the bounds enough that a finite exact check closes 9 ≤ n ≤ 99; orders up to eight are settled by exhaustive computation, and the whole argument is formalized in Lean.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Where</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Feige [7]</td><td>max C<sub>max</sub> over n-vertex graphs is (4/27 + o(1))n<sup>3</sup>, attained asymptotically by lollipops</td></tr>
+          <tr><td>Full cover theorem</td><td>for n ≥ 6, unique maximizers L(⌊2n/3⌋, ·) for C<sub>max</sub> (worst starts exactly the ordinary vertices) and L(⌊(2n + 1)/3⌋, ·) for C<sub>π</sub></td></tr>
+          <tr><td>Theorem 1</td><td>for every r, the same lollipops with the leaf and ordinary targets (n ≥ 6 worst start, n ≥ 7 stationary); exceptions r = 1, n ∈ {8, 11, 14} use L(s + 1, n − s − 1)</td></tr>
+          <tr><td>Theorem 2</td><td>best non-lollipop A(⌊(2n + 1)/3⌋, ·) for C<sub>max</sub>, A(⌈2n/3⌉, ·) for C<sub>π</sub>, n ≥ 7; gap 2n/3 + O(1) (Lean: within 4 of 2n/3 for n ≥ 100)</td></tr>
+          <tr><td>Theorem 3</td><td>within o(n<sup>2</sup>) of the maximum iff k = 2n/3 + o(√n) and d = o(n) deleted clique edges; loss 2d(n − k) + O(d)</td></tr>
+          <tr><td>Figure 3 (n = 10)</td><td>L(6, 4): C<sub>max</sub> ≈ 143.065, C<sub>π</sub> ≈ 131.030; L(7, 3): C<sub>max</sub> ≈ 142.945, C<sub>π</sub> ≈ 134.962; both hit the leaf in 141</td></tr>
+          <tr><td>Tie-breaks, n = 3p + 1</td><td>worst start: (9/4)(log n)/n asymptotically; stationary: 2p − 4/3 + o(1)</td></tr>
+          <tr><td>n = 6</td><td>L(4, 2) ≈ 32.4 versus the path's 31 (worst start); full-cover maxima 3081/95 and 59039/1995</td></tr>
+          <tr><td>n = 3, 4, 5</td><td>path wins: 5, 11, 20 (worst start) and 9/2, 31/3, 37/2 (stationary)</td></tr>
+          <tr><td>Finite check, 9 ≤ n ≤ 99</td><td>26,333 parameter choices left after simple bounds; 1,030 intervals in h all pass, in exact arithmetic</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We solved the cover-time system of Section 1 exactly in rational arithmetic for L(4, 2), A(4, 2), the paths on six and seven vertices and all lollipops on ten vertices. This reproduced 3081/95, 59039/1995, 421/16, the path's 31, the four Figure 3 values, the two hits of 141, and the 45 of the two-checkbox example. We also confirmed that Lemma 8 reproduces the exact C<sub>π</sub> of every ten-vertex lollipop with a tail and the exact C<sub>max</sub> for k ≥ 4. We did not check the bounds of Sections 3 and 5 of the paper, the finite programs or the Lean development.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is shown in the text.</b> The exact lollipop calculations are complete and easy to follow: Lemma 4, the bridge formula Eq. 3, Lemma 8 and the comparison Eq. 17 can each be verified by hand on small cases, and every value we recomputed matched. The submodularity bound (Lemma 5) is proved with a clean monotonicity argument, though the identification of Δ<sub>x</sub> with departure counts (Eq. 6) is stated tersely.</p>
+      <p><b>What rests on dense appendices and computation.</b> The reduction to damaged lollipops for n ≥ 100 (Proposition 7, Eq. 11) and Lemma 9 combine many explicit inequalities in Appendices A and B, written very compactly. For n &lt; 100 the result depends on the finite programs core_comparison.py, all_eight.py and family_targets.py, which we did not run. The strongest support is the Lean 4 formalization of all three main theorems, with the caveat stated by the author that the finite checks use native_decide and so also trust Lean's compiler.</p>
+      <p><b>Scope.</b> The results are for simple random walk on connected simple undirected graphs, with the two standard starting rules. Weighted graphs, lazy walks and directed graphs are not treated.</p>
+      <p><b>Status.</b> Version 1 of a single-author preprint, not refereed. The paper states that OpenAI's Codex and Anthropic's Claude assisted with mathematical exploration, proof development, counterexample searches, Lean formalization, computational checks and manuscript preparation, and that the author takes responsibility for all content.</p>
+      <p><b>Why it is worth knowing.</b> The question is a classic of probability on graphs, and the answer is now exact rather than asymptotic. The tools are reusable well beyond cover times: counting a closed walk's steps on one edge (Lemma 4), reading hitting times off bridges, and charging new targets through random spanning trees (Lemma 5) all apply to any reversible random walk. The ρ distance is the effective resistance of an electrical network, which is a useful bridge to physics (this connection is noted by the paper through [5]; its use here as a study path is our suggestion).</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Where to go next</h2>
+      <div class="refs">
+        <p>R. Aghazadeh, <a href="https://arxiv.org/abs/2612.47276" target="_blank" rel="noopener">Lollipop Graphs Maximize Cover Time</a>, arXiv:2612.47276 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.47276" target="_blank" rel="noopener">HTML version</a> is the one read for this chapter.</p>
+        <p>P. G. Doyle and J. L. Snell, <a href="https://arxiv.org/abs/math/0001057" target="_blank" rel="noopener">Random Walks and Electric Networks</a>, arXiv:math/0001057. The classic introduction to the link between random walks and effective resistance behind the distance ρ.</p>
+        <p>A. Clark, B. Alomair, L. Bushnell and R. Poovendran, <a href="https://arxiv.org/abs/1709.01633" target="_blank" rel="noopener">On the Structure and Computation of Random Walk Times in Finite Graphs</a>, arXiv:1709.01633. Shows that commute, hitting and cover times have submodular structure in the target set; the paper cites its Proposition 8 for the diminishing returns of C<sub>i</sub>(A).</p>
+        <p class="note">We read the full text of the paper and the abstract pages of the other two. The stationarity check, the derivation of the hitting-time formula from Eq. 3, the exact geometric count of visits to a, the k = 2n/3 calculus, the Lemma 8 arithmetic for Example A, the spanning-tree computation F<sub>G</sub>(V) = 47/16 and the bound 47, the numbers for A(4, 2), and the animations are ours.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.47276v1 (main text and Appendices A to C, with the inequality chains of Appendices A and B read in outline). Lemma, theorem and equation numbers match the paper; the section numbers of this chapter are our own.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-47276',date:'2026-12-31',title:'Lollipop Graphs Maximize Cover Time',authors:'Aghazadeh',field:'cs.DM',tags:['random walks','graph theory','submodularity'],mins:40,
+     dek:'Of all connected graphs on n \u2265 6 vertices, the one where a random walk takes longest to visit every vertex is a lollipop, a clique of about 2n/3 vertices with a path hanging off one corner, and it is unique whether the walk starts at the worst vertex or from the stationary distribution. Counting a closed walk\u2019s steps on a single edge, an exact formula for the work left at the end of the path, and a submodularity bound built from random spanning trees rule out every other graph, with small orders closed by exact computation and the theorems checked in Lean.'},
     {id:'2612-45627',date:'2026-12-30',title:'Distilling Magic States from Heterogeneous Inputs',authors:'Yang',field:'quant-ph',tags:['magic states','error correction','probability'],mins:32,
      dek:'When the inputs to a magic-state factory are unequally noisy, the 15-to-1 protocol can return an output worse than its cleanest input, and no stabilizer protocol can promise otherwise. A calibrated bound on the spread restores a guarantee (up to a spread of 346 at 1% error), and a pass rate alone pins down the worst case exactly.'},
     {id:'2612-42356',date:'2026-12-29',title:'Sharper Bounds for the Limiting Value of Robbins\u2019 Problem',authors:'Grau Ribas, S\u00e1nchez Galán',field:'math.PR',tags:['optimal stopping','Poisson process','computer-assisted proof'],mins:35,
@@ -28843,6 +29222,125 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
     })();
   })();
 
+
+  // ================= paper: Lollipop graphs maximize cover time (2612.47276) =================
+  (function(){
+    const fx=(x,d)=>x.toFixed(d);
+    // exact-enough linear solver (Gaussian elimination with partial pivoting)
+    function lsolve(A,b){const n=b.length;for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+        [A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];
+        for(let r=0;r<n;r++){if(r===c||A[r][c]===0)continue;const f=A[r][c]/A[c][c];for(let j=c;j<n;j++)A[r][j]-=f*A[c][j];b[r]-=f*b[c];}}
+      return b.map((v,i)=>v/A[i][i]);}
+    // mean time to visit every target in mask T, from every start (Appendix C.2 recursion)
+    function coverDP(adj,T){const n=adj.length,memo=new Array(1<<n);memo[0]=new Float64Array(n);
+      for(let S=1;S<(1<<n);S++){if(S&~T)continue;const free=[],idx=new Int32Array(n).fill(-1);
+        for(let i=0;i<n;i++)if(!(S>>i&1)){idx[i]=free.length;free.push(i)}
+        const A=free.map(()=>new Array(free.length).fill(0)),b=new Array(free.length).fill(0);
+        free.forEach((i,r)=>{const d=adj[i].length;A[r][r]+=d;b[r]+=d;adj[i].forEach(j=>{if(S>>j&1)b[r]+=memo[S&~(1<<j)][j];else A[r][idx[j]]-=1;})});
+        const sol=free.length?lsolve(A,b):[];const res=new Float64Array(n);
+        for(let i=0;i<n;i++)res[i]=idx[i]>=0?sol[idx[i]]:memo[S&~(1<<i)][i];memo[S]=res;}
+      return memo[T];}
+    function lolli(k,l){const n=k+l,adj=[...Array(n)].map(()=>[]);
+      for(let i=0;i<k;i++)for(let j=i+1;j<k;j++){adj[i].push(j);adj[j].push(i)}
+      let prev=k-1;for(let v=k;v<n;v++){adj[prev].push(v);adj[v].push(prev);prev=v}return adj;}
+    function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+
+    // Example A geometry: 0..2 ordinary x1..x3, 3 = a, 4 = p1, 5 = v
+    const ADJ=lolli(4,2),NAMES=['x₁','x₂','x₃','a','p₁','v'];
+    const POS=[[46,40],[46,172],[100,106],[166,106],[246,106],[318,106]];
+    const EDGES=[];ADJ.forEach((ns,i)=>ns.forEach(j=>{if(i<j)EDGES.push([i,j])}));
+    const ekey=(i,j)=>i<j?i+'-'+j:j+'-'+i;
+    function drawGraph(el,o){
+      EDGES.forEach(([i,j])=>{const c=o.cross?o.cross[ekey(i,j)]||0:0,br=o.bridge&&ekey(...o.bridge)===ekey(i,j);
+        el('line',{x1:POS[i][0],y1:POS[i][1],x2:POS[j][0],y2:POS[j][1],stroke:br?'var(--accent)':c?'var(--cool)':'var(--line)','stroke-width':br?5:c?Math.min(9,1.6+0.9*c):1.6,'stroke-linecap':'round',opacity:br?1:c?0.85:1});
+        if(o.cross&&c){const mx=(POS[i][0]+POS[j][0])/2,my=(POS[i][1]+POS[j][1])/2;el('text',{x:mx+(j===2||i===2?0:0),y:my-6,class:'lab',style:'font-size:10px;fill:var(--muted)'}).textContent=c;}});
+      POS.forEach(([x,y],i)=>{const side=o.side&&o.side.includes(i),vis=o.vis&&o.vis.includes(i),cur=o.cur===i;
+        el('circle',{cx:x,cy:y,r:13,fill:side?'var(--cool)':vis?'var(--ok)':'var(--surface)',stroke:cur?'var(--accent)':'var(--fg)','stroke-width':cur?3.5:1.2,opacity:1});
+        el('text',{x,y:y+4.5,class:'lab',style:'font-size:12px;fill:'+(side||vis?'#12141f':'var(--fg)')}).textContent=NAMES[i];
+        if(o.label&&o.label[i]!=null)el('text',{x:x+(i<3?-2:0),y:y+(i===1?30:-20),class:'lab',style:'font-size:11px;fill:var(--accent)'}).textContent=o.label[i];});
+      if(o.top)el('text',{x:170,y:14,class:'lab',style:'font-size:11.5px;fill:var(--fg)'}).textContent=o.top;
+      if(o.bot)el('text',{x:170,y:208,class:'lab',style:'font-size:11.5px;fill:var(--fg)'}).textContent=o.bot;
+    }
+
+    // --- Example A: one random walk until cover, then 4000 walks ---
+    (function(){
+      const root=document.getElementById('pLolWalk');if(!root)return;const P=Player(root);
+      const R=rng(20261231);let cur=0,t=0,atA=0,onto=0;const vis=[0],cross={},fr=[];
+      fr.push({cur:0,vis:[0],cross:{},top:'step 0 · at a: 0 · onto path: 0',t:'Start at x₁',c:'The walk starts at the ordinary vertex x₁, one of the three worst starts. Each step goes to a uniformly chosen neighbor, using a fixed random seed so the run is repeatable. Filled vertices have been visited. The counters show visits to a before the leaf is reached, and steps from a onto the path.'});
+      while(vis.length<6){const ns=ADJ[cur],nx=ns[Math.floor(R()*ns.length)];cross[ekey(cur,nx)]=(cross[ekey(cur,nx)]||0)+1;
+        if(cur===3&&nx===4)onto++;cur=nx;t++;if(cur===3&&!vis.includes(5))atA++;
+        if(!vis.includes(cur)){vis.push(cur);const name=NAMES[cur],left=6-vis.length;
+          let c=`At step ${t} the walk reaches ${name} for the first time. `;
+          if(cur===5)c+=`It has visited a ${atA} times and stepped onto the path ${onto} times; each visit to a succeeds in reaching the leaf before returning with probability (1/4)(1/2) = 1/8.`;
+          else if(cur===4)c+=`To get here it had to be at a and choose the path, a 1-in-4 choice. From p₁ it reaches v before a with probability only 1/2.`;
+          else c+=`Inside the clique discoveries come quickly: each step from an ordinary vertex picks one of the three other clique vertices.`;
+          c+=left?` ${left} ${left>1?"vertices":"vertex"} still unseen.`:` Every vertex has now been seen: this walk's cover time is ${t}.`;
+          fr.push({cur,vis:vis.slice(),cross:Object.assign({},cross),top:`step ${t} · at a: ${atA} · onto path: ${onto}`,t:`Discover ${name} at step ${t}`,c});}}
+      // many walks
+      const R2=rng(47276);let sumT=0,sumA=0;const W=4000;
+      for(let w=0;w<W;w++){let c=0,s=0,seen=1,mask=1,a=0,hitV=false;while(seen<6){const ns=ADJ[c];c=ns[Math.floor(R2()*ns.length)];s++;
+          if(c===3&&!hitV)a++;if(c===5)hitV=true;if(!(mask>>c&1)){mask|=1<<c;seen++}}sumT+=s;sumA+=a;}
+      const exact=3081/95;
+      fr.push({cur:null,vis:[0,1,2,3,4,5],cross:{},top:`${W} walks · mean cover ${fx(sumT/W,2)} (exact ${fx(exact,2)})`,bot:`mean visits to a before v: ${fx(sumA/W,2)} (exact 8)`,t:`Average of ${W} walks`,
+        c:`Repeating the experiment ${W} times from x₁ gives a mean cover time of ${fx(sumT/W,2)}, against the exact value 3081/95 ≈ ${fx(exact,2)} from the linear system of Section 1, and a mean of ${fx(sumA/W,2)} visits to a before the first visit to the leaf, against the exact kℓ = 8. The heuristic k²ℓ = 32 is already close.`});
+      fr.delay=4200;
+      P.load(fr,(f,el)=>drawGraph(el,f));
+    })();
+
+    // --- Example A: bridge by bridge ---
+    (function(){
+      const root=document.getElementById('pLolBridge');if(!root)return;const P=Player(root);
+      const deg=ADJ.map(a=>a.length),m2=deg.reduce((x,y)=>x+y,0);
+      const sideSum=s=>s.reduce((x,i)=>x+deg[i],0);
+      const lab=s=>{const L={};s.forEach(i=>L[i]=deg[i]);return L};
+      const s1=[0,1,2,3],s2=[0,1,2,3,4];const c1=sideSum(s1),c2=sideSum(s2),q=3,tot=q+c1+c2;
+      // direct solve of H(., v)
+      const H=coverDP(ADJ,1<<5),Ha=coverDP(ADJ,1<<3);
+      const back1=sideSum([5]),back2=sideSum([4,5]);
+      const fr=[
+        {cur:0,top:'H(x₁, v) so far: 0',t:'The task',c:`Find the mean time H(x₁, v) to walk from the ordinary vertex x₁ to the leaf v. The graph has m = ${m2/2} edges, so 2m = ${m2}. The path edges a p₁ and p₁ v are bridges: removing either one disconnects the graph.`},
+        {cur:0,side:[0,1,2],top:`H(x₁, v) so far: ${q}`,t:'First reach a',c:`Before it can cross a bridge the walk must reach a. From an ordinary vertex each step lands on a with probability 1/3, so the number of steps is geometric with mean q = k − 1 = ${q}. Running total: ${q}.`},
+        {cur:3,side:s1,bridge:[3,4],label:lab(s1),top:`H(x₁, v) so far: ${q} + ${c1} = ${q+c1}`,t:'Cross a → p₁',c:`The mean time to cross a bridge is the sum of the degrees on the side being left. On a's side the degrees are ${s1.map(i=>deg[i]).join(' + ')} = ${c1}, which is M + 1 with M = 12 the clique's degree sum. Running total: ${q+c1}.`},
+        {cur:4,side:s2,bridge:[4,5],label:lab(s2),top:`H(x₁, v) = ${q} + ${c1} + ${c2} = ${tot}`,t:'Cross p₁ → v',c:`Now p₁ joins the starting side, adding its degree 2: the sum is ${c1} + 2 = ${c2} = M + 3. So H(x₁, v) = ${q} + ${c1} + ${c2} = ${tot}, matching k(k − 1)ℓ + ℓ² + k − 1 = 24 + 4 + 3 = 31.`},
+        {cur:null,label:Object.fromEntries(Array.from(H,(h,i)=>[i,fx(h,1)])),top:'direct solve of H(·, v)',t:'Check by linear algebra',c:`Solving the hitting-time system directly (one 5 × 5 linear system) gives H(·, v) = ${Array.from(H).map((h,i)=>NAMES[i]+': '+fx(h,3)).join(', ')}. The value at x₁ agrees with the bridge sum, and H(a, v) = ${fx(H[3],0)} = Mℓ + ℓ² is Eq. 3 at s = 0.`},
+        {cur:5,side:[4,5],bridge:[3,4],label:lab([4,5]),top:`H(v, a) = ${back1} + ${back2} = ${back1+back2}`,t:'The way back',c:`Back from the leaf, crossing v → p₁ costs deg(v) = ${back1} and crossing p₁ → a costs ${back2}, so H(v, a) = ${back1+back2} = ℓ² (the solver gives ${fx(Ha[5],3)}). The round trip a → v → a takes ${fx(H[3],0)} + ${back1+back2} = ${fx(H[3]+back1+back2,0)} = 2m · ρ(a, v) with ρ = ℓ = 2: each of the ${m2} directed edges is crossed twice on average, as Eq. 1 predicts.`}
+      ];
+      fr.delay=5600;
+      P.load(fr,(f,el)=>drawGraph(el,f));
+    })();
+
+    // --- Example B: sweep the clique size for n = 10 ---
+    (function(){
+      const root=document.getElementById('pLolSweep');if(!root)return;const P=Player(root);
+      const n=10,rows=[];
+      for(let k=2;k<=n;k++){const l=n-k,adj=lolli(k,l),leaf=n-1,deg=adj.map(a=>a.length),m2=deg.reduce((x,y)=>x+y,0);
+        const hit=coverDP(adj,1<<leaf),cov=coverDP(adj,(1<<n)-1);
+        let hm=0;hit.forEach(h=>{if(h>hm)hm=h});let cm=0,arg=0;cov.forEach((c,i)=>{if(c>cm+1e-9){cm=c;arg=i}});
+        const cp=cov.reduce((s,c,i)=>s+deg[i]*c/m2,0);rows.push({k,l,hm,cm,cp,arg,form:k*(k-1)*l+l*l+k-1});}
+      const X=k=>34+(k-2)*36,Y=v=>200-v*1.05;
+      const bestM=rows.reduce((a,r)=>r.cm>a.cm?r:a),bestP=rows.reduce((a,r)=>r.cp>a.cp?r:a);
+      const where=r=>r.arg<r.k-1?'an ordinary vertex':r.arg===r.k-1?'the attachment a':`p${String(r.arg-r.k+1).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])} on the path`;
+      const fr=rows.map((r,i)=>({upto:i,t:`k = ${r.k}: L(${r.k}, ${r.l})`,
+        c:r.l===0?`No path: this is the clique K<sub>10</sub>, so the "leaf" is the attachment itself, which takes ${fx(r.hm,3)} steps to hit from any other vertex. Covering it is the coupon collector: C<sub>max</sub> = C<sub>π</sub> = 9H<sub>9</sub> = ${fx(r.cm,3)}, tiny compared with a lollipop with a tail.`:`Clique of ${r.k}, path of ${r.l} edge${r.l===1?'':'s'}. The solver's worst-start hit of the leaf is ${fx(r.hm,3)}${r.l?`; the formula k(k − 1)ℓ + ℓ² + k − 1 gives ${r.form}`:''}. Cover times: C<sub>max</sub> = ${fx(r.cm,3)} (worst start: ${where(r)}) and C<sub>π</sub> = ${fx(r.cp,3)}.${r.k===6||r.k===7?' This is one of the two hitting-time maximizers.':''}`}));
+      fr.push({upto:rows.length-1,fin:true,t:'The winners',c:`C<sub>max</sub> is largest at k = ${bestM.k}, with ${fx(bestM.cm,3)}, and C<sub>π</sub> at k = ${bestP.k}, with ${fx(bestP.cp,3)}, exactly as the theorem predicts: b = ⌊20/3⌋ = 6 and s = ⌊21/3⌋ = 7. The worst-start hits tie at ${fx(rows[4].hm,0)} for k = 6 and 7. From a worst start the work left at the leaf favors the smaller clique, by ${fx(rows[4].cm-rows[5].cm,3)} steps; from stationarity the larger clique already has the larger hit, and wins by ${fx(rows[5].cp-rows[4].cp,3)}.`});
+      fr.delay=4600;
+      P.load(fr,(f,el)=>{
+        el('line',{x1:X(2),y1:Y(0),x2:X(10),y2:Y(0),stroke:'var(--line)'});el('line',{x1:X(2),y1:Y(0),x2:X(2),y2:Y(160),stroke:'var(--line)'});
+        for(let k=2;k<=10;k++)el('text',{x:X(k),y:Y(0)+14,class:'lab'}).textContent=k;
+        [0,50,100,150].forEach(v=>{el('text',{x:X(2)-14,y:Y(v)+3,class:'lab'}).textContent=v;if(v)el('line',{x1:X(2),y1:Y(v),x2:X(10),y2:Y(v),stroke:'var(--line)',opacity:.4})});
+        el('text',{x:X(6),y:Y(0)+27,class:'lab'}).textContent='clique size k (n = 10)';
+        const ser=[['hm','var(--cool)','4 3'],['cp','var(--deep)',''],['cm','var(--accent)','']];
+        ser.forEach(([key,col,da])=>{let d='';rows.slice(0,f.upto+1).forEach((r,i)=>{d+=(i?'L':'M')+X(r.k)+' '+Y(r[key]).toFixed(1)});
+          el('path',{d,fill:'none',stroke:col,'stroke-width':2,'stroke-dasharray':da});
+          rows.slice(0,f.upto+1).forEach(r=>el('circle',{cx:X(r.k),cy:Y(r[key]),r:3,fill:col}));});
+        const r=rows[f.upto];
+        if(!f.fin){el('line',{x1:X(r.k),y1:Y(0),x2:X(r.k),y2:Y(160),stroke:'var(--fg)',opacity:.25});
+          el('text',{x:180,y:14,class:'lab',style:'font-size:11.5px;fill:var(--fg)'}).textContent=`L(${r.k}, ${r.l}):  hit ${fx(r.hm,1)} · Cmax ${fx(r.cm,1)} · Cπ ${fx(r.cp,1)}`;}
+        else{[[bestM,'cm','var(--accent)'],[bestP,'cp','var(--deep)']].forEach(([b,key,col])=>el('circle',{cx:X(b.k),cy:Y(b[key]),r:7,fill:'none',stroke:col,'stroke-width':2}));
+          el('text',{x:180,y:14,class:'lab',style:'font-size:11.5px;fill:var(--fg)'}).textContent=`largest Cmax at k = ${bestM.k} · largest Cπ at k = ${bestP.k}`;}
+      });
+    })();
+  })();
 })();
 </script>
 
