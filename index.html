@@ -22073,10 +22073,336 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
   </footer>
 </div>
 
+<div class="wrap" id="view-p-2612-49837" hidden>
+  <div class="top"><a class="back" href="#home">← All papers</a><span class="label">Fri, Jan 1</span></div>
+  <div class="paperhead">
+    <h1>Sharp Binary Search with Distributional Predictions</h1>
+    <p class="meta">Bob Dong · submitted to arXiv Dec 31, 2026 · cs.DS · <a href="https://arxiv.org/abs/2612.49837" target="_blank" rel="noopener">arXiv 2612.49837</a></p>
+  </div>
+  <div class="tools" style="position:sticky">
+    <span class="label secLabel">Overview</span>
+    <button class="toggle openAll" aria-pressed="false">Open all proofs</button>
+    <i class="readbar"></i>
+  </div>
+
+  <article>
+    <p class="lead">If a machine-learning model hands you a probability distribution for where a target sits in a sorted array, you can find the target with about H(p) + log η questions on average, where H(p) is the entropy of the true distribution and η measures how far the prediction is off, and this paper shows that no algorithm can do better, with both leading constants exactly 1. Classical binary search finds any of n sorted items in at most ⌊log n⌋ + 1 comparisons, and this is exactly optimal when nothing is known. Dinitz and coauthors asked in 2024 what happens when a prediction p̂ of the target's distribution is available but its quality is unknown, and proved a bound of 4H(p) + 8 max(log η + 2, 1) + 8, correct up to constant factors. Dong replaces it with H(p) + log η + 2 log log η + 4 for η ≥ 4, and shows that H(p) + log η is forced. The algorithm fits in two lines: blur the prediction once with a fixed heavy-tailed noise whose probability at distance d falls like 1/(d log<sup>2</sup> d), then keep asking about the weighted median. The proofs use only Jensen's inequality, one integral and a counting argument on decision trees, so the whole paper can be followed line by line.</p>
+
+    <div class="box">
+      <span class="label">By the end you'll be able to explain</span>
+      <ul>
+        <li>what a query with three answers is, why ⌊log n⌋ + 1 queries suffice and are needed for binary search, and what the Shannon entropy H(p) measures;</li>
+        <li>the weighted median algorithm and Remark 5: every target j is found within log(1/w(j)) + 1 queries, because each miss at least halves the remaining weight;</li>
+        <li>the earth mover's distance η between the prediction p̂ and the truth p, computed both from its definition with couplings and, on a line, from cumulative distributions;</li>
+        <li>why the paper blurs p̂ with the noise ε̂(z) = c/((|z| + 2) log<sup>2</sup>(|z| + 2)), why 1/d would be the ideal tail but is impossible, and what 1/d<sup>2</sup> would cost;</li>
+        <li>Lemma 4 (the price of an error of size d is g(d) = log(d + 2) + 2 log log(d + 2) + log(1/c)), Lemma 6 (two uses of Jensen's inequality) and Theorem 1;</li>
+        <li>the hard instances of Theorem 3, why averaging over them makes the target uniform (Eq. 1), and why every algorithm then needs at least log n − 1 = H(p) + log η queries.</li>
+      </ul>
+    </div>
+
+    <details class="pf"><summary><span class="tagd">notation</span><span class="q">Symbols used throughout</span></summary><div class="pfbody">
+      <dl class="notation">
+        <dt>log, ln</dt><dd>log is the base-2 logarithm, as in the paper; ln is the natural logarithm</dd>
+        <dt>[n]</dt><dd>the index set {1, …, n} of a sorted array a<sub>1</sub> &lt; ⋯ &lt; a<sub>n</sub></dd>
+        <dt>j, k</dt><dd>the hidden target index, and a queried index; a query at k answers j &lt; k, j = k or j &gt; k</dd>
+        <dt>p, p̂</dt><dd>the true distribution of the target (unknown) and the predicted distribution (given)</dd>
+        <dt>cost(j)</dt><dd>the number of queries made until the target j is queried, averaged over the algorithm's randomness if it has any</dd>
+        <dt>H(p)</dt><dd>the Shannon entropy Σ<sub>j</sub> p<sub>j</sub> log(1/p<sub>j</sub>), with 0 log(1/0) = 0</dd>
+        <dt>π, η</dt><dd>a coupling of p̂ and p, and the earth mover's distance, the cheapest total cost Σ π(i, j)|i − j|</dd>
+        <dt>ε, ε̂</dt><dd>an error distribution on the integers, and the paper's fixed heavy-tailed noise</dd>
+        <dt>c, g(x)</dt><dd>the normalizing constant of ε̂, and the price function log(x + 2) + 2 log log(x + 2) + log(1/c)</dd>
+        <dt>p̂ ∗ ε</dt><dd>convolution: the distribution of I + Z for independent I ∼ p̂ and Z ∼ ε</dd>
+        <dt>w(j)</dt><dd>the weights (p̂ ∗ ε̂)(j) used by the algorithm</dd>
+        <dt>N, w, s<sub>r</sub>, δ</dt><dd>in the lower bound: the number of blocks, one less than the block length, the first index of block r, and the vector of shifts</dd>
+      </dl>
+      <p>The paper uses the letter w both for the weights of the algorithm and for the block parameter of the lower bound. The two never appear in the same section, and the chapter keeps that convention.</p>
+    </div></details>
+
+    <div class="box">
+      <span class="label">Running examples</span>
+      <ul>
+        <li><b>Example A: a confident, wrong prediction.</b> The array has n = 16 entries. The prediction says the target is at index 4 with certainty, but the truth is uniform on {9, 10}. So H(p) = 1 bit and, as Section 3 computes, η = 5.5. We run the paper's algorithm on it by hand and in an animation; the numbers for Example A are our own computation, not the paper's.</li>
+        <li><b>Example B: the paper's Figure 2.</b> The array has n = 8 entries in two blocks of four. The prediction is uniform on {1, 5}, and the truth is uniform on one index in each block, shifted by δ<sub>1</sub> and δ<sub>2</sub> with δ<sub>1</sub> + δ<sub>2</sub> = 3. All four choices have H(p) = 1 and η = 3/2, and together they make the lower bound work.</li>
+      </ul>
+    </div>
+
+    <!-- 1 -->
+    <section data-sec="1 · Searching">
+      <span class="num">1 · THE QUESTION</span>
+      <h2>How many questions does it take to find something in a sorted list?</h2>
+      <p>Searching a sorted array is the simplest problem in which a clever order of questions pays off. The paper uses the formulation of Dinitz et al. [6]. The array is a<sub>1</sub> &lt; a<sub>2</sub> &lt; ⋯ &lt; a<sub>n</sub>, and since only the order matters, each entry is identified with its index, so the target is an index j in [n] = {1, …, n}.</p>
+      <div class="def"><span class="label">Definition · queries and cost</span>
+        <p>A <span class="term">query</span> k ∈ [n] reveals whether the target j satisfies j &lt; k, j = k or j &gt; k. The target is drawn from a distribution p over [n], and cost(j) is the number of queries a strategy makes until it queries j itself. The goal is to make the expected number of queries small:</p>
+        <div class="math" data-tex="\mathbb{E}_{j\sim p}\bigl[\mathrm{cost}(j)\bigr]=\sum_{j\in[n]}p_{j}\,\mathrm{cost}(j)."></div>
+        <p>In words: every question has three possible answers, the search ends only when the target itself is asked about, and we score a strategy by its average number of questions when the target is random.</p>
+      </div>
+      <p>Classical <span class="term">binary search</span> queries the middle of the indices that are still possible and discards the half that the answer rules out. It uses at most ⌊log n⌋ + 1 queries, where log means log<sub>2</sub> throughout, and the paper recalls that a simple decision-tree bound shows this is exactly optimal in the worst case.</p>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Why can no strategy beat ⌊log n⌋ + 1 on every target?</span></summary><div class="pfbody">
+        <p>This standard argument is ours, though Section 6 of the paper uses the same count. Fix a deterministic strategy. If cost(j) = t, then the first t − 1 answers were all "smaller" or "larger", since an "equal" would have ended the search, and those answers determine the t-th query, which is j. There are at most 2<sup>t−1</sup> strings of t − 1 such answers, so at most 2<sup>t−1</sup> targets have cost exactly t, and at most 1 + 2 + ⋯ + 2<sup>t−1</sup> = 2<sup>t</sup> − 1 targets have cost at most t. To handle all n targets within t queries we need 2<sup>t</sup> − 1 ≥ n, that is t ≥ log(n + 1), which for integers is t ≥ ⌊log n⌋ + 1.</p>
+      </div></details>
+      <p>A prediction can beat this. If someone predicts a single index i, the doubling search of Bentley and Yao [2] starts at i and probes at distances 1, 2, 4, 8, … until it brackets the target, then searches the bracket. The paper recalls that this uses O(log |i − j|) queries: O(1) when the prediction is right, never worse than O(log n), and growing only logarithmically with the error. These are the three properties one wants from an algorithm with predictions: exploit a good prediction, stay robust to a bad one, and degrade smoothly in between.</p>
+      <p>Machine-learning systems, however, usually output a distribution p̂ rather than a single index, and collapsing it to its mode or median throws information away. This is the <span class="term">distributional setting</span> of Dinitz et al. [6]: the target is drawn from an unknown true distribution p, and the algorithm is given p̂, whose quality is unknown.</p>
+      <p><b>Example A.</b> With n = 16, plain binary search (querying ⌊(lo + hi)/2⌋) first asks about 8, then 12, then 10; so target 10 costs 3 queries and target 9 costs 4, for an average of 3.5 on the true distribution (our computation). It never uses the prediction, good or bad.</p>
+      <p class="short"><b>In short:</b> a query answers smaller, equal or larger; binary search needs at most ⌊log n⌋ + 1 queries and nothing does better in the worst case; the question is how much a predicted distribution p̂ of unknown quality can help.</p>
+    </section>
+
+    <!-- 2 -->
+    <section data-sec="2 · Weighted median">
+      <span class="num">2 · ENTROPY AND THE WEIGHTED MEDIAN</span>
+      <h2>What is the best you can do when you know the distribution exactly?</h2>
+      <p>Before using a prediction of unknown quality, it helps to know what a perfect one buys. If the target's distribution were known, likely targets should be reachable in few queries and unlikely ones may take more. The right yardstick is entropy.</p>
+      <div class="def"><span class="label">Definition · Shannon entropy</span>
+        <div class="math" data-tex="H(p)=\sum_{j\in[n]}p_{j}\log\frac{1}{p_{j}},\qquad 0\log\tfrac{1}{0}=0."></div>
+        <p>In words: an outcome of probability p<sub>j</sub> carries log(1/p<sub>j</sub>) bits of surprise, and H(p) is the average surprise. A uniform distribution on N indices has H = log N; a point mass has H = 0.</p>
+      </div>
+      <p>The natural strategy when p is known is to split the probability, not the indices, in half. The paper calls this the weighted median algorithm [10].</p>
+      <div class="def"><span class="label">Definition · the weighted median algorithm</span>
+        <p>Given positive weights w(j), repeatedly query the weighted median, with respect to w, of the indices that can still be the target, until the target is found. In words: at each step ask about the point that splits the remaining weight as evenly as possible.</p>
+      </div>
+      <p>The paper does not fix a tie-breaking rule, and any rule with the halving property below works. To be definite, the chapter and its animations use our own choice: if the candidates are the interval lo, …, hi with total weight W, query the smallest k whose running total w(lo) + ⋯ + w(k) reaches W/2. Then the weight strictly to the left of k is less than W/2 and the weight strictly to the right is at most W/2.</p>
+      <div class="fact"><span class="label">Remark 5 · cost of the weighted median</span>
+        <div class="math" data-tex="w(j)>0\ \text{for all }j,\quad \sum_{j\in[n]}w(j)\le 1\quad\Longrightarrow\quad \mathrm{cost}(j)\le\log\frac{1}{w(j)}+1\ \text{ for every target } j."></div>
+        <p class="eqn">Remark 5</p>
+        <p>In words: a target of weight w(j) is found after at most about log(1/w(j)) misses, one more query than its surprise in bits.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why does each miss at least halve the remaining weight?</span></summary><div class="pfbody">
+        <p>This is the paper's argument, with the halving step spelled out by us. A query at the weighted median k that misses leaves either the indices left of k or those right of k, and by the choice of k each side carries at most half of the current weight W. So after t misses the remaining weight is at most 2<sup>−t</sup> times the initial total, which is at most 1. The target itself always remains among the candidates, so w(j) ≤ 2<sup>−t</sup>, that is t ≤ log(1/w(j)). The query that finally hits j adds one.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Setting w = p and averaging Remark 5 over the target gives E[cost] ≤ Σ p<sub>j</sub> log(1/p<sub>j</sub>) + 1 = H(p) + 1. The paper cites Mehlhorn [13, 14] for the fact that the weighted median algorithm is very close to optimal when the distribution is known.</p>
+      <p><b>A hand example (ours).</b> Take n = 4 with p = (1/2, 1/4, 1/8, 1/8), so H(p) = 1/2 · 1 + 1/4 · 2 + 2 · 1/8 · 3 = 1.75. The running totals from index 1 are 1/2, 3/4, 7/8, 1, so the first query is index 1, which already reaches half. If the target is larger, the candidates are 2, 3, 4 with weight 1/2, and index 2 reaches half of that. Continuing, the costs are 1, 2, 3, 4, against the bounds log(1/w) + 1 = 2, 3, 4, 4 of Remark 5. The average cost is 1/2 + 2/4 + 3/8 + 4/8 = 1.875, within H(p) + 1 = 2.75.</p>
+      <p><b>Example A.</b> Using the prediction itself as weights fails here. It puts weight 1 on index 4 and weight 0 everywhere else, so after the first query misses, no remaining index has positive weight and Remark 5 says nothing; the weighted median is not even defined. Some weight must be spread onto every index, and Section 4 is about how.</p>
+      <p class="short"><b>In short:</b> entropy H(p) is the average number of bits of surprise; the weighted median algorithm halves the remaining weight with every miss, so a target of weight w(j) costs at most log(1/w(j)) + 1 queries (Remark 5), and with the true p this gives H(p) + 1 on average.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-sec="3 · Earth mover">
+      <span class="num">3 · HOW WRONG IS A PREDICTION?</span>
+      <h2>How should the error of a predicted distribution be measured?</h2>
+      <p>A prediction that is off by one index should cost little, and one that is off by a thousand should cost more, but only logarithmically, as in doubling search. The measure of error must therefore know about distances along the array, which rules out measures like total variation that only ask whether two distributions overlap. The paper, following [6], uses the earth mover's distance.</p>
+      <div class="def"><span class="label">Definition · earth mover's distance</span>
+        <div class="math" data-tex="\eta=\min_{\pi}\sum_{i,j\in[n]}\pi(i,j)\,|i-j|,\qquad \sum_{j}\pi(i,j)=\hat p_{i},\quad \sum_{i}\pi(i,j)=p_{j},\quad \pi\ge 0."></div>
+        <p>In words: think of p̂ as piles of sand and p as holes of the same total volume. A <span class="term">coupling</span> π is a transport plan saying how much sand goes from i to j, and moving one unit of mass from i to j costs |i − j|. The distance η is the cost of the cheapest plan.</p>
+      </div>
+      <p>On a line there is a shortcut, which is a standard fact and not in the paper: the cheapest plan never crosses its own paths, and its cost equals the total gap between the two cumulative distribution functions.</p>
+      <div class="math" data-tex="\eta=\sum_{k=1}^{n-1}\bigl|F(k)-\hat F(k)\bigr|,\qquad F(k)=\sum_{j\le k}p_{j},\quad \hat F(k)=\sum_{i\le k}\hat p_{i}."></div>
+      <details class="pf"><summary><span class="tagd">our check</span><span class="q">Why does the cumulative gap give the transport cost?</span></summary><div class="pfbody">
+        <p>This sketch is ours. Look at the unit gap between positions k and k + 1. Any plan must carry mass across it: the amount of sand at or left of k is F̂(k) and the amount of hole at or left of k is F(k), so at least |F(k) − F̂(k)| must cross that gap. Each crossing of one gap costs 1 per unit, so every plan costs at least the sum of the gaps. The plan that fills holes from left to right with sand taken from left to right crosses each gap exactly |F(k) − F̂(k)| times, so the bound is attained.</p>
+      </div></details>
+      <p><b>Example A.</b> The prediction has F̂(k) = 1 for k ≥ 4 and 0 before; the truth has F(k) = 0 up to 8, then 1/2 at 9 and 1 from 10. The gaps are 1 at k = 4, 5, 6, 7, 8 and 1/2 at k = 9, so η = 5 + 1/2 = 5.5. Directly: half the mass moves from 4 to 9 (distance 5) and half from 4 to 10 (distance 6), and (5 + 6)/2 = 5.5.</p>
+      <p><b>Example B.</b> For δ = (1, 2), the prediction is uniform on {1, 5} and the truth uniform on {2, 7}. The gaps are 1/2 at k = 1, 0 at k = 2, 3, 4, 1/2 at k = 5 and 6, and 0 after, so η = 3/2. Moving 1 to 2 and 5 to 7 costs (1 + 2)/2 = 3/2, as the paper's Figure 2 states.</p>
+      <p>With this measure, Dinitz et al. [6] proved an upper bound of 4H(p) + 8 max(log η + 2, 1) + 8 expected queries and a lower bound matching it up to constant factors. The paper's point is that constants matter for search, since log n is small for every realistic n. In Example A that bound evaluates to about 47.7 queries (our arithmetic), for an array of 16 entries.</p>
+      <p class="short"><b>In short:</b> the error of a prediction is the earth mover's distance η, the cheapest cost of moving p̂ onto p with cost |i − j| per unit; on a line it equals the sum of the gaps between the two cumulative distributions, and η = 5.5 in Example A and 3/2 in Example B.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-sec="4 · The algorithm">
+      <span class="num">4 · THE (RE)WEIGHTED MEDIAN ALGORITHM</span>
+      <h2>How should a prediction be blurred before searching with it?</h2>
+      <p>The paper's starting observation reverses the usual picture. Instead of the prediction being a noisy version of the truth, think of the hidden index as the predicted index plus an error. If that error Z had a known distribution ε and were independent of the predicted index I, the target would be distributed exactly as the convolution p̂ ∗ ε, and the weighted median on p̂ ∗ ε would be nearly optimal.</p>
+      <div class="def"><span class="label">Definition · convolution</span>
+        <div class="math" data-tex="(\hat p\ast\varepsilon)(j)=\sum_{i\in[n]}\hat p_{i}\,\varepsilon(j-i)."></div>
+        <p>In words: this is the distribution of I + Z for independent I ∼ p̂ and Z ∼ ε; each predicted index spreads its mass to its neighbors according to ε.</p>
+      </div>
+      <p>The error distribution is not known, so the paper convolves with a single "one-size-fits-all" noise ε̂, symmetric and decreasing in the distance from its center, and runs the weighted median on the result. The choice of ε̂ is dictated by a trade-off. An index within distance d of predicted mass m receives weight at least m · ε̂(d), so by Remark 5 it is found within about log(1/m) + log(1/ε̂(d)) queries. The first term is the entropy part; the second is the price of an error of size d.</p>
+      <p>To pay only log d for an error of size d, for every d at once, we would want ε̂(d) ≈ 1/d. That is impossible, because the sum of 1/d diverges, so no probability distribution has such a tail. The paper takes the heaviest tail that is still summable, up to lower-order factors.</p>
+      <div class="def"><span class="label">Definition · the noise ε̂ (Section 4)</span>
+        <div class="math" data-tex="\hat\varepsilon(z)=\frac{c}{(|z|+2)\,\log^{2}(|z|+2)},\qquad z\in\mathbb{Z},\qquad \sum_{z\in\mathbb{Z}}\hat\varepsilon(z)=1."></div>
+        <p>In words: the chance of an error of size d falls like 1/(d log<sup>2</sup> d); the shift by 2 only makes the logarithm at least 1, and c is whatever constant makes the total probability 1.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">background</span><span class="q">Why does 1/d diverge while 1/(d log² d) converges?</span></summary><div class="pfbody">
+        <p>This calculus background is ours; the paper uses the same integral in Lemma 4. For a decreasing positive function f, the sum of f(k) over k ≥ K converges exactly when the integral of f from K to infinity is finite, because each term f(k) is squeezed between the integrals of f over [k, k + 1] and [k − 1, k].</p>
+        <p>For f(x) = 1/x the integral is ln x, which grows without bound, so the harmonic series diverges. For f(x) = 1/(x log<sup>2</sup> x), write log x = ln x / ln 2, so f(x) = (ln 2)<sup>2</sup>/(x ln<sup>2</sup> x). Substituting u = ln x, du = dx/x, the integral becomes (ln 2)<sup>2</sup> times the integral of du/u<sup>2</sup>, and</p>
+        <div class="math" data-tex="\int_{3}^{\infty}\frac{dx}{x\log^{2}x}=(\ln 2)^{2}\Bigl[-\frac{1}{\ln x}\Bigr]_{3}^{\infty}=\frac{(\ln 2)^{2}}{\ln 3}\approx 0.437."></div>
+        <p>For 1/(x log x) the same substitution gives ln ln x, which again diverges, only very slowly. This is why Remark 2 below can keep refining the tail with more logarithms but never reach 1/(d log d).</p>
+      </div></details>
+      <p>The price of an error of size d is log(1/ε̂(d)), and the paper computes it exactly.</p>
+      <div class="fact"><span class="label">Lemma 4 · the price of an error</span>
+        <div class="math" data-tex="g(x)=\log(x+2)+2\log\log(x+2)+\log\frac{1}{c},\qquad \log\frac{1}{\hat\varepsilon(d)}=g(d)\ \ (d\ge 0),\qquad g\ \text{concave},\qquad \log\frac{1}{c}\le 1."></div>
+        <p class="eqn">Lemma 4</p>
+        <p>In words: an error of size d costs log d plus a double-logarithmic surcharge plus at most one bit, and the cost curve bends downward, which Section 5 needs.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is g concave, and why is c at least 1/2?</span></summary><div class="pfbody">
+        <p>This is the paper's proof. The identity log(1/ε̂(d)) = g(d) is the definition: log(1/ε̂(d)) = log(d + 2) + log(log<sup>2</sup>(d + 2)) − log c. For concavity, x ↦ log(x + 2) is concave and at least 1 for x ≥ 0, and u ↦ log u is concave and increasing for u ≥ 1, so their composition log log(x + 2) is concave, and so is g.</p>
+        <p>To bound c, divide the normalization by c. The term z = 0 gives 1/(2 log<sup>2</sup> 2) = 1/2, and the terms z and −z for z ≥ 1 pair up:</p>
+        <div class="math" data-tex="\frac{1}{c}=\sum_{z\in\mathbb{Z}}\frac{1}{(|z|+2)\log^{2}(|z|+2)}=\frac{1}{2}+2\sum_{k\ge 3}\frac{1}{k\log^{2}k}."></div>
+        <p>The terms of the last sum decrease in k, so the sum is at most its first term plus the integral from 3:</p>
+        <div class="math" data-tex="\sum_{k\ge 3}\frac{1}{k\log^{2}k}\le\frac{1}{3\log^{2}3}+\int_{3}^{\infty}\frac{dx}{x\log^{2}x}=\frac{1}{3\log^{2}3}+\frac{(\ln 2)^{2}}{\ln 3}<0.58."></div>
+        <p>Hence 1/c &lt; 1/2 + 2(0.58) &lt; 2, that is log(1/c) &lt; 1. Numerically (our computation, summing to a million terms and estimating the tail by the integral), the sum is about 0.514, so 1/c ≈ 1.527, c ≈ 0.655 and log(1/c) ≈ 0.611.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>With the noise fixed, the algorithm is two lines.</p>
+      <div class="def"><span class="label">Algorithm 1 · the (re)weighted median algorithm</span>
+        <p>1. Compute w(j) = (p̂ ∗ ε̂)(j) for every j ∈ [n]. 2. Run the weighted median algorithm with respect to w. In words: blur the prediction once with the fixed heavy-tailed noise, then keep asking about the point that splits the remaining blurred weight in half.</p>
+      </div>
+      <p>The table compares the price of an error of size d under three tails; it is our computation. The ideal, impossible tail 1/d would cost log d. The paper's tail costs g(d). A normalized 1/(d + 1)<sup>2</sup> tail, whose constant is 1/(π<sup>2</sup>/3 − 1), costs 2 log(d + 1) + 1.195, which doubles the leading term, as the paper warns for any polynomially lighter tail.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Error d</th><th>log d (ideal)</th><th>g(d), paper's tail</th><th>1/d² tail</th></tr></thead>
+        <tbody>
+          <tr><td class="n">10</td><td class="n">3.32</td><td class="n">7.88</td><td class="n">8.11</td></tr>
+          <tr><td class="n">100</td><td class="n">6.64</td><td class="n">12.76</td><td class="n">14.51</td></tr>
+          <tr><td class="n">1,000</td><td class="n">9.97</td><td class="n">17.21</td><td class="n">21.13</td></tr>
+          <tr><td class="n">1,000,000</td><td class="n">19.93</td><td class="n">29.18</td><td class="n">41.06</td></tr>
+        </tbody>
+      </table></div>
+      <p>The gap between g(d) and log d grows, but only like 2 log log d, while the gap for the 1/d<sup>2</sup> tail grows like log d itself. At small d the 2 log log d surcharge is a noticeable fraction of the total, which Example A will show.</p>
+      <p><b>Example A.</b> The prediction is a point mass at 4, so the blurred weights are simply w(j) = ε̂(|j − 4|). With c ≈ 0.655 they are about 0.327 at j = 4, 0.087 at distance 1, 0.041 at distance 2, 0.024 at 3, 0.016 at 4, 0.0119 at 5 and 0.0091 at 6, falling to 0.0032 at distance 12. They sum to about 0.698 over [16], less than 1 because the tails past the ends of the array are cut off. The true targets 9 and 10 sit at distances 5 and 6.</p>
+      <p>The animation runs Algorithm 1 on Example A. Bars show the weights w(j) on a logarithmic scale, the shaded band is the set of indices still possible, and each step queries the weighted median of that band. The caption tracks the remaining weight W, which must be at most 2<sup>−t</sup> after t misses, and ends by comparing the cost with Remark 5.</p>
+      <div class="player" id="pBsWm">
+        <div class="ptitle"><span class="label">Animation · Algorithm 1 on Example A</span>
+          <div class="scen"><button class="chip" data-scen="9" aria-pressed="true">target 9</button><button class="chip" data-scen="10" aria-pressed="false">target 10</button></div></div>
+        <div class="stage"><svg viewBox="0 0 340 214" role="img" aria-label="Sixteen bars for the blurred weights, tallest at the predicted index 4. A shaded band marks the indices still possible; the queried index is highlighted."></svg></div>
+        <div class="legend"><span><i class="sw" style="background:var(--cool)"></i>weight w(j), log scale</span><span><i class="sw" style="background:var(--accent)"></i>query</span><span><i class="sw ring"></i>true target</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p>The run shows the two phases the analysis separates. The first queries stay near the prediction, where the blurred weight is concentrated, and cost little if the prediction is right. Once the answers say the prediction was wrong, the heavy tail still leaves enough weight on far indices that the search widens quickly, roughly doubling its reach like doubling search, before it narrows onto the target (this reading of the run is ours). Target 9 costs 3 queries and target 10 costs 5, an average of 4 over the true distribution.</p>
+      <p class="short"><b>In short:</b> Algorithm 1 convolves p̂ once with ε̂(z) = c/((|z| + 2) log<sup>2</sup>(|z| + 2)), the heaviest tail that still sums to 1 up to log factors, and runs the weighted median on the result; an error of size d then costs g(d) = log d + O(log log d) queries (Lemma 4).</p>
+    </section>
+
+    <!-- 5 -->
+    <section data-sec="5 · Upper bound">
+      <span class="num">5 · THE UPPER BOUND</span>
+      <h2>Why does the blurred search cost only H(p) + log η plus small change?</h2>
+      <p>Remark 5 turns the problem into one about weights: it remains to bound the average of log(1/w(j)) when j is drawn from the true distribution p. This is where the prediction error enters, and the tool is Jensen's inequality.</p>
+      <div class="def"><span class="label">Background · Jensen's inequality</span>
+        <div class="math" data-tex="f\ \text{concave},\ \lambda_{i}\ge 0,\ \sum_{i}\lambda_{i}=1\quad\Longrightarrow\quad f\Bigl(\sum_{i}\lambda_{i}x_{i}\Bigr)\ge\sum_{i}\lambda_{i}f(x_{i})."></div>
+        <p>In words: for a function whose graph bends downward, the value at an average is at least the average of the values. The paper uses it twice, once with f = log and once with f = g.</p>
+      </div>
+      <div class="fact"><span class="label">Lemma 6 · the blurred weights are good</span>
+        <div class="math" data-tex="w=\hat p\ast\hat\varepsilon>0,\qquad \sum_{j\in[n]}w(j)\le 1,\qquad \sum_{j:\,p_{j}>0}p_{j}\log\frac{1}{w(j)}\le H(p)+g(\eta)."></div>
+        <p class="eqn">Lemma 6</p>
+        <p>In words: the blurred weights satisfy the hypotheses of Remark 5, and their average surprise under the truth exceeds the entropy by at most the price of one error of the average size η.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why do the weights sum to at most 1?</span></summary><div class="pfbody">
+        <p>This is the paper's argument. Positivity holds because ε̂ is positive everywhere. Swapping the two sums, and then extending the inner sum from j ∈ [n] to all integers:</p>
+        <div class="math" data-tex="\sum_{j\in[n]}w(j)=\sum_{i\in[n]}\hat p_{i}\sum_{j\in[n]}\hat\varepsilon(j-i)\le\sum_{i\in[n]}\hat p_{i}\sum_{z\in\mathbb{Z}}\hat\varepsilon(z)=\sum_{i\in[n]}\hat p_{i}=1."></div>
+        <p class="qed">∎</p>
+      </div></details>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is the average surprise at most H(p) + g(η)?</span></summary><div class="pfbody">
+        <p>This is the paper's argument. Let π be an optimal coupling of p̂ and p, and fix j with p<sub>j</sub> &gt; 0. Since π(i, j) ≤ p̂<sub>i</sub> and ε̂ is symmetric,</p>
+        <div class="math" data-tex="w(j)=\sum_{i}\hat p_{i}\,\hat\varepsilon(j-i)\ge\sum_{i}\pi(i,j)\,\hat\varepsilon(|i-j|)=p_{j}\sum_{i}\frac{\pi(i,j)}{p_{j}}\,\hat\varepsilon(|i-j|)."></div>
+        <p>The coefficients π(i, j)/p<sub>j</sub> sum to 1 over i, because the j-th column of the coupling sums to p<sub>j</sub>. Taking logarithms and applying Jensen's inequality to the concave function log with these coefficients, then Lemma 4:</p>
+        <div class="math" data-tex="\log\frac{1}{w(j)}\le\log\frac{1}{p_{j}}-\log\Bigl(\sum_{i}\frac{\pi(i,j)}{p_{j}}\hat\varepsilon(|i-j|)\Bigr)\le\log\frac{1}{p_{j}}+\sum_{i}\frac{\pi(i,j)}{p_{j}}\,g(|i-j|)."></div>
+        <p>Multiply by p<sub>j</sub> and sum over j. The first terms give H(p). The second terms give the sum of π(i, j) g(|i − j|) over all pairs, and the π(i, j) are nonnegative and sum to 1, so Jensen's inequality for the concave g bounds this by g of the average distance, which is η for the optimal coupling:</p>
+        <div class="math" data-tex="\sum_{j:\,p_{j}>0}p_{j}\log\frac{1}{w(j)}\le H(p)+\sum_{i,j}\pi(i,j)\,g(|i-j|)\le H(p)+g\Bigl(\sum_{i,j}\pi(i,j)\,|i-j|\Bigr)=H(p)+g(\eta)."></div>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The second use of Jensen's inequality is why concavity of g matters. It means that many small errors are no worse, on average, than one error of the average size: the price function is paid on the average distance, not averaged over distances. Combined with Remark 5, this is the main theorem.</p>
+      <div class="fact"><span class="label">Theorem 1 · upper bound</span>
+        <div class="math" data-tex="\mathbb{E}_{j\sim p}\bigl[\mathrm{cost}(j)\bigr]\le H(p)+\log(\eta+2)+2\log\log(\eta+2)+2\ \ \text{for all }p,\hat p;\qquad \le H(p)+\log\eta+2\log\log\eta+4\ \ \text{if }\eta\ge 4."></div>
+        <p class="eqn">Theorem 1</p>
+        <p>In words: a deterministic algorithm that sees only p̂ pays the entropy of the truth, plus the logarithm of the prediction error, plus a double-logarithmic surcharge, plus a constant.</p>
+      </div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">How do Remark 5 and Lemma 6 combine into the stated constants?</span></summary><div class="pfbody">
+        <p>This is the paper's proof. By Remark 5 and Lemma 6, the expected cost is at most Σ p<sub>j</sub> log(1/w(j)) + 1 ≤ H(p) + g(η) + 1. By the definition of g and log(1/c) ≤ 1, this is at most H(p) + log(η + 2) + 2 log log(η + 2) + 2.</p>
+        <p>For η ≥ 4, the paper uses log(η + 2) ≤ log η + 1 and log log(η + 2) ≤ log log η + 1/2. The first holds because η + 2 ≤ 2η once η ≥ 2. The second says log(η + 2) ≤ √2 log η, which at η = 4 reads 2.585 ≤ 2.828 and only gets easier as η grows (these two checks are ours). Adding up gives H(p) + log η + 2 log log η + 4.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The guarantee in Remark 5 holds for every target, and the paper stresses that the analysis never assumes the error is independent of the predicted index; the coupling π can pair predictions and truths in any way.</p>
+      <p><b>Example A, checked.</b> Here w(9) = ε̂(5) ≈ 0.0119 and w(10) = ε̂(6) ≈ 0.0091, so Remark 5 allows at most log(1/w) + 1 ≈ 7.40 and 7.78 queries; the actual costs are 3 and 5. The average surprise is (g(5) + g(6))/2 ≈ (6.397 + 6.781)/2 ≈ 6.589, within H(p) + g(5.5) ≈ 1 + 6.597 = 7.597, as Lemma 6 promises. Theorem 1 then gives at most about 8.99 expected queries, and the simplified form, valid since η ≥ 4, gives about 10.06. The actual expected cost is 4. All numbers in this paragraph are ours.</p>
+      <p>Example A also shows the limits of the guarantee at small sizes. Plain binary search averages 3.5 there, and the theorem's bound of about 9 is above the ⌊log 16⌋ + 1 = 5 that binary search always achieves. The bound is designed for large H(p) and η, where its leading terms dominate.</p>
+      <p>The paper adds a refinement. With a slightly heavier tail, ε̂(d) ≈ 1/(d log d (log log d)<sup>2</sup>), the surcharge drops to log log η + 2 log log log η + O(1) for large η.</p>
+      <div class="fact"><span class="label">Remark 2 · iterating the trick</span>
+        <div class="math" data-tex="H(p)+\log\eta+\log\log\eta+2\log\log\log\eta+O(1)."></div>
+        <p>In words: each extra logarithm in the tail moves the factor 2 onto a smaller term. The process never ends, because 1/(d log d) is not summable, so this approach cannot reach H(p) + log η + log log η + O(1). The paper does not pursue these lower-order gains.</p>
+      </div>
+      <p class="short"><b>In short:</b> an optimal coupling and Jensen's inequality for log give each target weight at least its true probability times the price of its own error; Jensen's inequality for the concave price g then charges only g(η); with Remark 5 this is Theorem 1, H(p) + log η + 2 log log η + 4 for η ≥ 4.</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-sec="6 · Lower bound">
+      <span class="num">6 · THE LOWER BOUND</span>
+      <h2>Why can no algorithm beat H(p) + log η?</h2>
+      <p>An upper bound with leading constants 1 is only sharp if some instance forces those constants. The paper's idea is that the two terms are the costs of two separate tasks: finding the right block of the array, which takes about H(p) queries, and finding the position inside the block, about which the prediction says nothing, which takes about log η.</p>
+      <div class="fact"><span class="label">Theorem 3 · lower bound</span>
+        <p>For every algorithm, deterministic or randomized, there are distributions p and p̂ over [n] at earth mover's distance η, with H(p) and η arbitrarily large and independent of each other, on which it uses at least H(p) + log η queries in expectation.</p>
+      </div>
+      <p>The hard instances are built as follows. Let N ≥ 2 be even, let w ≥ 1 be an integer, and let n = N(w + 1). Split [n] into N blocks of w + 1 consecutive indices with first indices s<sub>1</sub>, …, s<sub>N</sub>. The prediction p̂ is uniform on {s<sub>1</sub>, …, s<sub>N</sub>}, the same in every instance. The truth p<sup>δ</sup> is uniform on {s<sub>1</sub> + δ<sub>1</sub>, …, s<sub>N</sub> + δ<sub>N</sub>}, one point per block, where the shifts δ<sub>r</sub> ∈ {0, …, w} are paired: δ<sub>2i</sub> = w − δ<sub>2i−1</sub>. The N points lie in different blocks, so H(p<sup>δ</sup>) = log N.</p>
+      <div class="math" data-tex="\eta=\frac{1}{N}\sum_{r=1}^{N}\delta_{r}=\frac{w}{2}\quad\text{for every admissible }\delta."></div>
+      <p>In words: the pairing makes every instance exactly equally wrong, so the algorithm cannot learn anything about δ from the value of η.</p>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Why is no transport plan cheaper than moving each s<sub>r</sub> to s<sub>r</sub> + δ<sub>r</sub>?</span></summary><div class="pfbody">
+        <p>This is the paper's argument. Moving each s<sub>r</sub> to s<sub>r</sub> + δ<sub>r</sub> costs (1/N) Σ δ<sub>r</sub>, and each pair contributes δ<sub>2i−1</sub> + (w − δ<sub>2i−1</sub>) = w, so the total is (1/N)(N/2)w = w/2. For any coupling, |i − j| ≥ j − i, and the sum of π(i, j)(j − i) is the difference of the means of p<sup>δ</sup> and p̂:</p>
+        <div class="math" data-tex="\sum_{i,j}\pi(i,j)\,|i-j|\ge\sum_{j}p^{\delta}_{j}\,j-\sum_{i}\hat p_{i}\,i=\frac{1}{N}\sum_{r=1}^{N}(s_{r}+\delta_{r})-\frac{1}{N}\sum_{r=1}^{N}s_{r}=\frac{1}{N}\sum_{r=1}^{N}\delta_{r}."></div>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>The key step is to average over the instances. An algorithm's queries depend only on p̂, its own randomness and the answers so far, and the answers depend only on the target j. So cost(j) does not depend on δ, and the expected cost on the instance (p<sup>δ</sup>, p̂) is Σ p<sup>δ</sup><sub>j</sub> cost(j). If δ is chosen uniformly among admissible vectors, each δ<sub>r</sub> is uniform on {0, …, w}, so an index j = s<sub>r</sub> + a receives mass 1/N exactly when δ<sub>r</sub> = a, which happens with probability 1/(w + 1). Its average mass is 1/((w + 1)N) = 1/n: the random instance hides a uniform target. By linearity of expectation some δ is at least as hard as the average:</p>
+      <div class="math" data-tex="\sum_{j\in[n]}p^{\delta}_{j}\,\mathrm{cost}(j)\ \ge\ \frac{1}{n}\sum_{j\in[n]}\mathrm{cost}(j)."></div>
+      <p class="eqn">Eq. 1</p>
+      <p>In words: whichever algorithm is used, one of the instances costs at least as much as searching for a uniformly random index among all n.</p>
+      <p>The right side of Eq. 1 is then bounded by counting, as in Section 1. Randomized algorithms are averages of deterministic ones, so it suffices to treat a deterministic algorithm. At most 2<sup>t−1</sup> indices have cost exactly t, so fewer than 2<sup>t</sup> have cost at most t. With T = ⌈log n⌉,</p>
+      <div class="math" data-tex="\frac{1}{n}\sum_{j\in[n]}\mathrm{cost}(j)=\frac{1}{n}\sum_{t\ge 0}\bigl|\{j:\mathrm{cost}(j)>t\}\bigr|\ge\frac{1}{n}\sum_{t=0}^{T-1}\bigl(n-2^{t}\bigr)\ge T-\frac{2^{T}}{n}\ge\log n-1."></div>
+      <details class="pf"><summary><span class="tagd">proof</span><span class="q">Where do the first equality and the last step come from?</span></summary><div class="pfbody">
+        <p>The first equality is the tail-sum formula for a nonnegative integer: cost(j) = Σ<sub>t≥0</sub> [cost(j) &gt; t], since the indicator is 1 for t = 0, …, cost(j) − 1 (this remark is ours). Then at least n − 2<sup>t</sup> indices have cost greater than t, and Σ<sub>t&lt;T</sub> 2<sup>t</sup> = 2<sup>T</sup> − 1 &lt; 2<sup>T</sup>.</p>
+        <p>For the last step, the paper writes T = log n + θ with 0 ≤ θ &lt; 1. Then 2<sup>T</sup>/n = 2<sup>θ</sup> ≤ 1 + θ, because 2<sup>θ</sup> is convex and equals 1 + θ at θ = 0 and θ = 1. So T − 2<sup>T</sup>/n ≥ log n + θ − 1 − θ = log n − 1.</p>
+        <p class="qed">∎</p>
+      </div></details>
+      <p>Finally, log n − 1 = log N + log((w + 1)/2) ≥ log N + log(w/2) = H(p<sup>δ</sup>) + log η. Since N and w can be chosen freely, H and η can both be made as large as desired, independently.</p>
+      <p><b>Example B.</b> With N = 2 and w = 3, the four admissible shift vectors are (0, 3), (1, 2), (2, 1) and (3, 0), giving truths {1, 8}, {2, 7}, {3, 6} and {4, 5}. Each has H = 1 and η = 3/2, and together they cover each of the 8 indices exactly once, so a random one hides a uniform target. The bound says some instance needs at least log 8 − 1 = 2 ≥ 1 + log 1.5 ≈ 1.585 queries. In fact the best possible average for a uniform target on 8 indices is 21/8 = 2.625, from a balanced search tree with depths 1, 2, 2, 3, 3, 3, 3, 4 (our computation).</p>
+      <p>The animation applies this to Algorithm 1 itself. It computes the algorithm's cost for every index of Example B, then shows each of the four instances with its expected cost. Their average is exactly the uniform average of Eq. 1, so at least one instance is at least that hard.</p>
+      <div class="player" id="pBsHard">
+        <div class="ptitle"><span class="label">Animation · the hard instances of Example B</span></div>
+        <div class="stage"><svg viewBox="0 0 340 214" role="img" aria-label="Eight indices in two blocks of four. Dashed rings mark the prediction at 1 and 5; filled dots mark the true distribution for one shift vector; each index shows the cost of Algorithm 1."></svg></div>
+        <div class="legend"><span><i class="sw ring"></i>prediction p̂</span><span><i class="sw" style="background:var(--accent)"></i>true p<sup>δ</sup></span><span><i class="sw" style="background:var(--cool)"></i>cost(j)</span></div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="controls"><button class="btn prev" aria-label="Previous step">◀</button><button class="btn play">▶ Play</button><button class="btn next" aria-label="Next step">▶▶</button><div class="dots"></div></div>
+      </div>
+      <p class="short"><b>In short:</b> a prediction on the first index of each block and a truth shifted inside every block, with paired shifts so that η = w/2 always, hide a uniform target on average (Eq. 1); counting decision-tree leaves then forces log n − 1 = H(p) + log η queries on some instance.</p>
+    </section>
+
+    <!-- results -->
+    <section data-sec="Results">
+      <span class="num">RESULTS</span>
+      <h2>The numbers</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Where</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Binary search</td><td>at most ⌊log n⌋ + 1 queries, exactly optimal in the worst case</td></tr>
+          <tr><td>Dinitz et al. [6]</td><td>at most 4H(p) + 8 max(log η + 2, 1) + 8 expected queries; lower bound matching up to constant factors</td></tr>
+          <tr><td>Theorem 1</td><td>at most H(p) + log(η + 2) + 2 log log(η + 2) + 2 for all p, p̂; at most H(p) + log η + 2 log log η + 4 for η ≥ 4; deterministic, needs only p̂</td></tr>
+          <tr><td>Theorem 3</td><td>every algorithm, deterministic or randomized, needs at least H(p) + log η on some instance, with H(p) and η arbitrarily large and independent</td></tr>
+          <tr><td>Remark 2</td><td>a tail 1/(d log d (log log d)<sup>2</sup>) gives H(p) + log η + log log η + 2 log log log η + O(1); H(p) + log η + log log η + O(1) is out of reach for this approach</td></tr>
+          <tr><td>Lemma 4</td><td>log(1/c) ≤ 1, via Σ<sub>k≥3</sub> 1/(k log<sup>2</sup> k) &lt; 0.58</td></tr>
+          <tr><td>Figure 2</td><td>N = 2, w = 3, n = 8: four instances, each with η = 3/2, covering [8] once</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Our check.</b> We computed c numerically (c ≈ 0.655, log(1/c) ≈ 0.611, inside the paper's bound), ran Algorithm 1 exactly on Examples A and B, and checked each step of Lemma 6 and Theorem 1 on Example A: costs 3 and 5 against Remark 5's 7.40 and 7.78, average surprise 6.589 against H(p) + g(η) = 7.597, and expected cost 4 against the theorem's 8.99. On Example B, Algorithm 1 costs 2, 3, 4, 1, 2, 3, 4, 5 on indices 1 to 8, so the four instances cost 3.5, 3.5, 3.5 and 1.5, averaging the uniform 3.0. On three larger instances of our own with n = 1024 and a point prediction at 300, the algorithm averaged 2.5 queries when the truth was uniform on 300 to 303, 9.25 on 340 to 343 (η = 41.5), and 15 on 900 to 903 (η = 601.5), against 9.25 for plain binary search in each case; all three are within Theorem 1.</p>
+    </section>
+
+    <!-- assessment -->
+    <section data-sec="Assessment">
+      <span class="num">ASSESSMENT</span>
+      <h2>What is shown, and what is claimed</h2>
+      <p><b>What is shown.</b> Both theorems are proved completely in the text, and the proofs are short enough to check line by line. The upper bound rests on Remark 5, a standard fact with a two-line proof, and on Lemma 6, which uses Jensen's inequality twice; the lower bound is an averaging argument plus the classical count of decision-tree leaves. We found no gaps. Two small points are left implicit: the paper does not specify the tie-breaking rule for the weighted median (any rule that leaves at most half the weight on each side works), and the constant c is bounded but not computed.</p>
+      <p><b>What "sharp" means here.</b> Theorem 3 is a worst case over instances: for each algorithm some pair (p, p̂) costs at least H(p) + log η. Together with Theorem 1 this pins down the leading constants of the best worst-case bound expressed in H(p) and η, and leaves a gap of 2 log log η + 4. It does not say that Algorithm 1 is optimal on every instance, and the lower bound instances have the special structure of a uniform truth with H(p) = log N.</p>
+      <p><b>Scope.</b> The paper counts queries only. Computing the convolution and the medians takes time that grows with n, which the paper does not discuss; this is our observation, and it is in keeping with query complexity being the standard measure here. The guarantee is in terms of H(p) + log η, so a very bad prediction can make the algorithm slower than plain binary search: in our n = 1024 example with η = 601.5 it took 15 queries against binary search's 9.25. Since η ≤ n, the cost is still at most about H(p) + log n + 2 log log n + 4, so robustness holds up to lower-order terms; this reading of the bound is ours. At small sizes the additive terms dominate, as Example A shows.</p>
+      <p><b>Status.</b> Version 1 of a single-author preprint, not refereed. The paper states that the algorithm, the lower bound and their proofs were developed by Claude (Anthropic) in response to prompts from the author, that Claude also helped draft parts of the text and produced the figures, and that the author posed the problem, revised the paper, verified all proofs and takes full responsibility for its content.</p>
+      <p><b>Why it is worth knowing.</b> The paper is a clean, complete example of a modern style of algorithm design in which a learned prediction is used without being trusted. The central trick, blurring a prediction with a heavy-tailed prior so that errors of every size are paid for at once, is a probability idea that should transfer to other problems with distributional predictions. The proofs are a compact tour of tools a future math or physics major will keep using: entropy, couplings and transport, convolution, the integral test and Jensen's inequality. The connection to information theory, where H(p) is the optimal average length of a code and the weighted median builds something close to an optimal code, is ours and is a natural next step from here.</p>
+    </section>
+
+    <!-- further reading -->
+    <section data-sec="Further reading">
+      <span class="num">FURTHER READING</span>
+      <h2>Where to go next</h2>
+      <div class="refs">
+        <p>B. Dong, <a href="https://arxiv.org/abs/2612.49837" target="_blank" rel="noopener">Sharp Binary Search with Distributional Predictions</a>, arXiv:2612.49837 (2026). The paper itself; the <a href="https://arxiv.org/html/2612.49837" target="_blank" rel="noopener">HTML version</a> is the one read for this chapter.</p>
+        <p>M. Dinitz, S. Im, T. Lavastida, B. Moseley, A. Niaparast and S. Vassilvitskii, <a href="https://arxiv.org/abs/2411.16030" target="_blank" rel="noopener">Binary Search with Distributional Predictions</a>, arXiv:2411.16030 (NeurIPS 2024). The paper that introduced the distributional setting and the O(H(p) + log η) bound that this paper sharpens.</p>
+        <p>M. Mitzenmacher and S. Vassilvitskii, <a href="https://arxiv.org/abs/2006.09123" target="_blank" rel="noopener">Algorithms with Predictions</a>, arXiv:2006.09123. A survey of the framework, with binary search with a point prediction as one of its first examples.</p>
+        <p class="note">We read the full text of the paper and the abstract pages of the other two. The decision-tree check in Section 1, the hand example of Section 2, the cumulative-distribution formula for η, the integral-test background, the numerical value of c, the tail comparison table, the checks of the two inequalities in the proof of Theorem 1, all numbers for Examples A and B beyond those in Figure 2, the n = 1024 experiments and the animations are ours.</p>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <p>Built from a full read of arXiv 2612.49837v1 (all sections, including both proofs). Lemma, theorem, remark and equation numbers match the paper; the section numbers of this chapter are our own.</p>
+  </footer>
+</div>
+
 <script>
 (function(){
   // ================= catalog =================
   const PAPERS=[
+    {id:'2612-49837',date:'2027-01-01',title:'Sharp Binary Search with Distributional Predictions',authors:'Dong',field:'cs.DS',tags:['binary search','entropy','algorithms with predictions'],mins:35,
+     dek:'Given a predicted distribution for where a target sits in a sorted array, you can find it with H(p) + log \u03b7 + 2 log log \u03b7 + 4 questions on average, where H(p) is the entropy of the truth and \u03b7 is how far the prediction is off in earth mover\u2019s distance, and no algorithm can guarantee fewer than H(p) + log \u03b7. The algorithm blurs the prediction once with a heavy tail falling like 1/(d log<sup>2</sup> d) and then keeps asking about the weighted median, and the proofs need only Jensen\u2019s inequality, one integral and a count of decision-tree leaves.'},
     {id:'2612-47276',date:'2026-12-31',title:'Lollipop Graphs Maximize Cover Time',authors:'Aghazadeh',field:'cs.DM',tags:['random walks','graph theory','submodularity'],mins:40,
      dek:'Of all connected graphs on n \u2265 6 vertices, the one where a random walk takes longest to visit every vertex is a lollipop, a clique of about 2n/3 vertices with a path hanging off one corner, and it is unique whether the walk starts at the worst vertex or from the stationary distribution. Counting a closed walk\u2019s steps on a single edge, an exact formula for the work left at the end of the path, and a submodularity bound built from random spanning trees rule out every other graph, with small orders closed by exact computation and the theorems checked in Lean.'},
     {id:'2612-45627',date:'2026-12-30',title:'Distilling Magic States from Heterogeneous Inputs',authors:'Yang',field:'quant-ph',tags:['magic states','error correction','probability'],mins:32,
@@ -29338,6 +29664,89 @@ footer{margin-top:40px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
           el('text',{x:180,y:14,class:'lab',style:'font-size:11.5px;fill:var(--fg)'}).textContent=`L(${r.k}, ${r.l}):  hit ${fx(r.hm,1)} · Cmax ${fx(r.cm,1)} · Cπ ${fx(r.cp,1)}`;}
         else{[[bestM,'cm','var(--accent)'],[bestP,'cp','var(--deep)']].forEach(([b,key,col])=>el('circle',{cx:X(b.k),cy:Y(b[key]),r:7,fill:'none',stroke:col,'stroke-width':2}));
           el('text',{x:180,y:14,class:'lab',style:'font-size:11.5px;fill:var(--fg)'}).textContent=`largest Cmax at k = ${bestM.k} · largest Cπ at k = ${bestP.k}`;}
+      });
+    })();
+  })();
+
+  // ================= 2612.49837: sharp binary search =================
+  (function(){
+    const l2=Math.log2;
+    // normalizing constant of the paper's noise: 1/c = 1/2 + 2 * sum_{k>=3} 1/(k log^2 k)
+    let S=0;const K=200000;for(let k=3;k<K;k++){const L=l2(k);S+=1/(k*L*L)}S+=Math.LN2*Math.LN2/Math.log(K-0.5);
+    const C=1/(0.5+2*S),eps=z=>{const a=Math.abs(z)+2,L=l2(a);return C/(a*L*L)};
+    const gfun=x=>l2(x+2)+2*l2(l2(x+2))+l2(1/C);
+    const fx=(x,d)=>x.toFixed(d);
+    function weights(n,ph){const w=[0];for(let j=1;j<=n;j++){let s=0;for(const i in ph)s+=ph[i]*eps(j-i);w.push(s)}return w}
+    function wmRun(w,t,n){const out=[];let lo=1,hi=n;
+      for(let guard=0;guard<64;guard++){let W=0;for(let k=lo;k<=hi;k++)W+=w[k];let acc=0,k=lo;for(;k<=hi;k++){acc+=w[k];if(acc>=W/2)break}
+        const ans=t===k?'equal':t<k?'smaller':'larger';out.push({lo,hi,W,k,ans});if(ans==='equal')return out;if(ans==='smaller')hi=k-1;else lo=k+1;}
+      return out}
+    function emd(n,p,ph){let F=0,G=0,e=0;for(let k=1;k<n;k++){F+=p[k]||0;G+=ph[k]||0;e+=Math.abs(F-G)}return e}
+
+    // --- Example A: Algorithm 1 step by step ---
+    (function(){
+      const root=document.getElementById('pBsWm');if(!root)return;const P=Player(root);
+      const n=16,ph={4:1},w=weights(n,ph),X=j=>22+(j-1)*19.7,BASE=170,hgt=v=>Math.max(2,(l2(v)+9)*12);
+      let tot=0;for(let j=1;j<=n;j++)tot+=w[j];
+      function load(t){const run=wmRun(w,t,n),F=[];
+        F.push({mode:'pred',t:'The prediction',c:`The model says the target is at index 4 with certainty. The truth, unknown to the algorithm, is uniform on {9, 10}; this run searches for ${t}. Used directly as weights, the prediction gives every index except 4 weight 0, so a single miss would leave nothing to go on.`});
+        F.push({mode:'w',t:'Blur once',c:`Algorithm 1 convolves the prediction with ε̂. Because the prediction is a point mass, w(j) = ε̂(|j − 4|), with c ≈ ${fx(C,3)}: ${fx(w[4],3)} at 4, ${fx(w[5],3)} at distance 1, ${fx(w[6],3)} at 2, and still ${fx(w[16],4)} at 16. The total over [16] is ${fx(tot,3)}, at most 1 as Lemma 6 requires. The bars use a log scale, so the tiny far weights are visible.`});
+        run.forEach((r,i)=>{const bound=Math.pow(2,-i);
+          let c=`Candidates ${r.lo} to ${r.hi} carry weight W = ${fx(r.W,4)}${i?`, at most 2^−${i} = ${fx(bound,4)} after ${i} ${i>1?'misses':'miss'} as Remark 5 says`:''}. The weighted median is ${r.k}: it is the first index where the running total reaches W/2. `;
+          if(r.ans==='equal')c+=`The answer is "equal": the target is found with query ${i+1}.`;
+          else{const keep=r.ans==='larger'?[r.k+1,r.hi]:[r.lo,r.k-1];let Wk=0;for(let k=keep[0];k<=keep[1];k++)Wk+=w[k];
+            c+=`The answer is "${r.ans}", so only ${keep[0]} to ${keep[1]} remain, with weight ${fx(Wk,4)}, at most half of W.`;}
+          F.push({mode:'q',r,i,t:`Query ${i+1}: ask about ${r.k}`,c});});
+        const cost=run.length,b=l2(1/w[t])+1;
+        F.push({mode:'end',r:run[run.length-1],i:run.length-1,t:'Cost versus Remark 5',c:`Target ${t} cost ${cost} queries: ${run.map(r=>r.k).join(', ')}. Its weight is w(${t}) = ${fx(w[t],4)}, so Remark 5 allowed up to log(1/w) + 1 = ${fx(b,2)}. Over the true distribution the two targets cost ${wmRun(w,9,n).length} and ${wmRun(w,10,n).length}, an expected ${fx((wmRun(w,9,n).length+wmRun(w,10,n).length)/2,1)}, against Theorem 1's bound of ${fx(1+l2(7.5)+2*l2(l2(7.5))+2,2)} with H(p) = 1 and η = 5.5.`});
+        F.delay=5600;
+        P.load(F,(f,el)=>{
+          if(f.r){const {lo,hi}=f.r;el('rect',{x:X(lo)-9.5,y:34,width:X(hi)-X(lo)+19,height:BASE-34+4,rx:5,fill:'var(--raise)'});}
+          el('line',{x1:10,y1:BASE,x2:330,y2:BASE,stroke:'var(--line)','stroke-width':1});
+          for(let j=1;j<=n;j++){
+            let v,col='var(--cool)';
+            if(f.mode==='pred'){if(j!==4)continue;el('rect',{x:X(j)-7,y:BASE-120,width:14,height:120,rx:2,fill:'var(--muted)'});continue;}
+            v=w[j];const h=hgt(v),inBand=!f.r||(j>=f.r.lo&&j<=f.r.hi);
+            if(f.r&&j===f.r.k)col='var(--accent)';
+            el('rect',{x:X(j)-7,y:BASE-h,width:14,height:h,rx:2,fill:col,opacity:inBand?1:.25});}
+          for(let j=1;j<=n;j++){el('text',{x:X(j),y:BASE+15,class:'lab',style:j===4?'fill:var(--fg)':''}).textContent=j;}
+          el('circle',{cx:X(t),cy:BASE+11,r:9,fill:'none',stroke:'var(--bad)','stroke-width':1.5,'stroke-dasharray':'3 2'});
+          let top='';
+          if(f.mode==='pred')top='prediction p̂: all mass on index 4';
+          else if(f.mode==='w')top='weights w = p̂ ∗ ε̂ (log scale)';
+          else{top=`query ${f.i+1}: k = ${f.r.k} · W = ${fx(f.r.W,4)}`;el('text',{x:X(f.r.k),y:BASE-hgt(w[f.r.k])-6,class:'lab',style:'fill:var(--accent);font-size:11px'}).textContent='?';
+            el('text',{x:170,y:206,class:'lab',style:'font-size:11px;fill:var(--fg)'}).textContent=f.r.ans==='equal'?`answer: equal · found in ${f.i+1}`:`answer: target ${f.r.ans==='larger'?'>':'<'} ${f.r.k}`;}
+          el('text',{x:170,y:16,class:'lab',style:'font-size:11.5px;fill:var(--fg)'}).textContent=top;
+        });}
+      root.querySelectorAll('[data-scen]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-scen]').forEach(x=>x.setAttribute('aria-pressed',x===b));load(+b.dataset.scen)}));
+      load(9);
+    })();
+
+    // --- Example B: the hard instances ---
+    (function(){
+      const root=document.getElementById('pBsHard');if(!root)return;const P=Player(root);
+      const n=8,ph={1:.5,5:.5},w=weights(n,ph),cost=[0];for(let j=1;j<=n;j++)cost.push(wmRun(w,j,n).length);
+      const X=j=>40+(j-1)*37,DY=70,BASE=186;
+      const D=[[0,3],[1,2],[2,1],[3,0]].map(d=>{const a=1+d[0],b=5+d[1],p={};p[a]=.5;p[b]=.5;return{d,a,b,eta:emd(n,p,ph),ec:(cost[a]+cost[b])/2}});
+      const avg=cost.slice(1).reduce((x,y)=>x+y,0)/n,mx=Math.max(...D.map(x=>x.ec)),mean=D.reduce((s,x)=>s+x.ec,0)/4;
+      const F=[{sel:[],t:'Setup',c:`Two blocks of four: 1 to 4 and 5 to 8. The prediction p̂ is uniform on the first index of each block, 1 and 5 (dashed rings). Running Algorithm 1 with this p̂, the cost of each possible target j is fixed in advance, because the queries depend only on p̂ and the answers: costs ${cost.slice(1).join(', ')} for j = 1 to 8.`}];
+      D.forEach((x,i)=>F.push({sel:[i],t:`δ = (${x.d.join(', ')})`,c:`The truth is uniform on {${x.a}, ${x.b}}: shift ${x.d[0]} in block 1 and ${x.d[1]} in block 2, summing to w = 3. So H(p) = 1 and η = ${fx(x.eta,1)} (computed from cumulative gaps). On this instance Algorithm 1 costs (${cost[x.a]} + ${cost[x.b]})/2 = ${fx(x.ec,1)} queries on average.`}));
+      F.push({sel:[0,1,2,3],t:'Average over δ',c:`Together the four truths cover every index exactly once, so a random δ hides a uniform target. The four instance costs average ${fx(mean,2)}, which equals the uniform average (1/8)Σ cost(j) = ${fx(avg,2)}, as Eq. 1 uses. That is at least log 8 − 1 = 2, and the hardest instance costs ${fx(mx,1)}, well above H(p) + log η = 1 + log 1.5 ≈ ${fx(1+l2(1.5),3)}.`});
+      F.delay=5600;
+      const cols=['var(--accent)','var(--ok)','var(--deep)','var(--bad)'];
+      P.load(F,(f,el)=>{
+        el('line',{x1:X(4.5),y1:30,x2:X(4.5),y2:BASE+4,stroke:'var(--line)','stroke-width':1.5,'stroke-dasharray':'4 4'});
+        el('text',{x:(X(1)+X(4))/2,y:30,class:'lab'}).textContent='block 1';el('text',{x:(X(5)+X(8))/2,y:30,class:'lab'}).textContent='block 2';
+        el('line',{x1:20,y1:DY,x2:320,y2:DY,class:'edge'});
+        for(let j=1;j<=n;j++){el('circle',{cx:X(j),cy:DY,r:4,fill:'var(--line)'});el('text',{x:X(j),y:DY+22,class:'lab'}).textContent=j;}
+        [1,5].forEach(j=>el('circle',{cx:X(j),cy:DY,r:13,fill:'none',stroke:'var(--bad)','stroke-width':1.5,'stroke-dasharray':'4 3'}));
+        f.sel.forEach(i=>{const x=D[i];[x.a,x.b].forEach(j=>el('circle',{cx:X(j),cy:DY,r:8,fill:f.sel.length>1?cols[i]:'var(--accent)'}));});
+        el('line',{x1:20,y1:BASE,x2:320,y2:BASE,stroke:'var(--line)','stroke-width':1});
+        for(let j=1;j<=n;j++){const h=cost[j]*14,on=f.sel.some(i=>D[i].a===j||D[i].b===j);
+          el('rect',{x:X(j)-9,y:BASE-h,width:18,height:h,rx:2,fill:'var(--cool)',opacity:f.sel.length&&!on?.3:1});
+          el('text',{x:X(j),y:BASE-h-4,class:'lab'}).textContent=cost[j];}
+        const top=f.sel.length===1?`η = ${fx(D[f.sel[0]].eta,1)} · expected cost ${fx(D[f.sel[0]].ec,1)}`:f.sel.length?`mean over δ ${fx(mean,2)} = uniform ${fx(avg,2)} ≥ log 8 − 1 = 2`:'cost(j) of Algorithm 1 under p̂';
+        el('text',{x:170,y:14,class:'lab',style:'font-size:11.5px;fill:var(--fg)'}).textContent=top;
       });
     })();
   })();
